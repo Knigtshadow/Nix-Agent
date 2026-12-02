@@ -1,0 +1,16 @@
+{
+  "topic": "workspace_engineering",
+  "summary": "Distilled knowledge for workspace engineering (latest: Summarize and explain this webpage: https://www.google.com/webhp?sca_esv=15f367f354938a03&sxsrf=AKL5)",
+  "created": "2026-11-23T17:03:35Z",
+  "modified": "2026-11-27T14:59:23Z",
+  "source_refs": [
+    "brain/f81dbb5b1d77/logs/overview.txt",
+    "brain/2fcf55ebaed7/logs/overview.txt",
+    "brain/21a89b6a09eb/logs/overview.txt"
+  ],
+  "artifact_paths": [
+    "artifacts/f81dbb5b1d77_patterns.md",
+    "artifacts/2fcf55ebaed7_patterns.md",
+    "artifacts/21a89b6a09eb_patterns.md"
+  ]
+}

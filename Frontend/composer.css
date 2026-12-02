@@ -1,0 +1,88 @@
+/* =====================================================================
+   NIX AGENT — COMPOSER SURFACE
+   Structure and control geometry reproduced from the captured renderer
+   composer. Uses the platform design tokens; no external dependencies.
+   Loaded after platform.css.
+   ===================================================================== */
+
+.composer{
+  background:var(--card-border,#rgb(255 255 255 / .08));
+  border:0;padding:1px;border-radius:16px;
+  box-shadow:0 18px 40px -14px rgb(0 0 0 / .42),0 2px 8px -2px rgb(0 0 0 / .22);
+  isolation:isolate
+}
+.composer:focus-within{box-shadow:0 0 0 1px var(--card-border,#rgb(255 255 255 / .12)),0 20px 46px -14px rgb(0 0 0 / .5)}
+html[data-theme="light"] .composer{background:var(--card-border,#rgb(0 0 0 / .09));box-shadow:0 14px 34px -14px rgb(15 23 42 / .2)}
+
+/* Real two-layer surface: outer border, inner card. */
+.composer-surface{position:relative;display:flex;flex-direction:column;min-height:0}
+.composer-surface-card{
+  position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;
+  background:var(--card,#131317);border-radius:15px;min-height:0
+}
+
+/* Input area. */
+.composer-card{background:transparent;border:0;border-radius:0;padding:4px;box-shadow:none}
+.composer:focus-within .composer-card{box-shadow:none}
+html[data-theme="light"] .composer-card{background:transparent;box-shadow:none}
+.composer-input-shell{position:relative;width:100%;border-radius:8px;overflow:hidden}
+.composer-card textarea{
+  display:block;width:100%;min-height:48px;max-height:300px;resize:none;
+  background:none;border:0;outline:none;color:var(--foreground,#fff);
+  font:inherit;font-size:14px;font-weight:400;line-height:24px;
+  padding:8px;border-radius:8px;white-space:pre-wrap;word-wrap:break-word;
+  transition:none
+}
+.composer-card textarea::placeholder{color:var(--foreground,#fff);opacity:.6}
+
+/* Footer row — real control order: add context, model, permissions, mic, live, send. */
+.composer-footer{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:2px;height:32px}
+.foot-left{display:flex;align-items:center;gap:0;min-width:0;flex:1}
+.foot-right{display:flex;align-items:center;gap:2px;flex:none}
+
+.composer .cbtn{
+  width:28px;height:28px;display:grid;place-items:center;border-radius:999px;
+  color:var(--secondary-foreground,#BCBDC6);flex:none;cursor:pointer;
+  background:transparent;transition:background .15s var(--ease-expo-out, ease)
+}
+.composer .cbtn:hover{background:var(--secondary,rgb(255 255 255 / .075));color:var(--foreground,#fff)}
+.composer .comp-context{padding:6px}
+
+.composer .chip{
+  display:inline-flex;align-items:center;gap:4px;height:28px;
+  padding:0 8px 0 8px;border-radius:999px;
+  color:var(--secondary-foreground,#BCBDC6);
+  font-size:13px;font-weight:400;line-height:16px;white-space:nowrap;max-width:230px;
+  background:transparent;transition:background .15s var(--ease-expo-out, ease)
+}
+.composer .chip:hover{background:var(--secondary,rgb(255 255 255 / .075));color:var(--foreground,#fff)}
+.composer .chip .clbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.composer .chip .eff{color:var(--muted-fg,#87888F)}
+.composer .comp-model{padding-left:8px;padding-right:6px;min-width:0;max-width:min(42%,220px)}
+.composer .comp-model .clbl{min-width:0;max-width:120px}
+.composer .comp-model .eff{max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
+.composer .comp-perm{padding-left:6px;padding-right:6px;flex:none;margin-left:auto}
+.composer .foot-right{flex:none;gap:2px}
+@media (max-width:560px){
+  .composer .comp-model{max-width:46%}
+  .composer .comp-model .eff{display:none}
+  .composer .comp-perm .clbl{display:none}
+}
+
+/* Exact icon geometry from the renderer controls. */
+.ri{width:16px;height:16px;display:block;flex:none}
+.ri-chev{width:14px;height:14px}
+.ri-wave{width:18px;height:18px}
+
+.composer .live-icon-btn{color:var(--secondary-foreground,#BCBDC6)}
+.composer .send{background:var(--secondary,rgb(255 255 255 / .075));color:var(--muted-fg,#87888F)}
+.composer .send.ready{background:var(--foreground,#fff);color:var(--background,#070708)}
+.composer .send:hover{background:var(--foreground,#fff);color:var(--background,#070708)}
+
+@media (max-width:400px){
+  .composer .comp-perm .clbl{display:none}
+  .composer .chip{max-width:150px}
+}
+@media (prefers-reduced-motion:reduce){
+  .composer *{transition:none!important;animation:none!important}
+}

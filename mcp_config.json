@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "antigravity": {
+      "command": "python",
+      "args": [
+        "-m",
+        "nix_mcp",
+        "run"
+      ],
+      "env": {
+        "PYTHONPATH": "."
+      },
+      "description": "Antigravity provider (Neon / Hydrogen / Carbon / Orchestrator)"
+    },
+    "nix_local_workers": {
+      "command": "python",
+      "args": [
+        "tools/local_workers.py"
+      ],
+      "env": {
+        "PYTHONPATH": "tools"
+      },
+      "description": "Local deterministic MCP workers (asset indexer, ffprobe/ffmpeg media editor, QA verifier)"
+    }
+  }
+}

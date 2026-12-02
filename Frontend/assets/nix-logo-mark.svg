@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" role="img" aria-label="Nix Agent logo">
+  <defs>
+    <linearGradient id="nixGrad" x1="25%" y1="82%" x2="78%" y2="18%">
+      <stop offset="0%" stop-color="#FF9A3C"/>
+      <stop offset="32%" stop-color="#FF4E8C"/>
+      <stop offset="66%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="nixSheen" x1="20%" y1="80%" x2="80%" y2="20%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+    </linearGradient>
+    <filter id="nixAura" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 310 740 L 310 320 C 310 252 347.5 250 378 300 L 622 700 C 652.5 750 690 748 690 680 L 690 260"
+          stroke="url(#nixGrad)" stroke-width="84" opacity="0.32" filter="url(#nixAura)"/>
+    <path d="M 310 740 L 310 320 C 310 252 347.5 250 378 300 L 622 700 C 652.5 750 690 748 690 680 L 690 260"
+          stroke="url(#nixGrad)" stroke-width="62"/>
+    <path d="M 310 740 L 310 320 C 310 252 347.5 250 378 300 L 622 700 C 652.5 750 690 748 690 680 L 690 260"
+          stroke="url(#nixSheen)" stroke-width="14"/>
+  </g>
+  <circle cx="238" cy="645" r="5" fill="#FF9A3C" opacity="0.72"/>
+  <circle cx="256" cy="368" r="4" fill="#FF4E8C" opacity="0.68"/>
+  <circle cx="445" cy="245" r="3.5" fill="#FF4E8C" opacity="0.62"/>
+  <circle cx="556" cy="758" r="3.8" fill="#8B5CF6" opacity="0.62"/>
+  <circle cx="754" cy="586" r="4.5" fill="#2E7CF6" opacity="0.68"/>
+  <circle cx="764" cy="312" r="5.5" fill="#22D3EE" opacity="0.78"/>
+</svg>

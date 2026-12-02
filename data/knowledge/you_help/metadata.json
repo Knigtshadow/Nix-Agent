@@ -1,0 +1,12 @@
+{
+  "topic": "you_help",
+  "summary": "how can you help",
+  "created": "2026-12-01T16:01:47Z",
+  "modified": "2026-12-01T16:01:47Z",
+  "source_refs": [
+    "brain/1fd4c9b0c980/logs/overview.txt"
+  ],
+  "artifact_paths": [
+    "artifacts/1fd4c9b0c980_patterns.md"
+  ]
+}

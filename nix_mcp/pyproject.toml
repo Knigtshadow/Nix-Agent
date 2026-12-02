@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nix-mcp"
+version = "1.0.0"
+description = "Nix Agent MCP server and OpenAI-compatible gateway — connect your signed-in Nix CLI / Google account and Nous Portal models."
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=1.0.0",
+]
+
+[project.scripts]
+nix-mcp = "nix_mcp.__main__:main"
+
+[tool.setuptools.packages.find]
+where = [".."]
+include = ["nix_mcp*"]

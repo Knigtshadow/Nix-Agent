@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Nix Agent 2.0 Auto-Installer
+Comment=Automatically removes old app, installs Nix Agent 2.0, and launches the app
+Exec=bash "/mnt/shared/AI Projects/Nix Agent/setup/install.sh"
+Icon=/mnt/shared/AI Projects/Nix Agent/assets/nix-logo.png
+Terminal=true
+Categories=Development;Utility;

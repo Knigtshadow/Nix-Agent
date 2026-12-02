@@ -1,0 +1,10 @@
+{
+  "name": "nix-agent-firebase-functions",
+  "description": "Cloud Functions for Nix Agent Firebase Backend",
+  "engines": { "node": "20" },
+  "main": "index.js",
+  "dependencies": {
+    "firebase-admin": "^12.6.0",
+    "firebase-functions": "^6.0.0"
+  }
+}

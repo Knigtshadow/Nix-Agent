@@ -1,0 +1,283 @@
+/* =====================================================================
+   NIX AGENT — PLATFORM DESIGN PRIMITIVES
+   Design tokens and motion definitions extracted from the workbench
+   renderer front end. Self-contained; debranded; no external references.
+   Loaded after styles.css.
+   ===================================================================== */
+
+/* ---- easing curves (from the renderer stylesheet) ---- */
+:root {
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-cubic-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:root {
+  --animate-fade-in: fade-in 0.2s ease-in-out;
+  --animate-unread-ping: unread-ping 4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  --animate-download-drop: download-drop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-download-halo: download-halo 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-shimmer: skeleton-shimmer 1.5s ease-in-out infinite;
+  --animate-pulse-strong: pulse-strong 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ---- theme foundations (from the renderer theme table) ---- */
+/* var KZ={background:"#F9F9F9",foreground:"#101010",primary:"#007acc"},LZ={background:"#101010",foreground:"#cccccc",primary:"#007acc"},MZ={background:"#FFFFFF",foreground:"#0A0A0C",primary:"#2F75C3"},NZ={background:"#070708",foreground:"#FFFFFF",primary:"#2F71E3"} ... */
+:root {
+  --pl-chart-1: #60a5fa;
+  --pl-chart-2: #fbbf24;
+  --pl-chart-3: #34d399;
+  --pl-chart-4: #c084fc;
+  --pl-chart-5: #fb7185;
+  --pl-chart-6: #38bdf8;
+  --chart-1: var(--pl-chart-1);
+  --chart-2: var(--pl-chart-2);
+  --chart-3: var(--pl-chart-3);
+  --chart-4: var(--pl-chart-4);
+  --chart-5: var(--pl-chart-5);
+  --chart-6: var(--pl-chart-6);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --editor-line-number-foreground: var(--muted-foreground);
+  --editor-code-block-background: var(--secondary);
+  --editor-diff-inserted-line-background: #1e863829;
+  --editor-diff-removed-line-background: #ff00001f;
+  --editor-diff-inserted-text-background: #1e86383c;
+  --editor-diff-removed-text-background: #ff000034;
+  --editor-font-family: 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --editor-find-match-background: rgba(234 179 8 / 0.35);
+  --editor-find-current-background: rgba(249 115 22 / 0.5);
+  --editor-find-current-border: rgba(249 115 22 / 0.8);
+  --chart-blue: #4e9de0;
+  --chart-green: #388a34;
+  --chart-purple: #9b59b6;
+  --chart-yellow: #b5a642;
+  --chart-orange: #d68c45;
+  --chart-red: #e51400;
+  --scrollbar-shadow: #000;
+  --background: #070708;
+  --foreground: #FFFFFF;
+  --primary: #2F71E3;
+  --primary-foreground: #FFFFFF;
+  --error: #de5555;
+  --warning: #f3c949;
+  --link: #6a9fcb;
+  --success: #7aae66;
+  --code-foreground: color-mix(in oklab, var(--secondary-foreground) 65%, var(--primary));
+  --chart-1: #60a5fa;
+  --chart-2: #fbbf24;
+  --chart-3: #34d399;
+  --chart-4: #c084fc;
+  --chart-5: #fb7185;
+  --chart-6: #38bdf8;
+  --secondary: rgb(255 255 255 / 0.075);
+  --secondary-foreground: #BCBDC6;
+  --muted: rgb(255 255 255 / 0.042);
+  --muted-foreground: #87888F;
+  --placeholder: #636470;
+  --sidebar: #111114;
+  --sidebar-secondary: rgb(255 255 255 / 0.09);
+  --sidebar-muted: rgb(255 255 255 / 0.048);
+  --content: #070708;
+  --card: #131317;
+  --card-border: rgb(255 255 255 / 0.08);
+  --border: rgb(255 255 255 / 0.06);
+  --shell: #111114;
+  --glass: #131317;
+  --glass-border: rgb(255 255 255 / 0.085);
+  --glass-highlight: rgb(255 255 255 / 0.085);
+  --editor-selection-background: rgba(47 113 227 / 0.4);
+  --editor-comment-selection-background: rgba(47 113 227 / 0.24);
+  font-size: 16px;
+  --scrim: rgb(0 0 0 / 0.64);
+  --onyx-frame: #0D0D11;
+  --onyx-well: #111115;
+  --onyx-raised: #15151A;
+  --onyx-selected: #1F1F24;
+  --onyx-key: #24252A;
+  --home-glow: color-mix(in srgb, var(--primary) 11%, transparent);
+}
+html[data-theme="light"] {
+  --background: #FFFFFF;
+  --foreground: #0A0A0C;
+  --primary: #2F75C3;
+  --error: #f05151;
+  --warning: #ac830b;
+  --link: #3e8ed1;
+  --success: #58983f;
+  --code-fg: #a31515;
+  --code-foreground: var(--code-fg);
+}
+
+/* The renderer uses --muted for a translucent fill and --muted-foreground
+   for text; this workbench uses --muted for text. Keep both meanings. */
+html[data-theme="dark"] {
+  --muted-bg: rgb(255 255 255 / 0.042);
+  --muted: #87888F;
+  --muted-fg: #87888F;
+}
+html[data-theme="light"] {
+  --muted-bg: rgb(0 0 0 / 0.045);
+  --muted-fg: #747775;
+}
+
+/* ---- motion primitives ---- */
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+@keyframes shimmer-text-mask {
+  0% {
+    transform: translateX(calc(-200% / 3));
+  }
+  68%, 100% {
+    transform: translateX(0);
+  }
+}
+@keyframes shimmer-text-content {
+  0% {
+    transform: translateX(200%);
+  }
+  68%, 100% {
+    transform: translateX(0);
+  }
+}
+@keyframes agentStateDot {
+  0%, 100% {
+    opacity: 0.2;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes agentStateCaret {
+  0%, 50%, 100% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0;
+  }
+}
+@keyframes pulse-strong {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes unread-ping {
+  0% {
+    transform: scale(0.375);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(0.375);
+    opacity: 0;
+  }
+}
+@keyframes onboardingIntroFadeIn {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+@keyframes onboardingIntroRise {
+  from {
+    transform: translate(var(--intro-dx), var(--intro-dy));
+  }
+}
+@keyframes onboardingContentEnter {
+  from {
+    opacity: 0;
+    translate: 0 var(--intro-content-dy, 12px);
+    filter: blur(3px);
+  }
+}
+
+/* ---- reusable component classes built from the real animations ---- */
+.pl-skeleton {
+  background-color: var(--muted, #8a8b93);
+  background-image: linear-gradient(110deg, var(--muted, #8a8b93) 25%, var(--foreground, #fff) 50%, var(--muted, #8a8b93) 75%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+  border-radius: 6px;
+}
+.pl-shimmer {
+  background: linear-gradient(90deg, var(--muted, #888) 0%, var(--foreground, #fff) 50%, var(--muted, #888) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer-text-mask 1.6s var(--ease-expo-out, ease) both;
+}
+.pl-state-dot { animation: agentStateDot 1.8s ease-in-out infinite; }
+.pl-caret { animation: agentStateCaret 1.1s steps(2) infinite; }
+.pl-pulse { animation: var(--animate-pulse-strong); }
+.pl-unread::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  animation: var(--animate-unread-ping);
+  pointer-events: none;
+}
+.pl-fade-in { animation: var(--animate-fade-in); }
+.pl-rise { animation: onboardingIntroRise .55s var(--ease-expo-out, ease) both; }
+.pl-fade { animation: onboardingIntroFadeIn .45s var(--ease-expo-out, ease) both; }
+.pl-enter { animation: onboardingContentEnter .4s var(--ease-cubic-out, ease) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-skeleton, .pl-shimmer, .pl-state-dot, .pl-caret, .pl-pulse,
+  .pl-unread::after, .pl-fade-in, .pl-rise, .pl-fade, .pl-enter { animation: none; }
+}
+
+
+/* ---- real component implementations ---- */
+/* exact skeleton fill */
+.skeleton-shimmer {
+  background-color: var(--muted);
+  background-image: linear-gradient( 110deg, var(--muted) 25%, var(--foreground) 50%, var(--muted) 75% );
+  @supports (color: color-mix(in lab, red, red)) {
+    background-image: linear-gradient( 110deg, var(--muted) 25%, color-mix(in srgb, var(--foreground) 8%, var(--muted)) 50%, var(--muted) 75% );
+  }
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+/* tooltip surface */
+.reactTooltipComponenttooltip {
+  border-radius: 3px;
+  font-size: 90%;
+  width: -webkit-max-content;
+  width: -moz-max-content;
+  width: max-content;
+}
+.reactTooltipComponentcontent {
+  background: inherit;
+  border-radius: inherit;
+  padding: 8px 16px;
+}
+.reactTooltipComponentarrow {
+  width: var(--rt-arrow-size);
+  height: var(--rt-arrow-size);
+}
+.reactTooltipComponentdark {
+  background: var(--rt-color-dark);
+  color: var(--rt-color-white);
+}
+
+/* ---- real fade-in motion ---- */
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}

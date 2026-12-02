@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "updated_at": "2026-11-24T10:06:40Z",
+  "latest_id": "nix-agent-20261124-100640-8cc6f330",
+  "latest_version": "8cc6f3304d25",
+  "latest_dir": "latest",
+  "latest_zip": "latest.zip",
+  "packages": [
+    {
+      "id": "nix-agent-20261124-100640-8cc6f330",
+      "version": "8cc6f3304d25",
+      "release_name": "Nix Agent Update (8cc6f330)",
+      "changelog": [],
+      "simple_explanation": "A fresh Nix Agent update with stability and performance improvements.",
+      "research_topic": "",
+      "built_at": "2026-11-24T10:06:40Z",
+      "generated": 1795514800.0923388,
+      "file_count": 43,
+      "total_size": 2207985,
+      "dir": "packages/nix-agent-20261124-100640-8cc6f330",
+      "zip": "packages/nix-agent-20261124-100640-8cc6f330.zip"
+    },
+    {
+      "id": "nix-agent-20261124-082105-880f4da8",
+      "version": "880f4da83422",
+      "release_name": "Nous Portal OAuth External Browser & Free Models Fix",
+      "changelog": [],
+      "simple_explanation": "A fresh Nix Agent update with stability and performance improvements.",
+      "research_topic": "",
+      "built_at": "2026-11-24T08:21:05Z",
+      "generated": 1795508465.3088608,
+      "file_count": 43,
+      "total_size": 2256093,
+      "dir": "packages/nix-agent-20261124-082105-880f4da8",
+      "zip": "packages/nix-agent-20261124-082105-880f4da8.zip"
+    },
+    {
+      "id": "nix-agent-20261124-074825-24a97804",
+      "version": "24a97804f93a",
+      "release_name": "Nix Agent 2.9 \u2014 Minimalist Gemini Dual-Mode UI, Surgical Task Bridge & Update Notifications",
+      "changelog": [
+        "Zero-clutter Gemini UI: centered top appbar pill ([Research | Tasks] + Google Account) and unified bottom composer (no duplicate forms or extra banners)",
+        "Upgraded Gemini Task Bridge with smart target-storage file context injection, surgical <nix_edit> patching, clickable inline image/file artifact previews (/api/storage/file), quick templates, and 1-click Re-run",
+        "Multi-channel New Update Available notification: pulsing appbar Update Ready pill, sidebar Settings badge dot, toast, Browser Notification, and native Android notifyUpdate bridge",
+        "Added Custom OpenAI Provider settings (Ollama/LM Studio/OpenRouter/Groq), 1-click Optimize DB button, Android APK download/install button, and dynamic APK versionName"
+      ],
+      "simple_explanation": "This update improves Nix Agent with: Zero-clutter Gemini UI: centered top appbar pill ([Research | Tasks] + Google Account) and unified bottom composer (no duplicate forms or extra banners); Upgraded Gemini Task Bridge with smart target-storage file context injection, surgical <nix_edit> patching, clickable inline image/file artifact previews (/api/storage/file), quick templates, and 1-click Re-run; Multi-channel New Update Available notification: pulsing appbar Update Ready pill, sidebar Settings badge dot, toast, Browser Notification, and native Android notifyUpdate bridge.",
+      "research_topic": "",
+      "built_at": "2026-11-24T07:48:25Z",
+      "generated": 1795506505.274829,
+      "file_count": 43,
+      "total_size": 2237567,
+      "dir": "packages/nix-agent-20261124-074825-24a97804",
+      "zip": "packages/nix-agent-20261124-074825-24a97804.zip"
+    },
+    {
+      "id": "nix-agent-20261124-073410-624a9fb6",
+      "version": "624a9fb6842d",
+      "release_name": "Nix Agent 2.8 \u2014 Gemini Subscription Dual-Mode (Research Chat + Internal Storage Tasks)",
+      "changelog": [
+        "Direct Google Gemini subscription sign-in inside Gemini Workspace (main Gemini backend runs inside Nix Agent alongside the internal agent)",
+        "Dynamic UI transformation when any Gemini model is chosen: switches to dual-mode Chat (Research, read-only) and Tasks (Agentic Build)",
+        "Built Gemini-to-Internal-Storage Task Bridge (tools/gemini_task_bridge.py) that grips files, image assets, and build commands from Gemini output and builds + verifies internally on system storage",
+        "Added one-click Send to Tasks & Build on Storage handoff from Gemini Research Chat and rebuilt signed Nix-Agent.apk"
+      ],
+      "simple_explanation": "This update improves Nix Agent with: Direct Google Gemini subscription sign-in inside Gemini Workspace (main Gemini backend runs inside Nix Agent alongside the internal agent); Dynamic UI transformation when any Gemini model is chosen: switches to dual-mode Chat (Research, read-only) and Tasks (Agentic Build); Built Gemini-to-Internal-Storage Task Bridge (tools/gemini_task_bridge.py) that grips files, image assets, and build commands from Gemini output and builds + verifies internally on system storage.",
+      "research_topic": "",
+      "built_at": "2026-11-24T07:34:10Z",
+      "generated": 1795505650.8777404,
+      "file_count": 43,
+      "total_size": 2229314,
+      "dir": "packages/nix-agent-20261124-073410-624a9fb6",
+      "zip": "packages/nix-agent-20261124-073410-624a9fb6.zip"
+    },
+    {
+      "id": "nix-agent-20261124-071635-75c265cd",
+      "version": "75c265cdefa9",
+      "release_name": "Nix Agent 2.7 \u2014 Real Storage Execution, Heavy Tasks, Gemini & Asset Engine",
+      "changelog": [
+        "Added real system & storage execution across workspace, /mnt/shared, /sdcard, /home/droid, and /tmp (storage_info, make_dir, copy_path, move_path, delete_path, run_command with cwd, expanded check_syntax)",
+        "Built pure-stdlib + Gemini/Imagen Asset & Image Creation Engine (tools/asset_engine.py: PNG, ICO, SVG, app icon packs, inspect_image)",
+        "Built persistent SQLite Heavy-Task Execution Backend (tools/heavy_tasks.py) on the same single-port server with /api/heavy-tasks endpoints and submit_heavy_task/manage_heavy_tasks tools",
+        "Upgraded Gemini Direct API (fixed parallel functionResponse turn merging, added live model discovery, thinkingBudget for 2.5, retries & compaction) + wired Custom OpenAI-compatible provider + universal text <tool_call> fallback for full compatibility with any model",
+        "Added HTTP gzip response compression, SQLite WAL checkpoint & /api/maintenance/compact, paused background terminal polling, auto-bumped signed Nix-Agent.apk, and added tools/test_smoke.py"
+      ],
+      "simple_explanation": "This update improves Nix Agent with: Added real system & storage execution across workspace, /mnt/shared, /sdcard, /home/droid, and /tmp (storage_info, make_dir, copy_path, move_path, delete_path, run_command with cwd, expanded check_syntax); Built pure-stdlib + Gemini/Imagen Asset & Image Creation Engine (tools/asset_engine.py: PNG, ICO, SVG, app icon packs, inspect_image); Built persistent SQLite Heavy-Task Execution Backend (tools/heavy_tasks.py) on the same single-port server with /api/heavy-tasks endpoints and submit_heavy_task/manage_heavy_tasks tools.",
+      "research_topic": "",
+      "built_at": "2026-11-24T07:16:35Z",
+      "generated": 1795504595.6266472,
+      "file_count": 42,
+      "total_size": 2185350,
+      "dir": "packages/nix-agent-20261124-071635-75c265cd",
+      "zip": "packages/nix-agent-20261124-071635-75c265cd.zip"
+    },
+    {
+      "id": "nix-agent-20261124-071352-ffd73e07",
+      "version": "ffd73e07b85e",
+      "release_name": "Nix Agent 2.7 \u2014 Real Storage Execution, Heavy Tasks, Gemini & Asset Engine",
+      "changelog": [
+        "Added real system & storage execution across workspace, /mnt/shared, /sdcard, /home/droid, and /tmp (storage_info, make_dir, copy_path, move_path, delete_path, run_command with cwd, expanded check_syntax)",
+        "Built pure-stdlib + Gemini/Imagen Asset & Image Creation Engine (tools/asset_engine.py: PNG, ICO, SVG, app icon packs, inspect_image)",
+        "Built persistent SQLite Heavy-Task Execution Backend (tools/heavy_tasks.py) on the same single-port server with /api/heavy-tasks endpoints and submit_heavy_task/manage_heavy_tasks tools",
+        "Upgraded Gemini Direct API (fixed parallel functionResponse turn merging, added live model discovery, thinkingBudget for 2.5, retries & compaction) + wired Custom OpenAI-compatible provider + universal text <tool_call> fallback for full compatibility with any model",
+        "Added HTTP gzip response compression, SQLite WAL checkpoint & /api/maintenance/compact, paused background terminal polling, auto-bumped signed Nix-Agent.apk, and added tools/test_smoke.py"
+      ],
+      "simple_explanation": "This update improves Nix Agent with: Added real system & storage execution across workspace, /mnt/shared, /sdcard, /home/droid, and /tmp (storage_info, make_dir, copy_path, move_path, delete_path, run_command with cwd, expanded check_syntax); Built pure-stdlib + Gemini/Imagen Asset & Image Creation Engine (tools/asset_engine.py: PNG, ICO, SVG, app icon packs, inspect_image); Built persistent SQLite Heavy-Task Execution Backend (tools/heavy_tasks.py) on the same single-port server with /api/heavy-tasks endpoints and submit_heavy_task/manage_heavy_tasks tools.",
+      "research_topic": "",
+      "built_at": "2026-11-24T07:13:52Z",
+      "generated": 1795504432.994928,
+      "file_count": 42,
+      "total_size": 2185350,
+      "dir": "packages/nix-agent-20261124-071352-ffd73e07",
+      "zip": "packages/nix-agent-20261124-071352-ffd73e07.zip"
+    }
+  ]
+}

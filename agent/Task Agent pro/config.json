@@ -1,0 +1,67 @@
+{
+  "agent_name": "Task Agent pro",
+  "version": "3.1.0",
+  "mode": "hybrid_offline_first",
+  "offline_fallback_enabled": true,
+  "model_routing_priority": [
+    "nous_portal_hermes",
+    "local_openai",
+    "offline_deterministic",
+    "google_gemini_cli",
+    "google_gemini_api"
+  ],
+  "google_gemini_models": [
+    "gemini-2.5-pro",
+    "gemini-2.5-flash",
+    "gemini-4-hydrogen",
+    "gemini-4-neon"
+  ],
+  "nous_portal_base_url": "http://127.0.0.1:8645/v1",
+  "nous_portal_direct_url": "https://inference-api.nousresearch.com/v1",
+  "nous_preferred_models": [
+    "Hermes-4-70B",
+    "Hermes-4-405B",
+    "DeepHermes-3-Mistral-24B-Preview",
+    "Hermes-3-Llama-3.1-405B"
+  ],
+  "logical_pipeline": [
+    "phase_1_context_skills_memory",
+    "phase_2_complexity_and_milestone_plan",
+    "phase_3_parallel_dag_and_subagents",
+    "phase_4_grounding_and_verification_audit",
+    "phase_5_reflection_and_memory_update",
+    "phase_6_synthesis_and_checklist_close"
+  ],
+  "workspace_root": "D:\\AI projects\\Nix-Agent-2",
+  "data_dir": "data",
+  "db_filename": "task_agent_pro.db",
+  "max_parallel_workers": 8,
+  "max_verify_iterations": 3,
+  "command_timeout_sec": 90,
+  "scheduler_poll_sec": 3.0,
+  "auto_approve_safe_tools": true,
+  "require_approval_for_high_risk": true,
+  "allowed_roots": [
+    "D:\\AI projects",
+    "C:\\Users\\amr22\\Desktop",
+    "C:\\Users\\amr22\\Documents",
+    "C:\\Users\\amr22\\Downloads",
+    "E:\\"
+  ],
+  "blocked_command_patterns": [
+    "\\bformat(?:\\.com|\\.exe)?\\b[^\\n;&|]*\\b[a-z]:",
+    "\\bdiskpart(?:\\.exe)?\\b",
+    "\\bbcdedit(?:\\.exe)?\\b",
+    "\\breg(?:\\.exe)?\\s+delete\\s+[\"\\']?(?:hklm|hkey_local_machine)\\b",
+    "\\brm\\b(?=[^\\n;&|]*(?:\\s-[a-z]*r[a-z]*|\\s--recursive\\b))(?=[^\\n;&|]*(?:\\s-[a-z]*f[a-z]*|\\s--force\\b))[^\\n;&|]*\\s+['\"]?/(?:[/.]*\\*?['\"]?|['\"]|\\s|;|&&|\\|\\||\\||$)(?![a-z0-9_])",
+    "\\b(?:del|erase|rd|rmdir)(?:\\.exe)?\\b(?=[^\\n;&|]*/[fsq]\\b)[^\\n;&|]*c:\\\\windows\\b|\\b(?:del|erase|rd|rmdir)(?:\\.exe)?\\b[^\\n;&|]*c:\\\\windows\\b[^\\n;&|]*/[fsq]\\b",
+    "\\bremove-item\\b(?=[^\\n;&|]*-recurse\\b)[^\\n;&|]*c:\\\\windows\\b|\\bremove-item\\b[^\\n;&|]*c:\\\\windows\\b[^\\n;&|]*-recurse\\b",
+    "\\bshutdown(?:\\.exe)?\\b[^\\n;&|]*[/-][sr]\\b",
+    "\\bcipher(?:\\.exe)?\\b[^\\n;&|]*/w\\b"
+  ],
+  "circuit_breaker_threshold": 3,
+  "circuit_breaker_cooldown_sec": 30.0,
+  "max_step_retries": 0,
+  "probe_cache_ttl": 5.0,
+  "allow_background_gemini": false
+}

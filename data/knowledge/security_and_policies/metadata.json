@@ -1,0 +1,14 @@
+{
+  "topic": "security_and_policies",
+  "summary": "Distilled knowledge for security and policies (latest: Fix nousportal auth and oce signed in uccesfully nous portal models appears on model list, and model)",
+  "created": "2026-11-23T22:22:19Z",
+  "modified": "2026-11-23T22:29:13Z",
+  "source_refs": [
+    "brain/c93f98a5f49f/logs/overview.txt",
+    "brain/b922027d4c08/logs/overview.txt"
+  ],
+  "artifact_paths": [
+    "artifacts/c93f98a5f49f_patterns.md",
+    "artifacts/b922027d4c08_patterns.md"
+  ]
+}

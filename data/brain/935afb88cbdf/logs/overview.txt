@@ -1,0 +1,2 @@
+[2026-11-23T16:31:42Z] [episode_complete] Goal: fix ythe connection with nousportal models to be read and add in the settings the option to go back from the settings with a back arrow. also make sure that turbo mode auto accepts commands withough he user confirmation | Tools:
+[2026-11-23T16:33:57Z] [episode_complete] Goal: retry and fix the model panel it opens incorrectly | Tools:

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "nous-portal/hy4-flash",
+  "providers": {
+    "nous-portal": {
+      "name": "Nous Portal (free)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8645/v1",
+        "apiKey": "proxy"
+      },
+      "models": {
+        "solar-mini4": {
+          "modelID": "upstage/solar-mini4:free",
+          "name": "Upstage Solar Mini 4 (free)",
+          "limit": { "context": 524288 }
+        },
+        "longcat-2.5": {
+          "modelID": "meituan/longcat-2.5:free",
+          "name": "Meituan LongCat 2.5 (free)",
+          "limit": { "context": 1048576 }
+        },
+        "hy4-flash": {
+          "modelID": "tencent/hy4-flash:free",
+          "name": "Tencent HY4 Flash (free)",
+          "limit": { "context": 1048576 }
+        },
+        "step-3.7-flash": {
+          "modelID": "stepfun/step-3.7-flash:free",
+          "name": "StepFun Step 3.7 Flash (free)",
+          "limit": { "context": 262144 }
+        }
+      }
+    }
+  }
+}

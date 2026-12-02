@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.1.0",
+  "project": "Nix-Agent-2",
+  "updated_at": "2026-11-30T05:56:00Z",
+  "owner": "meta.nix1@gmail.com",
+  "pc_root": "D:\\AI projects\\Nix-Agent-2",
+  "strict_policies": {
+    "frontend_read_only": true,
+    "archive_before_replace": true,
+    "no_gdocs_in_code_folders": true
+  },
+  "drive_folders": {
+    "ai_projects_root": "1sWkStkRsF_bH6DcUTvNGX-SIHU6gRz94",
+    "nix_agent_2_root": "1q2hczmoS6X6pP8F39yHborrO44XGIUdK",
+    "frontend_untouched": "1zc5IVBpX-HOYmo5X-_99gZ2ZwmZT1p_c",
+    "tools": "18SoheFWa31uqVORdBOpMDK1U3OeSJwp9",
+    "agent": "16mxfgNJNugkCR7A1_i4V7ZKwYkl4jnxV",
+    "adk_engine": "14Gc1lpnzO_K_7QNJA_zcr818XI2hsdeO",
+    "task_agent_pro": "1y5KM92sKi9YZNbwXztoNlrJMgvooxNi8",
+    "scripts": "1Ibs5u7o4HCgWJKqjB68BN55ifiQ0MNHT",
+    "backup_root": "1qRzaM_we0JfQGOtSLnhKV-zVaOoLnfTn",
+    "backup_task_agent_pro": "1MKN_o9RawPAQAdV3nA1w3iZW44SLRrra",
+    "backup_server_and_backend": "1I7APyJhfoJ4M3LnohO8JtIdn65dmb_5Y",
+    "pc_bridge_root": "1mwgUyP0yZ_ptYJYbwQFPIiZDGzJ2u8bz",
+    "pc_bridge_inbox": "1T0CYbpnc_PXOlWs7bXD_4dJP9XNHYjbI",
+    "pc_bridge_outbox": "1VeHMQo5GgaPpJi_LJf2RS5CVklvWYMJc",
+    "pc_bridge_outbox_archive": "1AczLYSMl6RBcorYgrVk3pjfDtFrjmc6Y",
+    "phone_bridge_root": "1pxcMIFB7I23MOykzgl_kE6vMbvxLXfIG",
+    "phone_bridge_inbox": "1o9p6fM-yJqO94pd0OxFGQ_r9dToUeGUk",
+    "phone_bridge_outbox": "1omZ9diRHtciopI5dUguO_kdR-6Bp24ph",
+    "tablet_bridge_root": "1mhMbz2U0pPK4Dpi_VgREgVmxqZfHA2B4",
+    "tablet_bridge_inbox": "1dxOiQNMpV1Mf73_25HMGqViMYHMr0rc6",
+    "tablet_bridge_outbox": "1fS3Xb16RlAN9gwmho02znb5mogQDkYGM"
+  },
+  "rclone_sync_rules": {
+    "include": [
+      "/agent/adk_engine/**",
+      "/agent/Task Agent pro/**",
+      "/tools/server.py",
+      "/tools/updater.py",
+      "/electron/main.js",
+      "/scripts/*.ps1",
+      "/scripts/*.sh",
+      "/scripts/*.py",
+      "/sync_manifest.json"
+    ],
+    "exclude": [
+      "**/__pycache__/**",
+      "**/*.pyc",
+      "**/*.bak*",
+      "**/*.gdoc",
+      "**/*.gsheet",
+      "frontend/**"
+    ]
+  }
+}

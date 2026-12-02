@@ -1,0 +1,1 @@
+[2026-11-23T19:35:41Z] [episode_complete] Goal: retry and fix nousportal to be automatically refreshed through a plugin that regularly checks for the vailiable models and one time sign in aut to keep the models working and the plugin working and make sure to start the plug in and automatic update whenever the app opens. also when i press the sett | Tools:

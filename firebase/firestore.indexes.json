@@ -1,0 +1,20 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "nix_conversations",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "updated", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "nix_tasks",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "updated", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}
