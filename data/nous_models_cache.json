@@ -1,0 +1,74 @@
+{
+  "last_sync": 1795512204.1145315,
+  "auth_mode": "public_catalog",
+  "models": [
+    {
+      "id": "upstage/solar-mini4:free",
+      "name": "Solar Mini 4",
+      "display_name": "Solar Mini 4",
+      "provider": "nous-portal",
+      "engine": "nix_native",
+      "via": "nous-portal",
+      "free": true,
+      "usable": false,
+      "efforts": [
+        "Low",
+        "Medium",
+        "High",
+        "Extra High"
+      ],
+      "context_length": 524288
+    },
+    {
+      "id": "tencent/hy4-flash:free",
+      "name": "Hy4 flash",
+      "display_name": "Hy4 flash",
+      "provider": "nous-portal",
+      "engine": "nix_native",
+      "via": "nous-portal",
+      "free": true,
+      "usable": false,
+      "efforts": [
+        "Low",
+        "Medium",
+        "High",
+        "Extra High"
+      ],
+      "context_length": 1048576
+    },
+    {
+      "id": "stepfun/step-3.7-flash:free",
+      "name": "Step 3.7 Flash",
+      "display_name": "Step 3.7 Flash",
+      "provider": "nous-portal",
+      "engine": "nix_native",
+      "via": "nous-portal",
+      "free": true,
+      "usable": false,
+      "efforts": [
+        "Low",
+        "Medium",
+        "High",
+        "Extra High"
+      ],
+      "context_length": 256000
+    },
+    {
+      "id": "meituan/longcat-2.5:free",
+      "name": "LongCat-2.5",
+      "display_name": "LongCat-2.5",
+      "provider": "nous-portal",
+      "engine": "nix_native",
+      "via": "nous-portal",
+      "free": true,
+      "usable": false,
+      "efforts": [
+        "Low",
+        "Medium",
+        "High",
+        "Extra High"
+      ],
+      "context_length": 1048576
+    }
+  ]
+}

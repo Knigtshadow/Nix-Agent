@@ -1,0 +1,218 @@
+{
+  "firestore": {
+    "nix_conversations": {
+      "2fcf55ebaed7": {
+        "id": "2fcf55ebaed7",
+        "title": "check if the nous portal Outh is working and fix it to use n",
+        "model": "gemini-4-hydrogen-medium",
+        "engine": "nix_native",
+        "updated": 1795502716.9391618
+      },
+      "24033585782a": {
+        "id": "24033585782a",
+        "title": "fix models and make efery model show on its own and i can ch",
+        "model": "gemini-4-neon-medium",
+        "engine": "nix_native",
+        "updated": 1795494521.5885785
+      },
+      "70b2aa4567d2": {
+        "id": "70b2aa4567d2",
+        "title": "Debug and apply fixes",
+        "model": "gemini-4-hydrogen-high",
+        "engine": "nix_native",
+        "updated": 1795493627.815959
+      },
+      "b922027d4c08": {
+        "id": "b922027d4c08",
+        "title": "Fix nousportal auth and oce signed in uccesfully nous portal",
+        "model": "gemini-4-argon-medium",
+        "engine": "nix_native",
+        "updated": 1795473029.5373414
+      },
+      "34ae25d0ca0b": {
+        "id": "34ae25d0ca0b",
+        "title": "Test",
+        "model": "upstage/solar-mini4:free",
+        "engine": "nix_native",
+        "updated": 1795472681.6127207
+      },
+      "66103a21b207": {
+        "id": "66103a21b207",
+        "title": "Test",
+        "model": "tencent/hy4-flash:free",
+        "engine": "nix_native",
+        "updated": 1795472653.5340047
+      },
+      "c93f98a5f49f": {
+        "id": "c93f98a5f49f",
+        "title": "Fix nousportal auth",
+        "model": "gemini-3.8-flash-high",
+        "engine": "nix_native",
+        "updated": 1795472539.2180285
+      },
+      "17acfc65b909": {
+        "id": "17acfc65b909",
+        "title": "Run full test",
+        "model": "upstage/solar-mini4:free",
+        "engine": "nix_native",
+        "updated": 1795471563.574025
+      },
+      "4f3d0af70406": {
+        "id": "4f3d0af70406",
+        "title": "the update research isn't effecient  enough for the update, ",
+        "model": "tencent/hy4-flash:free",
+        "engine": "nix_native",
+        "updated": 1795468121.1433537
+      },
+      "740d3466dd84": {
+        "id": "740d3466dd84",
+        "title": "check errors",
+        "model": "tencent/hy4-flash:free",
+        "engine": "nix_native",
+        "updated": 1795463499.9372795
+      },
+      "236785a0efb1": {
+        "id": "236785a0efb1",
+        "title": "improve the app updater by conducting a full research and af",
+        "model": "gemini-3.8-flash-medium",
+        "engine": "nix_native",
+        "updated": 1795462541.3236597
+      },
+      "28f4b830d88a": {
+        "id": "28f4b830d88a",
+        "title": "What isnyour brain .?",
+        "model": "upstage/solar-mini4:free",
+        "engine": "nix_native",
+        "updated": 1795458349.2732763
+      },
+      "719c8dc11691": {
+        "id": "719c8dc11691",
+        "title": "Run full test",
+        "model": "gemini-4-hydrogen-high",
+        "engine": "nix_native",
+        "updated": 1795455896.0123496
+      },
+      "f81dbb5b1d77": {
+        "id": "f81dbb5b1d77",
+        "title": "run full test",
+        "model": "gemini-4-hydrogen-high",
+        "engine": "nix_native",
+        "updated": 1795453560.488375
+      },
+      "f0f6d1310dc7": {
+        "id": "f0f6d1310dc7",
+        "title": "Reply with exactly: CHAT_FIXED_OK",
+        "model": "gemini-4-hydrogen-high",
+        "engine": "nix_native",
+        "updated": 1795453065.6561072
+      },
+      "8dd554a3fc39": {
+        "id": "8dd554a3fc39",
+        "title": "run full test",
+        "model": "tencent/hy4-flash:free",
+        "engine": "nix_native",
+        "updated": 1795452712.3927581
+      },
+      "d067be364fa6": {
+        "id": "d067be364fa6",
+        "title": "say hi and tell me what directory we are in",
+        "model": "gemini-4-hydrogen-high",
+        "engine": "auto",
+        "updated": 1795451986.8230884
+      },
+      "935afb88cbdf": {
+        "id": "935afb88cbdf",
+        "title": "fix ythe connection with nousportal models to be read and ad",
+        "model": "gpt-oss-120b-medium",
+        "engine": "nix_native",
+        "updated": 1795451637.5796192
+      },
+      "ed5903799db7": {
+        "id": "ed5903799db7",
+        "title": "Debug and fix next agent",
+        "model": "qwen/qwen4-max:free",
+        "engine": "auto",
+        "updated": 1795321157.3053226
+      },
+      "04fa6aa354cb": {
+        "id": "04fa6aa354cb",
+        "title": "Reply with OK.",
+        "model": "qwen/qwen4-max:free",
+        "engine": "auto",
+        "updated": 1795300125.0555809
+      },
+      "f17fa3d711d3": {
+        "id": "f17fa3d711d3",
+        "title": "Reply with a brief 1-sentence greeting.",
+        "model": "qwen/qwen4-max:free",
+        "engine": "auto",
+        "updated": 1795299834.7840612
+      },
+      "26a762b2cfdd": {
+        "id": "26a762b2cfdd",
+        "title": "start full test",
+        "model": "upstage/solar-mini4:free",
+        "engine": "auto",
+        "updated": 1795599713.7097826
+      },
+      "c5b9eec0f225": {
+        "id": "c5b9eec0f225",
+        "title": "full app check and debug",
+        "model": "upstage/solar-mini4:free",
+        "engine": "auto",
+        "updated": 1795598500.3800235
+      },
+      "b839bfbb8dad": {
+        "id": "b839bfbb8dad",
+        "title": "search on how to improve this app",
+        "model": "upstage/solar-mini4:free",
+        "engine": "auto",
+        "updated": 1795597602.4985807
+      },
+      "528a7da93b07": {
+        "id": "528a7da93b07",
+        "title": "[Task] build an animated reel with minimal graphics",
+        "model": "gemini-4-neon-xhigh",
+        "engine": "nix_native",
+        "updated": 1795554976.3005369
+      },
+      "0a3f00153793": {
+        "id": "0a3f00153793",
+        "title": "[Task] run a full app check",
+        "model": "gemini-4-neon-xhigh",
+        "engine": "nix_native",
+        "updated": 1795554824.5057073
+      },
+      "61d710cfb054": {
+        "id": "61d710cfb054",
+        "title": "read how Gemini tasks operates",
+        "model": "gemini-4-carbon-high",
+        "engine": "nix_native",
+        "updated": 1795554689.0199976
+      }
+    },
+    "nix_tasks": {
+      "ht-0529fee090": {
+        "id": "ht-0529fee090",
+        "title": "build an animated reel with minimal graphics",
+        "goal": "build an animated reel with minimal graphics",
+        "status": "completed",
+        "progress": 100,
+        "model": "gemini-4-neon-xhigh",
+        "workspace_dir": "D:\\AI projects\\Nix-Agent-2",
+        "updated": 1795554976.3047984
+      },
+      "ht-4c5cc1762e": {
+        "id": "ht-4c5cc1762e",
+        "title": "run a full app check",
+        "goal": "run a full app check",
+        "status": "completed",
+        "progress": 100,
+        "model": "gemini-4-neon-xhigh",
+        "workspace_dir": "D:\\AI projects\\Nix-Agent-2",
+        "updated": 1795554824.5112493
+      }
+    }
+  },
+  "rtdb": {}
+}

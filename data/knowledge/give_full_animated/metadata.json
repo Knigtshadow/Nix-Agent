@@ -1,0 +1,12 @@
+{
+  "topic": "give_full_animated",
+  "summary": "give me a full animated reel video prompt",
+  "created": "2026-12-02T08:43:16Z",
+  "modified": "2026-12-02T08:43:16Z",
+  "source_refs": [
+    "brain/2dbdebb35606/logs/overview.txt"
+  ],
+  "artifact_paths": [
+    "artifacts/2dbdebb35606_patterns.md"
+  ]
+}

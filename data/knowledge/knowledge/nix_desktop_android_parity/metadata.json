@@ -1,0 +1,12 @@
+{
+  "topic": "nix_desktop_android_parity",
+  "summary": "Nix Agent Thin-Shell + Shared Hub architecture & Clean-Room Android Desktop-Parity blueprint (4-Zone BREAKPOINTS_V2, 4-Backend HarnessTransport, 33ms Frame Coalescer, SEP-1865 MCP Apps, A2UI Native Compose, StrongBox Approval Gate, and WAL SQLite + Thought Signature persistence).",
+  "created": "2026-11-23T17:03:17Z",
+  "modified": "2026-11-23T17:03:17Z",
+  "source_refs": [
+    "research/nix_agent_android_parity_2026"
+  ],
+  "artifact_paths": [
+    "artifacts/architecture_blueprint.md"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "last_apply": "20261124-140512",
+  "version": "642c5155a7ac",
+  "package_id": "nix-agent-20261124-100640-8cc6f330",
+  "release_name": "Nix Agent Update (8cc6f330)",
+  "changelog": [],
+  "source": "/mnt/shared/AI Projects/Nix Agent/updates/packages/nix-agent-20261124-100640-8cc6f330",
+  "files": [
+    "tools/updater.py"
+  ],
+  "previous_version": "1453835baea3"
+}

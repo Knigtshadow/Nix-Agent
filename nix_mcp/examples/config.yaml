@@ -1,0 +1,10 @@
+# Default configuration for nix-mcp
+nix_mcp:
+  default_model: gemini-4-hydrogen-high
+  credential_path: ~/.nix-mcp/auth.json
+  cli_command: null
+  timeout: 180.0
+  models_cache_ttl: 120.0
+  proxy:
+    host: 127.0.0.1
+    port: 8765

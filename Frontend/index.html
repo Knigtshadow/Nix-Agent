@@ -1,0 +1,485 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>Nix Agent — Agent Manager</title>
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" type="image/png" href="assets/nix-logo.png" />
+<link rel="preload" href="assets/fonts/SamsungSans-Regular.woff" as="font" type="font/woff" crossorigin />
+<link rel="preload" href="assets/fonts/SamsungSans-Medium.woff" as="font" type="font/woff" crossorigin />
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="platform.css" />
+<link rel="stylesheet" href="composer.css" />
+<link rel="stylesheet" href="popover.css" />
+
+</head>
+<body data-page="home">
+<!-- MINIMALIST OPENING ANIMATION -->
+<div id="boot">
+  <canvas id="bootCanvas"></canvas>
+  <img class="boot-mark" id="bootMark" src="assets/nix-logo-mark.svg" alt="" />
+  <div class="boot-title" id="bootTitle">Nix Agent</div>
+  <div class="boot-sub" id="bootSub">Plan · Research · Verify</div>
+  <button class="boot-skip" id="bootSkip"><span>Skip</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+
+<div class="app" id="app">
+  <aside class="sidebar">
+    <div class="rail-head">
+      <img src="assets/nix-logo-mark.svg" alt="A" style="width:19px;height:19px" />
+      <button class="icon-btn" id="sideToggle" title="Toggle Sidebar" aria-label="Toggle Sidebar"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+      <button class="icon-btn" id="railBackBtn" title="Back" aria-label="Back"><svg class="icon" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+      <button class="icon-btn" id="railFwdBtn" title="Forward" aria-label="Forward"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button class="icon-btn" id="railSearchBtn" title="Search conversations (Ctrl+K)" aria-label="Search"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg></button>
+      <span class="spacer"></span>
+    </div>
+    <div class="nav-group">
+      <button class="nav on" id="newConv"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>New Conversation</span></button>
+      <button class="nav" id="navAutomations" data-page="scheduled"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Automations</span></button>
+      <button class="nav" id="navCustomizations"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Customizations</span></button>
+      <div class="rail-divider"></div>
+    </div>
+    <div class="rail-scroll">
+      <div class="sec"><button class="sec-title">Projects<svg class="icon" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <span class="sec-actions">
+          <button class="icon-btn" id="projFilterBtn" title="Filter projects &amp; conversations"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button>
+          <button class="icon-btn" id="projAdd" title="New project"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v4M10 13h4"/></svg></button>
+        </span></div>
+      <div id="projList"></div>
+      <div class="sec" style="margin-top:8px"><button class="sec-title">Conversations<svg class="icon" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <span class="sec-actions"><button class="icon-btn" id="newConv2" title="New Conversation"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></span></div>
+      <div class="conv-search"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="convSearch" type="text" placeholder="Search conversations" autocomplete="off" spellcheck="false" aria-label="Search conversations"/></div>
+      <div id="convList"><div class="rail-empty">No conversations yet</div></div>
+    </div>
+    <div class="rail-bottom">
+      <button class="nav" data-page="settings"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.91z"/></svg><span>Settings</span><span class="nav-upd-dot" id="navSettingsUpdDot" title="New update package available"></span></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <canvas id="ambientBg" aria-hidden="true"></canvas>
+    <canvas id="waveBg" class="ai-theme-bg" aria-hidden="true"></canvas>
+    <canvas id="cosmicBg" class="ai-theme-bg" aria-hidden="true"></canvas>
+    <div id="nix3dHud" aria-hidden="true"><span class="hud-dot"></span><span id="nix3dHudText">Nix 3D · Ready</span></div>
+    <div class="ambient-scrim" id="ambientScrim" aria-hidden="true"></div>
+
+    <div class="appbar" id="appbar">
+      <div class="ab-zone-left" id="abZoneLeft">
+        <img class="ab-collapsed-logo" src="assets/nix-logo-mark.svg" alt="N" style="width:18px;height:18px" />
+        <button class="side-tab-btn" id="sideToggle2" title="Collapse Left Panel" aria-label="Collapse Left Panel" aria-expanded="true">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg>
+        </button>
+        <div class="ab-collapsed-nav" id="abCollapsedNav">
+          <button class="side-tab-btn" id="abBackBtn" title="Back" aria-label="Back"><svg class="icon" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+          <button class="side-tab-btn" id="abFwdBtn" title="Forward" aria-label="Forward"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <button class="side-tab-btn" id="abSearchBtn" title="Search (Ctrl+K)" aria-label="Search"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg></button>
+        </div>
+        <span class="ab-title" id="appbarTitle">Nix Agent</span>
+        <div class="ab-left-actions">
+          <button type="button" class="nw-task-top-pill" id="nwTaskComputerPill" title="View executed sandbox code &amp; terminal"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Computer</span></button>
+          <button type="button" class="nw-task-top-pill" id="nwTaskPlanPill" title="Task progress &amp; skills"><span id="nwTaskPlanPillTxt">Complete</span></button>
+          <button type="button" class="upd-appbar-pill" id="appbarUpdPill" title="New update package available — click to install">⬆ Update Ready</button>
+          <button class="side-tab-btn" id="appbarCogBtn" title="Conversation Actions &amp; Plugins" aria-label="Conversation Actions &amp; Plugins"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/></svg></button>
+          <button class="side-tab-btn" id="overviewCardToggle" title="Overview Card" aria-label="Overview Card"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></button>
+        </div>
+      </div>
+      <div class="ab-zone-right" id="abZoneRight">
+        <div class="ab-art-strip" id="abArtStrip" aria-label="Workspace Tabs">
+          <div class="ab-art-tabs" id="abArtTabs"></div>
+          <button type="button" class="side-tab-btn ab-art-add" id="abArtNewTab" title="New Workspace Tab" aria-label="New Workspace Tab"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+        <div class="ab-right-controls">
+          <button type="button" class="side-tab-btn ab-art-expand" id="artExpandBtn" title="Expand Workspace Panel" aria-label="Expand Workspace Panel" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          </button>
+          <button class="side-tab-btn" id="artToggle" title="Toggle Workspace Panel" aria-label="Toggle Workspace Panel"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB STRIP -->
+    <div class="tabbar" id="tabbar" role="tablist" aria-label="Open views">
+      <div class="tabs-scroll" id="tabsList"></div>
+      <button class="tab-add" id="tabAdd" title="New conversation tab" aria-label="New conversation tab">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+
+    <!-- ZERO-CLUTTER GEMINI TASKS CANVAS (uses the single bottom composer as input) -->
+    <section class="gem-tasks-panel" id="geminiTasksPanel" aria-label="Gemini Agentic Execution Tasks">
+      <div class="gem-slim-bar">
+        <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:220px;flex-wrap:wrap">
+          <span style="font-weight:600;color:#93c5fd">📁 Storage:</span>
+          <select id="gemStorageSelect" style="max-width:240px" title="Target storage root"></select>
+          <input id="gemStorageCustom" type="text" placeholder="+ subfolder (e.g. my-app)" style="width:165px" />
+          <button type="button" id="gemTasksRefreshBtn" title="Refresh storage & tasks" style="padding:3px 7px;border-radius:7px;background:rgba(255,255,255,.06);color:var(--fg2);font-size:11px">↻</button>
+        </div>
+        <div class="gem-tpl-row">
+          <button type="button" class="gem-tpl" data-tpl="Build a complete responsive web app with HTML/CSS/JS, generate a PNG app icon pack in assets/icons, and verify syntax.">🌐 Web App</button>
+          <button type="button" class="gem-tpl" data-tpl="Generate a complete app icon pack (512px PNG, 192px PNG, favicon.ico, icon.svg) and hero banner in assets/.">🎨 Icon Pack</button>
+          <button type="button" class="gem-tpl" data-tpl="Inspect the existing files in this storage directory, refactor and fix any issues, and run syntax verification.">🔧 Refactor</button>
+        </div>
+      </div>
+      <div id="gemTaskFeed" style="display:flex;flex-direction:column;gap:9px"></div>
+    </section>
+
+    <aside class="art" id="art" aria-label="Workspace panel">
+      <div class="art-resize" id="artResize" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
+      <div class="dock-head"><span>Workspace</span><span class="spacer"></span><button class="icon-btn" id="dockClose" title="Close panel" aria-label="Close panel"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="tabs" id="artTabs">
+        <button class="on" data-t="overview">Overview</button><button data-t="plan">Plan</button><button data-t="files">Files</button><button data-t="review">Review</button><button data-t="memory">Memory</button>
+        <span class="tabs-sep"></span>
+        <button data-dock="swarm" title="Agent Swarm">Swarm<span class="tab-x" title="Close tab">×</span></button>
+        <button data-dock="browser" title="Browser">Browser<span class="tab-x" title="Close tab">×</span></button>
+        <button data-dock="terminal" title="Terminal">Terminal<span class="tab-x" title="Close tab">×</span></button>
+        <button data-dock="automation" title="Automation">Automation<span class="tab-x" title="Close tab">×</span></button>
+      </div>
+      <div class="dock-body">
+        <div class="body" id="artBody"></div>
+        <div class="dock-panes" id="dockPanes"></div>
+      </div>
+    </aside>
+
+    <!-- MINIMALIST HOME -->
+    <section class="page home on" id="page-home">
+      <div class="hero">
+        <div class="hero-mark-wrap" id="heroWrap">
+          <canvas id="heroMark" class="hero-mark-cv" aria-hidden="true"></canvas>
+          <img class="hero-mark" src="assets/nix-logo-mark.svg" alt="Nix Agent" />
+        </div>
+        <h1 class="greeting">Hey Amr, what should we build today?</h1>
+        <div class="quick-chips" id="quickChips"></div>
+      </div>
+      <div class="composer-dock"><div class="composer" data-composer="home"></div></div>
+    </section>
+
+    <!-- CONVERSATION -->
+    <section class="page" id="page-conversation">
+      <div class="split">
+        <div class="chat"><div class="chat-inner" id="chatInner"></div></div>
+      </div>
+      <div class="composer-dock" style="padding-top:6px">
+        <div class="composer" data-composer="conv"></div>
+      </div>
+    </section>
+
+    <!-- SCHEDULED -->
+    <section class="page listpage" id="page-scheduled">
+      <div class="head"><h2>Scheduled Tasks</h2><button class="new" id="newTaskBtn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>New task</span></button></div>
+      <div class="taskform" id="taskForm">
+        <label>Title</label><input id="tfTitle" placeholder="Daily codebase summary" />
+        <label>Prompt</label><textarea id="tfPrompt" placeholder="Summarize recent changes and flag anything risky."></textarea>
+        <div class="frow"><div><label>Schedule</label><select id="tfSchedule"><option value="hourly">Hourly</option><option value="every 30m">Every 30 minutes</option><option value="daily@09:00" selected>Daily at 09:00</option><option value="daily@18:00">Daily at 18:00</option><option value="weekly@mon@09:00">Weekly Monday 09:00</option></select></div>
+        <div><label>Mode</label><select id="tfPreset"><option value="review">Read-only (safe)</option><option value="turbo">Turbo (can write)</option></select></div></div>
+        <button class="save" id="tfSave">Create task</button>
+      </div>
+      <div id="taskList"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page settings" id="page-settings">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+        <button id="settingsBackBtn" class="back-arrow-btn" title="Back to previous view" aria-label="Back">←</button>
+        <h2 style="margin:0">Settings</h2>
+      </div>
+      <div class="setsec">Agent</div>
+      <div class="setrow"><div class="t"><b>Default model</b><span>Used for new conversations</span></div><select id="setModel"></select></div>
+      <div class="setrow"><div class="t"><b>Agent engine</b><span>Auto uses Workbench / Nix CLI for main models and Direct Gemini API when configured</span></div><select id="setEngine"><option value="auto">Auto (Workbench + Gemini)</option><option value="nix_cli">Workbench / Nix CLI</option><option value="nix_native">Direct / Native</option></select></div>
+      <div class="setrow"><div class="t"><b>Permission preset</b><span>Review asks before writes/edits/commands; Turbo auto-approves</span></div><select id="setPreset"><option value="review">Review</option><option value="turbo">Turbo</option></select></div>
+      <div class="setrow"><div class="t"><b>Thinking effort</b><span>Reasoning depth hint</span></div><select id="setEffort"><option>Low</option><option>Medium</option><option selected>High</option><option>Extra High</option></select></div>
+      <div class="setrow"><div class="t"><b>Agent profile</b><span>Pro / Turbo / Research / Quick — sets preset + effort + behaviour</span></div><select id="setProfile"><option value="pro">Nix Pro</option><option value="turbo">Nix Turbo</option><option value="research">Nix Research</option><option value="quick">Nix Quick</option></select></div>
+      <div class="setsec">Appearance &amp; panels</div>
+      <div class="setrow"><div class="t"><b>Appearance</b><span>Dark theme follows the Nix desktop shell</span></div><button id="themeBtn2">Toggle theme</button></div>
+      <div class="setrow"><div class="t"><b>Three.js 3D AI animation</b><span>Interactive 3D visualization driven by build, process, agent &amp; model</span></div><button id="vizToggle">Turn off</button></div>
+      <div class="setrow"><div class="t"><b>Chat background</b><span>Ambient AI-reactive motes in conversations</span></div><button id="miniToggle">Turn off</button></div>
+      <div class="setrow"><div class="t"><b>AI animation theme</b><span>Backdrop animation behind the agent workspace — Default keeps the clean Workbench look</span></div><select id="aiTheme"><option value="default">Default (Workbench)</option><option value="waveform">Waveform</option><option value="cosmic">Cosmic Star</option></select></div>
+      <div class="setrow"><div class="t"><b>Swarm agents</b><span>Default parallel agent count for new swarms</span></div><select id="setSwarmSize"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      <div class="setrow"><div class="t"><b>Replay intro</b><span>Show the opening animation again</span></div><button id="replayBoot">Replay</button></div>
+      <div class="setsec">Workspace &amp; account</div>
+      <div class="setrow"><div class="t"><b>Workspace</b><span id="setWorkspace">—</span></div></div>
+      <div class="setrow"><div class="t"><b>Nix CLI Account</b><span id="setNixAuth">checking…</span></div><div style="display:flex;gap:8px"><button id="nixRefreshBtn">Refresh models</button><button id="nixLoginBtn">Sign in</button></div></div>
+      <div class="setrow"><div class="t"><b>Model health</b><span id="setModelHealth">Not checked — validates the current model with a tiny request</span></div><button id="modelHealthBtn">Check model</button></div>
+      <div class="setrow"><div class="t"><b>Custom OpenAI provider</b><span>Connect Ollama, LM Studio, OpenRouter, Groq, or OpenAI endpoint</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="customOpenaiUrl" type="text" placeholder="http://127.0.0.1:11434/v1" style="width:175px;background:rgb(255 255 255/.05);border:1px solid var(--glass-border);border-radius:8px;color:var(--fg);padding:6px 8px;font:inherit;font-size:12px"/><input id="customOpenaiKey" type="password" placeholder="API key (optional)" style="width:130px;background:rgb(255 255 255/.05);border:1px solid var(--glass-border);border-radius:8px;color:var(--fg);padding:6px 8px;font:inherit;font-size:12px"/><button id="saveCustomOpenaiBtn" type="button">Save &amp; Sync</button></div></div>
+      <div class="setsec">Firebase Backend</div>
+      <div class="setrow"><div class="t"><b>Firebase connection</b><span id="fbStatus">Not configured — add your Firebase project to enable Cloud Firestore, Realtime DB, Auth &amp; Storage sync</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button id="fbSyncBtn" type="button" title="Sync conversations &amp; tasks to Firebase">Sync Now</button></div></div>
+      <div class="setrow"><div class="t"><b>Firebase Project &amp; Keys</b><span>Project ID, Web API Key, Realtime DB URL &amp; Storage Bucket</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end;max-width:460px"><input id="fbProjectId" type="text" placeholder="project-id" style="width:135px;background:rgb(255 255 255/.05);border:1px solid var(--glass-border);border-radius:8px;color:var(--fg);padding:6px 8px;font:inherit;font-size:12px"/><input id="fbApiKey" type="password" placeholder="Web API Key (AIza…)" style="width:145px;background:rgb(255 255 255/.05);border:1px solid var(--glass-border);border-radius:8px;color:var(--fg);padding:6px 8px;font:inherit;font-size:12px"/><input id="fbDbUrl" type="text" placeholder="https://…firebaseio.com" style="width:165px;background:rgb(255 255 255/.05);border:1px solid var(--glass-border);border-radius:8px;color:var(--fg);padding:6px 8px;font:inherit;font-size:12px"/><input id="fbBucket" type="text" placeholder="project.appspot.com" style="width:140px;background:rgb(255 255 255/.05);border:1px solid var(--glass-border);border-radius:8px;color:var(--fg);padding:6px 8px;font:inherit;font-size:12px"/><button id="fbSaveBtn" type="button" style="background:var(--primary);color:#fff;border:none;font-weight:600">Save Firebase</button></div></div>
+      <div class="setsec">Updates &amp; Maintenance</div>
+      <div class="setrow"><div class="t"><b>App version</b><span id="setUpdVersion">—</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="updLogOpenBtn" type="button" title="View a simple explanation of what changed">Update Log</button><button id="updCheckBtn">Check for updates</button><button id="updBuildBtn" title="Package the current Nix Agent build into updates/latest">Build package</button><button id="apkDownloadBtn" type="button" title="Download or install signed Nix-Agent.apk">Android APK</button><button id="dbCompactBtn" type="button" title="Checkpoint WAL and compact SQLite database">Optimize DB</button></div></div>
+      <div class="setrow"><div class="t"><b>Update source</b><span>Updates folder, package .zip, or feed URL (manifest.json)</span></div><input id="updSource" type="text" placeholder="updates/ folder, package.zip, or https://…" style="max-width:280px;background:rgb(255 255 255/.05);border:1px solid var(--glass-border);border-radius:8px;color:var(--fg);padding:7px 10px;font:inherit;font-size:12.5px"/></div>
+      <div class="setrow"><div class="t"><b>Apply update</b><span id="updStatus">Checks updates/latest, backs up current files, verifies SHA-256 hashes, and restarts app. Rolls back on failure.</span></div><button id="updApplyBtn" disabled>Install &amp; restart</button></div>
+      <div class="setrow" style="align-items:flex-start"><div class="t" style="width:100%"><b>Update packages</b><div id="updPkgList" style="margin-top:6px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--fg-dim)">Loading packages…</div></div></div>
+      <div class="setrow"><div class="t"><b>Rollback</b><span id="updBackup">Restore the most recent backup</span></div><button id="updRollbackBtn">Rollback</button></div>
+      <div class="setrow"><div class="t"><b>Restart app</b><span>Relaunch the backend on the same port</span></div><button id="restartBtn">Restart</button></div>
+    </section>
+
+    <!-- EDITOR -->
+    <section class="page" id="page-editor">
+      <div class="editor">
+        <div class="activity">
+          <button class="on" id="backHome" title="Agent Manager"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+          <button title="Search" id="edSearchBtn"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4"/></svg></button>
+          <button title="Agent"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3l2.2 5.4L20 10l-5.8 1.6L12 17l-2.2-5.4L4 10l5.8-1.6z"/></svg></button>
+        </div>
+        <div class="tree" id="fileTree"><div class="grp">Workspace</div></div>
+        <div class="codearea"><div class="etabs"><span class="on" id="editorTab">No file open</span></div><div class="codeblock" id="codeBlock"><div class="ln"><i>1</i><span class="muted">Open a file from the tree or the Files artifact.</span></div></div></div>
+        <div class="agentpanel"><div class="head"><svg class="icon" style="color:var(--action-accent)" viewBox="0 0 24 24"><path d="M12 3l2.2 5.4L20 10l-5.8 1.6L12 17l-2.2-5.4L4 10l5.8-1.6z"/></svg><span>Agent</span><span class="spacer"></span><span class="muted" id="agentConvLabel">no conversation</span></div><div class="body" id="agentPanelBody">Start a conversation, then continue it here.</div><div class="cw"><div class="composer" data-composer="editor"></div></div></div>
+      </div>
+    </section>
+
+    <!-- NIX BROWSER (Workbench-style clean real browser pane) -->
+    <section class="page" id="page-browser">
+      <div class="browser-page" id="nixBrowserRoot">
+        <div class="nix-br-tabs" id="brTabsBar" style="display:none">
+          <div id="brTabsList"></div>
+          <button id="brNewTab" type="button" title="New Tab">+ Tab</button>
+        </div>
+        <div class="browser-bar nw-br-bar">
+          <div class="browser-nav">
+            <button id="brBack" title="Back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+            <button id="brFwd" title="Forward" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <button id="brReload" title="Reload" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button>
+            <button id="brHome" title="Home" style="display:none"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></button>
+          </div>
+          <div class="browser-url nw-br-url">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg>
+            <input id="brUrl" type="text" placeholder="Search or enter a URL (e.g. www.google.com)" autocomplete="off" spellcheck="false"/>
+            <button id="brStarBtn" type="button" title="Bookmark" style="display:none">☆</button>
+          </div>
+          <button class="browser-go" id="brGo" style="display:none">Go</button>
+          <div class="nw-br-actions">
+            <button id="brBmBtn" type="button" class="side-tab-btn" title="Bookmarks &amp; History"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg></button>
+            <button id="brAskNixBtn" type="button" class="side-tab-btn" title="Ask Nix about this page"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg></button>
+            <button id="brReaderBtn" type="button" class="side-tab-btn" title="Toggle Reader Mode"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg></button>
+            <button id="brExtBtn" type="button" class="side-tab-btn" title="Open in system browser"><svg class="icon" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg></button>
+            <button id="brDarkWebBtn" type="button" style="display:none">Dark</button>
+            <button id="brUaBtn" type="button" style="display:none">Desktop</button>
+          </div>
+        </div>
+        <div class="browser-body" id="brBody" style="padding:0;position:relative;display:flex;flex-direction:column;overflow:hidden">
+          <div id="brHomeView" style="flex:1;overflow:auto;padding:24px 20px"></div>
+          <iframe id="brFrame" title="Nix Browser Web View" sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox" style="display:none;flex:1;width:100%;height:100%;border:0;background:#111318"></iframe>
+          <div id="brReaderView" style="display:none;flex:1;overflow:auto;padding:22px 26px"></div>
+          <div id="brDrawer" style="display:none;position:absolute;inset:0;z-index:20;background:rgba(12,14,20,.96);backdrop-filter:blur(16px);overflow:auto;padding:18px 20px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TERMINAL -->
+    <section class="page" id="page-terminal">
+      <div class="terminal-page">
+        <div class="terminal-tabs" id="termTabs"></div>
+        <div class="terminal-bar">
+          <span class="tt">Terminal</span><span class="ts" id="termStatus">no session</span><span class="spacer"></span>
+          <select id="termShell" title="Built-in shell runtime" style="background:rgb(255 255 255/.06);border:1px solid var(--glass-border);border-radius:7px;color:var(--fg);padding:4px 8px;font:inherit;font-size:12px">
+            <option value="auto">Auto Shell</option>
+            <option value="linux">Linux (bash/sh)</option>
+            <option value="powershell">PowerShell</option>
+            <option value="python">Python REPL (built-in)</option>
+          </select>
+          <button id="termNew">+ New</button><button id="termClear">Clear</button>
+        </div>
+        <div class="terminal-screen" id="termScreen"><span class="prompt">Nix Terminal — type a command below and press Enter.</span></div>
+        <div class="terminal-input-row"><span class="ps1">❯</span><input id="termInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type a command…"/></div>
+      </div>
+    </section>
+
+    <!-- SWARM -->
+    <section class="page" id="page-swarm">
+      <div class="swarm-page">
+        <div class="swarm-head"><h2>Agent Swarm</h2><span class="spacer"></span><button id="swarmNew">+ New Swarm</button></div>
+        <div class="swarm-form" id="swarmForm">
+          <label>Label</label><input id="swLabel" placeholder="e.g. Feature audit"/>
+          <label>Shared task</label><textarea id="swTask" placeholder="What should the swarm accomplish?"></textarea>
+          <label>Roles (one per line: Role: subtask)</label><textarea id="swAgents" placeholder="Researcher: explore the codebase&#10;Reviewer: audit for bugs"></textarea>
+          <div class="row"><button id="swCreate">Launch swarm</button><button id="swCancel" style="background:var(--raised);color:var(--fg2)">Cancel</button></div>
+        </div>
+        <div id="swarmList"></div>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="pop" id="pop-project"></div>
+<div class="pop" id="pop-model"></div>
+<div class="pop" id="pop-profile"></div>
+<div class="pop" id="pop-perm"></div>
+<div class="pop" id="pop-effort"></div>
+<div class="pop" id="pop-model-effort"></div>
+<div class="pop" id="pop-context"></div>
+<div class="pop" id="pop-usage"></div>
+<div class="pop" id="pop-mention"></div>
+<div class="toast" id="toast"></div>
+<div id="updNotifyBanner" role="alert" aria-live="polite">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="width:9px;height:9px;border-radius:50%;background:#38bdf8;box-shadow:0 0 12px #38bdf8;flex:none"></span>
+      <strong style="font-size:13.5px;color:#fff">New Update Available</strong>
+    </div>
+    <span id="updBannerVer" style="font-size:11px;font-family:var(--mono);color:#38bdf8"></span>
+  </div>
+  <div id="updBannerDesc" style="font-size:12px;color:#cbd5e1;line-height:1.45"></div>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:2px;flex-wrap:wrap">
+    <button id="updBannerLogBtn" type="button" style="background:rgba(56,189,248,.14);color:#7dd3fc;border:1px solid rgba(56,189,248,.32);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer">Update Log</button>
+    <button id="updBannerLaterBtn" type="button" style="background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:500;cursor:pointer">Later</button>
+    <button id="updBannerInstallBtn" type="button" style="background:var(--primary);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer">Install Now</button>
+  </div>
+</div>
+<div id="liveConvOverlay" role="dialog" aria-label="Live Agent Conversation">
+  <div class="live-hud-top">
+    <div class="live-pill" id="liveStatusPill"><span class="ldot"></span><span id="liveStatusText">Live Agent · Ready</span></div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button type="button" class="live-ctrl-btn" id="liveTtsToggle" title="Toggle spoken responses" style="padding:6px 12px;font-size:12px">Voice: On</button>
+      <button type="button" class="live-ctrl-btn" id="liveLoopToggle" title="Auto-listen after response" style="padding:6px 12px;font-size:12px">Hands-Free: On</button>
+      <button type="button" class="live-ctrl-btn danger" id="liveCloseBtn" style="padding:6px 12px;font-size:12px">End Live</button>
+    </div>
+  </div>
+  <div class="live-feed" id="liveFeed">
+    <div class="live-msg meta">Speak a command or type below to start a live hands-free conversation with Nix Agent.</div>
+  </div>
+  <div class="live-controls">
+    <div class="live-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="live-interim" id="liveInterim">Tap Speak or start talking…</div>
+    <div class="live-btn-row">
+      <button type="button" class="live-ctrl-btn primary" id="liveMicBtn">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
+        <span id="liveMicBtnLabel">Tap to Speak</span>
+      </button>
+      <button type="button" class="live-ctrl-btn" id="liveInterruptBtn" style="display:none">Interrupt</button>
+    </div>
+    <form class="live-type-row" id="liveTypeForm">
+      <input id="liveTypeInput" type="text" placeholder="Or type a live command…" autocomplete="off" />
+      <button type="submit">Send</button>
+    </form>
+  </div>
+</div>
+<div id="updateModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgb(6 7 10/.72);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:20px">
+  <div style="width:100%;max-width:480px;background:var(--glass);border:1px solid var(--glass-border);border-radius:16px;box-shadow:0 24px 80px rgb(0 0 0/.55);padding:20px 22px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="upd-spinner" id="updModalSpin" style="display:none"></span>
+        <span style="width:10px;height:10px;border-radius:50%;background:#38bdf8;box-shadow:0 0 12px #38bdf8" id="updModalDot"></span>
+        <strong id="updModalTitle" style="font-size:15px;color:var(--fg)">Nix Agent Update Available</strong>
+      </div>
+      <span id="updModalPct" style="font-size:12px;font-weight:600;color:#38bdf8">0%</span>
+    </div>
+    <div id="updModalMeta" style="font-size:12.5px;color:var(--fg2);line-height:1.45"></div>
+    <div id="updModalNotes" style="display:none;font-size:12px;color:var(--fg-dim);background:rgb(255 255 255/.04);border:1px solid var(--glass-border);border-radius:10px;padding:8px 10px;max-height:100px;overflow:auto"></div>
+    <div style="width:100%;height:8px;border-radius:999px;background:rgb(255 255 255/.08);overflow:hidden">
+      <div id="updModalBar" style="width:0%;height:100%;background:linear-gradient(90deg,#38bdf8,#6366f1,#22c55e);transition:width .25s ease"></div>
+    </div>
+    <div id="updModalStage" style="font-size:12px;color:var(--fg);font-weight:500">Ready to install update.</div>
+    <div id="updModalLog" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--fg-dim);background:rgb(0 0 0/.28);border:1px solid var(--glass-border);border-radius:10px;padding:8px 10px;height:110px;overflow:auto;white-space:pre-wrap;line-height:1.45"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
+      <button id="updModalLogBtn" type="button" style="background:rgba(56,189,248,.14);color:#7dd3fc;border:1px solid rgba(56,189,248,.32);border-radius:9px;padding:8px 14px;font-weight:600;cursor:pointer">Update Log</button>
+      <button id="updModalCloseBtn" style="background:rgb(255 255 255/.08);color:var(--fg2);border:1px solid var(--glass-border);border-radius:9px;padding:8px 14px;cursor:pointer">Later</button>
+      <button id="updModalInstallBtn" style="background:var(--primary);color:#fff;border:none;border-radius:9px;padding:8px 16px;font-weight:600;cursor:pointer">Install Now</button>
+    </div>
+  </div>
+</div>
+<div id="updSimpleLogModal" role="dialog" aria-label="Simple Update Log" style="display:none;position:fixed;inset:0;z-index:10010;background:rgb(6 7 10/.78);backdrop-filter:blur(14px);align-items:center;justify-content:center;padding:20px">
+  <div style="width:100%;max-width:520px;max-height:84vh;overflow:auto;background:var(--glass);border:1px solid var(--glass-border);border-radius:16px;box-shadow:0 24px 80px rgb(0 0 0/.6);padding:20px 22px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="width:10px;height:10px;border-radius:50%;background:#38bdf8;box-shadow:0 0 12px #38bdf8"></span>
+        <strong style="font-size:15.5px;color:var(--fg)">Update Log — Explained Simply</strong>
+      </div>
+      <span id="updLogVerBadge" style="font-size:11px;font-family:var(--mono);color:#7dd3fc"></span>
+    </div>
+    <div id="updLogBody" style="display:flex;flex-direction:column;gap:12px;font-size:13px;color:var(--fg2);line-height:1.55">Loading simple update log…</div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px">
+      <button id="updLogCloseBtn" type="button" style="background:rgb(255 255 255/.08);color:var(--fg2);border:1px solid var(--glass-border);border-radius:9px;padding:8px 14px;cursor:pointer">Close</button>
+      <button id="updLogInstallBtn" type="button" style="display:none;background:var(--primary);color:#fff;border:none;border-radius:9px;padding:8px 16px;font-weight:600;cursor:pointer">Install Now</button>
+    </div>
+  </div>
+</div>
+
+<script src="bootstrap.js"></script>
+<script src="assets/vendor/three.min.js"></script>
+<script src="tabs.js"></script>
+<script src="app.js"></script>
+
+<!-- Nix Cognitive Core, 3D Agent Characters, Auto AI Researcher & Tablet Polish -->
+
+
+<button id="nixCogFab" type="button" title="Nix Cognitive Core & Settings">
+  <span class="dot" id="nixCogDot"></span>
+  <span id="nixCogLabel">Nix Core · L4</span>
+</button>
+
+<div id="nixCogDrawer" role="dialog" aria-label="Nix Cognitive Core">
+  <h3>
+    <span>Nix Cognitive Core</span>
+    <button type="button" class="nix-btn ghost" id="nixAmoledBtn" style="padding:5px 9px;font-size:11px">AMOLED: Off</button>
+  </h3>
+  <div class="nix-sec" style="margin-top:4px;border-top:none;padding-top:0">
+    <div class="nix-sec-lbl">Autonomy Level (Feng et al. L1–L5)</div>
+    <div class="nix-lv-row" id="nixLvRow">
+      <button type="button" class="nix-lv-btn" data-lv="L1">L1</button>
+      <button type="button" class="nix-lv-btn" data-lv="L2">L2</button>
+      <button type="button" class="nix-lv-btn" data-lv="L3">L3</button>
+      <button type="button" class="nix-lv-btn active" data-lv="L4">L4</button>
+      <button type="button" class="nix-lv-btn" data-lv="L5">L5</button>
+    </div>
+    <div id="nixLvDesc" style="font-size:11px;color:#94a0b8;margin-top:6px"></div>
+  </div>
+  <div class="nix-sec">
+    <div class="nix-sec-lbl">CoALA 4-Tier Memory &amp; Reliability (p^10)</div>
+    <div class="nix-kpi-grid" id="nixKpis">
+      <div class="nix-kpi"><div class="v" id="kRel">100%</div><div class="k">Step Reliability</div></div>
+      <div class="nix-kpi"><div class="v" id="kLus">100%</div><div class="k">Lusser 10-Step (p^10)</div></div>
+      <div class="nix-kpi"><div class="v" id="kMem">0 / 0</div><div class="k">Semantic / ACE Lessons</div></div>
+      <div class="nix-kpi"><div class="v" id="kSki">0 / 0</div><div class="k">Skills / Episodic Runs</div></div>
+      <div class="nix-kpi"><div class="v" id="kKi">0</div><div class="k">Tier-2 Knowledge Items</div></div>
+      <div class="nix-kpi"><div class="v" style="font-size:12px;color:#38bdf8">Active</div><div class="k">A2A v1 · MCP Streamable HTTP</div></div>
+    </div>
+    <div id="nixShield" style="font-size:11px;color:#22c55e;margin-top:6px">Shield: Clean (Lethal Trifecta Guard Active)</div>
+  </div>
+  <div class="nix-sec">
+    <div class="nix-sec-lbl">Nix Core Agents &amp; Subagents</div>
+    <div id="nixAgentChips" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px"></div>
+    <div class="nix-row">
+      <input id="nixSubPrompt" class="nix-inp" type="text" placeholder="Dispatch task to selected core agent..." />
+      <button type="button" class="nix-btn" id="nixRunSub">Run</button>
+    </div>
+    <div id="nixSubRuns" style="font-size:11px;color:#94a0b8;margin-top:6px;max-height:110px;overflow:auto"></div>
+  </div>
+  <div class="nix-sec">
+    <div class="nix-sec-lbl">Tablet Safety &amp; Auto AI Intelligence Updater</div>
+    <div class="nix-row" style="margin-bottom:8px">
+      <button type="button" class="nix-btn ghost" id="nixDevCtrlBtn" style="flex:1">Tablet Control: Locked</button>
+      <button type="button" class="nix-btn ghost" id="nixResToggle" style="flex:1">Auto Research: On</button>
+    </div>
+    <div class="nix-row">
+      <div id="nixResStatus" style="flex:1;font-size:11px;color:#94a0b8">Background AI research &amp; precision calibration active.</div>
+      <button type="button" class="nix-btn" id="nixResNow" style="padding:6px 10px">Research Now</button>
+    </div>
+  </div>
+  <div class="nix-sec">
+    <div class="nix-sec-lbl">HarnessTransport &amp; BREAKPOINTS_V2 Parity</div>
+    <div class="nix-lv-row" id="nixTransportRow" style="grid-template-columns:repeat(4,1fr);margin-bottom:6px">
+      <button type="button" class="nix-lv-btn" data-tr="cloud" title="Mode A: Cloud Managed Sandbox">Cloud</button>
+      <button type="button" class="nix-lv-btn" data-tr="remote" title="Mode B: Remote Control / SSH Relay">SSH/Relay</button>
+      <button type="button" class="nix-lv-btn" data-tr="edge" title="Mode C: On-Device ADK / JGit / Nano">On-Device</button>
+      <button type="button" class="nix-lv-btn active" data-tr="vm" title="Mode D: Local Linux VM / Termux Bridge">Termux/VM</button>
+    </div>
+    <div id="nixBpBadge" style="font-size:11px;color:#38bdf8">Viewport: BREAKPOINTS_V2 · 33ms Frame Coalescer · SEP-1865 + A2UI</div>
+  </div>
+  <div class="nix-sec">
+    <div class="nix-sec-lbl">Direct Google Gemini API Key</div>
+    <div class="nix-row">
+      <input id="nixGemKey" class="nix-inp" type="password" placeholder="AIza... (stored locally, isolated)" autocomplete="off" />
+      <button type="button" class="nix-btn" id="nixSaveGem">Save</button>
+    </div>
+    <div id="nixGemStatus" style="font-size:11px;color:#94a0b8;margin-top:5px"></div>
+  </div>
+</div>
+
+<script src="extras.js"></script>
+<script src="theme.js"></script>
+<script src="components.js"></script>
+<script src="platform.js"></script>
+</body>
+</html>

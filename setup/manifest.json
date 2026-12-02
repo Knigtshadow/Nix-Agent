@@ -1,0 +1,136 @@
+{
+  "version": "2c4d161142e8",
+  "files": {
+    "tools/server.py": {
+      "sha256": "e28f486c1215cb020c1503fe30a20de9b5ce9a8132bf7e27197a9c4bb95fd8b4",
+      "size": 206634
+    },
+    "tools/nix_cli_engine.py": {
+      "sha256": "a8a727021c9f31b071f997c4cbbd5ec05a12107b79ff1b6e2d3e5266b0f332ae",
+      "size": 33298
+    },
+    "tools/agent_engine.py": {
+      "sha256": "9b241b8b3e2b625631ab70a5336fd5b8716be78e4bae646ea76b2e0f6e122291",
+      "size": 30458
+    },
+    "tools/cognitive_core.py": {
+      "sha256": "df4ac47faee1d6b2b2890be61860fad52ff9be8df0115cfb1dd1d6172d57381b",
+      "size": 49326
+    },
+    "tools/core_agents.py": {
+      "sha256": "3152adf25da562ede757ef9cbeda961f9ea05cf9cd2039d0eef542ffb1543d33",
+      "size": 21987
+    },
+    "tools/auto_researcher.py": {
+      "sha256": "c96de526615385a07b861f4a99f0b2c34885de14d3ec1f6c84b6de74fa804be1",
+      "size": 8983
+    },
+    "tools/ki_engine.py": {
+      "sha256": "9b7016c4a0c8fa0efab8061ece2a6d7868d839365156138c05e0c066f589aa7d",
+      "size": 11557
+    },
+    "tools/hooks_engine.py": {
+      "sha256": "c311aad53948e3d031ba5a39503cc536d2df310a77cc7d4d2b804761cfd18398",
+      "size": 6449
+    },
+    "tools/updater.py": {
+      "sha256": "4b98752997836d0466e70eb1386a80cdd52fd74868429ceb65f55971a0895641",
+      "size": 31772
+    },
+    "tools/nix_app.py": {
+      "sha256": "36edb94c0ac177b10511ccadb4d7764b6da3ed95ec52ca36d822a8835fc3d464",
+      "size": 4979
+    },
+    "nix_ui.html": {
+      "sha256": "6b276de86fd8681c4321f4c63562b53a5276716a42cea092546548e119aef042",
+      "size": 298845
+    },
+    "Nix-Agent-Installer.html": {
+      "sha256": "77a36b67c298410d883018516717619f728caec016750bb55a6673cbedd200ad",
+      "size": 13575
+    },
+    "assets/vendor/three.min.js": {
+      "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
+      "size": 603445
+    },
+    "nix_mcp/__init__.py": {
+      "sha256": "165b5852a75b07d2e447ca24f0ee240208ff57ad4b7ca448f21882bf386fd232",
+      "size": 112
+    },
+    "nix_mcp/__main__.py": {
+      "sha256": "c8bd67bb6cd97cb1916d76e9989db0a658e3148ff23efceb6c48480ea663a42b",
+      "size": 3559
+    },
+    "nix_mcp/_sdk.py": {
+      "sha256": "6b1ebcafccb1450ac7bf96302bbe95e75f540c3821b886b522088321281bbfa9",
+      "size": 1109
+    },
+    "nix_mcp/auth.py": {
+      "sha256": "10c35c7b8ba3586e379c7c13e09a16cb02c680ea0dac2275f72280b1bd367506",
+      "size": 17892
+    },
+    "nix_mcp/broker.py": {
+      "sha256": "f3b2fa36dccc5479b884e08c6ceb332592e30d6a61c948aab4302b93ac59db43",
+      "size": 11819
+    },
+    "nix_mcp/client.py": {
+      "sha256": "14c33875ab2633db7efd5875542911e7092df1639b7ac28781e6577264beef0f",
+      "size": 33213
+    },
+    "nix_mcp/config.py": {
+      "sha256": "6067c786329786522a3f5fd56419ec5bf1ec00d2769d9794e4ce4e6b86da9e12",
+      "size": 4811
+    },
+    "nix_mcp/mcp_server.py": {
+      "sha256": "76b28ef115dc025f0872ab776357dfe8114d0fe9552f7a51e2474ac56192f0e3",
+      "size": 1297
+    },
+    "nix_mcp/proxy.py": {
+      "sha256": "224c9c899b7c8b5ff5bdb59959c6fc176e01b85f3dae26ae1e7f4cc4a834843f",
+      "size": 7798
+    },
+    "nix_mcp/pyproject.toml": {
+      "sha256": "e98fb419fe6d5318be18a1360c7a71a21f2e6c34dfadd2d2ac86b61f48848eac",
+      "size": 464
+    },
+    "nix_mcp/README.md": {
+      "sha256": "56929b9c8437be9fb1175604a9863ac9243b2068590d18c8fde7c9481eb0a486",
+      "size": 659
+    },
+    "nix_mcp/SKILL.md": {
+      "sha256": "1536ef42ef4fb148b695d5f78b539531a0c929eb889934247ba9dd78e217c870",
+      "size": 365
+    },
+    "nix_mcp/examples/config.yaml": {
+      "sha256": "c490040d1a63731f02df1c182f9b9f486749c356125d36465c7aeb9c8e761241",
+      "size": 232
+    },
+    "start_app.sh": {
+      "sha256": "695334b3215c9656f6f576cb3cd3730820c1c9d259d7d7b61545553132bf2b18",
+      "size": 2034
+    },
+    "deploy_app.sh": {
+      "sha256": "8fe6f158ab1ef11e70d32eca4c4c6cda889cab774a59e0cd6ab057c5bfa86d89",
+      "size": 1258
+    },
+    "AGENTS.md": {
+      "sha256": "91bf0bc21515e963d55c8d30d7c90b34501799c546faeac5a88e8288f1888153",
+      "size": 1330
+    },
+    "README.md": {
+      "sha256": "a2ffaa187649b65e49c4a0f902f0011446449ada38eb08021955524e9488c021",
+      "size": 1646
+    }
+  },
+  "generated": 1795453054.8317025,
+  "id": "nix-agent-20261123-165734-2c4d1611",
+  "release_name": "Nix Agent 2.0.2 \u2014 Auto-Fallback Routing, Zero '(no response)' & Clean Systemd Restart",
+  "changelog": [
+    "Fixed '(no response)' when Nous Portal proxy is offline by auto-falling back to Nix CLI main agent",
+    "Fixed nix_native engine routing for Nix CLI models like gpt-oss-120b-medium",
+    "Fixed systemd port-8080 restart race condition during in-app self-update"
+  ],
+  "built_at": "2026-11-23T16:57:34Z",
+  "file_count": 30,
+  "total_size": 1410906
+}
