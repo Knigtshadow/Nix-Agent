@@ -55,7 +55,7 @@ html[data-theme="dark"] {
   --chart-orange: #d68c45;
   --chart-red: #e51400;
   --scrollbar-shadow: #000;
-  --background: #070708;
+  --background: #0b0b0d;
   --foreground: #FFFFFF;
   --primary: #2F71E3;
   --primary-foreground: #FFFFFF;
@@ -78,7 +78,7 @@ html[data-theme="dark"] {
   --sidebar: #111114;
   --sidebar-secondary: rgb(255 255 255 / 0.09);
   --sidebar-muted: rgb(255 255 255 / 0.048);
-  --content: #070708;
+  --content: #0b0b0d;
   --card: #131317;
   --card-border: rgb(255 255 255 / 0.08);
   --border: rgb(255 255 255 / 0.06);

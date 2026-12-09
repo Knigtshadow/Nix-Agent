@@ -1,8 +1,8 @@
 {
-  "name": "nix-agent-2",
-  "productName": "Nix Agent 2",
+  "name": "nix-agent",
+  "productName": "Nix Agent",
   "version": "2.35.2",
-  "description": "Nix Agent 2 - Agentic Desktop Application",
+  "description": "Nix Agent - Agentic Desktop Application",
   "main": "electron/main.js",
   "scripts": {
     "start": "electron electron/main.js"

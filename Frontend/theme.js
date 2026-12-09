@@ -210,6 +210,13 @@
     document.body.setAttribute('data-ai-theme', v);
     if (wave) { v === 'waveform' ? wave.start() : wave.stop(); }
     if (cosmic) { v === 'cosmic' ? cosmic.start() : cosmic.stop(); }
+    // Keep clean Antigravity dark backdrop (#0b0b0d / #111114) and crisp Nix SVG logo by default
+    var amb = document.getElementById('ambientBg');
+    if (amb) amb.style.display = (v === 'default') ? 'none' : '';
+    var hud = document.getElementById('nix3dHud');
+    if (hud) hud.style.display = 'none';
+    var heroCv = document.getElementById('heroMark');
+    if (heroCv) heroCv.style.display = 'none';
     var sel = document.getElementById('aiTheme');
     if (sel && sel.value !== v) sel.value = v;
     if (persist !== false) { try { localStorage.setItem(KEY, v); } catch (e) {} }

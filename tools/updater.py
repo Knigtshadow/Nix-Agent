@@ -41,6 +41,7 @@ CLI:
 """
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import json
 import os
@@ -48,6 +49,7 @@ import py_compile
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 import zipfile
@@ -66,6 +68,7 @@ INDEX_FILE = UPDATES_DIR / "index.json"
 APP_FILES = [
     # Core agent package
     "agent/__init__.py",
+    "agent/antigravity_exact_engine.py",
     "agent/nix_cli_engine.py",
     "agent/agent_engine.py",
     "agent/cognitive_core.py",
@@ -116,6 +119,8 @@ APP_FILES = [
     "tools/firebase_backend.py",
     # Plugins
     "plugins/__init__.py",
+    # Dependencies
+    "requirements.txt",
     # Launchers & project docs
     "start_app.sh",
     "deploy_app.sh",
@@ -126,6 +131,7 @@ APP_FILES = [
 
 PY_SOURCES = [
     "agent/__init__.py",
+    "agent/antigravity_exact_engine.py",
     "agent/nix_cli_engine.py",
     "agent/agent_engine.py",
     "agent/cognitive_core.py",
@@ -194,6 +200,360 @@ for _f in _dyn_py:
         PY_SOURCES.append(_f)
 
 EXECUTABLE_FILES = {"start_app.sh", "deploy_app.sh", "Nix-Agent-Auto-Installer.sh"}
+
+# ── Backend-Only Update Mode ──────────────────────────────────────────────────
+# Restricts self-updates strictly to Nix Agent backend runtime files.
+# Explicitly excludes Frontend UI, desktop/Electron binaries, icons, installers,
+# update manifests, Google Authenticode signatures, and Google branding assets.
+BACKEND_ONLY_MODE = True
+
+BACKEND_ONLY_ALLOWLIST: tuple[str, ...] = (
+    "agent/",
+    "tools/",
+    "plugins/",
+    "requirements.txt",
+)
+
+BACKEND_ONLY_DENYLIST: tuple[str, ...] = (
+    "Frontend/",
+    "frontend/",
+    "assets/",
+    "electron/",
+    "desktop.ini",
+    "*.exe",
+    "*.ico",
+    "app-update.yml",
+    "dev-app-update.yml",
+    "*.sig",
+    "*.p7s",
+    "*.cat",
+    "*.crt",
+    "*.cer",
+    "*.der",
+    "*authenticode*",
+    "*google*",
+    "*branding*",
+    "nix_ui.html",
+    "Nix-Agent-Installer.html",
+)
+
+
+def _normalize_rel_path(rel: str) -> str:
+    s = str(rel or "").replace("\\", "/").strip()
+    while s.startswith("./"):
+        s = s[2:]
+    return s.lstrip("/")
+
+
+def is_backend_only_path(rel: str) -> bool:
+    """Return True iff `rel` is allowed under Backend-Only Mode.
+
+    Denylist is evaluated first (case-insensitive) so Frontend/, assets/,
+    electron/, desktop.ini, *.exe, *.ico, app-update.yml, Google Authenticode
+    signatures, and branding files are unconditionally rejected even if nested.
+    """
+    norm = _normalize_rel_path(rel)
+    if not norm or norm.startswith("/") or ".." in norm.split("/"):
+        return False
+
+    low = norm.lower()
+    parts_low = low.split("/")
+    base_low = parts_low[-1]
+
+    if "__pycache__" in parts_low or base_low.endswith(".pyc"):
+        return False
+
+    for pattern in BACKEND_ONLY_DENYLIST:
+        pat_low = pattern.lower()
+        if pat_low.endswith("/"):
+            prefix = pat_low.rstrip("/")
+            if low.startswith(pat_low) or prefix in parts_low:
+                return False
+        elif fnmatch.fnmatch(low, pat_low) or fnmatch.fnmatch(base_low, pat_low):
+            return False
+
+    for allowed in BACKEND_ONLY_ALLOWLIST:
+        if allowed.endswith("/"):
+            if norm.startswith(allowed):
+                return True
+        elif norm == allowed:
+            return True
+    return False
+
+
+def filter_backend_files(rels: list[str] | set[str]) -> tuple[list[str], list[str]]:
+    """Split relative paths into `(allowed_backend, rejected_non_backend)`."""
+    allowed: list[str] = []
+    rejected: list[str] = []
+    for raw in rels:
+        norm = _normalize_rel_path(raw)
+        if is_backend_only_path(norm):
+            allowed.append(norm)
+        else:
+            rejected.append(norm)
+    return allowed, rejected
+
+
+# ── Antigravity Desktop Updater State Machine ─────────────────────────────────
+UPDATE_STATES: tuple[str, ...] = (
+    "idle",
+    "checking",
+    "available",
+    "downloading",
+    "downloaded",
+    "applying",
+    "ready",
+    "up-to-date",
+    "error",
+)
+
+UPDATE_PENDING_STATES: frozenset[str] = frozenset({
+    "available",
+    "downloading",
+    "downloaded",
+    "applying",
+    "ready",
+})
+
+_state_lock = threading.RLock()
+_runtime_update_state: dict | None = None
+
+
+def _ensure_runtime_state() -> dict:
+    global _runtime_update_state
+    with _state_lock:
+        if _runtime_update_state is None:
+            saved = _load_state()
+            cur_ver = local_manifest()["version"]
+            saved_st = str(saved.get("updater_state") or "idle")
+            if saved_st not in UPDATE_STATES:
+                saved_st = "idle"
+            # Transient in-flight states reset to idle on fresh process boot.
+            if saved_st in ("checking", "downloading", "applying"):
+                saved_st = "idle"
+            latest_ver = str(saved.get("latest_version") or cur_ver)
+            _runtime_update_state = {
+                "state": saved_st,
+                "current_version": cur_ver,
+                "latest_version": latest_ver,
+                "update_available": saved_st in UPDATE_PENDING_STATES and latest_ver != cur_ver,
+                "auto_update_checking": bool(saved.get("auto_update_checking", True)),
+                "backend_only": BACKEND_ONLY_MODE,
+                "progress": 100 if saved_st in ("downloaded", "ready", "up-to-date") else 0,
+                "message": str(saved.get("updater_message") or ""),
+                "error": str(saved.get("last_error") or ""),
+                "last_checked_at": float(saved.get("last_checked_at") or 0.0),
+                "pending": saved.get("pending_update"),
+                "allowlist": list(BACKEND_ONLY_ALLOWLIST),
+                "denylist": list(BACKEND_ONLY_DENYLIST),
+            }
+        return _runtime_update_state
+
+
+def _set_update_state(state: str, *, persist: bool = True, **fields) -> dict:
+    if state not in UPDATE_STATES:
+        raise ValueError(f"Invalid updater state: {state!r}")
+    with _state_lock:
+        rt = _ensure_runtime_state()
+        rt["state"] = state
+        for k, v in fields.items():
+            rt[k] = v
+        if state != "error" and "error" not in fields:
+            rt["error"] = ""
+        cur_ver = rt.get("current_version") or local_manifest()["version"]
+        latest_ver = rt.get("latest_version") or cur_ver
+        rt["update_available"] = bool(
+            state in UPDATE_PENDING_STATES
+            and (rt.get("pending") or latest_ver != cur_ver)
+        )
+        if persist:
+            saved = _load_state()
+            saved.update({
+                "updater_state": rt["state"],
+                "latest_version": rt["latest_version"],
+                "auto_update_checking": bool(rt["auto_update_checking"]),
+                "updater_message": str(rt.get("message") or ""),
+                "last_error": str(rt.get("error") or ""),
+                "last_checked_at": float(rt.get("last_checked_at") or 0.0),
+                "pending_update": rt.get("pending"),
+                "backend_only": BACKEND_ONLY_MODE,
+            })
+            _save_state(saved)
+        return dict(rt)
+
+
+def get_update_state() -> dict:
+    """Return cached updater state (cheap, never triggers network checks).
+
+    Replicates Antigravity Desktop's `getLastState()` + `getHostUpdateStatus()`.
+    """
+    with _state_lock:
+        rt = dict(_ensure_runtime_state())
+    rt["backups"] = (
+        sorted((p.name for p in BACKUPS.iterdir() if p.is_dir()), reverse=True)[:10]
+        if BACKUPS.is_dir()
+        else []
+    )
+    return rt
+
+
+def set_auto_update_checking(enabled: bool) -> dict:
+    """Enable or disable periodic background update checking."""
+    flag = bool(enabled)
+    with _state_lock:
+        rt = _ensure_runtime_state()
+        cur_state = rt["state"]
+    return _set_update_state(
+        cur_state,
+        auto_update_checking=flag,
+        message=f"Auto-update checking {'enabled' if flag else 'disabled'}.",
+    )
+
+
+def check_for_updates(source: str | None = None, *, manual: bool = False) -> dict:
+    """Run a backend-only update check and advance the updater state machine."""
+    cur_ver = local_manifest()["version"]
+    _set_update_state(
+        "checking",
+        persist=False,
+        current_version=cur_ver,
+        progress=10,
+        message="Checking for backend updates…",
+        error="",
+    )
+    res = check(source, backend_only=True)
+    now = time.time()
+    if not res.get("ok"):
+        err = str(res.get("error") or "Update check failed")
+        st = _set_update_state(
+            "error",
+            current_version=cur_ver,
+            latest_version=cur_ver,
+            progress=0,
+            message=err,
+            error=err,
+            last_checked_at=now,
+            pending=None,
+        )
+        return {**res, "updater_state": st, "manual": manual}
+
+    if res.get("update_available"):
+        remote_ver = str(res.get("remote_version") or cur_ver)
+        pending = {
+            "version": remote_ver,
+            "package_id": res.get("package_id") or "",
+            "release_name": res.get("release_name") or "",
+            "changed": list(res.get("changed") or []),
+            "added": list(res.get("added") or []),
+            "skipped_non_backend": list(res.get("skipped_non_backend") or []),
+        }
+        st = _set_update_state(
+            "available",
+            current_version=cur_ver,
+            latest_version=remote_ver,
+            progress=0,
+            message=f"Backend update available ({remote_ver}).",
+            last_checked_at=now,
+            pending=pending,
+        )
+    else:
+        st = _set_update_state(
+            "up-to-date",
+            current_version=cur_ver,
+            latest_version=cur_ver,
+            progress=100,
+            message="Backend is up to date.",
+            last_checked_at=now,
+            pending=None,
+        )
+    return {**res, "updater_state": st, "manual": manual}
+
+
+def apply_backend_update(
+    source: str | None = None,
+    *,
+    force: bool = False,
+    progress_cb=None,
+) -> dict:
+    """Download, verify, and apply a Backend-Only update through the state machine."""
+    cur_ver = local_manifest()["version"]
+    _set_update_state(
+        "checking",
+        persist=False,
+        current_version=cur_ver,
+        progress=5,
+        message="Preparing backend-only update…",
+        error="",
+    )
+
+    def _wrapped_progress(ev: dict) -> None:
+        stage = str(ev.get("stage") or "")
+        pct = int(ev.get("percent") or 0)
+        msg = str(ev.get("message") or "")
+        if stage == "verifying":
+            _set_update_state("downloading", persist=False, progress=pct, message=msg)
+        elif stage == "backing_up":
+            _set_update_state("downloaded", persist=False, progress=pct, message=msg)
+        elif stage in ("installing", "validating"):
+            _set_update_state("applying", persist=False, progress=pct, message=msg)
+        if progress_cb is not None:
+            try:
+                progress_cb(ev)
+            except Exception:
+                pass
+
+    res = apply(source, force=force, progress_cb=_wrapped_progress, backend_only=True)
+    if not res.get("ok"):
+        err = str(res.get("error") or "Backend update failed")
+        st = _set_update_state(
+            "error",
+            current_version=local_manifest()["version"],
+            progress=0,
+            message=err,
+            error=err,
+        )
+        return {**res, "updater_state": st}
+
+    new_ver = str(res.get("version") or local_manifest()["version"])
+    if not res.get("applied"):
+        st = _set_update_state(
+            "up-to-date",
+            current_version=new_ver,
+            latest_version=new_ver,
+            progress=100,
+            message="Backend is already up to date.",
+            pending=None,
+        )
+    else:
+        st = _set_update_state(
+            "ready",
+            current_version=new_ver,
+            latest_version=new_ver,
+            progress=100,
+            message=f"Applied {len(res['applied'])} backend file(s). Restart ready.",
+            pending=None,
+        )
+    return {**res, "updater_state": st}
+
+
+def rollback_update(stamp: str | None = None) -> dict:
+    """Roll back the most recent (or named) backend-only backup via state machine."""
+    _set_update_state("applying", persist=False, progress=50, message="Rolling back backend update…")
+    res = rollback(stamp, backend_only=True)
+    new_ver = local_manifest()["version"]
+    if not res.get("ok"):
+        err = str(res.get("error") or "Rollback failed")
+        st = _set_update_state("error", current_version=new_ver, progress=0, message=err, error=err)
+        return {**res, "updater_state": st}
+    st = _set_update_state(
+        "ready",
+        current_version=new_ver,
+        latest_version=new_ver,
+        progress=100,
+        message=f"Rolled back to backup {res.get('backup', '')}.",
+        pending=None,
+    )
+    return {**res, "updater_state": st}
 
 
 def sha256(data: bytes) -> str:
@@ -718,7 +1078,7 @@ def build_staged_package(
     }
 
 
-def check(source: str | None = None) -> dict:
+def check(source: str | None = None, *, backend_only: bool = BACKEND_ONLY_MODE) -> dict:
     local = local_manifest()
     try:
         remote = _source_manifest(source)
@@ -728,9 +1088,13 @@ def check(source: str | None = None) -> dict:
             "error": str(e),
             "local_version": local["version"],
             "source": (source or "").strip() or default_source(),
+            "backend_only": backend_only,
         }
-    changed, added = [], []
+    changed, added, skipped = [], [], []
     for rel, info in (remote.get("files") or {}).items():
+        if backend_only and not is_backend_only_path(rel):
+            skipped.append(rel)
+            continue
         if rel not in APP_FILES:
             continue
         cur = local["files"].get(rel)
@@ -740,6 +1104,7 @@ def check(source: str | None = None) -> dict:
             changed.append(rel)
     return {
         "ok": True,
+        "backend_only": backend_only,
         "local_version": local["version"],
         "remote_version": remote.get("version", "?"),
         "package_id": remote.get("id") or "",
@@ -752,6 +1117,7 @@ def check(source: str | None = None) -> dict:
         "update_available": bool(changed or added),
         "changed": changed,
         "added": added,
+        "skipped_non_backend": skipped,
         "total_files": len(remote.get("files") or {}),
         "backups": sorted((p.name for p in BACKUPS.iterdir() if p.is_dir()), reverse=True)[:10]
         if BACKUPS.is_dir() else [],
@@ -837,7 +1203,13 @@ def get_update_log(source: str | None = None, limit: int = 12) -> dict:
     }
 
 
-def apply(source: str | None = None, *, force: bool = False, progress_cb=None) -> dict:
+def apply(
+    source: str | None = None,
+    *,
+    force: bool = False,
+    progress_cb=None,
+    backend_only: bool = BACKEND_ONLY_MODE,
+) -> dict:
     def _emit(stage: str, pct: int, message: str, detail: str = "", file: str = "", idx: int = 0, total: int = 0) -> None:
         if progress_cb is not None:
             try:
@@ -857,7 +1229,11 @@ def apply(source: str | None = None, *, force: bool = False, progress_cb=None) -
     remote = _source_manifest(source)
     local = local_manifest()
     todo = []
+    skipped = []
     for rel, info in (remote.get("files") or {}).items():
+        if backend_only and not is_backend_only_path(rel):
+            skipped.append(rel)
+            continue
         if rel not in APP_FILES:
             continue
         cur = local["files"].get(rel)
@@ -867,7 +1243,9 @@ def apply(source: str | None = None, *, force: bool = False, progress_cb=None) -
         _emit("complete", 100, "Already up to date.", str(local["version"]))
         return {
             "ok": True,
+            "backend_only": backend_only,
             "applied": [],
+            "skipped_non_backend": skipped,
             "message": "already up to date",
             "version": local["version"],
             "package_id": remote.get("id") or "",
@@ -989,13 +1367,24 @@ def _restore(bdir: Path, rels: list[str]) -> None:
     _MANIFEST_CACHE["sig"] = None
 
 
-def create_direct_update(changes: dict[str, str], message: str = "") -> dict:
+def create_direct_update(
+    changes: dict[str, str],
+    message: str = "",
+    *,
+    backend_only: bool = BACKEND_ONLY_MODE,
+) -> dict:
     if not isinstance(changes, dict) or not changes:
         return {"ok": False, "error": "changes must be a non-empty {relpath: content} mapping", "applied": []}
 
     normalized: dict[str, bytes] = {}
     for raw_rel, content in changes.items():
-        rel = str(raw_rel).replace("\\", "/").lstrip("/")
+        rel = _normalize_rel_path(raw_rel)
+        if backend_only and not is_backend_only_path(rel):
+            return {
+                "ok": False,
+                "error": f"refusing non-backend file in Backend-Only Mode: {rel}",
+                "applied": [],
+            }
         if rel not in APP_FILES:
             return {"ok": False, "error": f"refusing non-app file: {rel}", "applied": []}
         if not isinstance(content, str):
@@ -1057,7 +1446,7 @@ def create_direct_update(changes: dict[str, str], message: str = "") -> dict:
     }
 
 
-def rollback(stamp: str | None = None) -> dict:
+def rollback(stamp: str | None = None, *, backend_only: bool = BACKEND_ONLY_MODE) -> dict:
     if not BACKUPS.is_dir():
         return {"ok": False, "error": "no backups exist"}
     if stamp:
@@ -1070,7 +1459,7 @@ def rollback(stamp: str | None = None) -> dict:
     if not bdir.is_dir():
         return {"ok": False, "error": f"backup not found: {bdir.name}"}
     rels = [str(p.relative_to(bdir)).replace("\\", "/") for p in bdir.rglob("*") if p.is_file()]
-    rels = [r for r in rels if r in APP_FILES]
+    rels = [r for r in rels if r in APP_FILES and (not backend_only or is_backend_only_path(r))]
     _restore(bdir, rels)
     for rel in PY_SOURCES:
         p = ROOT / rel
@@ -1146,6 +1535,8 @@ if __name__ == "__main__":
     rest = args[1:]
     if cmd == "manifest":
         out = local_manifest()
+    elif cmd == "state":
+        out = get_update_state()
     elif cmd == "packages":
         out = {"ok": True, "updates_dir": str(UPDATES_DIR), "packages": list_packages(rest[0] if rest else None)}
     elif cmd == "check":

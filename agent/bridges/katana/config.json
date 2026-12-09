@@ -1,0 +1,49 @@
+{
+  "bridge_name": "Katana_Agent_Bridge",
+  "version": "1.0.0",
+  "hostname": "Katana271",
+  "role": "Dedicated on-demand bridge connecting Tasks Agent and Gemini Agent to Katana271 with fast callbacks and Visual UI Refinement engine. Never syncs project directories.",
+  "authorized_accounts": [
+    "meta.nix1@gmail.com",
+    "metanix2pro@gmail.com",
+    "metaai2pro@gmail.com",
+    "amr220896@gmail.com"
+  ],
+  "drive_folders": {
+    "root_id": "1YXqrXTGHJllPo6xWpt3iEiGBdmK8F6f0",
+    "inbox_id": "1i3A4GZ5mbu3kv8Ot3LlOaCnIXKLubDl_",
+    "outbox_id": "1tSPiU-opoBf1Xz9DULyRzT7bZuoqw2rI",
+    "vision_id": "1EAHOrKVQ3xUAxNT3xoniJ8OkQfYnRm-v",
+    "src_id": "1nItbFAgsHFn4vCmG2GCePdEJY0900BEF"
+  },
+  "rclone_remote": "gdrive",
+  "strict_on_demand": true,
+  "default_mode": "dormant",
+  "polling": {
+    "active_ms": 350,
+    "dormant_ms": 5000,
+    "idle_sleep_sec": 600,
+    "use_drive_api_v3": true
+  },
+  "local_api": {
+    "host": "127.0.0.1",
+    "port": 8095,
+    "default_callback_url": "http://127.0.0.1:8081/api/bridge/callback"
+  },
+  "allowed_roots": [
+    "D:\\AI projects",
+    "C:\\Users\\amr22\\Desktop",
+    "C:\\Users\\amr22\\Documents",
+    "C:\\Users\\amr22\\Downloads",
+    "E:\\",
+    "C:\\",
+    "D:\\"
+  ],
+  "vision": {
+    "default_vlm_model": "gemini-2.5-flash",
+    "local_vlm_endpoint": "http://127.0.0.1:11434/v1/chat/completions",
+    "local_vlm_model": "qwen2.5vl:7b",
+    "max_dimension": 1920,
+    "save_annotated": true
+  }
+}

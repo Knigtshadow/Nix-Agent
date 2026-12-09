@@ -1,14 +1,19 @@
 """Unit tests for the hardened Nix Agent 3 modules ported into Nix-Agent-2."""
 from __future__ import annotations
 
+import sys
 import tempfile
 import threading
 import unittest
 from pathlib import Path
 
-from intent_analyzer import analyze_intent, heuristic_intent
-from creative_qa_gate import check_plan, get_baseline, run_qa_loop
-from hardened_policy_ext import (
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+
+from agent.adk_engine.intent_analyzer import analyze_intent, heuristic_intent
+from agent.adk_engine.creative_qa_gate import check_plan, get_baseline, run_qa_loop
+from agent.adk_engine.hardened_policy_ext import (
     HardenedPolicyError,
     check_command_strict,
     constant_time_token_match,
@@ -16,8 +21,8 @@ from hardened_policy_ext import (
     is_localhost_origin,
     is_windows_or_posix_abs,
 )
-from draft_skills_guard import DraftSkillsManager
-from hardened_dag import DagStep, ParallelDagRunner, ThreadSafeRunContext
+from agent.adk_engine.draft_skills_guard import DraftSkillsManager
+from agent.adk_engine.hardened_dag import DagStep, ParallelDagRunner, ThreadSafeRunContext
 
 
 class TestPortedModules(unittest.TestCase):

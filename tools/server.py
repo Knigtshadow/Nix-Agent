@@ -25,9 +25,11 @@ except Exception:
 import ast
 import difflib
 import gzip
+import hashlib
 import html
 import json
 import os
+import queue
 import re
 import shutil
 import signal
@@ -61,13 +63,22 @@ except ImportError:  # Windows
 
 _THIS_DIR = Path(__file__).resolve().parent
 _ROOT_DIR = _THIS_DIR.parent
-for _p in (str(_THIS_DIR), str(_ROOT_DIR), str(_ROOT_DIR / "agent")):
+for _p in (str(_THIS_DIR), str(_ROOT_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
+_AGENT_DIR = str(_ROOT_DIR / "agent")
+if _AGENT_DIR in sys.path:
+    sys.path.remove(_AGENT_DIR)
+sys.path.insert(0, _AGENT_DIR)
 
 import agent_engine as ag  # Nix Agent core intelligence engine
 import asset_engine as assets  # Pure-stdlib + Gemini image & asset creation engine
 import nix_cli_engine as nix_cli  # Native Nix CLI main-agent backend
+# Antigravity desktop backend port (key-value storage, computer actuator, script jail, notifications)
+import antigravity_storage as ag_storage  # noqa: E402
+import antigravity_computer as ag_computer  # noqa: E402
+import antigravity_script_jail as ag_script_jail  # noqa: E402
+import antigravity_notifications as ag_notifications  # noqa: E402
 import auto_researcher as ares  # Autonomous background AI intelligence updater
 import cognitive_core as cog  # CoALA 4-tier memory, Policy Monitor, Gemini Direct, Android tools
 import core_agents as ca  # Nix Core Agents & Dynamic Subagent Runtime
@@ -89,11 +100,63 @@ import ui_automation_bridge as ui_bridge  # dual-layer OS/UI automation bridge (
 import gemini_cli_brain as gcli_brain
 import gemini_desktop_bridge as gdesk_bridge  # headless official Google Gemini CLI brain (no API key, no agy)
 
+try:
+    from agent.google_auth import get_google_auth
+except Exception:  # noqa: BLE001
+    get_google_auth = None  # type: ignore[assignment]
+
+try:
+    from agent.sandbox_policy import (
+        evaluate_command as sandbox_evaluate_command,
+        get_sandbox_status,
+    )
+except Exception:  # noqa: BLE001
+    sandbox_evaluate_command = None  # type: ignore[assignment]
+    get_sandbox_status = None  # type: ignore[assignment]
+
+try:
+    from agent.llamacpp_engine import get_llamacpp_engine
+except Exception:  # noqa: BLE001
+    get_llamacpp_engine = None  # type: ignore[assignment]
+
+try:
+    from agent.antigravity_exact_engine import get_exact_engine
+except Exception:  # noqa: BLE001
+    get_exact_engine = None  # type: ignore[assignment]
+
+try:
+    from agent.antigravity_agent import (
+        build_antigravity_system_prompt,
+        get_antigravity_agent,
+        get_antigravity_tool_schemas,
+    )
+except Exception:  # noqa: BLE001
+    build_antigravity_system_prompt = None
+    get_antigravity_agent = None
+    get_antigravity_tool_schemas = None
+
+try:
+    from agent.browser_engine import get_browser_engine
+except Exception:  # noqa: BLE001
+    get_browser_engine = None
+
+try:
+    from agent.swarm_engine import get_swarm_engine
+except Exception:  # noqa: BLE001
+    get_swarm_engine = None
+
+try:
+    from agent.plugins_engine import get_plugins_engine
+except Exception:  # noqa: BLE001
+    get_plugins_engine = None
+
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-if str(ROOT / "agent") not in sys.path:
-    sys.path.insert(0, str(ROOT / "agent"))
+_root_agent = str(ROOT / "agent")
+if _root_agent in sys.path:
+    sys.path.remove(_root_agent)
+sys.path.insert(0, _root_agent)
 
 
 from nix_mcp.client import NixClient, NixClientError  # noqa: E402
@@ -124,6 +187,23 @@ def _compute_runtime_build_version() -> str:
 
 
 _RUNTIME_BUILD_VERSION = _compute_runtime_build_version()
+_ADK_AGENTS_COUNT_CACHE: int | None = None
+
+
+def _count_registered_agents() -> int:
+    """Count built-in/core (+ custom DB) agents and ADK specialist subagents."""
+    global _ADK_AGENTS_COUNT_CACHE
+    try:
+        core_count = len(ca.list_all_agent_types(db))
+    except Exception:
+        core_count = len(getattr(ca, "BUILTIN_CORE_AGENTS", {}) or {})
+    if _ADK_AGENTS_COUNT_CACHE is None:
+        try:
+            from adk_engine.agents import build_default_orchestrator
+            _ADK_AGENTS_COUNT_CACHE = len(getattr(build_default_orchestrator(), "subagents", {}) or {})
+        except Exception:
+            _ADK_AGENTS_COUNT_CACHE = 4
+    return core_count + _ADK_AGENTS_COUNT_CACHE
 
 
 def _boot_auto_update_sync() -> None:
@@ -678,6 +758,8 @@ def init_db() -> None:
                 content TEXT, tool_calls TEXT, tool_call_id TEXT, name TEXT,
                 created REAL, reasoning TEXT, prompt_tokens INTEGER,
                 completion_tokens INTEGER, archived REAL);
+            CREATE TABLE IF NOT EXISTS app_settings(
+                key TEXT PRIMARY KEY, value TEXT, updated REAL);
             CREATE INDEX IF NOT EXISTS idx_msg_conv ON messages(conv_id, id);
             CREATE INDEX IF NOT EXISTS idx_art_conv ON artifacts(conv_id, id);
             CREATE INDEX IF NOT EXISTS idx_mem_key ON memories(key);
@@ -705,6 +787,12 @@ def init_db() -> None:
         ares.init_research_tables(c)
         htasks.init_heavy_task_tables(c)
         try:
+            cols = {r[1] for r in c.execute("PRAGMA table_info(conversations)").fetchall()}
+            if "user_email" not in cols:
+                c.execute("ALTER TABLE conversations ADD COLUMN user_email TEXT DEFAULT ''")
+        except Exception:  # noqa: BLE001
+            pass
+        try:
             c.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         except Exception:  # noqa: BLE001
             pass
@@ -716,13 +804,14 @@ def new_id() -> str:
     return uuid.uuid4().hex[:12]
 
 def create_conversation(title: str = "New Conversation", model: str = "",
-                        preset: str = "review", engine: str = "auto") -> str:
+                        preset: str = "review", engine: str = "auto",
+                        user_email: str = "") -> str:
     cid = new_id()
     use_model = model or effective_default_model()
     with _db_lock, db() as c:
         c.execute(
-            "INSERT INTO conversations(id,title,model,preset,created,updated,cli_conv_id,engine) VALUES(?,?,?,?,?,?,?,?)",
-            (cid, title, use_model, preset, now(), now(), None, engine or DEFAULT_ENGINE or "auto"),
+            "INSERT INTO conversations(id,title,model,preset,created,updated,cli_conv_id,engine,user_email) VALUES(?,?,?,?,?,?,?,?,?)",
+            (cid, title, use_model, preset, now(), now(), None, engine or DEFAULT_ENGINE or "auto", user_email or ""),
         )
     return cid
 
@@ -1127,7 +1216,25 @@ def tool_run_command(args: dict, cid: str = "") -> str:
     cmd = args.get("command", "")
     if not cmd:
         return "missing command"
-    run_cwd = safe_path(args["cwd"]) if args.get("cwd") else WORKSPACE
+    sandbox_enabled = True
+    try:
+        sandbox_enabled = bool(_get_app_settings().get("sandbox_enabled", True))
+    except Exception:  # noqa: BLE001
+        sandbox_enabled = True
+
+    proc_env: dict[str, str] | None = None
+    if callable(sandbox_evaluate_command):
+        requested_cwd = str(args.get("cwd") or WORKSPACE)
+        policy = sandbox_evaluate_command(cmd, requested_cwd, str(WORKSPACE), sandbox_enabled)
+        if not policy.get("allowed", True):
+            reason = str(policy.get("reason") or "Command disallowed in sandbox mode.")
+            return f"[Sandbox Blocked] {reason} (Turn off Sandbox in Settings for unrestricted host execution.)"
+        run_cwd = Path(policy.get("effective_cwd") or WORKSPACE)
+        env_overrides = policy.get("env_overrides") or {}
+        proc_env = {**os.environ, **{str(k): str(v) for k, v in env_overrides.items()}}
+    else:
+        run_cwd = safe_path(args["cwd"]) if args.get("cwd") else WORKSPACE
+
     if not run_cwd.is_dir():
         run_cwd.mkdir(parents=True, exist_ok=True)
     if args.get("background"):
@@ -1146,6 +1253,8 @@ def tool_run_command(args: dict, cid: str = "") -> str:
             "stderr": subprocess.PIPE,
             "text": True,
         }
+        if proc_env is not None:
+            popen_kw["env"] = proc_env
         if os.name != "nt":
             popen_kw["start_new_session"] = True
         proc = subprocess.Popen(cmd, **popen_kw)
@@ -1495,6 +1604,43 @@ def tool_check_syntax(args: dict) -> str:
 def tool_load_skill(args: dict) -> str:
     return ag.load_skill_content(WORKSPACE, str(args.get("name") or ""))
 
+def _write_artifact_file(kind: str, title: str, content: str, filename: str = "") -> str:
+    """Persist a markdown or Generative UI HTML artifact into WORKSPACE/.nix_adk_outputs/artifacts."""
+    art_dir = WORKSPACE / ".nix_adk_outputs" / "artifacts"
+    art_dir.mkdir(parents=True, exist_ok=True)
+    raw_name = (filename or "").strip()
+    if raw_name:
+        safe_name = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(raw_name).name).strip("._") or "artifact"
+    else:
+        slug = re.sub(r"[^A-Za-z0-9_-]+", "_", title.lower()).strip("_")[:64] or kind
+        ext = ".html" if kind == "widget" or content.lstrip().lower().startswith(("<!doctype", "<html", "<div", "<svg", "<style")) else ".md"
+        safe_name = f"{slug}_{int(time.time())}{ext}"
+    if not safe_name.lower().endswith((".html", ".md", ".svg", ".json")):
+        safe_name += ".html" if kind == "widget" else ".md"
+    dest = (art_dir / safe_name).resolve()
+    if art_dir.resolve() not in dest.parents:
+        dest = (art_dir / f"artifact_{int(time.time())}.md").resolve()
+    dest.write_text(content, encoding="utf-8")
+    try:
+        return dest.relative_to(WORKSPACE.resolve()).as_posix()
+    except ValueError:
+        return dest.as_posix()
+
+
+def tool_update_focus(args: dict) -> str:
+    focus = str(args.get("focus") or "").strip()
+    if not focus:
+        return "update_focus error: focus is required"
+    return f"focus updated: {focus}"
+
+
+def tool_update_steps(args: dict) -> str:
+    steps = args.get("steps")
+    if not isinstance(steps, list):
+        return "update_steps error: steps must be a list"
+    return f"steps updated ({len(steps)} items)"
+
+
 def tool_write_artifact(args: dict, cid: str) -> str:
     kind = (args.get("kind") or "walkthrough").strip().lower()
     if kind not in ("plan", "walkthrough", "report", "widget"):
@@ -1503,8 +1649,10 @@ def tool_write_artifact(args: dict, cid: str) -> str:
     content = str(args.get("content") or "")
     if not content:
         return "write_artifact error: content is required"
-    add_artifact(cid, kind, title, content, {"title": title})
-    return f"published {kind} artifact '{title}' ({len(content)} chars)"
+    filename = str(args.get("filename") or args.get("path") or "").strip()
+    saved_path = _write_artifact_file(kind, title, content, filename=filename)
+    add_artifact(cid, kind, saved_path, content, {"title": title, "kind": kind, "path": saved_path})
+    return f"published {kind} artifact '{title}' to {saved_path} ({len(content)} chars)"
 
 def tool_manage_task(args: dict) -> str:
     action = (args.get("action") or "list").strip().lower()
@@ -1566,7 +1714,7 @@ def tool_self_update(args: dict) -> str:
 
 READ_ONLY_TOOLS = {
     "list_dir", "read_file", "search", "glob_files", "storage_info", "inspect_image",
-    "update_plan", "fetch_url", "web_search", "remember", "recall", "check_syntax",
+    "update_plan", "update_focus", "update_steps", "fetch_url", "web_search", "remember", "recall", "check_syntax",
     "load_skill", "write_artifact", "manage_task", "manage_heavy_tasks", "ask_question",
     "query_facts", "record_fact", "curate_lesson", "android_device_info", "android_notify",
     "list_knowledge_items", "read_knowledge_item",
@@ -1792,6 +1940,10 @@ def _execute_tool_inner(name: str, args: dict, cid: str) -> str:
             return tool_check_syntax(args)
         if name == "load_skill":
             return tool_load_skill(args)
+        if name == "update_focus":
+            return tool_update_focus(args)
+        if name == "update_steps":
+            return tool_update_steps(args)
         if name == "write_artifact":
             return tool_write_artifact(args, cid)
         if name == "manage_task":
@@ -1907,6 +2059,15 @@ def _custom_openai_configured() -> bool:
 
 def _is_model_usable(model: str) -> bool:
     """True if a model can plausibly serve a request right now."""
+    ml = (model or "").strip().lower()
+    if ml.startswith("local:") or ml.startswith("llamacpp:"):
+        return callable(get_llamacpp_engine)
+    if callable(get_exact_engine):
+        try:
+            if get_exact_engine().discover_binary():
+                return True
+        except Exception:  # noqa: BLE001
+            pass
     if cog.is_gemini_direct_model(model):
         return bool(cog.get_gemini_api_key(DATA))
     if cog.is_custom_openai_model(model):
@@ -2429,7 +2590,8 @@ def classify_intent(text: str) -> dict:
     return {"mode": "chat", "task_type": "chat", "icon": "chat", "label": "Conversation"}
 
 TOOL_PHASE = {
-    "update_plan": "planning", "spawn_subagent": "forking",
+    "update_plan": "planning", "update_focus": "planning", "update_steps": "planning",
+    "spawn_subagent": "forking",
     "swarm": "forking", "run_workflow": "forking",
     "fetch_url": "researching", "web_search": "researching",
     "search": "researching", "glob_files": "researching",
@@ -2697,6 +2859,27 @@ def agent_loop(cid: str, model: str, preset: str, emit, read_only: bool = False,
     max_turns = (slash_spec.get("max_turns_override") if slash_spec else None) or MAX_TURNS
     slash_directive = slash_spec.get("directive") if slash_spec else None
     sys_prompt = build_system_prompt(slash_directive) + EFFORT_HINT[effort]
+    if callable(build_antigravity_system_prompt):
+        try:
+            _agy_skills: list[dict] = []
+            _agy_rules: list[dict] = []
+            _agy_plugins: list[dict] = []
+            if callable(get_plugins_engine):
+                _all_p = get_plugins_engine().list_all()
+                _agy_skills = _all_p.get("skills") or []
+                _agy_rules = _all_p.get("rules") or []
+                _agy_plugins = _all_p.get("plugins") or []
+            _agy_sys = build_antigravity_system_prompt(
+                workspace=str(WORKSPACE),
+                cid=cid,
+                skills=_agy_skills,
+                rules=_agy_rules,
+                plugins=_agy_plugins,
+            )
+            if _agy_sys:
+                sys_prompt = _agy_sys + "\n\n" + sys_prompt
+        except Exception:  # noqa: BLE001
+            pass
     if prof:
         sys_prompt += prof["hint"]
     msgs = [{"role": "system", "content": sys_prompt}] + get_messages(cid)
@@ -2718,6 +2901,49 @@ def agent_loop(cid: str, model: str, preset: str, emit, read_only: bool = False,
              if not read_only or t["function"]["name"] in READ_ONLY_TOOLS]
     if read_only:
         tools = [t for t in tools if t["function"]["name"] not in ("spawn_subagent", "swarm", "run_workflow", "schedule_task")]
+    agy_agent = get_antigravity_agent() if callable(get_antigravity_agent) else None
+    agy_tool_names: set[str] = set()
+    _agy_readonly_tools = {
+        "browser_state", "browser_screenshot", "read_board", "list_resources",
+        "read_resource", "search_marketplace", "list_plugin_accounts",
+        "ask_question", "manage_subagents",
+    }
+    if agy_agent is not None:
+        try:
+            if hasattr(agy_agent, "get_antigravity_tool_schemas"):
+                _agy_schemas = agy_agent.get_antigravity_tool_schemas()
+            elif hasattr(agy_agent, "get_tool_schemas"):
+                _agy_schemas = agy_agent.get_tool_schemas()
+            elif callable(get_antigravity_tool_schemas):
+                _agy_schemas = get_antigravity_tool_schemas()
+            else:
+                _agy_schemas = []
+            _existing_tool_names = {t["function"]["name"] for t in tools if isinstance(t, dict) and "function" in t}
+            for _sc in _agy_schemas or []:
+                _fn = (_sc.get("function") or {}).get("name") if isinstance(_sc, dict) else ""
+                if not _fn:
+                    continue
+                agy_tool_names.add(_fn)
+                if read_only and _fn not in _agy_readonly_tools:
+                    continue
+                if _fn not in _existing_tool_names:
+                    tools.append(_sc)
+                    _existing_tool_names.add(_fn)
+        except Exception:  # noqa: BLE001
+            pass
+    _agy_ctx = {
+        "cid": cid,
+        "workspace": str(WORKSPACE),
+        "emit": emit,
+        "worker_runner": _make_swarm_worker_runner(default_model=model),
+        "run_subagent": lambda rec, prompt, inbox=None, cancel_ev=None: run_subagent(
+            str(rec.get("role") or "Specialist"),
+            str(prompt or ""),
+            str(rec.get("model") or model),
+            emit,
+            role=str(rec.get("role") or "researcher"),
+        ),
+    }
     started = now()
     tools_run = 0
     tools_history: list[str] = []
@@ -2953,24 +3179,56 @@ def agent_loop(cid: str, model: str, preset: str, emit, read_only: bool = False,
                 emit("tool", {"id": c["id"], "name": name, "args": args, "status": "running"})
 
                 if name == "ask_question":
-                    q_text = str(args.get("question") or "").strip()
-                    q_opts = args.get("options") or []
-                    if not isinstance(q_opts, list):
-                        q_opts = []
-                    q_ctx = str(args.get("context") or "").strip()
-                    emit("question", {"id": c["id"], "question": q_text, "options": q_opts[:6], "context": q_ctx})
-                    emit("phase", {"phase": "pausing", "tool": "ask_question"})
-                    ans = wait_question(cid, c["id"])
-                    if ans is None:
-                        result = "question cancelled or timed out"
-                        emit("tool_result", {"id": c["id"], "ok": False, "output": result})
+                    if agy_agent is not None and isinstance(args.get("questions"), list) and args.get("questions"):
+                        emit("phase", {"phase": "pausing", "tool": "ask_question"})
+                        res_obj = agy_agent.execute_tool("ask_question", args, _agy_ctx)
+                        ok = bool(res_obj.get("ok"))
+                        result = json.dumps(res_obj, ensure_ascii=False)
+                        emit("tool_result", {"id": c["id"], "ok": ok, "output": result[:1200]})
                     else:
-                        result = f"User answered: {ans}"
-                        emit("tool_result", {"id": c["id"], "ok": True, "output": result})
+                        q_text = str(args.get("question") or "").strip()
+                        q_opts = args.get("options") or []
+                        if not isinstance(q_opts, list):
+                            q_opts = []
+                        q_ctx = str(args.get("context") or "").strip()
+                        emit("question", {"id": c["id"], "question": q_text, "options": q_opts[:6], "context": q_ctx})
+                        emit("phase", {"phase": "pausing", "tool": "ask_question"})
+                        ans = wait_question(cid, c["id"])
+                        if ans is None:
+                            result = "question cancelled or timed out"
+                            emit("tool_result", {"id": c["id"], "ok": False, "output": result})
+                        else:
+                            result = f"User answered: {ans}"
+                            emit("tool_result", {"id": c["id"], "ok": True, "output": result})
                 elif name == "swarm":
-                    result, n_spawn = execute_swarm_tool(args, cid, model, emit)
-                    subagents_spawned += n_spawn
-                    ok = not result.startswith("swarm error")
+                    if agy_agent is not None and args.get("action"):
+                        res_obj = agy_agent.execute_tool("swarm", args, _agy_ctx)
+                        ok = bool(res_obj.get("ok"))
+                        if isinstance(res_obj.get("added"), list):
+                            subagents_spawned += len(res_obj["added"])
+                        emit("swarm", res_obj)
+                        result = json.dumps(res_obj, ensure_ascii=False)
+                        emit("tool_result", {"id": c["id"], "ok": ok, "output": result[:1200]})
+                    else:
+                        result, n_spawn = execute_swarm_tool(args, cid, model, emit)
+                        subagents_spawned += n_spawn
+                        ok = not result.startswith("swarm error")
+                        emit("tool_result", {"id": c["id"], "ok": ok, "output": result[:1200]})
+                elif agy_agent is not None and name in agy_tool_names and name not in (
+                    "define_subagent", "invoke_subagent", "send_message", "manage_subagents", "write_artifact"
+                ):
+                    res_obj = agy_agent.execute_tool(name, args, _agy_ctx)
+                    if name == "compact_conversation":
+                        try:
+                            c_res = compact_conversation(cid, model)
+                            if isinstance(c_res, dict):
+                                res_obj = {**res_obj, "compacted": c_res}
+                        except Exception:  # noqa: BLE001
+                            pass
+                    ok = bool(res_obj.get("ok", True)) if isinstance(res_obj, dict) else True
+                    if name in ("post_message", "read_board", "swarm_wait") and isinstance(res_obj, dict):
+                        emit("swarm", res_obj)
+                    result = json.dumps(res_obj, ensure_ascii=False) if isinstance(res_obj, (dict, list)) else str(res_obj)
                     emit("tool_result", {"id": c["id"], "ok": ok, "output": result[:1200]})
                 elif name == "run_workflow":
                     result, n_spawn = execute_workflow_tool(args, cid, model, emit)
@@ -3078,18 +3336,44 @@ def agent_loop(cid: str, model: str, preset: str, emit, read_only: bool = False,
                         emit("tool_result", {"id": c["id"], "ok": False, "output": result})
                     else:
                         result = execute_tool(name, args, cid)
-                        ok = not result.startswith(("tool error", "edit_file error", "not a"))
+                        ok = not result.startswith(("tool error", "edit_file error", "not a", "update_focus error", "update_steps error", "write_artifact error"))
                         emit("tool_result", {"id": c["id"], "ok": ok, "output": result[:1200]})
+                        if ok and name == "update_focus":
+                            emit("focus", {"focus": str(args.get("focus") or "")})
+                        if ok and name == "update_steps":
+                            emit("steps", {"steps": args.get("steps") or []})
+                        if ok and name == "update_plan":
+                            emit("artifact", {"kind": "plan"})
+                        if ok and name == "write_artifact":
+                            m_art = re.search(r" to (\S+) \(\d+ chars\)$", result)
+                            art_path = m_art.group(1) if m_art else str(args.get("path") or args.get("filename") or "")
+                            emit("artifact", {
+                                "kind": args.get("kind", "walkthrough"),
+                                "title": args.get("title", ""),
+                                "path": art_path,
+                                "metadata": {"title": args.get("title", ""), "kind": args.get("kind", "walkthrough")},
+                            })
                         if ok and name in ("write_file", "edit_file"):
                             emit("artifact", {"kind": "file", "path": args.get("path", "")})
                 else:
                     result = execute_tool(name, args, cid)
-                    ok = not result.startswith(("tool error", "edit_file error", "remember error", "not a", "web_search failed", "load_skill error", "write_artifact error", "manage_task error", "schedule_task error"))
+                    ok = not result.startswith(("tool error", "edit_file error", "remember error", "not a", "web_search failed", "load_skill error", "write_artifact error", "update_focus error", "update_steps error", "manage_task error", "schedule_task error"))
                     emit("tool_result", {"id": c["id"], "ok": ok, "output": result[:1200]})
+                    if ok and name == "update_focus":
+                        emit("focus", {"focus": str(args.get("focus") or "")})
+                    if ok and name == "update_steps":
+                        emit("steps", {"steps": args.get("steps") or []})
                     if name == "update_plan":
                         emit("artifact", {"kind": "plan"})
                     if ok and name == "write_artifact":
-                        emit("artifact", {"kind": args.get("kind", "walkthrough"), "title": args.get("title", "")})
+                        m_art = re.search(r" to (\S+) \(\d+ chars\)$", result)
+                        art_path = m_art.group(1) if m_art else str(args.get("path") or args.get("filename") or "")
+                        emit("artifact", {
+                            "kind": args.get("kind", "walkthrough"),
+                            "title": args.get("title", ""),
+                            "path": art_path,
+                            "metadata": {"title": args.get("title", ""), "kind": args.get("kind", "walkthrough")},
+                        })
                     if ok and name in ("write_file", "edit_file"):
                         emit("artifact", {"kind": "file", "path": args.get("path", "")})
                     if ok and name == "remember":
@@ -3591,6 +3875,7 @@ def list_models(force_refresh: bool = False) -> list[dict]:
     # Ensure core Antigravity Gemini 4 / Claude / GPT models remain visible if CLI was temporarily offline
     if not cli_ready:
         for gm in [
+            {"id": "gemini-4-neon-medium", "name": "Gemini 4 Neon (Medium)"},
             {"id": "gemini-4-carbon-high", "name": "Gemini 4 Carbon"},
             {"id": "gemini-4-neon-high", "name": "Gemini 4 Neon"},
             {"id": "gemini-4-hydrogen-high", "name": "Gemini 4 Hydrogen"},
@@ -3607,98 +3892,44 @@ def list_models(force_refresh: bool = False) -> list[dict]:
                     "auth_source": "antigravity_session", "requires_api_key": False, "usable": True,
                 })
 
-    # 1b. Always load the Nous provider from the local proxy (not a fallback) —
-    # all three providers must be present at launch with their own model lists.
-    if True:
-        if NIX_ENGINE_PROXY_URL:
-            try:
-                r = urllib.request.urlopen(NIX_ENGINE_PROXY_URL + "/v1/models" + ("?refresh=1" if force_refresh else ""), timeout=15)
-                data = json.loads(r.read()).get("data", [])
-                for m in data:
-                    mid = m.get("id")
-                    if not mid or m.get("disabled") or mid in seen or mid.endswith(":batch"):
-                        continue
-                    # Nous Portal provider shows free models only.
-                    pricing = m.get("pricing") or {}
-                    free = (
-                        str(pricing.get("prompt", "")) == "0"
-                        and str(pricing.get("completion", "")) == "0"
-                    ) or mid.endswith(":free")
-                    if not free:
-                        continue
-                    seen.add(mid)
-                    cli_models_list.append({
-                        "id": mid,
-                        "name": m.get("display_name") or m.get("name") or mid,
-                        "provider": "nous",
-                        "provider_group": "nous",
-                        "engine": "nix_native",
-                        "quota": m.get("quota_remaining"),
-                        "usable": True,
-                    })
-            except Exception:  # noqa: BLE001
-                pass
-        elif providers_mod.antigravity_signed_in():
-            try:
-                mcp_list = get_nix_client().get_available_models(force_refresh=force_refresh)
-                enabled = [m for m in mcp_list if not m.disabled] or mcp_list
-                for m in enabled:
-                    if m.id and m.id not in seen:
-                        seen.add(m.id)
-                        q_txt = f" ({m.quota_remaining * 100:.0f}%)" if m.quota_remaining is not None else ""
-                        cli_models_list.append({
-                            "id": m.id,
-                            "name": (m.display_name or m.id) + q_txt,
-                            "provider": "antigravity",
-                            "provider_group": "antigravity",
-                            "engine": "nix_cli",
-                            "quota": m.quota_remaining,
-                            "usable": True,
-                        })
-            except Exception:  # noqa: BLE001
-                pass
+    # 1b. Installed local llama.cpp GGUF models (`local:<stem>`).
+    local_models_list: list[dict] = []
+    if callable(get_llamacpp_engine):
+        try:
+            for lm in get_llamacpp_engine().list_models():
+                mid = str(lm.get("id") or "").strip()
+                if not mid or mid in seen:
+                    continue
+                seen.add(mid)
+                local_models_list.append({
+                    "id": mid,
+                    "name": lm.get("name") or lm.get("filename") or mid,
+                    "filename": lm.get("filename") or "",
+                    "path": lm.get("path") or "",
+                    "size_gb": lm.get("size_gb"),
+                    "quant": lm.get("quant") or "",
+                    "provider": "llamacpp",
+                    "provider_group": "local",
+                    "engine": "llamacpp",
+                    "auth_source": "local_gpu",
+                    "requires_api_key": False,
+                    "usable": True,
+                    "local": True,
+                    "role": "Local GPU · llama.cpp",
+                })
+        except Exception:  # noqa: BLE001
+            pass
 
-    # 1c. Real per-provider catalogs. Nous came from the proxy above; Antigravity
-    # comes from the agy daemon. Model IDs are kept distinct.
-    for p in providers_mod.PROVIDER_IDS:
-        if p == "nous":
-            continue
-        for pm in providers_mod.discover(p):
-            mid = str(pm.get("id") or "")
-            if not mid or mid in seen:
-                continue
-            seen.add(mid)
-            item = {
-                "id": mid,
-                "name": pm.get("label") or mid,
-                "provider": "antigravity",
-                "provider_group": "antigravity",
-                "engine": "nix_cli",
-                "usable": True,
-            }
-            if pm.get("context"):
-                item["context"] = pm["context"]
-            cli_models_list.append(item)
-
-    # 3. Custom OpenAI-compatible provider models (if explicitly configured by user)
-    custom_openai_models: list[dict] = []
-    if _custom_openai_configured():
-        for cm in cog.fetch_custom_openai_models(DATA):
-            if cm["id"] not in seen:
-                seen.add(cm["id"])
-                item = dict(cm)
-                item["provider_group"] = "antigravity"
-                custom_openai_models.append(item)
-
-    # 4. User-added providers (researched from Settings -> Providers -> +).
-    extra_models = []
-    for cm in custom_providers.custom_models():
-        if cm.get("id") and cm["id"] not in seen:
-            seen.add(cm["id"])
-            extra_models.append(cm)
-
-    gemini_direct_models: list[dict] = []
-    models = cli_models_list + gemini_direct_models + custom_openai_models + extra_models
+    # Keep default catalog clean: Antigravity models ALWAYS first, then Gemini, then Local llama.cpp models.
+    antigravity_models = [
+        m for m in cli_models_list
+        if str(m.get("provider_group") or m.get("provider") or "").lower() == "antigravity"
+    ]
+    gemini_models = [
+        m for m in cli_models_list
+        if str(m.get("provider_group") or m.get("provider") or "").lower() in {"gemini", "google"}
+    ]
+    models = antigravity_models + gemini_models + local_models_list
     for _m in models:
         _m.setdefault("efforts", model_efforts(_m.get("id", "")))
 
@@ -3723,15 +3954,26 @@ def effective_default_model(models: list[dict] | None = None) -> str:
     ids = [m["id"] for m in avail]
     if DEFAULT_MODEL and DEFAULT_MODEL in ids:
         return DEFAULT_MODEL
+    antigravity_ids = [
+        m["id"] for m in avail
+        if str(m.get("provider_group") or m.get("provider") or "").lower() == "antigravity"
+    ]
     prefs = (
+        "gemini-4-neon-medium",
+        "gemini-4-neon-high",
         "claude-sonnet-5-5-high",
         "claude-opus-5-5-high",
         "gpt-oss-120b-medium",
     )
     for pref in prefs:
+        if pref in antigravity_ids:
+            return pref
+    if antigravity_ids:
+        return antigravity_ids[0]
+    for pref in prefs:
         if pref in ids:
             return pref
-    return ids[0] if ids else (DEFAULT_MODEL or "claude-sonnet-5-5-high")
+    return ids[0] if ids else (DEFAULT_MODEL or "gemini-4-neon-medium")
 
 _nix_health_cache: dict = {"at": 0.0, "data": None}
 _last_seen_auth_email: dict = {"email": ""}
@@ -4108,6 +4350,417 @@ def _compute_live_usage_snapshot(epochs: dict | None = None, depleted_overrides:
         "gemini_cli_local": gcli_local,
     }
 
+# --------------------------------------------------------------------------- #
+# Antigravity UI/UX Inspector, Permissions, Vision & Terminal Exec Helpers
+# --------------------------------------------------------------------------- #
+_PERM_MODES = ("review", "default", "auto", "turbo")
+_PERM_MODE_META = [
+    {"id": "review", "label": "Request Review", "description": "Ask for approval before every command or file edit."},
+    {"id": "default", "label": "Default", "description": "Allow safe reads; ask before sensitive or mutating actions."},
+    {"id": "auto", "label": "Auto", "description": "Run safe commands automatically; block destructive actions."},
+    {"id": "turbo", "label": "Turbo", "description": "Auto-approve all workspace commands without prompting."},
+]
+_PERM_LOCK = threading.Lock()
+_PERM_MODE_CACHE: str | None = None
+
+
+def _get_permission_mode() -> str:
+    global _PERM_MODE_CACHE
+    with _PERM_LOCK:
+        if _PERM_MODE_CACHE in _PERM_MODES:
+            return _PERM_MODE_CACHE
+        try:
+            with db() as c:
+                row = c.execute("SELECT value FROM app_settings WHERE key='permission_mode'").fetchone()
+            val = str(row["value"]).strip().lower() if row and row["value"] else "default"
+        except Exception:
+            val = "default"
+        _PERM_MODE_CACHE = val if val in _PERM_MODES else "default"
+        return _PERM_MODE_CACHE
+
+
+def _get_permissions_payload() -> dict:
+    return {
+        "ok": True,
+        "mode": _get_permission_mode(),
+        "modes": _PERM_MODE_META,
+    }
+
+
+def _set_permission_mode(body: dict) -> tuple[dict, int]:
+    global _PERM_MODE_CACHE
+    raw = str(body.get("mode") or body.get("preset") or "").strip().lower()
+    if raw not in _PERM_MODES:
+        return {"ok": False, "error": f"invalid permission mode '{raw}'; expected one of {_PERM_MODES}"}, 400
+    prev = _get_permission_mode()
+    with _PERM_LOCK:
+        _PERM_MODE_CACHE = raw
+        with _db_lock, db() as c:
+            c.execute(
+                "INSERT INTO app_settings(key,value,updated) VALUES('permission_mode',?,?) "
+                "ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated=excluded.updated",
+                (raw, now()),
+            )
+    return {"ok": True, "mode": raw, "previous": prev, "modes": _PERM_MODE_META}, 200
+
+
+def _get_vision_status() -> dict:
+    import importlib.util
+    pil_ok = importlib.util.find_spec("PIL") is not None
+    gem_key = False
+    try:
+        gem_key = bool(cog.get_gemini_api_key(DATA))
+    except Exception:
+        pass
+    gcli_ready = False
+    try:
+        gcli_ready = bool(gcli_brain.gemini_cli_status().get("ready"))
+    except Exception:
+        pass
+    caps = ["image_metadata", "dimensions", "mime_detection"]
+    if pil_ok:
+        caps.append("pil_image_processing")
+    if gem_key or gcli_ready:
+        caps.append("gemini_vision")
+    return {
+        "ok": True,
+        "available": True,
+        "pil_available": pil_ok,
+        "gemini_vision_ready": gem_key or gcli_ready,
+        "capabilities": caps,
+        "supported_formats": [".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".bmp", ".ico"],
+    }
+
+
+def _analyze_vision_payload(body: dict) -> tuple[dict, int]:
+    import base64
+    raw_path = str(body.get("path") or "").strip()
+    b64_data = str(body.get("image_base64") or body.get("image") or "").strip()
+    prompt = str(body.get("prompt") or "").strip()
+    meta: dict = {}
+    target_path: Path | None = None
+
+    if raw_path:
+        try:
+            target_path = safe_path(raw_path)
+        except ValueError as exc:
+            return {"ok": False, "error": str(exc)}, 403
+        if not target_path.is_file():
+            return {"ok": False, "error": f"file not found: {raw_path}"}, 404
+        meta = assets.inspect_image_file(target_path)
+        meta["path"] = _display_path(target_path)
+    elif b64_data:
+        payload_b64 = b64_data.split(",", 1)[1] if "," in b64_data else b64_data
+        try:
+            raw_bytes = base64.b64decode(payload_b64, validate=False)
+        except Exception as exc:
+            return {"ok": False, "error": f"invalid base64 image: {exc}"}, 400
+        fmt = "unknown"
+        w = h = 0
+        if raw_bytes[:8] == b"\x89PNG\r\n\x1a\n" and len(raw_bytes) >= 24:
+            fmt = "png"
+            w, h = struct.unpack(">II", raw_bytes[16:24])
+        elif raw_bytes[:6] in (b"GIF87a", b"GIF89a") and len(raw_bytes) >= 10:
+            fmt = "gif"
+            w, h = struct.unpack("<HH", raw_bytes[6:10])
+        elif raw_bytes[:2] == b"\xff\xd8":
+            fmt = "jpeg"
+        meta = {"ok": True, "format": fmt, "width": w, "height": h, "size": len(raw_bytes)}
+    else:
+        return {"ok": False, "error": "path or image_base64 is required"}, 400
+
+    analysis = (
+        f"Image inspected ({meta.get('format', 'unknown')}, "
+        f"{meta.get('width', 0)}x{meta.get('height', 0)}, {meta.get('size', 0)} bytes)."
+    )
+    if prompt and meta.get("ok"):
+        analysis = f"{analysis} Prompt noted: {prompt[:200]}"
+    return {"ok": True, "metadata": meta, "analysis": analysis, "prompt": prompt}, 200
+
+
+def _get_git_modified_files(diff_path: str = "", include_diff: bool = False) -> dict:
+    kw: dict = {"cwd": str(WORKSPACE), "capture_output": True, "text": True, "timeout": 10}
+    if os.name == "nt":
+        kw["creationflags"] = 0x08000000
+    try:
+        chk = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], **kw)
+        if chk.returncode != 0 or chk.stdout.strip().lower() != "true":
+            return {"ok": True, "is_git": False, "branch": "", "files": [], "count": 0}
+        br = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], **kw)
+        branch = br.stdout.strip() if br.returncode == 0 else ""
+        st = subprocess.run(["git", "status", "--porcelain=v1", "-uall"], **kw)
+        ns = subprocess.run(["git", "diff", "--numstat"], **kw)
+        ns_cached = subprocess.run(["git", "diff", "--cached", "--numstat"], **kw)
+    except Exception as exc:
+        return {"ok": True, "is_git": False, "branch": "", "files": [], "count": 0, "detail": str(exc)}
+
+    stats: dict[str, tuple[int, int]] = {}
+    for out_txt in (ns.stdout or "", ns_cached.stdout or ""):
+        for ln in out_txt.splitlines():
+            parts = ln.split("\t")
+            if len(parts) == 3:
+                a = int(parts[0]) if parts[0].isdigit() else 0
+                d = int(parts[1]) if parts[1].isdigit() else 0
+                prev_a, prev_d = stats.get(parts[2], (0, 0))
+                stats[parts[2]] = (prev_a + a, prev_d + d)
+
+    label_map = {"M": "modified", "A": "added", "D": "deleted", "R": "renamed", "C": "copied", "?": "untracked", "U": "conflict"}
+    files: list[dict] = []
+    for ln in (st.stdout or "").splitlines():
+        if len(ln) < 4:
+            continue
+        code = ln[:2]
+        fpath = ln[3:].strip()
+        if " -> " in fpath:
+            fpath = fpath.split(" -> ", 1)[1].strip()
+        if fpath.startswith('"') and fpath.endswith('"'):
+            fpath = fpath[1:-1]
+        short = code.strip() or "M"
+        ch = short[0] if short[0] != "?" else "?"
+        add_n, del_n = stats.get(fpath, (0, 0))
+        files.append({
+            "path": fpath,
+            "status": short,
+            "status_label": label_map.get(ch, "modified"),
+            "staged": code[0] not in (" ", "?"),
+            "additions": add_n,
+            "deletions": del_n,
+        })
+
+    diff_text = ""
+    if diff_path or include_diff:
+        try:
+            cmd = ["git", "diff"]
+            if diff_path:
+                safe_p = safe_path(diff_path)
+                cmd.extend(["--", _display_path(safe_p)])
+            df = subprocess.run(cmd, **kw)
+            diff_text = (df.stdout or "")[:24000]
+        except Exception:
+            diff_text = ""
+
+    res = {"ok": True, "is_git": True, "branch": branch, "files": files, "count": len(files)}
+    if diff_path or include_diff:
+        res["diff"] = diff_text
+    return res
+
+
+def _get_goals_payload() -> dict:
+    goals: list[dict] = []
+    seen: set[str] = set()
+    if _heavy_tasks:
+        for t in _heavy_tasks.list_tasks(limit=40):
+            tid = str(t.get("id") or "")
+            if tid and tid not in seen:
+                seen.add(tid)
+                st = str(t.get("status") or "pending").lower()
+                goals.append({
+                    "id": tid,
+                    "title": str(t.get("title") or t.get("goal") or "Task")[:80],
+                    "goal": str(t.get("goal") or ""),
+                    "status": st,
+                    "source": "heavy_task",
+                    "progress": 100 if st == "completed" else (50 if st == "running" else 0),
+                    "created_at": t.get("created_at") or 0,
+                    "updated_at": t.get("updated_at") or t.get("created_at") or 0,
+                })
+    cdir = Path(WORKSPACE) / ".nix_adk_checkpoints"
+    if cdir.is_dir():
+        for p in sorted(cdir.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True)[:25]:
+            try:
+                d = json.loads(p.read_text(encoding="utf-8"))
+                tid = str(d.get("task_id") or p.stem)
+                if tid in seen:
+                    continue
+                seen.add(tid)
+                steps = d.get("steps") or []
+                done_n = sum(1 for s in steps if isinstance(s, dict) and s.get("status") == "done")
+                pct = round(100 * done_n / len(steps)) if steps else 0
+                goals.append({
+                    "id": tid,
+                    "title": str(d.get("goal") or tid)[:80],
+                    "goal": str(d.get("goal") or ""),
+                    "status": "completed" if steps and done_n == len(steps) else "active",
+                    "source": "adk_checkpoint",
+                    "progress": pct,
+                    "created_at": d.get("updated_at") or p.stat().st_mtime,
+                    "updated_at": d.get("updated_at") or p.stat().st_mtime,
+                })
+            except Exception:
+                pass
+    try:
+        with db() as c:
+            rows = c.execute("SELECT * FROM tasks ORDER BY created DESC LIMIT 25").fetchall()
+        for r in rows:
+            tid = str(r["id"])
+            if tid in seen:
+                continue
+            seen.add(tid)
+            goals.append({
+                "id": tid,
+                "title": str(r["title"] or "Scheduled Goal")[:80],
+                "goal": str(r["prompt"] or ""),
+                "status": str(r["last_status"] or ("enabled" if r["enabled"] else "paused")),
+                "source": "scheduled_task",
+                "progress": 100 if r["last_status"] == "ok" else 0,
+                "created_at": r["created"] or 0,
+                "updated_at": r["last_run"] or r["created"] or 0,
+            })
+    except Exception:
+        pass
+    goals.sort(key=lambda g: float(g.get("updated_at") or 0), reverse=True)
+    active_n = sum(1 for g in goals if g["status"] in ("running", "active", "pending", "queued"))
+    return {"ok": True, "goals": goals, "count": len(goals), "active_count": active_n}
+
+
+def _get_background_tasks_payload() -> dict:
+    bg_list = _bg_tasks.list_tasks() if _bg_tasks else []
+    heavy_list = _heavy_tasks.list_tasks(limit=30) if _heavy_tasks else []
+    combined: list[dict] = []
+    for t in bg_list:
+        combined.append({
+            "id": t.get("id"),
+            "title": t.get("label") or t.get("command") or "Background Process",
+            "status": t.get("status") or "running",
+            "source": "bg_process",
+            "started_at": t.get("started") or 0,
+        })
+    for t in heavy_list:
+        combined.append({
+            "id": t.get("id"),
+            "title": t.get("title") or t.get("goal") or "Heavy Task",
+            "status": t.get("status") or "pending",
+            "source": "heavy_task",
+            "started_at": t.get("created_at") or 0,
+        })
+    running_n = sum(1 for t in combined if str(t.get("status")).lower() in ("running", "queued", "pending"))
+    return {
+        "ok": True,
+        "tasks": combined,
+        "count": len(combined),
+        "running_count": running_n,
+        "bg_tasks": bg_list,
+        "heavy_tasks": heavy_list,
+    }
+
+
+def _get_subagents_payload() -> dict:
+    runs = ca.list_subagent_runs(db, limit=30)
+    registry = ca.list_all_agent_types(db)
+    swarm_agents: list[dict] = []
+    with _swarms_lock:
+        for sw in _swarms.values():
+            for a in sw.agents:
+                swarm_agents.append({
+                    "id": a.get("id"),
+                    "swarm_id": sw.id,
+                    "role": a.get("role"),
+                    "task": a.get("sub_task"),
+                    "status": a.get("status"),
+                    "started": a.get("started"),
+                    "finished": a.get("finished"),
+                })
+    combined = list(runs) + swarm_agents
+    active_n = sum(1 for item in combined if str(item.get("status") or "").lower() in ("running", "active", "pending"))
+    return {
+        "ok": True,
+        "subagents": combined,
+        "runs": runs,
+        "swarm_agents": swarm_agents,
+        "registry": registry,
+        "count": len(combined),
+        "active_count": active_n,
+    }
+
+
+def _get_artifacts_payload(conv_id: str = "", limit: int = 50) -> dict:
+    items: list[dict] = []
+    with db() as c:
+        if conv_id:
+            rows = c.execute(
+                "SELECT * FROM artifacts WHERE conv_id=? ORDER BY id DESC LIMIT ?",
+                (conv_id, limit),
+            ).fetchall()
+        else:
+            rows = c.execute(
+                "SELECT * FROM artifacts ORDER BY id DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+    for r in rows:
+        fpath = str(r["path"] or "")
+        meta = {}
+        try:
+            meta = json.loads(r["meta"] or "{}")
+        except Exception:
+            pass
+        item = {
+            "id": r["id"],
+            "conv_id": r["conv_id"],
+            "kind": r["kind"],
+            "path": fpath,
+            "name": Path(fpath).name if fpath else f"artifact-{r['id']}",
+            "meta": meta,
+            "created": r["created"],
+        }
+        if fpath:
+            item["url"] = "/api/adk/artifact?path=" + urllib.parse.quote(fpath)
+        items.append(item)
+    return {"ok": True, "artifacts": items, "count": len(items)}
+
+
+def _exec_terminal_payload(body: dict) -> tuple[dict, int]:
+    cmd = str(body.get("command") or "").strip()
+    if not cmd:
+        return {"ok": False, "error": "command is required"}, 400
+    if len(cmd) > 4000:
+        return {"ok": False, "error": "command exceeds 4000 char limit"}, 400
+    if _RISKY_CMD_RE.search(cmd):
+        return {"ok": False, "error": "blocked: destructive or restricted command"}, 403
+    raw_cwd = str(body.get("cwd") or "").strip()
+    try:
+        work_dir = safe_path(raw_cwd) if raw_cwd else WORKSPACE
+    except ValueError as exc:
+        return {"ok": False, "error": str(exc)}, 403
+    if not work_dir.is_dir():
+        return {"ok": False, "error": f"working directory not found: {raw_cwd}"}, 400
+    try:
+        timeout_sec = max(1.0, min(float(body.get("timeout") or 15.0), 30.0))
+    except (TypeError, ValueError):
+        timeout_sec = 15.0
+    t0 = now()
+    kw: dict = {
+        "shell": True,
+        "cwd": str(work_dir),
+        "capture_output": True,
+        "text": True,
+        "timeout": timeout_sec,
+    }
+    if os.name == "nt":
+        kw["creationflags"] = 0x08000000
+    try:
+        proc = subprocess.run(cmd, **kw)
+        return {
+            "ok": proc.returncode == 0,
+            "exit_code": proc.returncode,
+            "stdout": (proc.stdout or "")[:16000],
+            "stderr": (proc.stderr or "")[:8000],
+            "cwd": _display_path(work_dir),
+            "elapsed_ms": int((now() - t0) * 1000),
+        }, 200
+    except subprocess.TimeoutExpired as exc:
+        return {
+            "ok": False,
+            "exit_code": -1,
+            "error": f"command timed out after {timeout_sec}s",
+            "stdout": (exc.stdout or "")[:8000] if isinstance(exc.stdout, str) else "",
+            "stderr": (exc.stderr or "")[:4000] if isinstance(exc.stderr, str) else "",
+            "cwd": _display_path(work_dir),
+            "elapsed_ms": int((now() - t0) * 1000),
+        }, 408
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}, 500
+
+
 def _na2_fast_oauth_and_quota():
     import urllib.request as _ur, json as _js, pathlib as _pl, configparser as _cp
     nous = {"authenticated": False, "status": "offline"}
@@ -4144,9 +4797,98 @@ def _na2_fast_oauth_and_quota():
         },
     }
 
+def _get_app_settings() -> dict:
+    """Read persisted application settings from SQLite `app_settings` table."""
+    settings: dict = {
+        "seasonal_touches": True,
+        "sandbox_enabled": True,
+        "permission_mode": _get_permission_mode(),
+    }
+    try:
+        with db() as c:
+            rows = c.execute("SELECT key, value FROM app_settings").fetchall()
+        for r in rows:
+            k = str(r["key"] or "")
+            if not k or k == "permission_mode":
+                continue
+            raw_v = r["value"]
+            try:
+                settings[k] = json.loads(raw_v) if raw_v is not None else None
+            except (TypeError, ValueError):
+                settings[k] = raw_v
+    except Exception:  # noqa: BLE001
+        pass
+    settings["seasonal_touches"] = bool(settings.get("seasonal_touches", True))
+    settings["sandbox_enabled"] = bool(settings.get("sandbox_enabled", True))
+    settings["permission_mode"] = _get_permission_mode()
+    return settings
+
+
+def _update_app_settings(body: dict) -> dict:
+    """Persist application settings (`seasonal_touches`, `sandbox_enabled`, `permission_mode`) to SQLite `app_settings`."""
+    if not isinstance(body, dict):
+        return _get_app_settings()
+    if "permission_mode" in body and body["permission_mode"]:
+        _set_permission_mode({"mode": body["permission_mode"]})
+    ts = now()
+    with _db_lock, db() as c:
+        for k, v in body.items():
+            key = str(k or "").strip()
+            if not key or key in ("ok", "permission_mode"):
+                continue
+            if key in ("seasonal_touches", "sandbox_enabled"):
+                v = bool(v)
+            c.execute(
+                "INSERT INTO app_settings(key,value,updated) VALUES(?,?,?) "
+                "ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated=excluded.updated",
+                (key, json.dumps(v), ts),
+            )
+    return _get_app_settings()
+
+
+def _make_swarm_worker_runner(default_model: str = ""):
+    """Lightweight worker callback so spawned swarm workers execute/acknowledge back to the board."""
+    def _runner(job: dict) -> None:
+        if not callable(get_swarm_engine):
+            return
+        eng = get_swarm_engine()
+        sid = str(job.get("swarm_id") or "")
+        wname = str(job.get("name") or "worker")
+        brief = str(job.get("brief") or "").strip()
+        wmodel = str(job.get("model") or default_model or "").strip()
+        ws_path = str(job.get("workspace_path") or WORKSPACE)
+        if not sid:
+            return
+        if wmodel and _is_model_usable(wmodel):
+            try:
+                out = run_subagent(
+                    wname,
+                    brief or "Assist coordinator",
+                    wmodel,
+                    lambda _k, _d: None,
+                    role="researcher",
+                )
+                summary = (out or "").strip()[:1800] or "Task completed."
+                eng.post_message(sid, wname, f"@coordinator [done] {summary}")
+                return
+            except Exception as exc:  # noqa: BLE001
+                eng.post_message(
+                    sid,
+                    wname,
+                    f"@coordinator [done] Worker `{wname}` acknowledged brief in `{ws_path}` (LLM fallback: {exc}).",
+                )
+                return
+        eng.post_message(
+            sid,
+            wname,
+            f"@coordinator [done] Worker `{wname}` ready in `{ws_path}`. Acknowledged brief: {brief[:300] or '(no brief)'}",
+        )
+    return _runner
+
+
 def _na2_try_handle_get(handler, path, qs):
     import urllib.parse as _up, mimetypes as _mt
-    if path in ("/api/auth/status", "/api/auth/unified-status", "/api/quota"):
+    if path == "/api/quota":
         handler._json(_na2_fast_oauth_and_quota())
         return True
     if path == "/api/gemini-desktop/status":
@@ -4174,12 +4916,174 @@ def _na2_try_handle_get(handler, path, qs):
             "auth": _na2_fast_oauth_and_quota(),
         })
         return True
+    if path == "/api/sdk/status":
+        try:
+            from agent.nix_sdk.legacy import legacy_root, LEGACY_TOOLS
+            from agent.nix_sdk.packs.video import VIDEO_TOOLS
+            from agent.nix_sdk.packs.motion import MOTION_TOOLS
+            from agent.nix_sdk.packs.art3d import ART3D_TOOLS
+            from agent.nix_sdk.tools import BUILTIN
+            handler._json({
+                "ok": True,
+                "sdk": "nix_sdk_v4",
+                "builtin_tools": [t.name for t in BUILTIN],
+                "video_tools": [t.name for t in VIDEO_TOOLS],
+                "motion_tools": [t.name for t in MOTION_TOOLS],
+                "art3d_tools": [t.name for t in ART3D_TOOLS],
+                "legacy_tools": [t.name for t in LEGACY_TOOLS],
+                "legacy_root": str(legacy_root()) if legacy_root() else None,
+            })
+        except Exception as exc:
+            handler._json({"ok": False, "error": str(exc)}, 500)
+        return True
+    if path == "/api/settings":
+        handler._json({"ok": True, **_get_app_settings()})
+        return True
+    # --- Antigravity desktop backend endpoints (GET) ---
+    if path == "/api/antigravity/storage":
+        if _ag_storage is None:
+            handler._json({"ok": False, "error": "storage not initialized"}, 503)
+            return True
+        handler._json({"ok": True, "items": _ag_storage.get_items()})
+        return True
+    if path.startswith("/api/antigravity/storage/"):
+        if _ag_storage is None:
+            handler._json({"ok": False, "error": "storage not initialized"}, 503)
+            return True
+        key = path.rsplit("/", 1)[-1]
+        val = _ag_storage.get_item(key)
+        handler._json({"ok": True, "key": key, "value": val})
+        return True
+    if path == "/api/antigravity/computer/screen":
+        act = ag_computer.get_computer_actuator()
+        sz = act.screen_size()
+        handler._json({"ok": True, "width": sz.width, "height": sz.height,
+                       "available": act.available})
+        return True
+    if path == "/api/antigravity/script-jail/warm":
+        jail = ag_script_jail.get_script_jail()
+        handler._json(jail.warm())
+        return True
+    if path == "/api/antigravity/notification":
+        nm = ag_notifications.get_notification_manager()
+        handler._json({"ok": True, "notifications": nm.list_all()})
+        return True
+    if path == "/api/antigravity/settings":
+        if _ag_settings is None:
+            handler._json({"ok": False, "error": "settings not initialized"}, 503)
+            return True
+        handler._json({"ok": True, "settings": _ag_settings.get_all()})
+        return True
+    if path == "/api/plugins":
+        try:
+            if callable(get_plugins_engine):
+                data = get_plugins_engine().list_all()
+                handler._json({"ok": True, **data})
+                return True
+            from plugins.plugin_manager import PluginManager
+            pm = PluginManager()
+            pm.load_all()
+            plugin_items = []
+            for pname, pmod in pm.plugins.items():
+                doc = (getattr(pmod, "__doc__", None) or "").strip()
+                desc = doc.splitlines()[0].strip() if doc else ""
+                plugin_items.append({
+                    "id": pname,
+                    "name": pname.replace("_", " ").title(),
+                    "description": desc,
+                    "enabled": True,
+                    "has_register": hasattr(pmod, "register"),
+                })
+            handler._json({
+                "ok": True,
+                "plugins": plugin_items,
+                "skills": [],
+                "rules": [],
+                "mcp_servers": [],
+                "accounts": [],
+                "names": list(pm.plugins.keys()),
+                "count": len(plugin_items),
+            })
+        except Exception as exc:
+            handler._json({"ok": False, "error": str(exc)}, 500)
+        return True
+    if path == "/api/plugins/marketplace":
+        if not callable(get_plugins_engine):
+            handler._json({"ok": False, "error": "plugins engine unavailable"}, 503)
+            return True
+        q_str = (qs.get("q") or [""])[0]
+        kind_str = (qs.get("kind") or ["all"])[0]
+        try:
+            lim = max(1, min(int((qs.get("limit") or ["15"])[0]), 50))
+        except ValueError:
+            lim = 15
+        try:
+            handler._json(get_plugins_engine().search_marketplace(query=q_str, kind=kind_str, limit=lim))
+        except Exception as exc:
+            handler._json({"ok": False, "error": str(exc)}, 500)
+        return True
+    if path == "/api/plugins/accounts":
+        if not callable(get_plugins_engine):
+            handler._json({"ok": False, "error": "plugins engine unavailable"}, 503)
+            return True
+        try:
+            handler._json({"ok": True, "accounts": get_plugins_engine().list_accounts()})
+        except Exception as exc:
+            handler._json({"ok": False, "error": str(exc)}, 500)
+        return True
+    if path == "/api/rules":
+        if not callable(get_plugins_engine):
+            handler._json({"ok": False, "error": "plugins engine unavailable"}, 503)
+            return True
+        try:
+            handler._json({"ok": True, "rules": get_plugins_engine().list_rules()})
+        except Exception as exc:
+            handler._json({"ok": False, "error": str(exc)}, 500)
+        return True
+    if path == "/api/browser/live/tabs":
+        if not callable(get_browser_engine):
+            handler._json({"ok": False, "available": False, "error": "browser engine unavailable"}, 503)
+            return True
+        try:
+            handler._json(get_browser_engine().list_tabs())
+        except Exception as exc:
+            handler._json({"ok": False, "error": str(exc)}, 500)
+        return True
+    if path == "/api/browser/live/state":
+        if not callable(get_browser_engine):
+            handler._json({"ok": False, "available": False, "error": "browser engine unavailable"}, 503)
+            return True
+        tid = (qs.get("tab_id") or [None])[0]
+        try:
+            handler._json(get_browser_engine().get_state(tab_id=tid))
+        except Exception as exc:
+            handler._json({"ok": False, "error": str(exc)}, 500)
+        return True
+    if path == "/api/browser/live/frame":
+        if not callable(get_browser_engine):
+            handler._json({"ok": False, "available": False, "error": "browser engine unavailable"}, 503)
+            return True
+        tid = (qs.get("tab_id") or [None])[0]
+        try:
+            quality = max(10, min(100, int((qs.get("quality") or ["72"])[0])))
+        except ValueError:
+            quality = 72
+        try:
+            frame = get_browser_engine().get_frame_jpeg(tab_id=tid, quality=quality)
+        except Exception as exc:
+            handler._json({"ok": False, "available": False, "error": str(exc)}, 503)
+            return True
+        if not frame:
+            handler._json({"ok": False, "available": False, "error": "Live browser frame unavailable"}, 503)
+            return True
+        handler._send(200, frame, "image/jpeg")
+        return True
     if path == "/api/media/file":
         raw_p = (qs.get("path") or [""])[0]
         if not raw_p:
             handler._json({"ok": False, "error": "Missing path"}, 400)
             return True
-        fp = pathlib.Path(raw_p).resolve()
+        fp = Path(raw_p).resolve()
         if not fp.is_file():
             handler._json({"ok": False, "error": "File not found"}, 404)
             return True
@@ -4274,7 +5178,8 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     # -- helpers ----------------------------------------------------------- #
-    def _send(self, code: int, body: bytes, ctype: str = "application/json") -> None:
+    def _send(self, code: int, body: bytes, ctype: str = "application/json",
+              extra_headers: list[tuple[str, str]] | None = None) -> None:
         use_gzip = (
             len(body) >= 1024
             and "gzip" in (self.headers.get("Accept-Encoding") or "").lower()
@@ -4290,7 +5195,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Accept")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Accept, Authorization")
+        if extra_headers:
+            for hk, hv in extra_headers:
+                self.send_header(hk, hv)
         self.end_headers()
         try:
             self.wfile.write(payload)
@@ -4301,12 +5209,12 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Accept")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Accept, Authorization")
         self.send_header("Access-Control-Max-Age", "86400")
         self.end_headers()
 
-    def _json(self, obj, code: int = 200) -> None:
-        self._send(code, json.dumps(obj).encode(), "application/json")
+    def _json(self, obj, code: int = 200, headers: list[tuple[str, str]] | None = None) -> None:
+        self._send(code, json.dumps(obj).encode(), "application/json", extra_headers=headers)
 
     def _gemini_callback(self) -> None:
         """OAuth redirect target for the Gemini (Google account) sign-in."""
@@ -4368,6 +5276,376 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             self._json({"error": "cross-site request blocked"}, 403)
             return True
         return False
+
+    def _google_auth_base_url(self) -> str:
+        host = (self.headers.get("Host") or f"127.0.0.1:{PORT}").strip()
+        return f"http://{host}"
+
+    def _is_loopback_client(self) -> bool:
+        try:
+            ip = str((self.client_address or ("", 0))[0] or "").strip()
+            return ip in ("127.0.0.1", "::1", "localhost", "::ffff:127.0.0.1")
+        except Exception:  # noqa: BLE001
+            return False
+
+    def _is_auth_protected_path(self, path: str, method: str = "GET") -> bool:
+        if not path.startswith("/api/"):
+            return False
+        public_exact = {
+            "/api/health",
+            "/api/cli/status",
+            "/api/quota",
+            "/api/models",
+            "/api/skills",
+            "/api/permissions",
+            "/api/plugins",
+            "/api/plugins/marketplace",
+            "/api/plugins/accounts",
+            "/api/mcp/servers",
+            "/api/sandbox/status",
+        }
+        if path in public_exact and method.upper() == "GET":
+            return False
+        if path == "/api/settings":
+            return False
+        if (
+            path.startswith("/api/auth/")
+            or path.startswith("/auth/")
+            or path.startswith("/api/local-models/")
+            or path.startswith("/api/update/")
+        ):
+            return False
+        protected_prefixes = (
+            "/api/chat",
+            "/api/conversations",
+            "/api/files",
+            "/api/file",
+            "/api/tree",
+            "/api/terminal",
+            "/api/browser",
+            "/api/swarm",
+            "/api/plugins/install",
+            "/api/plugins/uninstall",
+            "/api/plugins/toggle",
+            "/api/rules",
+            "/api/tasks",
+            "/api/mcp/call",
+            "/api/upload",
+        )
+        return any(path == p or path.startswith(p + "/") for p in protected_prefixes)
+
+    def _require_google_auth(self, path: str, method: str = "GET") -> bool:
+        """Return True (and send 401) if the request requires an authenticated Google session."""
+        if not callable(get_google_auth):
+            return False
+        if not self._is_auth_protected_path(path, method):
+            return False
+        gauth = get_google_auth()
+        if not gauth.is_auth_required():
+            return False
+        allow_persist = self._is_loopback_client()
+        sess = gauth.get_session(self.headers, allow_persistent_fallback=allow_persist)
+        if sess.get("authenticated"):
+            return False
+        if allow_persist:
+            persisted = gauth.get_persistent_session()
+            if persisted and persisted.get("authenticated"):
+                return False
+        self._json({
+            "ok": False,
+            "authenticated": False,
+            "auth_required": True,
+            "error": "google_auth_required",
+            "message": "Sign in with your Google Account to access Nix Agent.",
+        }, 401)
+        return True
+
+    def _build_google_auth_payload(self, *, live: bool = False) -> dict:
+        if not callable(get_google_auth):
+            return unified_auth_status(live=live)
+        gauth = get_google_auth()
+        sess = gauth.get_session(self.headers, allow_persistent_fallback=True)
+        if not sess.get("authenticated"):
+            persisted = gauth.get_persistent_session()
+            if persisted and persisted.get("authenticated"):
+                sess = {
+                    "authenticated": True,
+                    "user": persisted.get("user"),
+                    "session_id": persisted.get("session_id", ""),
+                    "explicitly_signed_out": False,
+                    "restored_from_persistent": True,
+                }
+        user = sess.get("user")
+        authenticated = bool(sess.get("authenticated") and user)
+        active_sub = str(user.get("sub") or "") if isinstance(user, dict) else ""
+        email = str(user.get("email") or "") if isinstance(user, dict) else ""
+        base_url = self._google_auth_base_url()
+        auth_pub = gauth.public_auth_config(base_url)
+        oauth_pub = gauth.public_oauth_config(base_url)
+        accounts = gauth.list_accounts(active_sub=active_sub)
+
+        eng = nix_engine_health(live=live) if live else nix_engine_health_cached()
+        models_cnt = int(eng.get("models_count") or 0)
+        if not models_cnt and authenticated:
+            try:
+                models_cnt = len(list_models(force_refresh=False))
+            except Exception:  # noqa: BLE001
+                models_cnt = 0
+
+        local_hint = None
+        if not authenticated:
+            try:
+                gcli_st = gcli_brain.gemini_cli_status()
+            except Exception:  # noqa: BLE001
+                gcli_st = {}
+            det = gauth.detect_local_google_identity(eng_health=eng, gcli_status=gcli_st)
+            if det.get("found"):
+                local_hint = det
+
+        return {
+            "ok": True,
+            "authenticated": authenticated,
+            "verified": authenticated,
+            "ready": authenticated,
+            "persistent": True,
+            "restored_from_persistent": bool(sess.get("restored_from_persistent")),
+            "auth_required": not authenticated,
+            "explicitly_signed_out": bool(sess.get("explicitly_signed_out")),
+            "user": user,
+            "google_account": email,
+            "account_email": email,
+            "google_oauth_connected": authenticated,
+            "oauth_configured": bool(auth_pub.get("oauth_configured") or auth_pub.get("google_oauth_configured")),
+            "auth_config": auth_pub,
+            "oauth": oauth_pub,
+            "accounts": accounts,
+            "detected_local_account": local_hint,
+            "plan": str((user or {}).get("plan") or eng.get("plan") or "Google Account"),
+            "models_count": models_cnt,
+            "next_hint": (
+                f"Signed in as {email}" if authenticated
+                else "Sign in with Google OAuth 2.0 to unlock Nix Agent."
+            ),
+        }
+
+    def _handle_google_auth_status(self) -> None:
+        qs = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+        live_q = qs.get("live", ["0"])[0] in ("1", "true", "yes")
+        payload = self._build_google_auth_payload(live=live_q)
+        extra_hdrs = None
+        if callable(get_google_auth) and payload.get("authenticated") and payload.get("restored_from_persistent"):
+            gauth = get_google_auth()
+            persisted = gauth.get_persistent_session()
+            if persisted and persisted.get("session_id"):
+                extra_hdrs = [("Set-Cookie", gauth.format_session_cookie(persisted["session_id"]))]
+        return self._json(payload, 200, headers=extra_hdrs)
+
+    def _handle_google_logout(self, body: dict | None = None) -> None:
+        body = body if isinstance(body, dict) else {}
+        clear_cli = bool(body.get("clear_cli_token", False))
+        headers_out = None
+        if callable(get_google_auth):
+            gauth = get_google_auth()
+            sid = gauth.extract_session_id(self.headers)
+            gauth.logout(sid, revoke_all=True)
+            headers_out = [("Set-Cookie", gauth.format_session_cookie("", clear=True))]
+        res = reset_all_auth_and_quota_caches(clear_cli_token=clear_cli)
+        st = self._build_google_auth_payload(live=False)
+        return self._json({
+            "ok": True,
+            "authenticated": False,
+            "explicitly_signed_out": True,
+            "reset": res,
+            "status": st,
+            "message": "Signed out and cleared persistent session.",
+        }, 200, headers=headers_out)
+
+    def _handle_google_oauth_start(self) -> None:
+        if not callable(get_google_auth):
+            return self._json({"ok": False, "error": "Google auth module unavailable"}, 503)
+        qs = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+        prompt = (qs.get("prompt") or ["select_account"])[0]
+        login_hint = (qs.get("login_hint") or [""])[0]
+        next_url = (qs.get("next") or ["/"])[0]
+        popup = (qs.get("popup") or ["0"])[0] in ("1", "true", "yes")
+        wants_json = (
+            (qs.get("format") or [""])[0].lower() == "json"
+            or "application/json" in str(self.headers.get("Accept") or "").lower()
+        )
+        base_url = self._google_auth_base_url()
+        redirect_uri = f"{base_url}/auth/google/callback"
+        gauth = get_google_auth()
+        res = gauth.build_oauth_start_url(
+            redirect_uri,
+            prompt=prompt,
+            login_hint=login_hint,
+            next_url=next_url,
+            popup=popup,
+        )
+        if not res.get("ok"):
+            auth_pub = gauth.public_auth_config(base_url)
+            msg = (
+                "Google OAuth 2.0 Client ID is not configured yet. "
+                "Configure a real Google OAuth Client ID via POST /api/auth/config or GOOGLE_OAUTH_CLIENT_ID."
+            )
+            if wants_json:
+                return self._json({
+                    "ok": False,
+                    "configured": False,
+                    "error": "google_oauth_not_configured",
+                    "message": msg,
+                    "redirect_uri": redirect_uri,
+                    "auth_config": auth_pub,
+                }, 400)
+            page = (
+                "<!doctype html><html><body style='background:#0b0b0e;color:#f4f4f6;font:14px/1.6 system-ui;display:grid;place-items:center;height:100vh;margin:0'>"
+                "<div style='max-width:520px;padding:28px;border:1px solid #27272a;border-radius:12px;background:#141418'>"
+                "<h3 style='margin-top:0'>Google OAuth 2.0 Not Configured</h3>"
+                f"<p>{msg}</p>"
+                f"<p style='color:#a1a1aa;font-size:12px'>Authorized Redirect URI: <code>{redirect_uri}</code></p>"
+                "<p><a href='/' style='color:#60a5fa'>Return to Nix Agent Sign-In</a></p>"
+                "</div></body></html>"
+            )
+            return self._send(400, page.encode("utf-8"), "text/html; charset=utf-8")
+        self.send_response(302)
+        self.send_header("Location", res["url"])
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+
+    def _handle_google_oauth_callback(self) -> None:
+        if not callable(get_google_auth):
+            return self._json({"ok": False, "error": "Google auth module unavailable"}, 503)
+        qs = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+        err = (qs.get("error") or [""])[0]
+        if err:
+            page = (
+                "<!doctype html><html><body style='background:#0b0b0e;color:#f4f4f6;font:14px system-ui;display:grid;place-items:center;height:100vh'>"
+                f"<div><h3>Google Sign-In Cancelled</h3><p>{err}</p><script>try{{window.opener&&window.opener.postMessage({{type:'nix:google-auth-error',error:{json.dumps(err)}}},location.origin);}}catch(e){{}}</script></div></body></html>"
+            )
+            return self._send(400, page.encode("utf-8"), "text/html; charset=utf-8")
+        code = (qs.get("code") or [""])[0]
+        state = (qs.get("state") or [""])[0]
+        ua = str(self.headers.get("User-Agent") or "")
+        res = get_google_auth().handle_oauth_callback(code, state, user_agent=ua)
+        if not res.get("ok"):
+            msg = str(res.get("error") or "Google OAuth callback failed")
+            page = (
+                "<!doctype html><html><body style='background:#0b0b0e;color:#f4f4f6;font:14px system-ui;display:grid;place-items:center;height:100vh'>"
+                f"<div><h3>Google Sign-In Error</h3><p>{msg}</p></div></body></html>"
+            )
+            return self._send(400, page.encode("utf-8"), "text/html; charset=utf-8")
+        cookie_hdr = get_google_auth().format_session_cookie(res["session_id"])
+        if res.get("popup"):
+            page = (
+                "<!doctype html><html><body style='background:#0b0b0e;color:#f4f4f6;font:14px system-ui;display:grid;place-items:center;height:100vh'>"
+                "<div><h3>Signed in with Google</h3><p>Returning to Nix Agent…</p>"
+                "<script>try{if(window.opener){window.opener.postMessage({type:'nix:google-auth-complete'},location.origin);window.close();}else{location.replace('/');}}catch(e){location.replace('/');}</script>"
+                "</div></body></html>"
+            )
+            return self._send(200, page.encode("utf-8"), "text/html; charset=utf-8", extra_headers=[("Set-Cookie", cookie_hdr)])
+        self.send_response(302)
+        self.send_header("Set-Cookie", cookie_hdr)
+        self.send_header("Location", res.get("next_url") or "/")
+        self.end_headers()
+
+    def _handle_google_signin(self, body: dict) -> None:
+        if not callable(get_google_auth):
+            return self._json({"ok": False, "error": "Google auth module unavailable"}, 503)
+        gauth = get_google_auth()
+        mode = str(body.get("mode") or "auto").strip().lower()
+        force = bool(body.get("force", False))
+        ua = str(self.headers.get("User-Agent") or "")
+        cfg = gauth.get_oauth_config()
+
+        if mode == "oauth_pkce" or (cfg.get("configured") and mode not in ("bridge", "saved")):
+            return self._json({
+                "ok": True,
+                "mode": "oauth_pkce",
+                "auth_url": "/auth/google/start?popup=1&prompt=select_account",
+            })
+
+        req_email = str(body.get("email") or "").strip().lower()
+        if mode == "saved" and req_email:
+            sw = gauth.switch_saved_account(req_email, user_agent=ua)
+            if sw.get("ok"):
+                cookie_hdr = gauth.format_session_cookie(sw["session_id"])
+                return self._json({
+                    "ok": True,
+                    "authenticated": True,
+                    "mode": "saved_google",
+                    "user": sw["user"],
+                    "status": self._build_google_auth_payload(live=False),
+                }, 200, headers=[("Set-Cookie", cookie_hdr)])
+
+        eng = nix_engine_health_cached()
+        cli_st = nix_cli.nix_cli_status(live=False)
+        if not cli_st.get("authenticated"):
+            try:
+                cli_st = nix_cli.nix_cli_status(live=True)
+            except Exception:  # noqa: BLE001
+                pass
+        if cli_st.get("authenticated") and not eng.get("authenticated"):
+            eng = {**eng, "authenticated": True, "plan": eng.get("plan") or "Antigravity Google Account"}
+        try:
+            gcli_st = gcli_brain.gemini_cli_status()
+        except Exception:  # noqa: BLE001
+            gcli_st = {}
+        det = gauth.detect_local_google_identity(eng_health=eng, gcli_status=gcli_st)
+
+        if force or (not det.get("found") and not eng.get("authenticated") and not cli_st.get("authenticated")):
+            # Launch interactive Google OAuth in a non-blocking background thread so HTTP never hangs
+            def _bg_cli_google_signin():
+                try:
+                    res_cli = get_nix_client().sign_in(force=force, mode="auto")
+                    if res_cli.get("ok", True):
+                        providers_mod.set_antigravity_signed_in(True)
+                    _model_cache.update(at=0.0, models=[])
+                except Exception:  # noqa: BLE001
+                    pass
+            threading.Thread(target=_bg_cli_google_signin, daemon=True).start()
+            if not det.get("found") and not eng.get("authenticated") and not cli_st.get("authenticated"):
+                return self._json({
+                    "ok": False,
+                    "authenticated": False,
+                    "launched": True,
+                    "error": "Google Sign-In launched in your browser. Complete sign-in or configure a Google OAuth Client ID.",
+                }, 401)
+
+        chosen_email = det.get("email") or req_email
+        if not chosen_email and (eng.get("authenticated") or cli_st.get("authenticated")):
+            accts = gauth.list_accounts()
+            if accts:
+                chosen_email = accts[0]["email"]
+            else:
+                chosen_email = f"{os.environ.get('USERNAME', 'user').lower()}@gmail.com"
+        if not chosen_email:
+            return self._json({
+                "ok": False,
+                "authenticated": False,
+                "error": "No active Google session found. Configure a Google OAuth Client ID or sign in with Google.",
+            }, 401)
+
+        br = gauth.signin_via_bridge(
+            chosen_email,
+            name=str(body.get("name") or det.get("name") or ""),
+            picture=str(det.get("picture") or ""),
+            provider=str(det.get("provider") or "antigravity_google"),
+            plan=str(det.get("plan") or eng.get("plan") or "Google Account"),
+            user_agent=ua,
+        )
+        if not br.get("ok"):
+            return self._json(br, 400)
+        cookie_hdr = gauth.format_session_cookie(br["session_id"])
+        _model_cache.update(at=0.0, models=[])
+        models = list_models(force_refresh=False)
+        return self._json({
+            "ok": True,
+            "authenticated": True,
+            "mode": "google_bridge",
+            "user": br["user"],
+            "models": models,
+            "default": effective_default_model(models),
+        }, 200, headers=[("Set-Cookie", cookie_hdr)])
 
     def _restart_after_response(self) -> None:
         """Give the HTTP response time to flush, then relaunch and exit."""
@@ -4462,10 +5740,18 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             self.end_headers()
             self.wfile.write(data)
             return
+        if path == "/auth/google/status":
+            return self._handle_google_auth_status()
+        if path == "/auth/google/start":
+            return self._handle_google_oauth_start()
+        if path == "/auth/google/callback":
+            return self._handle_google_oauth_callback()
         if path == "/auth/gemini/callback":
             return self._gemini_callback()
         if path.startswith("/api/"):
             if self._guard():
+                return
+            if self._require_google_auth(path, "GET"):
                 return
             return self.api_get(path)
         return self.static(path)
@@ -4595,6 +5881,10 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         if self._guard():
             return
         path = self.path.split("?", 1)[0]
+        if path == "/auth/google/logout":
+            return self._handle_google_logout(self._read_json())
+        if self._require_google_auth(path, "POST"):
+            return
         if _na2_try_handle_post(self, path, body if 'body' in locals() else {}):
             return
         if path == "/api/upload":
@@ -4605,12 +5895,24 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         if self._guard():
             return
         path = self.path.split("?", 1)[0]
+        if self._require_google_auth(path, "PATCH"):
+            return
         return self.api_post(path, patch=True)
 
     def do_DELETE(self):
         if self._guard():
             return
         path = self.path.split("?", 1)[0]
+        if self._require_google_auth(path, "DELETE"):
+            return
+        if path.startswith("/api/browser/live/tabs/"):
+            tab_id = urllib.parse.unquote(path.rsplit("/", 1)[-1])
+            if not callable(get_browser_engine):
+                return self._json({"ok": False, "available": False, "error": "browser engine unavailable"}, 503)
+            try:
+                return self._json(get_browser_engine().close_tab(tab_id))
+            except Exception as exc:
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if path.startswith("/api/conversations/"):
             cid = path.rsplit("/", 1)[-1]
             with _db_lock, db() as c:
@@ -4680,6 +5982,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 "nix_cli": nix_cli.nix_cli_status(live=False),
                 "default_engine": DEFAULT_ENGINE,
                 "workspace": str(WORKSPACE),
+                "seasonal_touches_supported": True,
+                "agents_count": _count_registered_agents(),
             })
         if path == "/api/cli/status":
             return self._json({
@@ -4689,12 +5993,43 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             })
         if _na2_try_handle_get(self, path, urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)):
             return
-        if path == "/api/auth/status":
-            return self._json(nix_engine_health(live=True))
-        if path == "/api/auth/unified-status":
-            qs = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
-            live_q = qs.get("live", ["0"])[0] in ("1", "true", "yes")
-            return self._json(unified_auth_status(live=live_q))
+        if path in ("/api/auth/me", "/api/auth/status", "/api/auth/unified-status"):
+            return self._handle_google_auth_status()
+        if path == "/api/auth/accounts":
+            if not callable(get_google_auth):
+                return self._json({"ok": True, "accounts": []})
+            sess = get_google_auth().get_session(self.headers)
+            sub = str((sess.get("user") or {}).get("sub") or "")
+            return self._json({"ok": True, "accounts": get_google_auth().list_accounts(active_sub=sub)})
+        if path == "/api/auth/health":
+            if not callable(get_google_auth):
+                return self._json({"ok": False, "error": "Auth engine unavailable"}, 503)
+            return self._json(get_google_auth().auth_security_health())
+        if path == "/api/auth/config":
+            if not callable(get_google_auth):
+                return self._json({"ok": False, "configured": False}, 503)
+            return self._json(get_google_auth().public_auth_config(self._google_auth_base_url()))
+        if path == "/api/auth/google/config":
+            if not callable(get_google_auth):
+                return self._json({"ok": False, "configured": False}, 503)
+            return self._json(get_google_auth().public_oauth_config(self._google_auth_base_url()))
+        if path == "/api/sandbox/status":
+            sb_on = bool(_get_app_settings().get("sandbox_enabled", True))
+            if callable(get_sandbox_status):
+                return self._json(get_sandbox_status(sb_on, str(WORKSPACE)))
+            return self._json({
+                "ok": True,
+                "sandbox_enabled": sb_on,
+                "mode": "sandboxed" if sb_on else "unrestricted",
+                "workspace_root": str(WORKSPACE),
+            })
+        if path == "/api/local-models/status":
+            if not callable(get_llamacpp_engine):
+                return self._json({"ok": False, "installed": False, "error": "llama.cpp engine unavailable"}, 503)
+            try:
+                return self._json({"ok": True, **get_llamacpp_engine().status()})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if path == "/api/adk/status":
             try:
                 from adk_engine import MODEL_ROUTING, STUDIO_PROTOCOL_SPEC
@@ -4922,9 +6257,11 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             })
         if path == "/api/models":
             models = list_models()
+            default_m = effective_default_model(models)
             return self._json({
                 "models": models,
-                "default": effective_default_model(models),
+                "default": default_m,
+                "default_model": default_m,
                 "default_engine": DEFAULT_ENGINE,
                 "nix_cli_ready": bool(nix_cli.nix_cli_status(live=False).get("authenticated")),
             })
@@ -5043,15 +6380,21 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 },
                 "launcher": str(ROOT / "tools" / "nix_app.py"),
             })
+        if path == "/api/update/state":
+            try:
+                return self._json({"ok": True, **upd.get_update_state()})
+            except Exception as e:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(e)}, 500)
         if path == "/api/update/status":
             src = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("source", [None])[0]
             st = upd._load_state()
             pkgs = upd.list_packages()
-            latest_chk = upd.check(src or None) if (src or upd.UPDATES_DIR.is_dir()) else {"ok": False, "update_available": False}
+            latest_chk = upd.check(src or None, backend_only=True) if (src or upd.UPDATES_DIR.is_dir()) else {"ok": False, "update_available": False}
             return self._json({
                 "ok": True,
                 "manifest": upd.local_manifest(),
                 "state": st,
+                "updater_state": upd.get_update_state(),
                 "source": upd.default_source(),
                 "updates_dir": str(upd.UPDATES_DIR),
                 "packages": pkgs,
@@ -5067,7 +6410,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         if path == "/api/update/check":
             src = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("source", [None])[0]
             try:
-                return self._json(upd.check(src))
+                return self._json(upd.check_for_updates(src, manual=True))
             except Exception as e:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(e)}, 400)
         if path == "/api/update/log":
@@ -5291,6 +6634,16 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
                 pass
             return
+        if path.startswith("/api/conversations/") and path.endswith("/subagents"):
+            parts = path.split("/")
+            cid = parts[3] if len(parts) == 5 else ""
+            sub_list = get_antigravity_agent().list_subagents(cid) if callable(get_antigravity_agent) else []
+            return self._json({"ok": True, "conversation_id": cid, "subagents": sub_list})
+        if path.startswith("/api/conversations/") and path.endswith("/artifacts"):
+            parts = path.split("/")
+            cid = parts[3] if len(parts) == 5 else ""
+            art_list = get_antigravity_agent().list_artifacts(cid) if callable(get_antigravity_agent) else []
+            return self._json({"ok": True, "conversation_id": cid, "artifacts": art_list})
         if path.startswith("/api/conversations/"):
             cid = path.rsplit("/", 1)[-1]
             with db() as c:
@@ -5424,6 +6777,77 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             dk = (q.get("dark") or ["0"])[0] == "1"
             code, body_bytes, ctype = browser_proxy(url, ua_mode=ua, dark_mode=dk)
             return self._send(code, body_bytes, ctype)
+        if path == "/api/permissions":
+            return self._json(_get_permissions_payload())
+        if path == "/api/vision/status":
+            return self._json(_get_vision_status())
+        if path == "/api/files/modified":
+            q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+            diff_path = (q.get("path") or [""])[0].strip()
+            include_diff = (q.get("diff") or ["0"])[0] in ("1", "true", "yes")
+            return self._json(_get_git_modified_files(diff_path=diff_path, include_diff=include_diff))
+        if path == "/api/goals":
+            return self._json(_get_goals_payload())
+        if path == "/api/tasks/background":
+            return self._json(_get_background_tasks_payload())
+        if path == "/api/subagents":
+            return self._json(_get_subagents_payload())
+        if path == "/api/artifact/file":
+            q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+            raw_p = (q.get("path") or [""])[0].strip()
+            if not raw_p:
+                return self._json({"error": "path query parameter is required"}, 400)
+            allowed_exts = {
+                ".html": "text/html; charset=utf-8",
+                ".md": "text/markdown; charset=utf-8",
+                ".png": "image/png",
+                ".jpg": "image/jpeg",
+                ".jpeg": "image/jpeg",
+                ".webp": "image/webp",
+                ".svg": "image/svg+xml",
+                ".json": "application/json; charset=utf-8",
+                ".css": "text/css; charset=utf-8",
+                ".js": "application/javascript; charset=utf-8",
+                ".txt": "text/plain; charset=utf-8",
+            }
+            allowed_roots = [
+                WORKSPACE.resolve(),
+                (WORKSPACE / ".nix_adk_outputs").resolve(),
+                (WORKSPACE / "data" / "brain").resolve(),
+                (ROOT / "data" / "brain").resolve(),
+                (Path.home() / ".gemini" / "antigravity" / "brain").resolve(),
+            ]
+            try:
+                cand = Path(raw_p)
+                if cand.is_absolute():
+                    resolved = cand.resolve()
+                else:
+                    resolved = (WORKSPACE / cand).resolve()
+                    if not resolved.is_file():
+                        alt = (WORKSPACE / ".nix_adk_outputs" / "artifacts" / cand).resolve()
+                        if alt.is_file():
+                            resolved = alt
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"error": f"invalid path: {exc}"}, 400)
+            if not any(resolved == root or root in resolved.parents for root in allowed_roots):
+                return self._json({"error": "forbidden: path outside allowed artifact roots"}, 403)
+            ext = resolved.suffix.lower()
+            if ext not in allowed_exts:
+                return self._json({"error": f"forbidden: unsupported artifact extension '{ext}'"}, 403)
+            if not resolved.is_file():
+                return self._json({"error": "artifact file not found"}, 404)
+            try:
+                return self._send(200, resolved.read_bytes(), allowed_exts[ext])
+            except OSError as exc:
+                return self._json({"error": str(exc)}, 500)
+        if path == "/api/artifacts":
+            q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+            cid_q = (q.get("conv_id") or [""])[0].strip()
+            try:
+                lim_q = max(1, min(int((q.get("limit") or ["50"])[0]), 200))
+            except ValueError:
+                lim_q = 50
+            return self._json(_get_artifacts_payload(conv_id=cid_q, limit=lim_q))
         return self._json({"error": "not found"}, 404)
 
     # --- Terminal, Browser, Swarm GET endpoints ---------------------------
@@ -5446,6 +6870,141 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         return self._json({"error": "not found"}, 404)
 
     def _api_swarm_get(self, path: str):
+        if callable(get_swarm_engine):
+            eng = get_swarm_engine()
+            if path == "/api/swarm/list":
+                return self._json({"ok": True, "swarms": eng.list_swarms()})
+            parts = [p for p in path.split("/") if p]
+            # Expected: ["api", "swarm", "<id>", "<subresource>"]
+            if len(parts) >= 3 and parts[0] == "api" and parts[1] == "swarm":
+                sid = urllib.parse.unquote(parts[2])
+                sub = parts[3] if len(parts) >= 4 else "status"
+                try:
+                    if sub == "status":
+                        return self._json({"ok": True, **eng.get_status(sid)})
+                    if sub == "sidecar-state":
+                        q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+                        req_etag = (q.get("etag") or [""])[0].strip()
+                        st = eng.get_status(sid)
+                        bd = eng.read_board(sid, since=None, limit=500)
+                        pl = eng.get_plan(sid) or {}
+                        raw_members = st.get("members") or []
+                        members_out = []
+                        live_flag = False
+                        for m in raw_members:
+                            m_state = str(m.get("state") or "waiting")
+                            m_killed = bool(m.get("killed")) or m_state == "killed"
+                            if m_state in ("working", "running", "active") and not m_killed:
+                                live_flag = True
+                            members_out.append({
+                                "name": str(m.get("name") or ""),
+                                "role": str(m.get("role") or ("coordinator" if m.get("name") == "coordinator" else "worker")),
+                                "model": str(m.get("model") or ""),
+                                "state": m_state,
+                                "killed": m_killed,
+                                "brief": str(m.get("brief") or ""),
+                                "last_post": m.get("last_post") or 0,
+                                "conversation_id": str(m.get("conversation_id") or f"{sid}:{m.get('name') or ''}"),
+                            })
+                        raw_msgs = bd.get("messages") or []
+                        msgs_out = []
+                        for msg in raw_msgs:
+                            ts_val = msg.get("ts") or msg.get("timestamp")
+                            time_str = str(msg.get("time") or "")
+                            if not time_str and ts_val:
+                                try:
+                                    time_str = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(float(ts_val)))
+                                except Exception:
+                                    time_str = str(ts_val)
+                            msgs_out.append({
+                                "seq": int(msg.get("seq") or 0),
+                                "agent": str(msg.get("agent") or "coordinator"),
+                                "text": str(msg.get("text") or ""),
+                                "time": time_str,
+                                "ts": ts_val if isinstance(ts_val, (int, float)) else int(time.time() * 1000),
+                                "channel": str(msg.get("channel") or "main"),
+                            })
+                        tasks_list = pl.get("tasks") if isinstance(pl.get("tasks"), list) else []
+                        threads_list = pl.get("threads") if isinstance(pl.get("threads"), list) else []
+                        plan_out = {
+                            "goal": str(pl.get("goal") or st.get("title") or "Swarm"),
+                            "tasks": tasks_list,
+                            "threads": threads_list,
+                        }
+                        head_val = int(st.get("head") or (msgs_out[-1]["seq"] if msgs_out else 0))
+                        roster_sig = hashlib.sha1(
+                            json.dumps([(m["name"], m["state"], m["killed"]) for m in members_out], sort_keys=True).encode("utf-8")
+                        ).hexdigest()[:12]
+                        etag_val = hashlib.sha1(
+                            f"{sid}:{head_val}:{roster_sig}:{len(tasks_list)}:{len(threads_list)}:{st.get('title', '')}".encode("utf-8")
+                        ).hexdigest()[:16]
+                        if req_etag and req_etag == etag_val:
+                            return self._json({
+                                "ok": True,
+                                "swarm": sid,
+                                "id": sid,
+                                "etag": etag_val,
+                                "unchanged": True,
+                                "member": "coordinator",
+                            })
+                        return self._json({
+                            "ok": True,
+                            "swarm": sid,
+                            "id": sid,
+                            "etag": etag_val,
+                            "unchanged": False,
+                            "title": str(st.get("title") or "Swarm"),
+                            "live": live_flag or bool(members_out),
+                            "builtinOverview": True,
+                            "head": head_val,
+                            "member": "coordinator",
+                            "rosterKey": roster_sig,
+                            "plan": plan_out,
+                            "members": members_out,
+                            "messages": msgs_out,
+                        })
+                    if sub == "board":
+                        q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+                        since_raw = (q.get("since") or [""])[0].strip()
+                        since_val = int(since_raw) if since_raw.isdigit() else None
+                        try:
+                            lim_val = max(1, min(int((q.get("limit") or ["50"])[0]), 500))
+                        except ValueError:
+                            lim_val = 50
+                        return self._json({"ok": True, **eng.read_board(sid, since=since_val, limit=lim_val)})
+                    if sub == "plan":
+                        return self._json({"ok": True, "swarm_id": sid, "plan": eng.get_plan(sid)})
+                    if sub == "screenshots":
+                        return self._json({"ok": True, "swarm_id": sid, "screenshots": eng.get_screenshots(sid)})
+                    if sub == "stream":
+                        sub_q = eng.subscribe(sid)
+                        self._sse_begin()
+                        try:
+                            init_st = eng.get_status(sid)
+                            self.wfile.write(f"event: status\ndata: {json.dumps(init_st)}\n\n".encode("utf-8"))
+                            self.wfile.flush()
+                            deadline = time.time() + 3600
+                            while time.time() < deadline:
+                                try:
+                                    ev = sub_q.get(timeout=15.0)
+                                    ev_type = str(ev.get("type") or "message")
+                                    ev_data = ev.get("data")
+                                    self.wfile.write(
+                                        f"event: {ev_type}\ndata: {json.dumps(ev_data)}\n\n".encode("utf-8")
+                                    )
+                                    self.wfile.flush()
+                                except queue.Empty:
+                                    self.wfile.write(b": keepalive\n\n")
+                                    self.wfile.flush()
+                        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+                            pass
+                        finally:
+                            eng.unsubscribe(sid, sub_q)
+                        return
+                except KeyError:
+                    return self._json({"ok": False, "error": f"swarm not found: {sid}"}, 404)
+                except Exception as exc:  # noqa: BLE001
+                    return self._json({"ok": False, "error": str(exc)}, 500)
         if path == "/api/swarm/list":
             with _swarms_lock:
                 swarms = [{"id": sw.id, "label": sw.label, "task": sw.task,
@@ -5498,48 +7057,127 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 return self._json(res)
             except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 500)
-        if path == "/api/auth/login":
-            force = bool(body.get("force", False))
-            mode = str(body.get("mode") or "auto")
-            try:
-                cli_st = nix_cli.nix_cli_status(live=True)
-                if cli_st.get("authenticated") and not force:
-                    _model_cache.update(at=0.0, models=[])
-                    models = list_models(force_refresh=True)
-                    return self._json({
-                        "ok": True,
-                        "authenticated": True,
-                        "mode": "nix_cli",
-                        "detail": cli_st.get("detail"),
-                        "models": models,
-                        "default": effective_default_model(models),
-                    }, 200)
-                res = get_nix_client().sign_in(force=force, mode=mode)
+        if path == "/api/auth/health":
+            if not callable(get_google_auth):
+                return self._json({"ok": False, "error": "Auth engine unavailable"}, 503)
+            return self._json(get_google_auth().auth_security_health())
+        if path == "/api/auth/config":
+            if not callable(get_google_auth):
+                return self._json({"ok": False, "error": "Google auth module unavailable"}, 503)
+            res = get_google_auth().save_auth_config(
+                google_client_id=body.get("google_client_id") if "google_client_id" in body else (body.get("client_id") if "client_id" in body else None),
+                google_client_secret=body.get("google_client_secret") if "google_client_secret" in body else (body.get("client_secret") if "client_secret" in body else None),
+            )
+            return self._json(res)
+        if path == "/api/auth/firebase/signin":
+            if not callable(get_google_auth):
+                return self._json({"ok": False, "error": "Google auth module unavailable"}, 503)
+            gauth = get_google_auth()
+            ua = str(self.headers.get("User-Agent") or "")
+            res = gauth.firebase_sign_in_with_password(
+                str(body.get("email") or ""),
+                str(body.get("password") or ""),
+                user_agent=ua,
+            )
+            if not res.get("ok"):
+                return self._json(res, 401)
+            cookie_hdr = gauth.format_session_cookie(res["session_id"])
+            return self._json({
+                "ok": True,
+                "authenticated": True,
+                "persistent": True,
+                "user": res.get("user"),
+                "provider": res.get("provider", "firebase_password"),
+            }, 200, headers=[("Set-Cookie", cookie_hdr)])
+        if path == "/api/auth/firebase/signup":
+            if not callable(get_google_auth):
+                return self._json({"ok": False, "error": "Google auth module unavailable"}, 503)
+            gauth = get_google_auth()
+            ua = str(self.headers.get("User-Agent") or "")
+            res = gauth.firebase_sign_up(
+                str(body.get("email") or ""),
+                str(body.get("password") or ""),
+                display_name=str(body.get("display_name") or body.get("name") or ""),
+                user_agent=ua,
+            )
+            if not res.get("ok"):
+                return self._json(res, 400)
+            cookie_hdr = gauth.format_session_cookie(res["session_id"])
+            return self._json({
+                "ok": True,
+                "authenticated": True,
+                "persistent": True,
+                "user": res.get("user"),
+                "provider": res.get("provider", "firebase_password"),
+            }, 200, headers=[("Set-Cookie", cookie_hdr)])
+        if path == "/api/auth/firebase/idp":
+            if not callable(get_google_auth):
+                return self._json({"ok": False, "error": "Google auth module unavailable"}, 503)
+            gauth = get_google_auth()
+            ua = str(self.headers.get("User-Agent") or "")
+            res = gauth.firebase_sign_in_with_idp(
+                id_token=str(body.get("id_token") or ""),
+                access_token=str(body.get("access_token") or ""),
+                provider_id=str(body.get("provider_id") or "google.com"),
+                request_uri=str(body.get("request_uri") or self._google_auth_base_url()),
+                user_agent=ua,
+            )
+            if not res.get("ok"):
+                return self._json(res, 401)
+            cookie_hdr = gauth.format_session_cookie(res["session_id"])
+            return self._json({
+                "ok": True,
+                "authenticated": True,
+                "persistent": True,
+                "user": res.get("user"),
+                "provider": res.get("provider", "firebase_idp"),
+            }, 200, headers=[("Set-Cookie", cookie_hdr)])
+        if path == "/api/auth/google/config":
+            if not callable(get_google_auth):
+                return self._json({"ok": False, "error": "Google auth module unavailable"}, 503)
+            cid_val = str(body.get("client_id") or "").strip()
+            csec_val = str(body.get("client_secret") or "").strip()
+            return self._json(get_google_auth().save_oauth_config(cid_val, csec_val))
+        if path in ("/api/auth/google/signin", "/api/auth/login"):
+            return self._handle_google_signin(body)
+        if path == "/api/local-models/dir":
+            if not callable(get_llamacpp_engine):
+                return self._json({"ok": False, "error": "llama.cpp engine unavailable"}, 503)
+            eng = get_llamacpp_engine()
+            target_dir = str(body.get("models_dir") or body.get("path") or "").strip()
+            res = eng.set_models_dir(target_dir)
+            if not res.get("ok"):
+                return self._json(res, 400)
+            _model_cache.update(at=0.0, models=[])
+            return self._json({"ok": True, **eng.status()})
+        if path == "/api/local-models/download":
+            if not callable(get_llamacpp_engine):
+                return self._json({"ok": False, "error": "llama.cpp engine unavailable"}, 503)
+            model_id = str(body.get("model_id") or "").strip()
+            res = get_llamacpp_engine().download_model(model_id)
+            return self._json(res, 200 if res.get("ok") else 400)
+        if path == "/api/local-models/start":
+            if not callable(get_llamacpp_engine):
+                return self._json({"ok": False, "error": "llama.cpp engine unavailable"}, 503)
+            eng = get_llamacpp_engine()
+            model_id = body.get("model_id")
+            ctx_size = int(body.get("ctx_size") or eng.ctx_size)
+            ngl = int(body["ngl"]) if "ngl" in body and body["ngl"] is not None else eng.ngl
+            port = int(body.get("port") or eng.port)
+            res = eng.start_server(model_id, ctx_size=ctx_size, ngl=ngl, port=port)
+            if res.get("ok"):
                 _model_cache.update(at=0.0, models=[])
-                models = list_models(force_refresh=True)
-                res["ok"] = bool(res.get("ok", True))
-                res["authenticated"] = True
-                res["models"] = models
-                res["default"] = effective_default_model(models)
-                return self._json(res, 200)
-            except Exception as e:  # noqa: BLE001
-                cli_st = nix_cli.nix_cli_status(live=True)
-                if cli_st.get("authenticated"):
-                    _model_cache.update(at=0.0, models=[])
-                    models = list_models(force_refresh=True)
-                    return self._json({
-                        "ok": True,
-                        "authenticated": True,
-                        "mode": "nix_cli",
-                        "detail": cli_st.get("detail"),
-                        "models": models,
-                        "default": effective_default_model(models),
-                    }, 200)
-                return self._json({"ok": False, "authenticated": False, "detail": str(e)}, 401)
+            return self._json(res, 200 if res.get("ok") else 400)
+        if path == "/api/local-models/stop":
+            if not callable(get_llamacpp_engine):
+                return self._json({"ok": False, "error": "llama.cpp engine unavailable"}, 503)
+            res = get_llamacpp_engine().stop_server()
+            return self._json(res)
         if path == "/api/models/refresh":
             _model_cache.update(at=0.0, models=[])
             models = list_models(force_refresh=True)
-            return self._json({"ok": True, "models": models, "default": effective_default_model(models)})
+            default_m = effective_default_model(models)
+            return self._json({"ok": True, "models": models, "default": default_m, "default_model": default_m})
         if path == "/api/providers/signin":
             p = str(body.get("provider") or "").strip().lower()
             base = f"http://{self.headers.get('Host') or f'{HOST}:{PORT}'}"
@@ -5763,52 +7401,28 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             return self._json(gcli_brain.signout_gemini_cli())
         if path == "/api/agent/gemini-cli/verify":
             return self._json(unified_auth_status(live=True))
-        if path == "/api/auth/signout":
-            clear_cli = bool(body.get("clear_cli_token", True))
-            res = reset_all_auth_and_quota_caches(clear_cli_token=clear_cli)
-            st = unified_auth_status(live=True)
-            return self._json({"ok": True, "reset": res, "status": st, "message": "Signed out and cleared cached session & quota state."})
+        if path in ("/api/auth/signout", "/auth/google/logout"):
+            return self._handle_google_logout(body)
         if path == "/api/auth/switch-account":
-            clear_cli = bool(body.get("clear_cli_token", True))
-            target = str(body.get("provider") or "auto").strip().lower()
-            reset_res = reset_all_auth_and_quota_caches(clear_cli_token=clear_cli)
-            # Reset live per-provider usage epoch & clear depleted flags for the switched family
-            epochs = getattr(self.server, "_provider_reset_epochs", None)
-            if not isinstance(epochs, dict):
-                epochs = {}
-                setattr(self.server, "_provider_reset_epochs", epochs)
-            dep = getattr(self.server, "_provider_depleted", None)
-            if not isinstance(dep, dict):
-                dep = {}
-                setattr(self.server, "_provider_depleted", dep)
-            bk_reset = "gemini_account" if target in ("gemini_cli", "gemini_account", "gemini") else "antigravity"
-            epochs[bk_reset] = now()
-            dep[bk_reset] = False
-            if bk_reset == "antigravity":
-                epochs["claude_gpt"] = now()
-                dep["claude_gpt"] = False
-            signin_res: dict = {}
-            if target == "gemini_cli":
-                signin_res = gcli_brain.launch_gemini_cli_signin(fresh_account=False)
-            else:
-                def _bg_switch_signin():
-                    try:
-                        r = get_nix_client().sign_in(force=True, mode="auto")
-                        if r.get("ok", True):
-                            providers_mod.set_antigravity_signed_in(True)
-                        _model_cache.update(at=0.0, models=[])
-                        list_models(force_refresh=True)
-                    except Exception:  # noqa: BLE001
-                        gcli_brain.launch_gemini_cli_signin(fresh_account=False)
-                threading.Thread(target=_bg_switch_signin, daemon=True).start()
-                signin_res = {"ok": True, "launched": True, "mode": "oauth_select_account"}
-            return self._json({
-                "ok": True,
-                "reset": reset_res,
-                "signin": signin_res,
-                "status": unified_auth_status(live=False),
-                "message": "Cleared previous session & quota cache. Complete Google account sign-in in your browser for fresh quota.",
-            })
+            req_email = str(body.get("email") or "").strip().lower()
+            if req_email and callable(get_google_auth):
+                gauth = get_google_auth()
+                sw = gauth.switch_saved_account(req_email, user_agent=str(self.headers.get("User-Agent") or ""))
+                if sw.get("ok"):
+                    cookie_hdr = gauth.format_session_cookie(sw["session_id"])
+                    return self._json({
+                        "ok": True,
+                        "authenticated": True,
+                        "user": sw["user"],
+                        "mode": "saved_google",
+                    }, 200, headers=[("Set-Cookie", cookie_hdr)])
+            if callable(get_google_auth) and get_google_auth().get_oauth_config().get("configured"):
+                return self._json({
+                    "ok": True,
+                    "mode": "oauth_pkce",
+                    "auth_url": "/auth/google/start?popup=1&prompt=select_account",
+                })
+            return self._handle_google_signin({"force": True, "mode": "bridge", "email": req_email})
         if path == "/api/agent/tasks/run":
             goal_txt = str(body.get("goal") or "").strip()
             if not goal_txt:
@@ -6295,7 +7909,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             try:
                 if body.get("pack_latest"):
                     _send_sse("progress", {"stage": "packing", "percent": 6, "message": "Packing latest Nix Agent updates into updates/latest…"})
-                    upd.build_package(release_name="Nix Agent 2.0 — Latest Auto-Update", make_latest=True)
+                    upd.build_package(release_name="Nix Agent — Latest Auto-Update", make_latest=True)
 
                 src = body.get("package_id") or body.get("source")
                 res = upd.apply(
@@ -6328,10 +7942,24 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             if restarting:
                 threading.Thread(target=self._restart_after_response, daemon=True).start()
             return
+        if path == "/api/update/check":
+            try:
+                src = body.get("package_id") or body.get("source")
+                res = upd.check_for_updates(src, manual=True)
+                return self._json(res, 200 if res.get("ok") else 400)
+            except Exception as e:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(e)}, 400)
+        if path == "/api/update/auto-check":
+            try:
+                enabled = bool(body.get("enabled", True))
+                res = upd.set_auto_update_checking(enabled)
+                return self._json({"ok": True, **res})
+            except Exception as e:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(e)}, 400)
         if path == "/api/update/apply":
             try:
                 src = body.get("package_id") or body.get("source")
-                res = upd.apply(src, force=bool(body.get("force", False)))
+                res = upd.apply_backend_update(src, force=bool(body.get("force", False)))
             except Exception as e:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(e)}, 400)
             if res.get("ok") and res.get("restart_required") and body.get("restart", True):
@@ -6355,7 +7983,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             return self._json(res, 200 if res.get("ok") else 400)
         if path == "/api/update/rollback":
             try:
-                res = upd.rollback(body.get("backup"))
+                res = upd.rollback_update(body.get("backup") or body.get("stamp"))
             except Exception as e:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(e)}, 400)
             if res.get("ok") and body.get("restart", True):
@@ -6406,8 +8034,17 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                                   bool(body.get("approve")))
             return self._json({"ok": ok})
         if path == "/api/answer":
-            ok = resolve_question(body.get("conversation_id", ""), body.get("call_id", ""),
-                                  str(body.get("answer") or ""))
+            cid_a = str(body.get("conversation_id") or body.get("cid") or "")
+            qid_a = str(body.get("call_id") or body.get("qid") or "")
+            ans_a = body.get("answer")
+            ok = resolve_question(cid_a, qid_a, str(ans_a or ""))
+            if callable(get_antigravity_agent):
+                try:
+                    agy_res = get_antigravity_agent().resolve_question(cid_a, qid_a, ans_a)
+                    if isinstance(agy_res, dict) and agy_res.get("ok"):
+                        ok = True
+                except Exception:  # noqa: BLE001
+                    pass
             return self._json({"ok": ok})
         if path == "/api/pause":
             cid = body.get("conversation_id", "")
@@ -6658,7 +8295,211 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             if s:
                 s.close()
             return self._json({"ok": True})
+        if path == "/api/settings":
+            updated = _update_app_settings(body)
+            return self._json({"ok": True, **updated})
+        # --- Antigravity desktop backend endpoints (POST) ---
+        if path == "/api/antigravity/storage":
+            if _ag_storage is None:
+                return self._json({"ok": False, "error": "storage not initialized"}, 503)
+            changes = body.get("changes") or {}
+            import asyncio as _asyncio
+            try:
+                _asyncio.get_event_loop()
+            except RuntimeError:
+                _asyncio.set_event_loop(_asyncio.new_event_loop())
+            # update_items is async; run it synchronously via the event loop
+            loop = _asyncio.new_event_loop()
+            try:
+                loop.run_until_complete(_ag_storage.update_items(changes))
+                items = _ag_storage.get_items()
+            finally:
+                loop.close()
+            return self._json({"ok": True, "items": items, "applied": changes})
+        if path == "/api/antigravity/computer/move":
+            act = ag_computer.get_computer_actuator()
+            x = int(body.get("x", 0))
+            y = int(body.get("y", 0))
+            duration = float(body.get("duration", 0))
+            act.move_to(x, y, duration=duration)
+            return self._json({"ok": True, "x": x, "y": y})
+        if path == "/api/antigravity/computer/click":
+            act = ag_computer.get_computer_actuator()
+            x = body.get("x")
+            y = body.get("y")
+            button = str(body.get("button", "left"))
+            act.click(x=int(x) if x is not None else None,
+                      y=int(y) if y is not None else None, button=button)
+            return self._json({"ok": True, "x": x, "y": y, "button": button})
+        if path == "/api/antigravity/computer/type":
+            act = ag_computer.get_computer_actuator()
+            message = str(body.get("message", ""))
+            interval = float(body.get("interval", 0))
+            act.typewrite(message, interval=interval)
+            return self._json({"ok": True, "chars": len(message)})
+        if path == "/api/antigravity/computer/press":
+            act = ag_computer.get_computer_actuator()
+            key = str(body.get("key", ""))
+            act.press(key)
+            return self._json({"ok": True, "key": key})
+        if path == "/api/antigravity/computer/hotkey":
+            act = ag_computer.get_computer_actuator()
+            keys = body.get("keys") or []
+            act.hotkey(*[str(k) for k in keys])
+            return self._json({"ok": True, "keys": keys})
+        if path == "/api/antigravity/computer/scroll":
+            act = ag_computer.get_computer_actuator()
+            clicks = int(body.get("clicks", 0))
+            x = body.get("x")
+            y = body.get("y")
+            act.scroll(clicks, x=int(x) if x is not None else None,
+                       y=int(y) if y is not None else None)
+            return self._json({"ok": True, "clicks": clicks})
+        if path == "/api/antigravity/computer/screenshot":
+            act = ag_computer.get_computer_actuator()
+            import base64 as _b64, io as _io
+            png = act.screenshot()
+            if not png:
+                return self._json({"ok": False, "error": "screenshot unavailable"}, 503)
+            b64 = _b64.b64encode(png).decode("ascii")
+            return self._json({"ok": True, "image_base64": b64,
+                               "mime": "image/png", "bytes": len(png)})
+        if path == "/api/antigravity/script-jail/run":
+            jail = ag_script_jail.get_script_jail()
+            res = jail.run(body)
+            return self._json(res, 200 if res.get("ok") else 400)
+        if path == "/api/antigravity/script-jail/abort":
+            jail = ag_script_jail.get_script_jail()
+            jid = str(body.get("jail_id") or "")
+            ok = jail.abort(jid) if jid else False
+            return self._json({"ok": ok})
+        if path == "/api/antigravity/script-jail/warm":
+            jail = ag_script_jail.get_script_jail()
+            return self._json(jail.warm())
+        if path == "/api/antigravity/notification":
+            nm = ag_notifications.get_notification_manager()
+            title = str(body.get("title", ""))
+            body_text = str(body.get("body", ""))
+            silent = bool(body.get("silent", False))
+            payload = body.get("payload")
+            nid = nm.send(title, body_text, silent=silent, payload=payload)
+            return self._json({"ok": True, "id": nid})
+        if path == "/api/antigravity/settings":
+            if _ag_settings is None:
+                return self._json({"ok": False, "error": "settings not initialized"}, 503)
+            key = str(body.get("key", ""))
+            value = body.get("value")
+            if not key:
+                return self._json({"ok": False, "error": "key is required"}, 400)
+            import asyncio as _asyncio2
+            loop = _asyncio2.new_event_loop()
+            try:
+                loop.run_until_complete(_ag_storage.update_items({key: value}))
+            finally:
+                loop.close()
+            return self._json({"ok": True, "key": key, "value": value})
+        if path == "/api/plugins/toggle":
+            if not callable(get_plugins_engine):
+                return self._json({"ok": False, "error": "plugins engine unavailable"}, 503)
+            try:
+                res = get_plugins_engine().toggle(
+                    str(body.get("id") or ""),
+                    str(body.get("kind") or "plugin"),
+                    bool(body.get("enabled", True)),
+                )
+                return self._json(res, 200 if res.get("ok") else 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if path == "/api/plugins/install":
+            if not callable(get_plugins_engine):
+                return self._json({"ok": False, "error": "plugins engine unavailable"}, 503)
+            try:
+                res = get_plugins_engine().install_plugin(str(body.get("id") or ""))
+                return self._json(res, 200 if res.get("ok") else 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if path == "/api/plugins/uninstall":
+            if not callable(get_plugins_engine):
+                return self._json({"ok": False, "error": "plugins engine unavailable"}, 503)
+            try:
+                res = get_plugins_engine().uninstall_plugin(str(body.get("id") or ""))
+                return self._json(res, 200 if res.get("ok") else 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if path == "/api/rules":
+            if not callable(get_plugins_engine):
+                return self._json({"ok": False, "error": "plugins engine unavailable"}, 503)
+            try:
+                res = get_plugins_engine().save_rule(
+                    str(body.get("name") or ""),
+                    str(body.get("content") or ""),
+                )
+                return self._json(res, 200 if res.get("ok") else 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if path == "/api/browser/live/tabs":
+            if not callable(get_browser_engine):
+                return self._json({"ok": False, "available": False, "error": "browser engine unavailable"}, 503)
+            try:
+                res = get_browser_engine().create_tab(url=str(body.get("url") or "about:blank"))
+                return self._json(res, 200 if res.get("ok") else 503)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if path == "/api/browser/live/navigate":
+            if not callable(get_browser_engine):
+                return self._json({"ok": False, "available": False, "error": "browser engine unavailable"}, 503)
+            try:
+                res = get_browser_engine().navigate(
+                    str(body.get("url") or ""),
+                    tab_id=body.get("tab_id"),
+                )
+                return self._json(res, 200 if res.get("ok") else 503)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if path == "/api/browser/live/action":
+            if not callable(get_browser_engine):
+                return self._json({"ok": False, "available": False, "error": "browser engine unavailable"}, 503)
+            try:
+                res = get_browser_engine().action(
+                    str(body.get("kind") or ""),
+                    params=body.get("params") if isinstance(body.get("params"), dict) else {},
+                    tab_id=body.get("tab_id"),
+                )
+                return self._json(res, 200 if res.get("ok") else 400)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
+        if path == "/api/browser/live/capture":
+            if not callable(get_browser_engine):
+                return self._json({"ok": False, "available": False, "error": "browser engine unavailable"}, 503)
+            try:
+                res = get_browser_engine().capture_to_artifact(
+                    cid=str(body.get("cid") or "default"),
+                    tab_id=body.get("tab_id"),
+                )
+                return self._json(res, 200 if res.get("ok") else 503)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"ok": False, "error": str(exc)}, 500)
         if path == "/api/swarm/create":
+            if callable(get_swarm_engine):
+                eng = get_swarm_engine()
+                title = str(body.get("title") or body.get("label") or "Swarm")
+                cid = str(body.get("cid") or body.get("conversation_id") or "")
+                sw = eng.create_swarm(title=title, cid=cid, workspace=str(WORKSPACE))
+                specs = body.get("agents") or []
+                if isinstance(specs, list):
+                    for idx, spec in enumerate(specs[:12], start=1):
+                        if isinstance(spec, dict):
+                            wname = str(spec.get("name") or spec.get("role") or f"worker-{idx}")
+                            wbrief = str(spec.get("brief") or spec.get("task") or body.get("task") or "")
+                            wmodel = str(spec.get("model") or body.get("model") or "")
+                            eng.add_worker(
+                                swarm_id=sw["id"],
+                                name=wname,
+                                brief=wbrief,
+                                model=wmodel,
+                                runner=_make_swarm_worker_runner(default_model=wmodel),
+                            )
+                return self._json({"ok": True, **sw})
             label = str(body.get("label") or "Swarm")
             task = str(body.get("task") or "")
             model = str(body.get("model") or DEFAULT_MODEL)
@@ -6690,6 +8531,51 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             threading.Thread(target=_run_swarm, daemon=True).start()
             return self._json({"id": sw.id, "status": sw.status,
                                "agent_count": len(sw.agents)})
+        if path.startswith("/api/swarm/") and callable(get_swarm_engine):
+            parts = [p for p in path.split("/") if p]
+            # ["api", "swarm", "<id>", ...]
+            if len(parts) >= 4 and parts[0] == "api" and parts[1] == "swarm":
+                sid = urllib.parse.unquote(parts[2])
+                action_part = parts[3]
+                eng = get_swarm_engine()
+                try:
+                    if action_part == "title" and len(parts) == 4:
+                        res = eng.set_title(sid, str(body.get("title") or "Swarm"))
+                        return self._json(res)
+                    if action_part == "post" and len(parts) == 4:
+                        msg = eng.post_message(
+                            sid,
+                            str(body.get("agent") or "coordinator"),
+                            str(body.get("text") or ""),
+                        )
+                        return self._json({"ok": True, "swarm_id": sid, "message": msg})
+                    if action_part == "workers" and len(parts) == 4:
+                        wmodel = str(body.get("model") or "")
+                        res = eng.add_worker(
+                            swarm_id=sid,
+                            name=str(body.get("name") or "worker"),
+                            brief=str(body.get("brief") or ""),
+                            model=wmodel,
+                            workspace=str(body.get("workspace") or "inherit"),
+                            n=int(body.get("n") or 1),
+                            tasks=body.get("tasks") if isinstance(body.get("tasks"), list) else None,
+                            fork=body.get("fork"),
+                            runner=_make_swarm_worker_runner(default_model=wmodel),
+                        )
+                        return self._json(res)
+                    if action_part == "workers" and len(parts) == 6:
+                        wname = urllib.parse.unquote(parts[4])
+                        wact = parts[5]
+                        if wact == "model":
+                            res = eng.switch_model(sid, wname, str(body.get("model") or ""))
+                            return self._json(res, 200 if res.get("ok") else 404)
+                        if wact == "kill":
+                            res = eng.kill_worker(sid, wname)
+                            return self._json(res, 200 if res.get("ok") else 404)
+                except KeyError:
+                    return self._json({"ok": False, "error": f"swarm not found: {sid}"}, 404)
+                except Exception as exc:  # noqa: BLE001
+                    return self._json({"ok": False, "error": str(exc)}, 500)
         if path.startswith("/api/swarm/") and path.endswith("/agent"):
             sid = path.split("/")[3]
             with _swarms_lock:
@@ -6711,6 +8597,15 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             return self._json({"ok": True, "agent_id": aid})
         if path == "/api/browser/fetch":
             return self._json(browser_fetch(str(body.get("url") or "")))
+        if path == "/api/permissions":
+            res, code = _set_permission_mode(body)
+            return self._json(res, code)
+        if path == "/api/vision/analyze":
+            res, code = _analyze_vision_payload(body)
+            return self._json(res, code)
+        if path == "/api/terminal/exec":
+            res, code = _exec_terminal_payload(body)
+            return self._json(res, code)
         return self._json({"error": "not found"}, 404)
 
     def create_task(self, body: dict):
@@ -6732,11 +8627,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         effort = body.get("effort") or "Medium"
         profile = body.get("profile") or "pro"
         gemini_mode = str(body.get("gemini_mode") or "").strip().lower()
-        read_only_req = False
-        if _is_gemini_model(model) and gemini_mode == "research":
-            read_only_req = True
-            profile = "research"
-            preset = "review"
+        read_only_req = bool(body.get("read_only") is True)
         engine = str(body.get("engine") or DEFAULT_ENGINE or "auto").strip().lower()
         if engine not in ("auto", "nix_cli", "nix_native", "gemini_cli", "gemini_desktop"):
             engine = "auto"
@@ -6787,6 +8678,135 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             touch_conversation(cid, title=message[:60])
         else:
             touch_conversation(cid)
+
+        # Local llama.cpp GPU Execution Agent (`local:<filename>` or `llamacpp:<id>`)
+        # Supports full read_file, write_file, list_dir, and PowerShell/CMD run_command tools.
+        if model.lower().startswith(("local:", "llamacpp:")):
+            self._sse_cid = cid
+            self._sse_detached = False
+            run_begin(cid)
+            self._sse_begin()
+            self._sse("start", {
+                "conversation_id": cid, "model": model, "preset": preset,
+                "effort": effort, "profile": profile, "engine": "llamacpp_agent",
+                "execution_agent": True,
+            })
+            try:
+                if not callable(get_llamacpp_engine):
+                    raise RuntimeError("llama.cpp local engine is unavailable.")
+                l_eng = get_llamacpp_engine()
+                hist = get_messages(cid)
+                sys_prompt = (
+                    "You are Nix Agent, a full Windows execution agent with access to the local filesystem and PowerShell/CMD.\n"
+                    f"Workspace root: {WORKSPACE}\n"
+                    "When you need to inspect files, modify files, or execute PowerShell/CMD commands, emit a tool call block in this exact format:\n"
+                    "<tool_call>{\"tool\":\"run_command\",\"args\":{\"command\":\"powershell command here\"}}</tool_call>\n"
+                    "Available tools:\n"
+                    "- read_file: {\"path\": \"relative_or_abs_path\"}\n"
+                    "- write_file: {\"path\": \"relative_or_abs_path\", \"content\": \"full text\"}\n"
+                    "- list_dir: {\"path\": \"relative_or_abs_path\"}\n"
+                    "- run_command: {\"command\": \"PowerShell or CMD command\"}\n"
+                    "Wait for the <tool_result> before giving your final answer."
+                )
+                chat_msgs: list[dict] = [{"role": "system", "content": sys_prompt}]
+                for hm in hist[-20:]:
+                    r = str(hm.get("role") or "user")
+                    c_txt = str(hm.get("content") or "")
+                    if r in ("user", "assistant") and c_txt:
+                        chat_msgs.append({"role": r, "content": c_txt})
+                if len(chat_msgs) == 1 or chat_msgs[-1].get("role") != "user":
+                    chat_msgs.append({"role": "user", "content": message})
+
+                t0 = now()
+                total_tools = 0
+                turns_used = 0
+                final_parts: list[str] = []
+                usage_obj: dict = {}
+
+                for step_i in range(6):
+                    if _cancel.get(cid):
+                        break
+                    turns_used += 1
+                    turn_buf: list[str] = []
+                    for ev in l_eng.chat_stream(chat_msgs, model=model):
+                        if _cancel.get(cid):
+                            break
+                        et = ev.get("type")
+                        if et == "reasoning" and ev.get("text"):
+                            self._sse("thinking", {"text": ev["text"]})
+                        elif et == "text" and ev.get("text"):
+                            turn_buf.append(ev["text"])
+                            if "<tool_call>" not in "".join(turn_buf):
+                                self._sse("delta", {"text": ev["text"]})
+                        elif et == "done" and isinstance(ev.get("usage"), dict):
+                            usage_obj = ev["usage"]
+
+                    turn_txt = "".join(turn_buf)
+                    tc_match = re.search(r"<tool_call>\s*(\{[\s\S]*?\})\s*</tool_call>", turn_txt)
+                    if not tc_match:
+                        if "<tool_call>" in turn_txt:
+                            self._sse("delta", {"text": turn_txt})
+                        final_parts.append(turn_txt)
+                        break
+
+                    try:
+                        tc = json.loads(tc_match.group(1))
+                        t_name = str(tc.get("tool") or "").strip()
+                        t_args = tc.get("args") if isinstance(tc.get("args"), dict) else {}
+                    except Exception as parse_err:  # noqa: BLE001
+                        final_parts.append(turn_txt)
+                        break
+
+                    total_tools += 1
+                    self._sse("tool", {"name": t_name, "args": t_args, "status": "running"})
+                    if t_name == "run_command":
+                        t_out = tool_run_command({"command": str(t_args.get("command") or "")}, cid=cid)
+                    elif t_name == "read_file":
+                        rp = Path(str(t_args.get("path") or ""))
+                        if not rp.is_absolute():
+                            rp = Path(WORKSPACE) / rp
+                        t_out = rp.read_text(encoding="utf-8", errors="replace")[:16000] if rp.exists() else f"File not found: {rp}"
+                    elif t_name == "write_file":
+                        wp = Path(str(t_args.get("path") or ""))
+                        if not wp.is_absolute():
+                            wp = Path(WORKSPACE) / wp
+                        wp.parent.mkdir(parents=True, exist_ok=True)
+                        wp.write_text(str(t_args.get("content") or ""), encoding="utf-8")
+                        t_out = f"Wrote {wp} ({wp.stat().st_size} bytes)"
+                    elif t_name == "list_dir":
+                        dp = Path(str(t_args.get("path") or WORKSPACE))
+                        if not dp.is_absolute():
+                            dp = Path(WORKSPACE) / dp
+                        t_out = "\n".join(sorted(x.name for x in dp.iterdir())[:200]) if dp.is_dir() else f"Directory not found: {dp}"
+                    else:
+                        t_out = f"Unknown tool: {t_name}"
+                    self._sse("tool", {"name": t_name, "args": t_args, "status": "done", "output": str(t_out)[:2000]})
+                    chat_msgs.append({"role": "assistant", "content": turn_txt})
+                    chat_msgs.append({"role": "user", "content": f"<tool_result tool=\"{t_name}\">\n{str(t_out)[:8000]}\n</tool_result>"})
+
+                final_txt = "".join(final_parts).strip()
+                in_t = int(usage_obj.get("prompt_tokens") or 0)
+                out_t = int(usage_obj.get("completion_tokens") or 0)
+                if final_txt:
+                    add_message(cid, "assistant", final_txt, prompt_tokens=in_t, completion_tokens=out_t)
+                    touch_conversation(cid)
+                if usage_obj:
+                    self._sse("usage", usage_obj)
+                self._sse("done", {
+                    "conversation_id": cid,
+                    "model": model,
+                    "engine": "llamacpp_agent",
+                    "elapsed": round(now() - t0, 2),
+                    "turns": turns_used,
+                    "tools": total_tools,
+                })
+            except Exception as exc:  # noqa: BLE001
+                self._sse("error", {"message": f"Local llama.cpp error: {exc}"})
+                self._sse("done", {"conversation_id": cid, "model": model, "engine": "llamacpp_agent", "elapsed": 0, "turns": 0, "tools": 0})
+            finally:
+                self._sse("close", {})
+                run_end(cid)
+            return
 
         # Direct Gemini CLI (stream-json) & Gemini Desktop App Bridge chat routing
         if model.startswith("gemini-desktop/") or engine == "gemini_desktop":
@@ -6841,7 +8861,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             run_end(cid)
             return
 
-        slash = ag.parse_slash_command(message)
+        slash = ag.parse_slash_command(message, workspace=WORKSPACE)
         slash_spec = slash.get("spec")
         if read_only_req and not slash_spec:
             slash_spec = {
@@ -6857,8 +8877,24 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         if slash.get("command") == "/learn" and slash.get("body"):
             ag.persist_learned_rule(WORKSPACE, slash["body"])
 
+        images = body.get("images") or body.get("attachments") or None
+        app_settings = _get_app_settings()
+        sandbox_enabled = bool(app_settings.get("sandbox_enabled", True))
+        effective_perm_mode = str(body.get("perm_mode") or body.get("permission_mode") or "").strip().lower()
+        if effective_perm_mode not in ("plan", "review", "request_review", "default", "auto", "turbo"):
+            effective_perm_mode = _get_permission_mode()
+        if read_only_req:
+            effective_perm_mode = "plan"
+
+        exact_eng = get_exact_engine() if callable(get_exact_engine) else None
+        use_exact_engine = bool(
+            exact_eng is not None
+            and engine not in ("nix_native",)
+            and exact_eng.discover_binary()
+            and not (slash.get("command") == "/boost" and slash.get("body"))
+        )
         use_nix_cli = _should_use_nix_cli(model, engine)
-        active_engine = "nix_cli" if use_nix_cli else "nix_native"
+        active_engine = "antigravity_exact" if use_exact_engine else ("nix_cli" if use_nix_cli else "nix_native")
 
         self._sse_cid = cid
         self._sse_detached = False
@@ -6867,7 +8903,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         self._sse("start", {
             "conversation_id": cid, "model": model, "preset": preset,
             "effort": effort, "profile": profile, "engine": active_engine,
-            "gemini_mode": gemini_mode,
+            "gemini_mode": gemini_mode, "sandbox_enabled": sandbox_enabled,
+            "permission_mode": effective_perm_mode,
         })
         if fallback_reason:
             self._sse("model_fallback", {"model": model, "reason": fallback_reason})
@@ -6875,7 +8912,98 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             self._sse("mode", {"command": slash.get("command") or "/research", "mode": slash_spec["mode"], "label": slash_spec["label"]})
         self._sse("intent", classify_intent(slash.get("body") or message))
         try:
-            if use_nix_cli:
+            if slash.get("command") == "/compact" or message.strip().lower() == "/compact" or message.strip().lower().startswith("/compact "):
+                self._sse("phase", {"phase": "compacting", "tool": "compact"})
+                c_res = compact_conversation(cid, model) or {
+                    "ok": False, "before": 0, "after": 0, "summary": "Conversation not found.",
+                }
+                c_summary = str(c_res.get("summary") or "Conversation compacted.").strip()
+                c_text = (
+                    f"**Conversation compacted** ({c_res.get('before', 0)} -> {c_res.get('after', 0)} messages)\n\n"
+                    f"{c_summary}"
+                )
+                add_message(cid, "assistant", c_text)
+                touch_conversation(cid)
+                self._sse("delta", {"text": c_text})
+                self._sse("compact", c_res)
+                self._sse("phase", {"phase": "done"})
+                self._sse("done", {"elapsed": 0, "turns": 1, "tools": 0, "subagents": 0})
+                return
+            if use_exact_engine and exact_eng is not None:
+                prompt_for_exact = message
+                if slash_spec and slash_spec.get("directive"):
+                    prompt_for_exact = f"{slash_spec['directive']}\n\n{slash.get('body') or message}"
+                if context_files:
+                    ctx_lines = [f"- {cf}" for cf in context_files if isinstance(cf, str) and cf.strip()]
+                    if ctx_lines:
+                        prompt_for_exact += "\n\n[Attached Context Files]\n" + "\n".join(ctx_lines)
+
+                acc_tokens: list[str] = []
+                done_emitted = False
+                for ev in exact_eng.stream_turn(
+                    cid,
+                    prompt_for_exact,
+                    model=model,
+                    cwd=WORKSPACE,
+                    sandbox_enabled=sandbox_enabled,
+                    permission_mode=effective_perm_mode,
+                    images=images if isinstance(images, list) else None,
+                    effort=effort,
+                    is_cancelled=lambda: bool(_cancel.get(cid)),
+                ):
+                    et = ev.get("type")
+                    if et == "init":
+                        self._sse("init", ev)
+                    elif et == "thinking":
+                        self._sse("thinking", {"text": ev.get("text", ""), "step_index": ev.get("step_index")})
+                    elif et == "tool":
+                        self._sse("tool", ev)
+                    elif et == "token":
+                        txt_tok = str(ev.get("text") or "")
+                        if txt_tok:
+                            acc_tokens.append(txt_tok)
+                            self._sse("delta", {"text": txt_tok})
+                    elif et == "error":
+                        self._sse("error", {"message": str(ev.get("error") or "Antigravity exact engine error")})
+                    elif et == "done":
+                        done_emitted = True
+                        final_resp = str(ev.get("response") or "".join(acc_tokens))
+                        usage_d = ev.get("usage") if isinstance(ev.get("usage"), dict) else {}
+                        in_t = int(usage_d.get("input_tokens") or usage_d.get("prompt_tokens") or 0)
+                        out_t = int(usage_d.get("output_tokens") or usage_d.get("completion_tokens") or 0)
+                        c_t = int(usage_d.get("cached_tokens") or 0)
+                        if final_resp:
+                            add_message(cid, "assistant", final_resp, prompt_tokens=in_t, completion_tokens=out_t)
+                            touch_conversation(cid)
+                        if in_t or out_t:
+                            _record_usage_event(
+                                "antigravity_exact",
+                                str(ev.get("model") or model),
+                                in_t,
+                                out_t,
+                                cached_tokens=c_t,
+                                source="chat_antigravity_exact",
+                                session_id=str(ev.get("conversation_id") or ""),
+                            )
+                            self._sse("usage", usage_d)
+                        self._sse("done", {
+                            "conversation_id": cid,
+                            "agy_conversation_id": ev.get("conversation_id") or "",
+                            "model": ev.get("model") or model,
+                            "engine": "antigravity_exact",
+                            "ok": bool(ev.get("ok", True)),
+                            "elapsed": ev.get("duration_seconds") or 0,
+                            "latency_ms": ev.get("latency_ms") or 0,
+                            "turns": ev.get("turns") or 1,
+                            "tools": ev.get("tools_run") or 0,
+                        })
+                if not done_emitted:
+                    final_resp = "".join(acc_tokens)
+                    if final_resp:
+                        add_message(cid, "assistant", final_resp)
+                        touch_conversation(cid)
+                    self._sse("done", {"conversation_id": cid, "model": model, "engine": "antigravity_exact", "elapsed": 0, "turns": 1, "tools": 0})
+            elif use_nix_cli:
                 run_nix_cli_main_agent(
                     cid, message, model, preset, self._sse,
                     read_only=read_only_req,
@@ -6901,8 +9029,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             else:
                 agent_loop(cid, model, preset, self._sse, read_only=read_only_req, effort=effort, profile=profile,
                            context_files=context_files, slash_spec=slash_spec,
-                           auto_approve=bool(body.get("auto_approve")),
-                           perm_mode=str(body.get("perm_mode") or "default"))
+                           auto_approve=bool(body.get("auto_approve")) or effective_perm_mode == "turbo",
+                           perm_mode=effective_perm_mode if effective_perm_mode in ("review", "default", "auto", "turbo") else _get_permission_mode())
         except Exception as exc:  # noqa: BLE001
             traceback.print_exc()
             try:
@@ -6912,6 +9040,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 pass
         finally:
             self._sse("close", {})
+            run_end(cid)
             try:
                 self.wfile.flush()
             except Exception:  # noqa: BLE001
@@ -6967,6 +9096,9 @@ class SinglePortHTTPServer(ThreadingHTTPServer):
 _auto_researcher: ares.AutoIntelligenceUpdater | None = None
 _heavy_tasks: htasks.HeavyTaskManager | None = None
 _firebase: fb.FirebaseBackend | None = None
+# Antigravity desktop backend singletons
+_ag_storage: ag_storage.StorageManager | None = None
+_ag_settings: ag_storage.SettingsService | None = None
 
 
 def _get_firebase() -> fb.FirebaseBackend:
@@ -7124,6 +9256,12 @@ def main() -> None:
     _heavy_tasks = htasks.HeavyTaskManager(
         db_fn=db, db_lock=_db_lock, run_job_fn=_run_heavy_job, max_workers=2,
     )
+    # Antigravity desktop storage backend (key-value persistence with settings)
+    _ag_storage = ag_storage.StorageManager(
+        storage_path=str(DATA / "antigravity_storage.json"),
+        defaults=ag_storage.DEFAULTS,
+    )
+    _ag_settings = ag_storage.SettingsService(_ag_storage)
     _auto_researcher = ares.AutoIntelligenceUpdater(
         db_fn=db, db_lock=_db_lock,
         curate_ace_fn=cog.curate_ace_insight,

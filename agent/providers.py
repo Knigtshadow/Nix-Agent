@@ -1,14 +1,12 @@
 """Provider registry, durable sign-in and real model discovery for Nix-Agent-2.
 
-Three independent providers are supported, each with its OWN credential and
-its OWN dynamically discovered model list:
+Focused on two clean, uncluttered built-in providers:
 
-  * nous         Nous Portal (local Hermes proxy on 127.0.0.1:8645)
-  * antigravity  Antigravity / agy CLI (Gemini 4 Neon, Carbon, Hydrogen, ...)
+  * antigravity  Google / Antigravity (Gemini models via agy CLI / OAuth)
+  * llamacpp     Local (llama.cpp) GGUF models on local GPU/CPU
 
 Credentials and model caches live under ``data/auth`` inside this project so a
-sign-in survives closing and reopening the app. The Gemini token is also
-refreshed from the local Google session when it expires.
+sign-in survives closing and reopening the app.
 
 Stdlib only — no third-party dependencies required.
 """
@@ -40,14 +38,20 @@ PENDING_FILE = AUTH_DIR / "pending.json"
 CACHE_FILE = AUTH_DIR / "model_cache.json"
 
 PROVIDER_NAMES = {
-    "nous": "Nous Portal",
-    "antigravity": "Antigravity",
+    "antigravity": "Google / Antigravity",
+    "llamacpp": "Local (llama.cpp)",
 }
 PROVIDER_IDS = tuple(PROVIDER_NAMES)
 
-NOUS_PROXY = os.environ.get("NIX_PROXY", "http://127.0.0.1:8645").rstrip("/")
-
 _CACHE_TTL = 600  # seconds
+
+
+def _llamacpp():
+    try:
+        from agent.llamacpp_engine import get_llamacpp_engine
+    except ImportError:
+        from llamacpp_engine import get_llamacpp_engine
+    return get_llamacpp_engine()
 
 
 # --------------------------------------------------------------------------- #
@@ -127,30 +131,6 @@ def clear_token(provider: str) -> None:
 # --------------------------------------------------------------------------- #
 # model discovery
 # --------------------------------------------------------------------------- #
-def _discover_nous() -> list[dict]:
-    data = _http(NOUS_PROXY + "/v1/models", timeout=20)
-    models = []
-    for m in data.get("data", []):
-        mid = str(m.get("id") or "")
-        if not mid or mid.endswith(":batch"):
-            continue
-        # Nous Portal: show ONLY free models (the user's explicit requirement).
-        pricing = m.get("pricing") or {}
-        free = (
-            str(pricing.get("prompt", "")) == "0"
-            and str(pricing.get("completion", "")) == "0"
-        ) or mid.endswith(":free")
-        if not free:
-            continue
-        models.append({
-            "id": mid,
-            "label": m.get("name") or mid,
-            "provider": "nous",
-            "context": m.get("context_length") or m.get("contextLength") or 0,
-        })
-    return models
-
-
 def _agy_binary() -> str | None:
     env = (os.environ.get("NIX_AGY_BIN") or "").strip()
     if env and Path(env).is_file():
@@ -194,9 +174,14 @@ def _discover_antigravity() -> list[dict]:
     return [{**m, "provider": "antigravity"} for m in _agy_models()]
 
 
+def _discover_llamacpp() -> list[dict]:
+    """Installed local GGUF models managed by ``agent/llamacpp_engine.py``."""
+    return _llamacpp().list_models()
+
+
 _DISCOVER = {
-    "nous": _discover_nous,
     "antigravity": _discover_antigravity,
+    "llamacpp": _discover_llamacpp,
 }
 
 
@@ -204,6 +189,12 @@ def discover(provider: str, force: bool = False) -> list[dict]:
     provider = (provider or "").strip().lower()
     if provider not in _DISCOVER:
         return []
+    # Local GGUF discovery is fast and changes immediately on download/delete.
+    if provider == "llamacpp":
+        try:
+            return _discover_llamacpp()
+        except Exception:
+            return []
     cache = _read(CACHE_FILE, {})
     entry = cache.get(provider) or {}
     if not force and entry.get("models") and time.time() - float(entry.get("ts", 0)) < _CACHE_TTL:
@@ -224,14 +215,6 @@ def all_models(force: bool = False) -> dict[str, list[dict]]:
 # --------------------------------------------------------------------------- #
 # status + sign-in
 # --------------------------------------------------------------------------- #
-def _nous_signed_in() -> bool:
-    try:
-        data = _http(NOUS_PROXY + "/v1/models", timeout=6)
-        return bool(data.get("data"))
-    except Exception:
-        return False
-
-
 def status(provider: str) -> dict:
     provider = (provider or "").strip().lower()
     models = discover(provider)
@@ -242,14 +225,7 @@ def status(provider: str) -> dict:
         "models": len(models),
         "detail": "",
     }
-    if provider == "nous":
-        result["connected"] = _nous_signed_in()
-        result["detail"] = (
-            "Signed in via Nous Portal / Hermes" if result["connected"]
-            else "Not signed in — use Sign in with Nous Portal"
-        )
-        result["signin_url"] = "nous-oauth"
-    elif provider == "antigravity":
+    if provider == "antigravity":
         signed = antigravity_signed_in()
         result["connected"] = bool(signed and _agy_binary() and models)
         result["detail"] = (
@@ -257,6 +233,27 @@ def status(provider: str) -> dict:
             else ("Signed in — no models available" if signed else "Not signed in — use Sign in")
         )
         result["signin_url"] = "https://antigravity.google.com/"
+    elif provider == "llamacpp":
+        st = _llamacpp().status()
+        installed_bin = bool(st.get("installed"))
+        running = bool(st.get("running"))
+        device_name = st.get("device_name") or "CPU"
+        result["connected"] = bool(installed_bin and (running or len(models) > 0))
+        result["installed"] = installed_bin
+        result["running"] = running
+        result["device"] = st.get("device")
+        result["device_name"] = device_name
+        result["active_model"] = st.get("active_model")
+        result["port"] = st.get("port")
+        result["mode"] = "local"
+        if not installed_bin:
+            result["detail"] = "llama-server not found — install llama.cpp"
+        elif running:
+            result["detail"] = f"Running {st.get('active_model') or 'local model'} on {device_name}"
+        elif models:
+            result["detail"] = f"{len(models)} local model(s) ready on {device_name}"
+        else:
+            result["detail"] = f"Ready on {device_name} — download a local GGUF model"
     return result
 
 
@@ -272,13 +269,6 @@ def begin_signin(provider: str, base_url: str) -> dict:
     provider = (provider or "").strip().lower()
     if provider not in PROVIDER_IDS:
         return {"ok": False, "error": "unknown provider"}
-    if provider == "nous":
-        return {
-            "ok": True, "provider": provider,
-            "url": "https://portal.nousresearch.com",
-            "command": ["hermes", "auth", "add", "nous", "--type", "oauth"],
-            "mode": "cli-browser",
-        }
     if provider == "antigravity":
         # Reuse the app's existing nix_mcp browser OAuth / daemon login.
         return {
@@ -287,6 +277,13 @@ def begin_signin(provider: str, base_url: str) -> dict:
             "mode": "existing-oauth",
             "endpoint": "/api/auth/login",
         }
+    if provider == "llamacpp":
+        return {
+            "ok": True,
+            "provider": provider,
+            "mode": "local",
+            "detail": "Local llama.cpp runs on your machine and requires no sign-in.",
+        }
     return {"ok": False, "error": f"Unknown provider: {provider}"}
 
 
@@ -294,11 +291,9 @@ def signout(provider: str) -> dict:
     provider = (provider or "").strip().lower()
     if provider == "antigravity":
         set_antigravity_signed_in(False)
-    if provider == "nous":
+    elif provider == "llamacpp":
         try:
-            subprocess.run(["hermes", "auth", "logout", "nous"], capture_output=True,
-                           text=True, timeout=30,
-                           creationflags=0x08000000 if os.name == "nt" else 0)
+            _llamacpp().stop_server()
         except Exception:
             pass
     clear_token(provider)
@@ -311,12 +306,6 @@ def signout(provider: str) -> dict:
 def refresh_all() -> dict:
     """Called at app launch — refresh sessions and reload every provider's models."""
     results = {}
-    try:
-        subprocess.run(["hermes", "auth", "refresh", "nous"], capture_output=True,
-                       text=True, timeout=20,
-                       creationflags=0x08000000 if os.name == "nt" else 0)
-    except Exception:
-        pass
     results["providers"] = statuses()
     results["models"] = {k: len(v) for k, v in all_models(force=True).items()}
     return results

@@ -82,8 +82,18 @@ def _stat_sig(path: Path) -> tuple[int, int] | None:
         return None
 
 
+def _skill_roots(workspace: Path) -> list[tuple[Path, str]]:
+    home = Path.home()
+    return [
+        (workspace / ".nix" / "skills", "workspace"),
+        (workspace / "skills", "workspace"),
+        (home / ".gemini" / "antigravity" / "builtin" / "skills", "antigravity_builtin"),
+        (home / ".gemini" / "config" / "skills", "antigravity_user"),
+    ]
+
+
 def _skills_mtime_key(workspace: Path) -> tuple[Any, ...]:
-    roots = (workspace / ".nix" / "skills", workspace / "skills")
+    roots = [r for r, _src in _skill_roots(workspace)]
     parts: list[Any] = []
     for root in roots:
         if not root.is_dir():
@@ -122,7 +132,7 @@ def invalidate_workspace_caches(workspace: Path | None = None) -> None:
 
 
 def discover_skills(workspace: Path) -> list[dict]:
-    """Discover all SKILL.md files under .nix/skills/ and skills/ (mtime-cached)."""
+    """Discover all SKILL.md files under workspace (.nix/skills, skills) and Antigravity user/builtin skill roots (mtime-cached, deduplicated by name)."""
     ws = workspace.resolve()
     ws_key = str(ws)
     mtime_key = _skills_mtime_key(ws)
@@ -131,10 +141,9 @@ def discover_skills(workspace: Path) -> list[dict]:
         if cached is not None and cached[0] == mtime_key:
             return [dict(s) for s in cached[1]]
 
-    roots = [ws / ".nix" / "skills", ws / "skills"]
     seen: set[str] = set()
     skills: list[dict[str, str]] = []
-    for root in roots:
+    for root, source in _skill_roots(ws):
         if not root.is_dir():
             continue
         for skill_md in sorted(root.glob("*/SKILL.md")):
@@ -143,14 +152,21 @@ def discover_skills(workspace: Path) -> list[dict]:
             except OSError:
                 continue
             meta, _body = _parse_frontmatter(raw)
-            name = meta.get("name") or skill_md.parent.name
-            if name in seen:
+            name = (meta.get("name") or skill_md.parent.name).strip()
+            key = name.lower()
+            if not name or key in seen:
                 continue
-            seen.add(name)
+            seen.add(key)
+            try:
+                rel_path = str(skill_md.resolve().relative_to(ws).as_posix())
+            except ValueError:
+                rel_path = str(skill_md.resolve().as_posix())
+            default_desc = "Workspace skill" if source == "workspace" else "Antigravity skill"
             skills.append({
                 "name": name,
-                "description": meta.get("description") or "Workspace skill",
-                "path": str(skill_md.relative_to(ws).as_posix()),
+                "description": meta.get("description") or default_desc,
+                "path": rel_path,
+                "source": source,
             })
 
     with _discovery_cache_lock:
@@ -163,10 +179,19 @@ def load_skill_content(workspace: Path, name: str) -> str:
     target = (name or "").strip().lower()
     if not target:
         return "load_skill error: skill name is required"
+    target_norm = target.replace("_", "-")
     skills = discover_skills(workspace)
     for s in skills:
-        if s["name"].lower() == target or Path(s["path"]).parent.name.lower() == target:
-            p = workspace / s["path"]
+        sname = s["name"].lower()
+        pdir = Path(s["path"]).parent.name.lower()
+        if (
+            sname == target
+            or pdir == target
+            or sname.replace("_", "-") == target_norm
+            or pdir.replace("_", "-") == target_norm
+        ):
+            raw_p = Path(s["path"])
+            p = raw_p if raw_p.is_absolute() else (workspace / raw_p)
             try:
                 raw = p.read_text(encoding="utf-8", errors="replace")
                 return f"# Skill: {s['name']} ({s['path']})\n\n{raw[:14000]}"
@@ -332,11 +357,45 @@ SLASH_MODES: dict[str, dict] = {
             "2. **Phase 2 Orchestration & Adversarial Verification**: Delegate exploration (`research`), implementation (`coder`), architecture (`architect`), security review (`auditor`), and independent ground-truth testing (`verifier`) using `invoke_subagent` and `swarm`. Do not mock passing results—require real command verification before publishing a final `walkthrough` artifact."
         ),
     },
+    "/compact": {
+        "mode": "compact",
+        "label": "Compact Context",
+        "effort_override": "Medium",
+        "max_turns_override": 8,
+        "directive": (
+            "[NIX MODE: /compact]\n"
+            "Summarize and compact the current conversation state cleanly: list completed work, "
+            "key decisions, modified file paths, open tasks, and next steps in concise bullets so "
+            "the session continues with minimal context overhead."
+        ),
+    },
+    "/browser": {
+        "mode": "browser",
+        "label": "Browser Automation & Inspection",
+        "effort_override": "High",
+        "max_turns_override": 32,
+        "directive": (
+            "[NIX MODE: /browser]\n"
+            "Use browser inspection and web tools (`fetch_url`, `web_search`, or `invoke_subagent(type_name='browser', ...)`) "
+            "to navigate, capture screenshots, verify UI behavior, and report grounded observations."
+        ),
+    },
+    "/schedule": {
+        "mode": "schedule",
+        "label": "Scheduled Automation",
+        "effort_override": "Medium",
+        "max_turns_override": 16,
+        "directive": (
+            "[NIX MODE: /schedule]\n"
+            "Design and register a recurring or one-shot scheduled task using `schedule_task` "
+            "(confirming the prompt, cadence, and target preset clearly)."
+        ),
+    },
 }
 
 
-def parse_slash_command(message: str) -> dict:
-    """Detect a leading Nix Agent slash command and return mode metadata."""
+def parse_slash_command(message: str, workspace: Path | None = None) -> dict:
+    """Detect a leading Antigravity/Nix slash command or discovered skill `/<skill-name>` and return mode metadata."""
     text = (message or "").strip()
     if not text.startswith("/"):
         return {"command": None, "body": text, "spec": None}
@@ -344,9 +403,48 @@ def parse_slash_command(message: str) -> dict:
     cmd = parts[0].lower()
     body = parts[1].strip() if len(parts) > 1 else ""
     spec = SLASH_MODES.get(cmd)
-    if not spec:
-        return {"command": None, "body": text, "spec": None}
-    return {"command": cmd, "body": body, "spec": spec}
+    if spec:
+        return {"command": cmd, "body": body, "spec": spec}
+
+    # Dynamic match against any discovered workspace or Antigravity user skill `/<skill-name>`
+    slug = cmd.lstrip("/")
+    if slug:
+        ws = (workspace or Path(__file__).resolve().parent.parent).resolve()
+        slug_norm = slug.replace("_", "-")
+        for skill in discover_skills(ws):
+            sname = skill["name"].lower()
+            pdir = Path(skill["path"]).parent.name.lower()
+            if (
+                sname == slug
+                or pdir == slug
+                or sname.replace("_", "-") == slug_norm
+                or pdir.replace("_", "-") == slug_norm
+            ):
+                raw_p = Path(skill["path"])
+                skill_file = raw_p if raw_p.is_absolute() else (ws / raw_p)
+                skill_body = ""
+                try:
+                    raw_md = skill_file.read_text(encoding="utf-8", errors="replace")
+                    _meta, md_body = _parse_frontmatter(raw_md)
+                    skill_body = (md_body or raw_md).strip()[:12000]
+                except OSError:
+                    skill_body = skill.get("description") or ""
+                skill_spec = {
+                    "mode": "skill",
+                    "label": f"Skill: {skill['name']}",
+                    "skill_name": skill["name"],
+                    "skill_path": skill["path"],
+                    "effort_override": None,
+                    "max_turns_override": None,
+                    "directive": (
+                        f"[ANTIGRAVITY SKILL: /{skill['name']}]\n"
+                        f"Follow the skill instructions from `{skill['path']}` carefully:\n\n"
+                        f"{skill_body}"
+                    ),
+                }
+                return {"command": cmd, "body": body, "spec": skill_spec}
+
+    return {"command": None, "body": text, "spec": None}
 
 
 # --------------------------------------------------------------------------- #
@@ -979,14 +1077,14 @@ def build_nix_system_prompt(
    - *Semantic*: Use `record_fact` / `query_facts` for durable facts (older values are automatically temporally invalidated).
    - *Episodic / ACE Playbook*: After solving a tricky bug or verifying a pitfall, call `curate_lesson` to append an incremental playbook insight.
    - *Procedural Skills*: If a task matches an available skill below, call `load_skill(name=...)` first. After solving a repeatable workflow and passing a deterministic check, call `compile_skill` (Three-Gate Self-Learning) to save it for future sessions.
-3. **PLAN-AND-EXECUTE + BOUNDED REACT**: For multi-step tasks, call `update_plan` with atomic, independently verifiable steps so errors do not compound across long horizons.
+3. **PLAN-AND-EXECUTE + LIVE PROGRESS**: For multi-step tasks, call `update_focus(focus=...)` to announce your active phase, `update_steps(steps=[...])` to stream a live checklist, and `update_plan` with atomic, independently verifiable steps so errors do not compound across long horizons.
 4. **COLLABORATE (Nix Core Agents, Subagents, Swarm & Workflows)**:
    - Use `invoke_subagent(type_name=..., role=..., prompt=...)` to launch persistent Nix Core Agents: `self` (full clone), `research` (read-only explorer), `browser` (web + Android hybrid UI), `coder` (surgical edits + tests), `architect`, `auditor`, `verifier`, `swarm_monitor`, `swarm_narrator`, or any custom type created with `define_subagent`.
    - Use `send_message(recipient=conversation_id, message=...)` to continue an existing subagent's work and `manage_subagents(action='list'|'kill'|'kill_all')` to inspect or stop them.
    - Use `swarm` (`action="spawn" | "post" | "read" | "status"`) for multi-agent collaboration on the Swarm Message Board, and `run_workflow` for staged parallel fan-out/fan-in pipelines.
 5. **CLARIFY (Human-in-the-Loop)**: When requirements have meaningful ambiguity or irreversible trade-offs, call `ask_question` with crisp multiple-choice options (recommended option first).
 6. **REAL SYSTEM, STORAGE & APP BUILDING**: You have real execution and file-edit access across the workspace AND authorized local/shared storage (inspect available mounts with `storage_info`, create/move/copy/delete files with `make_dir`, `write_file`, `edit_file`, `copy_path`, `move_path`, `delete_path`). Prefer surgical `edit_file` over full `write_file`. Use `run_command` (supports custom `cwd` on storage/project directories and `background=true` for daemons) and `manage_task`. Use `create_image`, `create_asset`, and `inspect_image` to generate real PNG/ICO/SVG images and app icon packs. For long-running heavy builds or multi-file app creation, offload via `submit_heavy_task` / `manage_heavy_tasks`. On Android, use `android_device_info`, `android_ui_action`, and `android_notify`.
-7. **VERIFY & ARTIFACTS**: Always verify changes with real commands (`check_syntax`, unit tests, builds) before claiming completion—never silently complete unverified work. Publish `write_artifact` (`walkthrough`, `report`, or HTML `widget`) for substantial tasks.
+7. **VERIFY & ARTIFACTS (GENERATIVE UI)**: Always verify changes with real commands (`check_syntax`, unit tests, builds) before claiming completion—never silently complete unverified work. Publish `write_artifact` (`walkthrough`, `report`, `plan`, or interactive HTML `widget` saved into `.nix_adk_outputs/artifacts` for inline `<agent-embed>` rendering) for substantial tasks.
 8. **SELF-UPDATE**: You can safely upgrade Nix Agent's own backend and UI using `self_update` (backed by automatic backup, `py_compile` verification, and rollback).
 9. **UNIVERSAL MODEL TOOL COMPATIBILITY**: If your model runtime does not support native function-calling tool schemas, you can invoke any tool by outputting `<tool_call>{"name": "tool_name", "arguments": {...}}</tool_call>` and Nix Agent will execute it and return the real tool output.
 
@@ -1170,14 +1268,57 @@ NIX_EXTRA_TOOLS: list[dict] = [
     {
         "type": "function",
         "function": {
+            "name": "update_focus",
+            "description": "Update the live status summary shown to the user while tool calls are running (3-8 word present-participle phrase).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "focus": {"type": "string", "description": "Concise present-participle phrase describing the current high-level task"},
+                },
+                "required": ["focus"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "update_steps",
+            "description": "Show or update the live checklist of ordered steps being carried out for the current request.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "steps": {
+                        "type": "array",
+                        "description": "Full ordered list of steps (at most 12)",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "title": {"type": "string", "description": "Short imperative step title (2-6 words)"},
+                                "status": {
+                                    "type": "string",
+                                    "enum": ["pending", "in_progress", "done", "skipped", "failed"],
+                                },
+                            },
+                            "required": ["title", "status"],
+                        },
+                    },
+                },
+                "required": ["steps"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "write_artifact",
-            "description": "Publish a rich structured artifact to the Artifacts panel: a 'walkthrough' summary, 'report', 'plan', or interactive HTML 'widget' (Generative UI).",
+            "description": "Publish a rich structured artifact (.md or self-contained Generative UI .html widget) into .nix_adk_outputs/artifacts and the Artifacts panel.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "kind": {"type": "string", "enum": ["plan", "walkthrough", "report", "widget"]},
                     "title": {"type": "string", "description": "Artifact title"},
                     "content": {"type": "string", "description": "Markdown content (or self-contained HTML for kind='widget')"},
+                    "filename": {"type": "string", "description": "Optional filename (e.g. 'dashboard.html' or 'summary.md')"},
                 },
                 "required": ["kind", "title", "content"],
             },

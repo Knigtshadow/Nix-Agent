@@ -19,7 +19,9 @@
         (t.id === activeId) + '" data-tab="' + t.id + '">' +
         '<img class="tab-ico" src="assets/nix-logo-mark.svg" alt="" />' +
         '<span class="tab-label">' + esc(t.title) + '</span>' +
-        '<button class="tab-close" data-close="' + t.id + '" title="Close tab" aria-label="Close tab">×</button>' +
+        '<button class="tab-close" data-close="' + t.id + '" title="Close tab" aria-label="Close tab">' +
+        '<svg class="agy-ico" width="13" height="13" viewBox="0 -960 960 960" fill="currentColor"><path d="M480-437.85L277.08-234.92q-8.31,8.31-20.88,8.5t-21.27-8.5T226.23-256t8.69-21.08L437.85-480L234.92-682.92q-8.31-8.31-8.5-20.88t8.5-21.27T256-733.77t21.08,8.69L480-522.15L682.92-725.08q8.31-8.31 20.88-8.5t21.27,8.5T733.77-704t-8.69,21.08L522.15-480L725.08-277.08q8.31,8.31 8.5,20.88t-8.5,21.27T704-226.23t-21.08-8.69L480-437.85Z"/></svg>' +
+        '</button>' +
         '</div>';
     }).join('');
   }

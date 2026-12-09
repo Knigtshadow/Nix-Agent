@@ -56,6 +56,8 @@ NIX_CLI_MODEL_PREFIXES = (
 )
 
 NIX_CLI_PREFERRED_MODELS = (
+    "gemini-4-carbon-high",
+    "gemini-4-carbon-medium",
     "gemini-4-hydrogen-high",
     "gemini-4-neon-high",
     "gemini-4-argon-high",
@@ -64,6 +66,18 @@ NIX_CLI_PREFERRED_MODELS = (
     "gemini-3.8-flash-high",
     "gpt-oss-120b-medium",
 )
+
+NIX_CLI_MODEL_DISPLAY_NAMES: dict[str, str] = {
+    "gemini-4-carbon-high": "Gemini 4 Carbon (High)",
+    "gemini-4-carbon-medium": "Gemini 4 Carbon (Medium)",
+    "gemini-4-hydrogen-high": "Gemini 4 Hydrogen (High)",
+    "gemini-4-neon-high": "Gemini 4 Neon (High)",
+    "gemini-4-argon-high": "Gemini 4 Argon (High)",
+    "claude-sonnet-5-5-high": "Claude Sonnet 5.5 (High)",
+    "claude-opus-5-5-high": "Claude Opus 5.5 (High)",
+    "gemini-3.8-flash-high": "Gemini 3.8 Flash (High)",
+    "gpt-oss-120b-medium": "GPT-OSS 120B (Medium)",
+}
 
 NIX_CLI_TOOL_PHASE = {
     "view_file": "researching",
@@ -76,6 +90,8 @@ NIX_CLI_TOOL_PHASE = {
     "read_browser_page": "researching",
     "read_resource": "researching",
     "list_resources": "researching",
+    "search_marketplace": "researching",
+    "list_plugin_accounts": "researching",
     "write_to_file": "building",
     "write_file": "building",
     "replace_file_content": "building",
@@ -94,10 +110,16 @@ NIX_CLI_TOOL_PHASE = {
     "send_message": "forking",
     "run_workflow": "forking",
     "swarm": "forking",
+    "post_message": "forking",
+    "read_board": "forking",
+    "swarm_wait": "pausing",
     "ask_question": "pausing",
     "ask_permission": "pausing",
     "ask_custom_permission": "pausing",
     "schedule": "planning",
+    "update_focus": "planning",
+    "update_steps": "planning",
+    "exit_plan_mode": "planning",
     "generate_image": "designing",
     "browser_subagent": "researching",
     "open_browser_url": "researching",
@@ -306,10 +328,11 @@ def parse_cli_models_output(raw_text: str) -> list[dict[str, Any]]:
         if not re.match(r"^[a-zA-Z0-9][a-zA-Z0-9._-]{2,}$", mid):
             continue
         seen.add(mid)
+        display_label = NIX_CLI_MODEL_DISPLAY_NAMES.get(mid) if (not label or label == mid) else label
         models.append({
             "id": mid,
-            "name": f"{label or mid} (Nix CLI)",
-            "display_name": label or mid,
+            "name": f"{display_label or mid} (Nix CLI)",
+            "display_name": display_label or mid,
             "provider": "nix-cli",
             "engine": "nix_cli",
         })
@@ -320,8 +343,8 @@ def _fallback_preferred_models() -> list[dict[str, Any]]:
     return [
         {
             "id": mid,
-            "name": f"{mid} (Nix CLI)",
-            "display_name": mid,
+            "name": f"{NIX_CLI_MODEL_DISPLAY_NAMES.get(mid, mid)} (Nix CLI)",
+            "display_name": NIX_CLI_MODEL_DISPLAY_NAMES.get(mid, mid),
             "provider": "nix-cli",
             "engine": "nix_cli",
         }
@@ -955,6 +978,17 @@ def run_nix_cli_agent(
                             phase_responding = False
                             emit("phase", {"phase": NIX_CLI_TOOL_PHASE.get(tname, "running"), "tool": tname})
                             emit("tool", {"id": call_id, "name": tname, "args": tparams, "status": "running"})
+                            if tname == "update_focus":
+                                emit("focus", {"focus": str(tparams.get("focus") or "")})
+                            elif tname == "update_steps":
+                                emit("steps", {"steps": tparams.get("steps") or []})
+                            elif tname in ("invoke_subagent", "swarm"):
+                                emit("subagent", {
+                                    "id": call_id,
+                                    "role": str(tparams.get("Role") or tparams.get("name") or tname),
+                                    "type": str(tparams.get("TypeName") or tparams.get("action") or "subagent"),
+                                    "status": "running",
+                                })
 
                     elif state in ("DONE", "ERROR", "FAILED", "CANCELLED"):
                         step_key_resolved: int | None = None
@@ -979,6 +1013,30 @@ def run_nix_cli_agent(
                         raw_out = str(tinfo.get("output") or tinfo.get("error") or su.get("error") or "")
                         ok = state == "DONE" and not tinfo.get("error") and not su.get("error")
                         emit("tool_result", {"id": call_id, "ok": ok, "output": raw_out[:1200]})
+                        if tname == "update_focus":
+                            emit("focus", {"focus": str(tparams.get("focus") or "")})
+                        elif tname == "update_steps":
+                            emit("steps", {"steps": tparams.get("steps") or []})
+                        elif tname in ("invoke_subagent", "swarm"):
+                            emit("subagent", {
+                                "id": call_id,
+                                "role": str(tparams.get("Role") or tparams.get("name") or tname),
+                                "type": str(tparams.get("TypeName") or tparams.get("action") or "subagent"),
+                                "status": "done" if ok else "failed",
+                            })
+                        elif ok and tname in ("write_file", "write_to_file"):
+                            art_path = str(tparams.get("Path") or tparams.get("TargetFile") or tparams.get("path") or "")
+                            art_meta = tparams.get("ArtifactMetadata")
+                            art_low = art_path.replace("\\", "/").lower()
+                            is_artifact_file = bool(art_meta) or (
+                                art_low.endswith((".html", ".md"))
+                                and any(tok in art_low for tok in ("/artifacts/", "/.nix_adk_outputs/", "/brain/", "/output/", "/outputs/"))
+                            )
+                            if is_artifact_file:
+                                emit("artifact", {
+                                    "path": art_path,
+                                    "metadata": art_meta if isinstance(art_meta, dict) else {},
+                                })
                         tools_run += 1
                         tools_history.append(tname)
 

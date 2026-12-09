@@ -91,3 +91,7 @@
 {"ts": "2026-12-02T10:49:29Z", "cmd_id": "debug_live_task_08g", "action": "project_exec", "ok": false, "elapsed_ms": 5.44}
 {"ts": "2026-12-02T10:58:27Z", "cmd_id": "check_fix3_status", "action": "project_exec", "ok": false, "elapsed_ms": 13.66}
 {"ts": "2026-12-02T10:58:28Z", "cmd_id": "check_fix3_status", "action": "project_exec", "ok": false, "elapsed_ms": 6.1}
+{"ts": "2026-12-02T11:11:31Z", "cmd_id": "open_github_collab_02", "action": "project_exec", "ok": false, "elapsed_ms": 4.37}
+{"ts": "2026-12-02T11:11:31Z", "cmd_id": "open_github_collab_02", "action": "project_exec", "ok": false, "elapsed_ms": 8.13}
+{"ts": "2026-12-02T11:11:53Z", "cmd_id": "open_github_collab_03", "action": "project_exec", "ok": true, "elapsed_ms": 192.82}
+{"ts": "2026-12-02T11:11:54Z", "cmd_id": "open_github_collab_03", "action": "project_exec", "ok": true, "elapsed_ms": 217.97}

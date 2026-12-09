@@ -1,0 +1,307 @@
+/* =====================================================================
+   NIX AGENT — HOLIDAY FROST & SEASONAL TOUCHES
+   Replicates Antigravity Desktop Holiday Frost (frost overlay, snowfall,
+   accumulating snow drift ridge, typing snow puffs, dismiss pill,
+   ridge context menu, and Settings toggle row).
+   ===================================================================== */
+
+.composer {
+  position: relative;
+  overflow: visible;
+}
+
+/* Corner frost crystal & fern overlay inside the composer */
+.hf-frost-overlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.hf-frost-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  pointer-events: none;
+}
+
+/* Snowfall, accumulating drift ridge & hover dismiss pill */
+.hf-snow-overlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  contain: layout;
+}
+
+.hf-snow-canvas {
+  pointer-events: none;
+  position: absolute;
+  display: block;
+}
+
+.hf-snow-ridge-hit {
+  pointer-events: auto;
+  position: absolute;
+  top: -8px;
+  left: 16px;
+  right: 16px;
+  height: 8px;
+  cursor: default;
+}
+
+/* Hover-revealed "Hide snow x" dismiss pill */
+.hf-dismiss-btn {
+  position: absolute;
+  top: -97px;
+  right: -12px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--card-border, rgba(255, 255, 255, 0.14));
+  background: color-mix(in srgb, var(--card, #131317) 95%, transparent);
+  color: var(--foreground, rgba(244, 245, 248, 0.92));
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: opacity 150ms ease, background-color 150ms ease, color 150ms ease;
+  pointer-events: auto;
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .hf-dismiss-btn:not(.is-visible) {
+    pointer-events: none;
+    opacity: 0;
+  }
+}
+
+.hf-dismiss-btn.is-visible,
+.hf-dismiss-btn:focus,
+.hf-dismiss-btn:focus-visible {
+  pointer-events: auto;
+  opacity: 1;
+}
+
+.hf-dismiss-btn:hover {
+  background: var(--secondary, rgba(255, 255, 255, 0.12));
+  color: var(--foreground, #ffffff);
+}
+
+.hf-dismiss-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1px var(--ring, #60a5fa), 0 4px 12px rgba(0, 0, 0, 0.34);
+}
+
+.hf-dismiss-btn svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+  flex: none;
+}
+
+html[data-theme="light"] .hf-dismiss-btn {
+  border-color: rgba(15, 23, 42, 0.14);
+  background: rgba(255, 255, 255, 0.95);
+  color: rgba(15, 23, 42, 0.9);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+}
+
+html[data-theme="light"] .hf-dismiss-btn:hover {
+  background: rgba(241, 245, 249, 0.98);
+  color: #0f172a;
+}
+
+/* Tooltip for "Hide Seasonal Touches" */
+.hf-dismiss-btn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--card, #18181d);
+  border: 1px solid var(--card-border, rgba(255, 255, 255, 0.12));
+  color: var(--foreground, #f4f5f8);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(2px);
+  transition: opacity 140ms ease 200ms, transform 140ms ease 200ms;
+}
+
+.hf-dismiss-btn:hover::after,
+.hf-dismiss-btn:focus-visible::after {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+html[data-theme="light"] .hf-dismiss-btn::after {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+}
+
+/* Right-click context menu on the snow drift ridge */
+.hf-context-menu {
+  position: fixed;
+  z-index: 10050;
+  min-width: 184px;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border, rgba(255, 255, 255, 0.14));
+  background: color-mix(in srgb, var(--card, #18181d) 96%, transparent);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+html[data-theme="light"] .hf-context-menu {
+  border-color: rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+}
+
+.hf-context-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--foreground, #f4f5f8);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 450;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.hf-context-item:hover,
+.hf-context-item:focus-visible {
+  background: var(--secondary, rgba(255, 255, 255, 0.08));
+  outline: none;
+}
+
+html[data-theme="light"] .hf-context-item {
+  color: #0f172a;
+}
+
+html[data-theme="light"] .hf-context-item:hover,
+html[data-theme="light"] .hf-context-item:focus-visible {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.hf-context-item svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  opacity: 0.85;
+}
+
+/* Hard hide overlays whenever Seasonal Touches is toggled off */
+html[data-seasonal-touches="off"] .hf-frost-overlay,
+html[data-seasonal-touches="off"] .hf-snow-overlay {
+  display: none !important;
+}
+
+/* Settings toggle switch — crisp Antigravity pill switch */
+#seasonalTouchesToggle,
+.setrow[data-testid="seasonal-touches-setting-row"] .hf-switch {
+  width: 40px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: #3b82f6;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  cursor: pointer;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+#seasonalTouchesToggle:hover,
+.setrow[data-testid="seasonal-touches-setting-row"] .hf-switch:hover {
+  filter: brightness(1.06);
+}
+
+#seasonalTouchesToggle:focus-visible,
+.setrow[data-testid="seasonal-touches-setting-row"] .hf-switch:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #0b0b0d, 0 0 0 4px #3b82f6;
+}
+
+#seasonalTouchesToggle i,
+.setrow[data-testid="seasonal-touches-setting-row"] .hf-switch i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transform: translateX(18px);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+#seasonalTouchesToggle.off,
+#seasonalTouchesToggle[aria-checked="false"],
+.setrow[data-testid="seasonal-touches-setting-row"] .hf-switch.off,
+.setrow[data-testid="seasonal-touches-setting-row"] .hf-switch[aria-checked="false"] {
+  background: #2a2c34;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+#seasonalTouchesToggle.off i,
+#seasonalTouchesToggle[aria-checked="false"] i,
+.setrow[data-testid="seasonal-touches-setting-row"] .hf-switch.off i,
+.setrow[data-testid="seasonal-touches-setting-row"] .hf-switch[aria-checked="false"] i {
+  transform: translateX(0);
+}
+
+html[data-theme="light"] #seasonalTouchesToggle.off,
+html[data-theme="light"] #seasonalTouchesToggle[aria-checked="false"],
+html[data-theme="light"] .setrow[data-testid="seasonal-touches-setting-row"] .hf-switch.off,
+html[data-theme="light"] .setrow[data-testid="seasonal-touches-setting-row"] .hf-switch[aria-checked="false"] {
+  background: #cbd5e1;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hf-dismiss-btn,
+  .hf-dismiss-btn::after,
+  #seasonalTouchesToggle,
+  #seasonalTouchesToggle i,
+  .setrow[data-testid="seasonal-touches-setting-row"] .hf-switch,
+  .setrow[data-testid="seasonal-touches-setting-row"] .hf-switch i {
+    transition: none !important;
+  }
+}

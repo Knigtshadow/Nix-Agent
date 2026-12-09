@@ -316,6 +316,88 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
 }
 .nw-kpi b{display:block;font-size:18px;font-weight:600;color:var(--fg);margin-top:2px}
 .nw-kpi span{font-size:11.5px;color:var(--muted)}
+/* ---- 4. Antigravity 2.0 Agent Launcher (#agLauncher) ---- */
+#agLauncher{
+  display:flex;flex-direction:column;gap:7px;
+  padding:9px 11px;margin:0;
+  background:var(--card,rgb(255 255 255/.03));
+  border-bottom:1px solid var(--glass-border,rgb(255 255 255/.08));
+  font-size:12px;color:var(--fg);
+  flex:0 0 auto;
+}
+.ag-status-bar,.ag-swarm-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;
+}
+.ag-status-left,.ag-swarm-left{
+  display:flex;align-items:center;gap:7px;min-width:0;flex:1;overflow:hidden;
+}
+.ag-status-dot{
+  width:7px;height:7px;border-radius:50%;flex:none;
+  background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,.65);
+  transition:background .2s ease,box-shadow .2s ease;
+}
+.ag-status-dot.working{background:#f59e0b;box-shadow:0 0 8px rgba(245,158,11,.7)}
+.ag-status-dot.offline{background:#64748b;box-shadow:none}
+.ag-status-label{
+  font-weight:600;font-size:12px;color:var(--fg);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.ag-pill-meta{
+  font-size:11px;font-family:var(--mono,monospace);
+  color:var(--fg2,var(--muted));
+  background:rgb(255 255 255/.06);
+  border:1px solid var(--card-border,rgb(255 255 255/.09));
+  border-radius:999px;padding:1px 7px;white-space:nowrap;flex:none;
+}
+.ag-swarm-meta{
+  font-size:11.5px;color:var(--fg2,var(--muted));
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.ag-swarm-meta b{color:var(--fg);font-weight:600}
+.ag-btn{
+  display:inline-flex;align-items:center;gap:5px;flex:none;
+  padding:4px 9px;border-radius:8px;font:inherit;font-size:11.5px;font-weight:600;
+  cursor:pointer;white-space:nowrap;
+  background:rgb(255 255 255/.07);color:var(--fg);
+  border:1px solid var(--glass-border,rgb(255 255 255/.12));
+  transition:background .15s ease,border-color .15s ease,transform .1s ease;
+}
+.ag-btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ag-btn:hover{background:rgb(56 189 248/.16);border-color:rgb(56 189 248/.42);color:#e0f2fe}
+.ag-btn:active{transform:scale(.97)}
+.ag-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.ag-btn.primary{
+  background:rgb(47 113 227/.18);border-color:rgb(47 113 227/.45);color:#93c5fd;
+}
+.ag-btn.primary:hover{background:rgb(47 113 227/.28);border-color:rgb(96 165 250/.65);color:#fff}
+html[data-theme="light"] #agLauncher{
+  background:rgb(15 23 42/.025);
+  border-bottom-color:rgb(15 23 42/.10);
+}
+html[data-theme="light"] .ag-pill-meta{
+  background:rgb(15 23 42/.05);
+  border-color:rgb(15 23 42/.10);
+  color:#475569;
+}
+html[data-theme="light"] .ag-btn{
+  background:rgb(15 23 42/.05);
+  border-color:rgb(15 23 42/.14);
+  color:#0f172a;
+}
+html[data-theme="light"] .ag-btn:hover{
+  background:rgb(37 99 235/.12);
+  border-color:rgb(37 99 235/.35);
+  color:#1d4ed8;
+}
+html[data-theme="light"] .ag-btn.primary{
+  background:rgb(37 99 235/.10);
+  border-color:rgb(37 99 235/.32);
+  color:#1d4ed8;
+}
+html[data-theme="light"] .ag-btn.primary:hover{
+  background:rgb(37 99 235/.18);
+  color:#1e40af;
+}
 `;
     document.head.appendChild(style);
   }
@@ -346,18 +428,18 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
 
   function stepStatusIcon(status) {
     if (status === 'done') {
-      return '<svg class="icon" style="color:var(--ok,#4ade80);width:14px;height:14px" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>';
+      return '<svg class="icon" style="color:var(--ok,#4ade80);width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg>';
     }
     if (status === 'in_progress') {
-      return '<svg class="nw-dots-ico" viewBox="0 0 16 16" width="13" height="13" fill="#e5e7eb" aria-label="In progress"><circle cx="5" cy="5" r="1.5"/><circle cx="11" cy="5" r="1.5"/><circle cx="5" cy="11" r="1.5"/><circle cx="11" cy="11" r="1.5"/></svg>';
+      return '<svg class="nw-pause-ico" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="#9ca3af" stroke-width="1.4" aria-label="In progress"><rect x="4" y="3.2" width="2.8" height="9.6" rx="0.6"/><rect x="9.2" y="3.2" width="2.8" height="9.6" rx="0.6"/></svg>';
     }
     if (status === 'failed') {
-      return '<svg class="icon" style="color:var(--err,#f87171);width:14px;height:14px" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      return '<svg class="icon" style="color:var(--err,#f87171);width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     }
     if (status === 'skipped') {
-      return '<svg class="icon" style="color:var(--muted);width:14px;height:14px" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>';
+      return '<svg class="icon" style="color:var(--muted);width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg>';
     }
-    return '<svg class="icon" style="color:#6b7280;width:14px;height:14px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-width="1.6"/></svg>';
+    return '<svg class="icon" style="color:#6b7280;width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/></svg>';
   }
 
   function renderChecklist() {
@@ -384,18 +466,22 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
       ? 'All steps complete'
       : `${total - doneCount} remaining`;
 
+    const workedSec = Number(checklistState.elapsedSec || 0);
+    const workedLabel = workedSec > 0 ? `Worked for ${workedSec}s` : (allDone ? 'Worked' : 'Working');
+    const runningCount = steps.filter((s) => s.status === 'in_progress').length;
+    const footerStatus = runningCount > 0
+      ? `${runningCount} ${runningCount === 1 ? 'task' : 'subagents/tasks'} running`
+      : '';
+
     wrap.innerHTML = `
-      <div class="nw-cl-head" role="button" tabindex="0" aria-expanded="${!!checklistState.open}">
-        <span class="nw-cl-badge ${allDone ? 'done' : ''}">
-          ${allDone ? '✓' : activeStep ? '<span class="nw-spin" style="width:10px;height:10px;border-width:1.6px"></span>' : '•'}
+      <div class="nw-cl-head agy-steps-bar" role="button" tabindex="0" aria-expanded="${!!checklistState.open}">
+        <span class="agy-worked-txt">${esc(workedLabel)} <span style="opacity:.6;margin-left:2px">›</span></span>
+        <span class="nw-cl-badge agy-steps-pill ${checklistState.open ? 'active' : ''} ${allDone ? 'done' : ''}">
+          ${allDone ? '✓' : '<span class="nw-spin" style="width:11px;height:11px;border-width:1.6px"></span>'}
           <span>${doneCount}/${total} steps</span>
         </span>
-        <span class="nw-cl-title">${esc(checklistState.title)}</span>
-        <span class="nw-cl-current">${esc(currentLabel)}</span>
-        <span class="nw-cl-chev"><svg class="icon" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
       </div>
-      <div class="nw-cl-bar"><div class="nw-cl-bar-fill" style="width:${pct}%"></div></div>
-      <div class="nw-cl-list">
+      <div class="nw-cl-list agy-steps-list">
         ${steps
           .map(
             (s) => `
@@ -406,6 +492,7 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
           )
           .join('')}
       </div>
+      ${footerStatus ? `<div class="agy-steps-running">${esc(footerStatus)}</div>` : ''}
     `;
 
     const head = $('.nw-cl-head', wrap);
@@ -573,19 +660,18 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
 
   function createActionBar(opts = {}) {
     const bar = document.createElement('div');
-    bar.className = 'nw-action-bar';
+    bar.className = 'nw-action-bar agy-turn-actions';
     bar.innerHTML = `
-      <button type="button" class="nw-act-btn nw-copy" title="Copy response">
-        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span>Copy</span>
+      <button type="button" class="agy-icon-btn nw-copy" title="Copy" aria-label="Copy">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 -960 960 960" fill="currentColor"><path d="M362.31-260Q332-260 311-281t-21-51.31V-787.69Q290-818 311-839t51.31-21H697.69Q728-860 749-839t21,51.31v455.38Q770-302 749-281t-51.31,21H362.31Zm0-60H697.69q4.62,0 8.46-3.85T710-332.31V-787.69q0-4.62-3.85-8.46T697.69-800H362.31q-4.62,0-8.46,3.85T350-787.69v455.38q0,4.62 3.85,8.46t8.46,3.85Zm-140,200Q192-120 171-141t-21-51.31V-677.69q0-12.77 8.62-21.38T180-707.69t21.38,8.62T210-677.69v485.38q0,4.62 3.85,8.46t8.46,3.85H587.69q12.77,0 21.38,8.62T617.69-150t-8.62,21.38T587.69-120H222.31Z"/></svg>
       </button>
-      <button type="button" class="nw-act-btn nw-up" title="Helpful">
-        <svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+      <button type="button" class="agy-icon-btn nw-up" title="Good response" aria-label="Good response" aria-pressed="false">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 -960 960 960" fill="currentColor"><path d="M709.23-140H288.46V-620L553.85-883.84L587.69-850q6.23,6.23 10.35,16.5t4.12,19.35V-804L559.69-620h268q28.54,0 50.42,21.88T900-547.69v64.61q0,6.23-1.62,13.46t-3.62,13.46L780.15-185.69q-8.62,19.23-28.85,32.46T709.23-140ZM348.46-200H709.23q4.23,0 8.65-2.31t6.73-7.69L840-480v-67.69q0-5.39-3.46-8.85T827.69-560H483.85L534-779.23L348.46-594.46V-200Zm-60-420v60H160v360H288.46v60H100V-620H288.46Z"/></svg>
       </button>
-      <button type="button" class="nw-act-btn nw-down" title="Not helpful">
-        <svg viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
+      <button type="button" class="agy-icon-btn nw-down" title="Bad response" aria-label="Bad response" aria-pressed="false">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 -960 960 960" fill="currentColor"><path d="M250.77-803.84H671.54v480L406.15-60L372.31-93.85q-6.23-6.23-10.35-16.5t-4.12-19.35v-10.15l42.46-184h-268q-28.54,0-50.42-21.88T60-396.15v-64.61q0-6.23 1.62-13.46t3.62-13.46L179.85-758.15q8.62-19.23 28.85-32.46t42.08-13.23Zm360.77,60H250.77q-4.23,0-8.65,2.31t-6.73,7.69L120-463.84v67.69q0,5.39 3.46,8.85t8.85,3.46H476.15L426-164.61L611.54-349.38V-743.84Zm60,420v-60H800v-360H671.54v-60H860v480H671.54Z"/></svg>
       </button>
-      <span class="nw-act-ts">${esc(formatTime(opts.timestamp))}</span>
+      <span class="nw-act-ts" data-screenshot-volatile="true">${esc(opts.relTime || formatTime(opts.timestamp))}</span>
     `;
 
     const copyBtn = $('.nw-copy', bar);
@@ -596,9 +682,9 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
       const txt = typeof opts.getText === 'function' ? opts.getText() : opts.text || '';
       try {
         await navigator.clipboard.writeText(txt);
-        const sp = $('span', copyBtn);
-        if (sp) sp.textContent = 'Copied';
-        setTimeout(() => { if (sp) sp.textContent = 'Copy'; }, 1500);
+        copyBtn.classList.add('active');
+        copyBtn.title = 'Copied';
+        setTimeout(() => { copyBtn.classList.remove('active'); copyBtn.title = 'Copy'; }, 1500);
       } catch {
         notify('Clipboard unavailable');
       }
@@ -607,7 +693,9 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
 
     const setVote = (vote) => {
       upBtn.classList.toggle('active', vote === 'up');
+      upBtn.setAttribute('aria-pressed', String(vote === 'up'));
       downBtn.classList.toggle('active', vote === 'down');
+      downBtn.setAttribute('aria-pressed', String(vote === 'down'));
       if (typeof opts.onFeedback === 'function') opts.onFeedback(vote);
       global.dispatchEvent(new CustomEvent('nix:feedback', { detail: { vote } }));
     };
@@ -618,10 +706,9 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
 
   function enhanceConversationTurn(turnEl) {
     if (!turnEl || turnEl.dataset.nwEnhanced === '1') return;
-    // Only attach action bar once the turn has content or finished (.worked)
-    const hasWorked = !!$('.worked', turnEl);
+    const hasDone = !!$('.agy-worked-wrap.done', turnEl) || !!$('.worked', turnEl) || turnEl.dataset.turnDone === '1';
     const msgs = $$('.a-msg', turnEl);
-    if (!hasWorked && !msgs.length) return;
+    if (!hasDone && !msgs.length) return;
     if (!$('.nw-action-bar', turnEl)) {
       turnEl.appendChild(
         createActionBar({
@@ -629,7 +716,7 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
         })
       );
     }
-    if (hasWorked) {
+    if (hasDone) {
       turnEl.dataset.nwEnhanced = '1';
     }
   }
@@ -640,12 +727,12 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
     chatInner.dataset.nwObserved = '1';
     const mo = new MutationObserver(() => {
       $$('.a-turn', chatInner).forEach((t) => {
-        if ($('.worked', t) && t.dataset.nwEnhanced !== '1') {
+        if (($('.agy-worked-wrap.done', t) || $('.worked', t) || t.dataset.turnDone === '1') && t.dataset.nwEnhanced !== '1') {
           enhanceConversationTurn(t);
         }
       });
     });
-    mo.observe(chatInner, { childList: true, subtree: true });
+    mo.observe(chatInner, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-turn-done', 'class'] });
   }
 
   /* -------------------------------------------------------------------------- */
@@ -701,12 +788,14 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
     return `<svg viewBox="0 0 21 21" width="76" height="76" style="background:#ffffff;border-radius:6px;display:block;flex:none">${rects}</svg>`;
   }
 
+  let _localModelsPollTimer = null;
+
   function ensureSettingsScaffold() {
     const page = $('#page-settings');
     if (!page) return null;
     if ($('#nwSetShell', page)) return page;
 
-    // Collect all existing real Nix settings controls so zero backend bindings break
+    // Collect existing real controls (#seasonalTouchesToggle, #setModel) so zero bindings break
     const legacyBox = document.createElement('div');
     legacyBox.id = 'nwLegacySettingsHost';
     legacyBox.className = 'nw-legacy-host';
@@ -717,6 +806,7 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
     const backdrop = document.createElement('div');
     backdrop.className = 'nw-set-backdrop';
     backdrop.onclick = () => {
+      if (_localModelsPollTimer) { clearInterval(_localModelsPollTimer); _localModelsPollTimer = null; }
       if (typeof global.closeSettingsModal === 'function') global.closeSettingsModal();
     };
 
@@ -727,33 +817,16 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
       <aside class="nw-set-nav">
         <div class="nw-set-nav-scroll">
           <div class="nw-set-grp">Settings</div>
-          <button type="button" class="nw-nav-btn on" data-nwtab="general">General</button>
-          <button type="button" class="nw-nav-btn" data-nwtab="application">Application</button>
-          <button type="button" class="nw-nav-btn" data-nwtab="appearance">Appearance</button>
-          <button type="button" class="nw-nav-btn" data-nwtab="shortcuts">Shortcuts</button>
-          <button type="button" class="nw-nav-btn" data-nwtab="notifications">Notifications</button>
+          <button type="button" class="nw-nav-btn on" data-nwtab="account">Account</button>
           <button type="button" class="nw-nav-btn" data-nwtab="models">Models</button>
-          <button type="button" class="nw-nav-btn" data-nwtab="browser">Browser</button>
-
-          <div class="nw-set-grp" style="margin-top:12px">Nix Agent</div>
-          <button type="button" class="nw-nav-btn" data-nwtab="providers">Providers &amp; Bridge</button>
-          <button type="button" class="nw-nav-btn" data-nwtab="mcp">MCP Servers</button>
-          <button type="button" class="nw-nav-btn" data-nwtab="memory">Memory Bank</button>
-          <button type="button" class="nw-nav-btn" data-nwtab="loop">LoopAgent</button>
-          <button type="button" class="nw-nav-btn" data-nwtab="custom">Customizations</button>
-          <button type="button" class="nw-nav-btn" data-nwtab="automations">Automations</button>
-
-          <div class="nw-set-grp" style="margin-top:12px">Projects</div>
-          <div id="nwSetProjects"></div>
-
-          <div class="nw-set-grp" style="margin-top:12px">Not in Project</div>
-          <button type="button" class="nw-nav-btn" data-nwtab="conversations">Conversations</button>
+          <button type="button" class="nw-nav-btn" data-nwtab="permissions">Permissions &amp; Sandbox</button>
+          <button type="button" class="nw-nav-btn" data-nwtab="appearance">Appearance</button>
+          <button type="button" class="nw-nav-btn" data-nwtab="plugins">Plugins &amp; MCP</button>
+          <button type="button" class="nw-nav-btn" data-nwtab="updates">Updates</button>
         </div>
         <div class="nw-set-nav-foot">
-          <button type="button" class="nw-nav-btn" id="nwFeedbackBtn">Give Feedback</button>
-          <div class="nw-set-div"></div>
           <button type="button" class="nw-set-profile" data-nwtab="account" id="nwProfileBtn">
-            <span class="nw-prof-ava">N</span>
+            <span class="nw-prof-ava" id="nwProfAvatar">N</span>
             <span class="nw-prof-txt">
               <b id="nwProfName">Nix User</b>
               <span id="nwProfEmail">Sign in with Google</span>
@@ -766,21 +839,12 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
           <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
         <div class="nw-set-body" id="nwSetBody">
-          <div id="nw-panel-general" class="nw-panel on"></div>
-          <div id="nw-panel-application" class="nw-panel"></div>
-          <div id="nw-panel-appearance" class="nw-panel"></div>
-          <div id="nw-panel-shortcuts" class="nw-panel"></div>
-          <div id="nw-panel-notifications" class="nw-panel"></div>
+          <div id="nw-panel-account" class="nw-panel on"></div>
           <div id="nw-panel-models" class="nw-panel"></div>
-          <div id="nw-panel-browser" class="nw-panel"></div>
-          <div id="nw-panel-account" class="nw-panel"></div>
-          <div id="nw-panel-conversations" class="nw-panel"></div>
-          <div id="nw-panel-providers" class="nw-panel"><div class="muted">Loading…</div></div>
-          <div id="nw-panel-mcp" class="nw-panel"><div class="muted">Loading…</div></div>
-          <div id="nw-panel-memory" class="nw-panel"><div class="muted">Loading…</div></div>
-          <div id="nw-panel-loop" class="nw-panel"><div class="muted">Loading…</div></div>
-          <div id="nw-panel-custom" class="nw-panel"><div class="muted">Loading…</div></div>
-          <div id="nw-panel-automations" class="nw-panel"><div class="muted">Loading…</div></div>
+          <div id="nw-panel-permissions" class="nw-panel"></div>
+          <div id="nw-panel-appearance" class="nw-panel"></div>
+          <div id="nw-panel-plugins" class="nw-panel"></div>
+          <div id="nw-panel-updates" class="nw-panel"></div>
           <div id="nw-panel-legacy-bucket" style="display:none"></div>
         </div>
       </div>
@@ -791,10 +855,8 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
     $('#nw-panel-legacy-bucket', shell).appendChild(legacyBox);
 
     $('#nwSetCloseBtn', shell).onclick = () => {
+      if (_localModelsPollTimer) { clearInterval(_localModelsPollTimer); _localModelsPollTimer = null; }
       if (typeof global.closeSettingsModal === 'function') global.closeSettingsModal();
-    };
-    $('#nwFeedbackBtn', shell).onclick = () => {
-      notify('Feedback noted — thank you for building with Nix Agent!');
     };
 
     $$('[data-nwtab]', shell).forEach((btn) => {
@@ -806,867 +868,856 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
   }
 
   function _syncSettingsProfileAndProjects() {
-    const email = googleAuthState.account_email || '';
+    const authSt = (window.NixAuth && window.NixAuth.status) || googleAuthState || {};
+    const u = authSt.user || null;
+    const email = (u && u.email) || authSt.account_email || googleAuthState.account_email || '';
+    const name = (u && u.name) || (email ? email.split('@')[0] : 'Nix User');
+    const pic = (u && u.picture) || '';
     const nameEl = $('#nwProfName');
     const emailEl = $('#nwProfEmail');
-    if (nameEl) nameEl.textContent = email ? email.split('@')[0] : 'Nix User';
+    const avEl = $('#nwProfAvatar');
+    if (nameEl) nameEl.textContent = name;
     if (emailEl) emailEl.textContent = email || 'Sign in with Google';
-
-    const pBox = $('#nwSetProjects');
-    if (pBox) {
-      let projs = [];
-      try { projs = JSON.parse(localStorage.getItem('nix.projects') || '[]'); } catch {}
-      const list = ['Nix Agent', ...projs.filter((x) => x && x !== 'Nix Agent')];
-      pBox.innerHTML =
-        list
-          .slice(0, 5)
-          .map((p) => `<button type="button" class="nw-nav-btn nw-proj-jump" data-pjump="${esc(p)}">${esc(p)}</button>`)
-          .join('') +
-        (list.length > 5 ? `<div class="nw-set-showall">Show All (${list.length})</div>` : '');
-      $$('.nw-proj-jump', pBox).forEach((b) => {
-        b.onclick = () => {
-          const target = b.dataset.pjump === 'Nix Agent' ? '' : b.dataset.pjump;
-          const btn = $(`#projList [data-proj="${CSS.escape(target)}"]`);
-          if (btn) btn.click();
-          if (typeof global.closeSettingsModal === 'function') global.closeSettingsModal();
-        };
-      });
+    if (avEl) {
+      if (pic) {
+        avEl.innerHTML = `<img src="${esc(pic)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"/>`;
+      } else {
+        avEl.textContent = (name || 'N').trim().charAt(0).toUpperCase() || 'N';
+      }
     }
   }
 
-  function _renderGeneralSettings() {
-    const box = $('#nw-panel-general');
+  function _renderAccountSettings() {
+    const box = $('#nw-panel-account');
     if (!box) return;
-    const layout = _nwPref('layout', 'se');
-    const queued = _nwPref('queued', 'queue');
-    const sendKey = _nwPref('sendKey', 'enter');
-    const permLocal = localStorage.getItem('nix.permMode') || localStorage.getItem('nix.preset') || 'turbo';
-    const permRemote = _nwPref('permRemote', 'turbo');
-    const voiceVol = Number(_nwPref('voiceVol', '100'));
-    const voiceName = _nwPref('voiceName', 'Tari');
+    const authSt = (window.NixAuth && window.NixAuth.status) || googleAuthState || {};
+    const user = authSt.user || null;
+    const isSignedIn = Boolean(authSt.authenticated || googleAuthState.verified);
+    const email = (user && user.email) || authSt.account_email || googleAuthState.account_email || 'Not signed in';
+    const displayName = (user && user.name) || (isSignedIn ? email.split('@')[0] : 'Not signed in');
+    const pic = (user && user.picture) || '';
+    const providerLabel = (user && user.provider) || authSt.provider || (isSignedIn ? 'Google Account' : 'Signed out');
+    const redirectUri = authSt.redirect_uri || 'http://127.0.0.1:8081/auth/google/callback';
+    const avatarHtml = pic
+      ? `<img src="${esc(pic)}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;border:1px solid rgba(255,255,255,0.12)"/>`
+      : `<span class="nw-prof-ava" style="width:40px;height:40px;font-size:15px">${esc((displayName || 'N').charAt(0).toUpperCase())}</span>`;
 
     box.innerHTML = `
-      <h2 class="nw-h2">General</h2>
-      <p class="nw-sub">Manage core workspace layout, permissions, input behavior, and voice preferences.</p>
+      <h2 class="nw-h2">Account</h2>
+      <p class="nw-sub">Official Google OAuth 2.0 authentication with persistent desktop session.</p>
 
-      <div class="nw-sec-lbl">Interface Layout</div>
-      <div class="nw-layout-grid">
-        <button type="button" class="nw-layout-card${layout === 'kw' ? ' on' : ''}" data-layout="kw">
-          <div class="nw-lc-ico"><svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
-          <b>Knowledge Work</b>
-          <span>Focused on documents, research, and agentic workflows.</span>
-        </button>
-        <button type="button" class="nw-layout-card${layout === 'se' ? ' on' : ''}" data-layout="se">
-          <div class="nw-lc-ico"><svg class="icon" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
-          <b>Software Engineering</b>
-          <span>Optimized for code review, terminal, files, and multi-agent tasks.</span>
-        </button>
-      </div>
-
-      <div class="nw-sec-lbl">Permissions</div>
+      <div class="nw-sec-lbl">Google Account</div>
       <div class="nw-group-card">
         <div class="nw-row">
-          <div class="nw-row-t"><b>This computer</b><span>Default permission level for local commands and file edits.</span></div>
+          <div style="display:flex;align-items:center;gap:12px;min-width:0">
+            ${avatarHtml}
+            <div class="nw-row-t">
+              <b>${esc(displayName)}</b>
+              <span>${esc(email)} · ${esc(providerLabel)}</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex:none">
+            ${isSignedIn
+              ? `<button type="button" class="nw-btn-danger" id="nwAcctSignOutBtn">Sign Out</button>`
+              : `<button type="button" class="nw-btn-blue" id="nwAcctSignInBtn">Sign in with Google</button>`}
+          </div>
+        </div>
+        <div class="nw-row">
+          <div class="nw-row-t">
+            <b>Session Persistence</b>
+            <span>${isSignedIn ? 'Your Google session is stored locally in SQLite and persists across app restarts until you explicitly sign out.' : 'Sign in with Google to enable persistent desktop session.'}</span>
+          </div>
+          <span class="nw-status-badge ${isSignedIn ? 'ok' : 'muted'}">
+            ${isSignedIn ? 'Persistent Desktop Session (stays signed in across restarts)' : 'Signed Out'}
+          </span>
+        </div>
+      </div>
+
+      <div class="nw-sec-lbl">Google OAuth Configuration</div>
+      <details class="nw-adv-det" id="nwAuthConfigDetails">
+        <summary>Google OAuth Setup</summary>
+        <div class="nw-group-card" style="margin-top:10px">
+          <div class="nw-row" style="flex-direction:column;align-items:stretch;gap:8px">
+            <label class="auth-lbl">Google OAuth Client ID
+              <input type="text" id="nwCfgGoogleCid" class="auth-input" placeholder="xxxxx.apps.googleusercontent.com" value="${esc(authSt.google_client_id || '')}" autocomplete="off" />
+            </label>
+            <label class="auth-lbl">Google OAuth Client Secret (optional for Desktop/PKCE)
+              <input type="password" id="nwCfgGoogleCsec" class="auth-input" placeholder="GOCSPX-..." autocomplete="off" />
+            </label>
+            <label class="auth-lbl">Authorized Redirect URI
+              <input type="text" readonly class="auth-input mono" value="${esc(redirectUri)}" />
+            </label>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px">
+              <span id="nwCfgAuthStatus" style="font-size:12px;color:#9ca3af"></span>
+              <button type="button" class="nw-btn-blue" id="nwCfgAuthSaveBtn">Save Google OAuth Config</button>
+            </div>
+          </div>
+        </div>
+      </details>
+    `;
+
+    const signOutBtn = $('#nwAcctSignOutBtn', box);
+    if (signOutBtn) {
+      signOutBtn.onclick = async () => {
+        signOutBtn.disabled = true;
+        signOutBtn.textContent = 'Signing out…';
+        try {
+          if (typeof global.closeSettingsModal === 'function') global.closeSettingsModal();
+          if (window.NixAuth && typeof window.NixAuth.signOut === 'function') {
+            await window.NixAuth.signOut();
+          } else {
+            await API.post('/auth/google/logout', {}).catch(() => API.post('/api/auth/signout', {}));
+          }
+          notify('Signed out.');
+        } catch (e) {
+          notify('Sign out error: ' + e.message);
+        }
+      };
+    }
+
+    const signInBtn = $('#nwAcctSignInBtn', box);
+    if (signInBtn) {
+      signInBtn.onclick = () => {
+        if (typeof global.closeSettingsModal === 'function') global.closeSettingsModal();
+        if (window.NixAuth) window.NixAuth.openGate('Sign in with Google to continue.');
+      };
+    }
+
+    const saveCfgBtn = $('#nwCfgAuthSaveBtn', box);
+    if (saveCfgBtn) {
+      saveCfgBtn.onclick = async () => {
+        const stEl = $('#nwCfgAuthStatus', box);
+        saveCfgBtn.disabled = true;
+        try {
+          const payload = {
+            google_client_id: ($('#nwCfgGoogleCid', box)?.value || '').trim(),
+            google_client_secret: ($('#nwCfgGoogleCsec', box)?.value || '').trim(),
+          };
+          const res = await API.post('/api/auth/config', payload);
+          if (stEl) stEl.textContent = res.ok !== false ? 'Google OAuth configuration saved.' : (res.error || 'Save failed.');
+          notify('Google OAuth configuration saved.');
+          if (window.NixAuth) await window.NixAuth.checkAuth();
+        } catch (e) {
+          if (stEl) stEl.textContent = 'Error: ' + e.message;
+          notify('Config error: ' + e.message);
+        } finally {
+          saveCfgBtn.disabled = false;
+        }
+      };
+    }
+  }
+
+  const RECOMMENDED_LOCAL_MODELS = [
+    { id: 'qwen2.5-coder-7b-q4', name: 'Qwen2.5-Coder 7B Q4', size: '~4.7 GB', desc: 'Recommended for coding & agent tasks (Q4_K_M)' },
+    { id: 'gemma-3-4b-q4', name: 'Gemma 3 4B Q4', size: '~2.5 GB', desc: 'Fast & lightweight Google Gemma 3 (Q4_K_M)' },
+    { id: 'qwen2.5-3b-q4', name: 'Qwen2.5 3B Q4', size: '~1.9 GB', desc: 'Ultra-fast local assistant (Q4_K_M)' },
+  ];
+
+  function _isAntigravityModel(m) {
+    const id = String(m?.id || '').toLowerCase();
+    const pg = String(m?.provider_group || m?.provider || '').toLowerCase();
+    if (id.startsWith('local:') || pg === 'llamacpp' || pg === 'local' || id.endsWith('.gguf') || m?.engine === 'llamacpp') return false;
+    return id.includes('gemini') || id.startsWith('antigravity') || pg === 'gemini' || pg === 'google' || pg === 'antigravity' || m?.engine === 'nix_cli' || m?.engine === 'antigravity';
+  }
+
+  function _renderModelsSettings() {
+    const box = $('#nw-panel-models');
+    if (!box) return;
+    if (_localModelsPollTimer) { clearInterval(_localModelsPollTimer); _localModelsPollTimer = null; }
+
+    const allModels = (global.state && Array.isArray(global.state.models)) ? global.state.models : [];
+    const antigravityModels = allModels.filter(_isAntigravityModel);
+    let activeModel = (global.state && global.state.model) || localStorage.getItem('nix.model') || '';
+    if ((!activeModel || !allModels.some((m) => m.id === activeModel)) && antigravityModels.length) {
+      activeModel = antigravityModels[0].id;
+      if (global.state) global.state.model = activeModel;
+    }
+
+    const agOpts = antigravityModels.length
+      ? antigravityModels.map((m) => `<option value="${esc(m.id)}"${m.id === activeModel ? ' selected' : ''}>${esc(m.name || m.id)}</option>`).join('')
+      : `<option value="${esc(activeModel)}">${esc(activeModel || 'Antigravity Default')}</option>`;
+
+    box.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div>
+          <h2 class="nw-h2" style="margin:0">Models</h2>
+          <p class="nw-sub" style="margin:4px 0 16px">Antigravity Models (default) and Local Models (Directory / llama.cpp GPU inference).</p>
+        </div>
+        <button type="button" class="nw-pill-btn" id="nwModRefBtn">Refresh</button>
+      </div>
+
+      <div class="nw-sec-lbl">Antigravity Models</div>
+      <div class="nw-group-card">
+        <div class="nw-row">
+          <div class="nw-row-t">
+            <b>Default Antigravity Model</b>
+            <span>Default model used for new conversations and agent turns.</span>
+          </div>
+          <select class="nw-sel" id="nwGoogleDefaultModel">${agOpts}</select>
+        </div>
+        <div class="nw-row" style="flex-direction:column;align-items:stretch;gap:6px">
+          <div style="font-size:12px;color:#9ca3af">Available Antigravity Models (${antigravityModels.length || 0})</div>
+          <div id="nwGoogleModelsList" class="nw-model-chips">
+            ${antigravityModels.length
+              ? antigravityModels.map((m) => `<button type="button" class="nw-model-chip${m.id === activeModel ? ' on' : ''}" data-pick-model="${esc(m.id)}">${esc(m.name || m.id)}</button>`).join('')
+              : '<span style="font-size:12px;color:#9ca3af">Sign in with Google to load live Antigravity models.</span>'}
+          </div>
+        </div>
+      </div>
+
+      <div class="nw-sec-lbl" style="display:flex;align-items:center;justify-content:space-between">
+        <span>Local Models (Directory / llama.cpp)</span>
+        <span class="nw-gpu-badge" id="nwLlamaGpuBadge">NVIDIA RTX 5050 • Vulkan1</span>
+      </div>
+      <div class="nw-group-card" id="nwLocalModelsSection">
+        <div class="nw-row" style="flex-direction:column;align-items:stretch;gap:6px">
+          <div class="nw-row-t">
+            <b>Local Models Directory</b>
+            <span>Folder scanned recursively for <code>.gguf</code> models.</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <input type="text" id="nwLocalModelsDirInput" class="auth-input mono" placeholder="D:\\AI projects\\Nix-Agent-2\\models" autocomplete="off" style="flex:1;min-width:0" />
+            <button type="button" class="nw-btn-blue" id="nwLocalModelsDirBtn" style="flex:none;white-space:nowrap">Save &amp; Scan</button>
+          </div>
+          <span id="nwLocalModelsDirStatus" style="font-size:11.5px;color:#9ca3af"></span>
+        </div>
+
+        <div class="nw-row">
+          <div class="nw-row-t">
+            <b>llama-server Runtime</b>
+            <span id="nwLlamaServerDetail">Checking local llama.cpp status…</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex:none">
+            <span class="nw-status-badge muted" id="nwLlamaServerStatus">Checking…</span>
+            <button type="button" class="nw-btn-blue" id="nwLlamaToggleBtn" disabled>Start Server</button>
+          </div>
+        </div>
+
+        <div class="nw-row" style="flex-direction:column;align-items:stretch;gap:8px">
+          <div style="font-size:12px;font-weight:500;color:#f4f4f6">Scanned GGUF Models</div>
+          <div id="nwLocalInstalledList" style="display:flex;flex-direction:column;gap:6px">
+            <span style="font-size:12px;color:#9ca3af">Scanning local models directory…</span>
+          </div>
+        </div>
+
+        <div class="nw-row" id="nwLocalDownloadRow" style="display:none;flex-direction:column;align-items:stretch;gap:6px">
+          <div style="display:flex;justify-content:space-between;font-size:12px">
+            <b id="nwLocalDownloadLabel" style="color:#f4f4f6">Downloading model…</b>
+            <span id="nwLocalDownloadPct" style="color:#9ca3af;font-family:var(--mono)">0%</span>
+          </div>
+          <div class="nw-prog-track"><div class="nw-prog-fill" id="nwLocalDownloadProgress" style="width:0%"></div></div>
+        </div>
+
+        <div class="nw-row" style="flex-direction:column;align-items:stretch;gap:8px">
+          <div style="font-size:12px;font-weight:500;color:#f4f4f6">Recommended Local Models (1-Click Download)</div>
+          <div id="nwLocalCatalogList" style="display:flex;flex-direction:column;gap:6px">
+            ${RECOMMENDED_LOCAL_MODELS.map((m) => `
+              <div class="nw-local-cat-row">
+                <div class="nw-row-t">
+                  <b>${esc(m.name)} <span style="font-size:11px;color:#9ca3af;font-weight:400">(${esc(m.size)})</span></b>
+                  <span>${esc(m.desc)}</span>
+                </div>
+                <button type="button" class="nw-pill-btn nw-dl-local-btn" data-local-dl="${esc(m.id)}">Download</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+
+    const pickModel = (mid) => {
+      if (!mid) return;
+      if (global.state) global.state.model = mid;
+      localStorage.setItem('nix.model', mid);
+      const sm = $('#setModel');
+      if (sm) sm.value = mid;
+      if (typeof global.refreshChips === 'function') global.refreshChips();
+      if (typeof global.syncSettings === 'function') global.syncSettings();
+      $$('.nw-model-chip', box).forEach((c) => c.classList.toggle('on', c.dataset.pickModel === mid));
+      const gSel = $('#nwGoogleDefaultModel', box);
+      if (gSel && gSel.value !== mid) gSel.value = mid;
+      notify(`Default model: ${mid}`);
+    };
+
+    const gSel = $('#nwGoogleDefaultModel', box);
+    if (gSel) gSel.onchange = (e) => pickModel(e.target.value);
+    $$('.nw-model-chip', box).forEach((c) => { c.onclick = () => pickModel(c.dataset.pickModel); });
+
+    let _lastLlamaRunning = false;
+    let _firstInstalledId = '';
+
+    const refreshLocalStatus = async () => {
+      try {
+        const st = await API.get('/api/local-models/status');
+        const gpuEl = $('#nwLlamaGpuBadge', box);
+        const detEl = $('#nwLlamaServerDetail', box);
+        const badgeEl = $('#nwLlamaServerStatus', box);
+        const togBtn = $('#nwLlamaToggleBtn', box);
+        const instBox = $('#nwLocalInstalledList', box);
+        const dlRow = $('#nwLocalDownloadRow', box);
+        const dlLbl = $('#nwLocalDownloadLabel', box);
+        const dlPct = $('#nwLocalDownloadPct', box);
+        const dlBar = $('#nwLocalDownloadProgress', box);
+
+        const dirInput = $('#nwLocalModelsDirInput', box);
+        const dirSt = $('#nwLocalModelsDirStatus', box);
+        if (dirInput && st.models_dir && document.activeElement !== dirInput) {
+          dirInput.value = st.models_dir;
+        }
+        if (gpuEl && (st.gpu || st.device)) {
+          gpuEl.textContent = st.gpu || st.device;
+        }
+        const running = Boolean(st.running);
+        _lastLlamaRunning = running;
+        if (badgeEl) {
+          badgeEl.textContent = running ? `Running :${st.port || 11435}` : 'Stopped';
+          badgeEl.className = `nw-status-badge ${running ? 'ok' : 'muted'}`;
+        }
+        if (detEl) {
+          detEl.textContent = running
+            ? `Active model: ${st.active_model || 'loaded'} · http://127.0.0.1:${st.port || 11435}`
+            : (st.binary ? `Ready (${st.version || 'llama-server'}) · Port ${st.port || 11435}` : 'llama-server detected on PATH');
+        }
+        const installed = Array.isArray(st.installed_models || st.installed) ? (st.installed_models || st.installed) : [];
+        _firstInstalledId = installed[0] ? (installed[0].id || installed[0].filename || installed[0].name || installed[0]) : '';
+        if (dirSt && st.models_dir) {
+          dirSt.textContent = `Found ${installed.length} .gguf file${installed.length === 1 ? '' : 's'} in ${st.models_dir}`;
+        }
+
+        if (togBtn) {
+          togBtn.disabled = !running && !installed.length;
+          togBtn.textContent = running ? 'Stop Server' : 'Start Server';
+          togBtn.className = running ? 'nw-btn-danger' : 'nw-btn-blue';
+        }
+
+        if (instBox) {
+          if (!installed.length) {
+            instBox.innerHTML = '<span style="font-size:12px;color:#9ca3af">No .gguf models found in this directory yet. Point to a folder with .gguf files above or download one below.</span>';
+          } else {
+            instBox.innerHTML = installed.map((m) => {
+              const mid = typeof m === 'string' ? m : (m.id || m.filename || m.name);
+              const fileLabel = typeof m === 'string' ? m : (m.filename || m.name || m.id);
+              const localId = mid.startsWith('local:') ? mid : `local:${mid}`;
+              const sizeTxt = (m && m.size_gb != null) ? `${Number(m.size_gb).toFixed(2)} GB` : (m && m.size_mb ? `${m.size_mb} MB` : '');
+              const isAct = ((global.state && global.state.model) || activeModel) === localId;
+              return `
+                <div class="nw-local-cat-row">
+                  <div class="nw-row-t">
+                    <b>${esc(fileLabel)}${sizeTxt ? ` <span style="font-size:11px;color:#9ca3af;font-weight:400">(${esc(sizeTxt)})</span>` : ''}</b>
+                    <span style="font-family:var(--mono);font-size:11px">${esc(localId)}</span>
+                  </div>
+                  <div style="display:flex;gap:6px">
+                    <button type="button" class="nw-pill-btn nw-use-local-btn${isAct ? ' on' : ''}" data-use-local="${esc(localId)}">${isAct ? 'Active' : 'Use'}</button>
+                    <button type="button" class="nw-pill-btn nw-start-local-btn" data-start-local="${esc(mid)}">Load / Start</button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+            $$('.nw-use-local-btn', instBox).forEach((b) => {
+              b.onclick = () => pickModel(b.dataset.useLocal);
+            });
+            $$('.nw-start-local-btn', instBox).forEach((b) => {
+              b.onclick = async () => {
+                b.disabled = true; b.textContent = 'Starting…';
+                try {
+                  await API.post('/api/local-models/start', { model: b.dataset.startLocal });
+                  notify(`Started llama-server with ${b.dataset.startLocal}`);
+                  await refreshLocalStatus();
+                } catch (e) { notify('Start failed: ' + e.message); }
+                finally { b.disabled = false; b.textContent = 'Load / Start'; }
+              };
+            });
+          }
+        }
+
+        const installedNames = new Set(installed.map((m) => String(typeof m === 'string' ? m : (m.id || m.filename || m.name)).toLowerCase()));
+        $$('.nw-dl-local-btn', box).forEach((btn) => {
+          const cid = (btn.dataset.localDl || '').toLowerCase();
+          const hasIt = [...installedNames].some((n) => n.includes(cid.replace(/-q4$/, '')) || n === cid);
+          if (hasIt) {
+            btn.textContent = 'Installed ✓';
+            btn.disabled = true;
+          }
+        });
+
+        const dl = st.download || st.downloads || null;
+        const activeDl = dl && (dl.active || dl.status === 'downloading') ? dl : null;
+        if (dlRow && dlBar && dlLbl && dlPct) {
+          if (activeDl) {
+            const pct = Math.max(0, Math.min(100, Number(activeDl.percent ?? activeDl.progress ?? 0)));
+            dlRow.style.display = 'flex';
+            dlLbl.textContent = `Downloading ${activeDl.model_id || activeDl.name || 'model'}…`;
+            dlPct.textContent = `${pct.toFixed(1)}%${activeDl.downloaded_mb ? ` (${activeDl.downloaded_mb}/${activeDl.total_mb || '?'} MB)` : ''}`;
+            dlBar.style.width = `${pct}%`;
+            if (!_localModelsPollTimer) {
+              _localModelsPollTimer = setInterval(refreshLocalStatus, 1500);
+            }
+          } else {
+            dlRow.style.display = 'none';
+            if (_localModelsPollTimer) {
+              clearInterval(_localModelsPollTimer);
+              _localModelsPollTimer = null;
+            }
+          }
+        }
+      } catch (e) {
+        const detEl = $('#nwLlamaServerDetail', box);
+        const badgeEl = $('#nwLlamaServerStatus', box);
+        if (detEl) detEl.textContent = 'Local runtime endpoint unavailable (' + (e.message || 'offline') + ')';
+        if (badgeEl) { badgeEl.textContent = 'Offline'; badgeEl.className = 'nw-status-badge muted'; }
+      }
+    };
+
+    const dirBtn = $('#nwLocalModelsDirBtn', box);
+    if (dirBtn) {
+      dirBtn.onclick = async () => {
+        const dirInput = $('#nwLocalModelsDirInput', box);
+        const dirSt = $('#nwLocalModelsDirStatus', box);
+        const models_dir = (dirInput?.value || '').trim();
+        if (!models_dir) {
+          if (dirSt) dirSt.textContent = 'Enter a directory path to scan for .gguf files.';
+          return;
+        }
+        dirBtn.disabled = true;
+        dirBtn.textContent = 'Scanning…';
+        try {
+          const res = await API.post('/api/local-models/dir', { models_dir });
+          if (res && res.ok === false) throw new Error(res.error || 'Failed to scan directory');
+          const count = Array.isArray(res.installed || res.installed_models) ? (res.installed || res.installed_models).length : 0;
+          if (dirSt) dirSt.textContent = `Saved & scanned: ${count} .gguf file${count === 1 ? '' : 's'} in ${res.models_dir || models_dir}`;
+          notify(`Local models directory updated (${count} .gguf found)`);
+          await refreshLocalStatus();
+          if (typeof global.loadModels === 'function') await global.loadModels().catch(() => {});
+        } catch (e) {
+          if (dirSt) dirSt.textContent = 'Error: ' + e.message;
+          notify('Directory scan failed: ' + e.message);
+        } finally {
+          dirBtn.disabled = false;
+          dirBtn.textContent = 'Save & Scan';
+        }
+      };
+    }
+
+    const togBtn = $('#nwLlamaToggleBtn', box);
+    if (togBtn) {
+      togBtn.onclick = async () => {
+        togBtn.disabled = true;
+        try {
+          if (_lastLlamaRunning) {
+            await API.post('/api/local-models/stop', {});
+            notify('Stopped llama-server');
+          } else {
+            await API.post('/api/local-models/start', { model: _firstInstalledId });
+            notify('Started llama-server');
+          }
+          await refreshLocalStatus();
+        } catch (e) {
+          notify('llama-server error: ' + e.message);
+        } finally {
+          togBtn.disabled = false;
+        }
+      };
+    }
+
+    $$('.nw-dl-local-btn', box).forEach((btn) => {
+      btn.onclick = async () => {
+        const modelId = btn.dataset.localDl;
+        btn.disabled = true;
+        btn.textContent = 'Starting…';
+        try {
+          await API.post('/api/local-models/download', { model_id: modelId });
+          notify(`Downloading ${modelId}…`);
+          await refreshLocalStatus();
+          if (!_localModelsPollTimer) {
+            _localModelsPollTimer = setInterval(refreshLocalStatus, 1500);
+          }
+        } catch (e) {
+          notify('Download failed: ' + e.message);
+          btn.disabled = false;
+          btn.textContent = 'Retry';
+        }
+      };
+    });
+
+    $('#nwModRefBtn', box).onclick = async () => {
+      if (typeof global.loadModels === 'function') await global.loadModels().catch(() => {});
+      _renderModelsSettings();
+      notify('Models refreshed');
+    };
+
+    refreshLocalStatus();
+  }
+
+  function _renderPermissionsSettings() {
+    const box = $('#nw-panel-permissions');
+    if (!box) return;
+    const permLocal = localStorage.getItem('nix.permMode') || localStorage.getItem('nix.preset') || 'default';
+    const sandboxCached = localStorage.getItem('nix.sandboxEnabled') !== 'false';
+
+    box.innerHTML = `
+      <h2 class="nw-h2">Permissions &amp; Sandbox</h2>
+      <p class="nw-sub">Control shell execution isolation and Antigravity local approval policy.</p>
+
+      <div class="nw-sec-lbl">Command Sandbox</div>
+      <div class="nw-group-card">
+        <div class="nw-row">
+          <div class="nw-row-t">
+            <b>Command Sandbox</b>
+            <span id="nwSandboxDesc">${sandboxCached
+              ? 'ON — Workspace-isolated sandbox. Commands stay clamped inside your active workspace and destructive host actions are blocked.'
+              : 'OFF — Unrestricted host shell. Commands execute directly on your host machine without workspace isolation.'}</span>
+          </div>
+          <label class="nw-switch" title="Toggle Command Sandbox">
+            <input type="checkbox" id="sandboxToggle"${sandboxCached ? ' checked' : ''}/>
+            <span></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="nw-sec-lbl">Local Permissions</div>
+      <div class="nw-group-card">
+        <div class="nw-row">
+          <div class="nw-row-t">
+            <b>Antigravity Local Permissions Mode</b>
+            <span>Default approval level for local file edits, terminal commands, and tool runs.</span>
+          </div>
           <select class="nw-sel" id="nwPermLocal">
-            <option value="review"${permLocal === 'review' ? ' selected' : ''}>Request Review</option>
+            <option value="request_review"${permLocal === 'request_review' || permLocal === 'review' ? ' selected' : ''}>Request Review</option>
             <option value="default"${permLocal === 'default' ? ' selected' : ''}>Default</option>
             <option value="auto"${permLocal === 'auto' ? ' selected' : ''}>Auto</option>
             <option value="turbo"${permLocal === 'turbo' ? ' selected' : ''}>Turbo</option>
           </select>
         </div>
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Remote</b><span>Default permission level for remote or SSH relay agents.</span></div>
-          <select class="nw-sel" id="nwPermRemote">
-            <option value="review"${permRemote === 'review' ? ' selected' : ''}>Request Review</option>
-            <option value="auto"${permRemote === 'auto' ? ' selected' : ''}>Auto</option>
-            <option value="turbo"${permRemote === 'turbo' ? ' selected' : ''}>Turbo</option>
-          </select>
-        </div>
-        <button type="button" class="nw-row nw-row-btn" id="nwPermAdvBtn">
-          <div class="nw-row-t"><b>Advanced</b><span>Autonomy level (L1–L5) and LoopAgent verification gates.</span></div>
-          <span class="nw-chev">›</span>
-        </button>
       </div>
-
-      <div class="nw-sec-lbl">Input Box</div>
-      <div class="nw-group-card">
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Queued messages</b><span>Choose what happens when you send while Nix is streaming.</span></div>
-          <div class="nw-seg" data-seg="queued">
-            <button type="button" class="${queued === 'queue' ? 'on' : ''}" data-val="queue">Queue</button>
-            <button type="button" class="${queued === 'now' ? 'on' : ''}" data-val="now">Send Immediately</button>
-          </div>
-        </div>
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Send message</b><span>Keyboard shortcut to submit prompts from the composer.</span></div>
-          <div class="nw-seg" data-seg="sendKey">
-            <button type="button" class="${sendKey === 'enter' ? 'on' : ''}" data-val="enter">Enter</button>
-            <button type="button" class="${sendKey === 'ctrl' ? 'on' : ''}" data-val="ctrl">Ctrl+Enter</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="nw-sec-lbl">Voice mode</div>
-      <div class="nw-group-card">
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Voice</b><span>${esc(voiceName)} · Spoken voice used in Live Voice mode.</span></div>
-          <button type="button" class="nw-pill-btn" id="nwVoiceChangeBtn">Change</button>
-        </div>
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Microphone</b><span>Audio input device for voice dictation and Live mode.</span></div>
-          <select class="nw-sel" id="nwMicSel"><option>System default</option></select>
-        </div>
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Volume</b><span>Live voice playback volume.</span></div>
-          <div class="nw-slider-wrap">
-            <input type="range" min="0" max="100" value="${voiceVol}" class="nw-slider" id="nwVoiceVol" />
-            <span class="nw-slider-val" id="nwVoiceVolVal">${voiceVol}%</span>
-          </div>
-        </div>
-      </div>
-
-      <details class="nw-adv-det">
-        <summary>Advanced Settings</summary>
-        <div id="nwGenLegacySlot" class="nw-legacy-slot"></div>
-      </details>
     `;
 
-    $$('.nw-layout-card', box).forEach((c) => {
-      c.onclick = () => {
-        _setNwPref('layout', c.dataset.layout);
-        $$('.nw-layout-card', box).forEach((x) => x.classList.toggle('on', x === c));
-        notify(`Layout: ${c.dataset.layout === 'se' ? 'Software Engineering' : 'Knowledge Work'}`);
-      };
-    });
-    $('#nwPermLocal', box).onchange = (e) => {
-      const v = e.target.value;
-      localStorage.setItem('nix.permMode', v);
-      localStorage.setItem('nix.preset', v === 'review' || v === 'default' ? 'review' : 'turbo');
-      const sp = $('#setPreset');
-      if (sp) { sp.value = v === 'review' || v === 'default' ? 'review' : 'turbo'; sp.dispatchEvent(new Event('change')); }
-      notify(`Local permissions: ${v}`);
+    const sbEl = $('#sandboxToggle', box);
+    const sbDesc = $('#nwSandboxDesc', box);
+    const syncSandboxDesc = (on) => {
+      if (!sbDesc) return;
+      sbDesc.textContent = on
+        ? 'ON — Workspace-isolated sandbox. Commands stay clamped inside your active workspace and destructive host actions are blocked.'
+        : 'OFF — Unrestricted host shell. Commands execute directly on your host machine without workspace isolation.';
     };
-    $('#nwPermRemote', box).onchange = (e) => { _setNwPref('permRemote', e.target.value); notify(`Remote permissions: ${e.target.value}`); };
-    $('#nwPermAdvBtn', box).onclick = () => openSettingsTab('loop');
-    $$('.nw-seg', box).forEach((seg) => {
-      $$('button', seg).forEach((b) => {
-        b.onclick = () => {
-          _setNwPref(seg.dataset.seg, b.dataset.val);
-          $$('button', seg).forEach((x) => x.classList.toggle('on', x === b));
-        };
-      });
-    });
-    const voices = ['Tari', 'Nova', 'Atlas', 'Orion'];
-    $('#nwVoiceChangeBtn', box).onclick = () => {
-      const idx = (voices.indexOf(_nwPref('voiceName', 'Tari')) + 1) % voices.length;
-      _setNwPref('voiceName', voices[idx]);
-      _renderGeneralSettings();
-      notify(`Live voice: ${voices[idx]}`);
-    };
-    const vol = $('#nwVoiceVol', box);
-    if (vol) {
-      vol.oninput = () => {
-        $('#nwVoiceVolVal', box).textContent = vol.value + '%';
-        _setNwPref('voiceVol', vol.value);
+
+    API.get('/api/settings').then((s) => {
+      if (s && typeof s.sandbox_enabled === 'boolean' && sbEl) {
+        sbEl.checked = s.sandbox_enabled;
+        localStorage.setItem('nix.sandboxEnabled', s.sandbox_enabled ? 'true' : 'false');
+        syncSandboxDesc(s.sandbox_enabled);
+      }
+    }).catch(() => {});
+
+    if (sbEl) {
+      sbEl.onchange = async () => {
+        const on = Boolean(sbEl.checked);
+        localStorage.setItem('nix.sandboxEnabled', on ? 'true' : 'false');
+        syncSandboxDesc(on);
+        try {
+          await API.post('/api/settings', { sandbox_enabled: on });
+          notify(on ? 'Command Sandbox enabled (workspace-isolated)' : 'Command Sandbox disabled (unrestricted host shell)');
+        } catch (e) {
+          notify('Failed to persist sandbox setting: ' + e.message);
+        }
       };
     }
 
-    // Mount real Agent controls (#setModel, #setEngine, #setPreset, #setEffort, #setProfile) into Advanced slot
-    const slot = $('#nwGenLegacySlot', box);
-    ['setModel', 'setEngine', 'setPreset', 'setEffort', 'setProfile'].forEach((id) => {
-      const row = $('#' + id)?.closest('.setrow');
-      if (row && slot) slot.appendChild(row);
-    });
-  }
-
-  function _renderApplicationSettings() {
-    const box = $('#nw-panel-application');
-    if (!box) return;
-    const prevSleep = _nwPref('preventSleep', '1') === '1';
-    const menuBar = _nwPref('menuBar', '1') === '1';
-    const remoteOn = _nwPref('remoteCtrl', '1') === '1';
-    const autoUpd = _nwPref('autoUpd', '1') === '1';
-    const devName = _nwPref('deviceName', 'nix-agent-workstation');
-    const verTxt = ($('#setUpdVersion')?.textContent || '2.35.2').trim() || '2.35.2';
-
-    box.innerHTML = `
-      <h2 class="nw-h2">Application</h2>
-      <p class="nw-sub">Manage Nix Agent app settings.</p>
-
-      <div class="nw-sec-lbl">General</div>
-      <div class="nw-group-card">
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Prevent sleep</b><span>Prevent the computer from sleeping while the app is running.</span></div>
-          <label class="nw-switch"><input type="checkbox" data-pref="preventSleep"${prevSleep ? ' checked' : ''}/><span></span></label>
-        </div>
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Keep in menu bar</b><span>Keep the app accessible from the menu bar and running in the background when all windows are closed.</span></div>
-          <label class="nw-switch"><input type="checkbox" data-pref="menuBar"${menuBar ? ' checked' : ''}/><span></span></label>
-        </div>
-      </div>
-
-      <div class="nw-sec-lbl">Remote Control</div>
-      <div class="nw-group-card">
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Enable Remote Control</b><span>Work with local agents from another device.</span></div>
-          <label class="nw-switch"><input type="checkbox" data-pref="remoteCtrl"${remoteOn ? ' checked' : ''}/><span></span></label>
-        </div>
-        <div class="nw-row nw-row-qr">
-          <div class="nw-row-t" style="flex:1">
-            <b>Device name</b>
-            <input type="text" class="nw-inp" id="nwDevName" value="${esc(devName)}" style="margin-top:6px" />
-            <span style="margin-top:6px">Scan the code to open this device in Remote Control, or <a href="#" id="nwCopyRemoteLink" style="color:#60a5fa">copy link</a>.</span>
-          </div>
-          ${_qrCodeSvg()}
-        </div>
-      </div>
-
-      <div class="nw-sec-lbl">Notifications</div>
-      <div class="nw-group-card">
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Notification settings</b><span>To modify notification settings, open your operating system's system preferences.</span></div>
-          <button type="button" class="nw-pill-btn" id="nwSysNotifBtn">Open System Preferences</button>
-        </div>
-      </div>
-
-      <div class="nw-sec-lbl">Version</div>
-      <div class="nw-group-card">
-        <div class="nw-row">
-          <div class="nw-row-t"><b>App version</b></div>
-          <span class="nw-ver-txt">${esc(verTxt)}</span>
-        </div>
-      </div>
-
-      <details class="nw-adv-det" open>
-        <summary>Advanced Settings</summary>
-        <div class="nw-group-card" style="margin-top:10px">
-          <div class="nw-row">
-            <div class="nw-row-t"><b>Automatic check for updates</b><span>Automatically prompt you to restart the app when a new update is available.</span></div>
-            <label class="nw-switch"><input type="checkbox" data-pref="autoUpd"${autoUpd ? ' checked' : ''}/><span></span></label>
-          </div>
-        </div>
-        <div id="nwAppLegacySlot" class="nw-legacy-slot" style="margin-top:10px"></div>
-      </details>
-    `;
-
-    $$('input[data-pref]', box).forEach((inp) => {
-      inp.onchange = () => _setNwPref(inp.dataset.pref, inp.checked ? '1' : '0');
-    });
-    $('#nwDevName', box).onchange = (e) => _setNwPref('deviceName', e.target.value.trim() || 'nix-agent-workstation');
-    $('#nwCopyRemoteLink', box).onclick = (e) => {
-      e.preventDefault();
-      navigator.clipboard?.writeText(window.location.origin + '/newui/index.html').catch(() => {});
-      notify('Remote Control link copied');
-    };
-    $('#nwSysNotifBtn', box).onclick = () => openSettingsTab('notifications');
-
-    const slot = $('#nwAppLegacySlot', box);
-    ['setUpdVersion', 'updSource', 'updStatus', 'updPkgList', 'updBackup', 'restartBtn'].forEach((id) => {
-      const row = $('#' + id)?.closest('.setrow');
-      if (row && slot) slot.appendChild(row);
-    });
+    const permSel = $('#nwPermLocal', box);
+    if (permSel) {
+      permSel.onchange = async (e) => {
+        const v = e.target.value;
+        const preset = (v === 'request_review' || v === 'review' || v === 'default') ? 'review' : 'turbo';
+        localStorage.setItem('nix.permMode', v);
+        localStorage.setItem('nix.preset', preset);
+        if (global.state) { global.state.permMode = v; global.state.preset = preset; }
+        if (typeof global.syncPermissionsToBackend === 'function') {
+          global.syncPermissionsToBackend(v, preset);
+        } else {
+          API.post('/api/settings', { permission_mode: v }).catch(() => {});
+        }
+        if (typeof global.refreshChips === 'function') global.refreshChips();
+        notify(`Local permissions: ${e.target.options[e.target.selectedIndex].text}`);
+      };
+    }
   }
 
   const NW_THEME_PRESETS = {
-    workbench_black: {
-      name: 'Default Black (Workbench)',
-      bg: '#000000',
-      shell: '#000000',
-      sidebar: '#0b0c10',
-      card: '#0e1015',
-      fg: '#ffffff',
+    antigravity_dark: {
+      name: 'Antigravity Dark (Default)',
+      bg: '#0e0e11',
+      shell: '#0e0e11',
+      sidebar: '#141416',
+      card: '#18181b',
+      fg: '#f4f4f6',
       accent: '#2F71E3',
-    },
-    obsidian_carbon: {
-      name: 'Obsidian Carbon',
-      bg: '#070708',
-      shell: '#090a0e',
-      sidebar: '#0d0e13',
-      card: '#12141b',
-      fg: '#ffffff',
-      accent: '#2F71E3',
-    },
-    midnight_slate: {
-      name: 'Midnight Slate',
-      bg: '#0a0d14',
-      shell: '#0d111a',
-      sidebar: '#101521',
-      card: '#151b29',
-      fg: '#f8fafc',
-      accent: '#3b82f6',
     },
     oled_pure: {
       name: 'OLED Pure Black',
       bg: '#000000',
       shell: '#000000',
-      sidebar: '#050507',
-      card: '#090a0d',
+      sidebar: '#0a0a0c',
+      card: '#121215',
       fg: '#ffffff',
-      accent: '#38bdf8',
+      accent: '#3b82f6',
+    },
+    light: {
+      name: 'Light',
+      bg: '#F3F4F6',
+      shell: '#F8FAFD',
+      sidebar: '#F8FAFD',
+      card: '#FFFFFF',
+      fg: '#1C1E21',
+      accent: '#0B57D0',
     },
   };
 
   function applyThemePreset(presetKey) {
-    const key = NW_THEME_PRESETS[presetKey] ? presetKey : _nwPref('themePreset', 'workbench_black');
-    const p = NW_THEME_PRESETS[key] || NW_THEME_PRESETS.workbench_black;
+    const key = NW_THEME_PRESETS[presetKey] ? presetKey : _nwPref('themePreset', 'antigravity_dark');
+    const p = NW_THEME_PRESETS[key] || NW_THEME_PRESETS.antigravity_dark;
     _setNwPref('themePreset', key);
-    const root = document.documentElement;
-    root.style.setProperty('--background', p.bg);
-    root.style.setProperty('--shell', p.shell);
-    root.style.setProperty('--sidebar', p.sidebar);
-    root.style.setProperty('--card', p.card);
-    root.style.setProperty('--primary', p.accent);
+    if (key === 'light') {
+      if (typeof global.setTheme === 'function') global.setTheme(true);
+      else document.documentElement.dataset.theme = 'light';
+    } else {
+      if (typeof global.setTheme === 'function') global.setTheme(false);
+      else document.documentElement.dataset.theme = 'dark';
+      const root = document.documentElement;
+      root.style.setProperty('--background', p.bg);
+      root.style.setProperty('--shell', p.shell);
+      root.style.setProperty('--sidebar', p.sidebar);
+      root.style.setProperty('--card', p.card);
+      root.style.setProperty('--primary', p.accent);
+    }
     document.body.dataset.nwTheme = key;
   }
 
   function _renderAppearanceSettings() {
     const box = $('#nw-panel-appearance');
     if (!box) return;
-    const presetKey = _nwPref('themePreset', 'workbench_black');
-    const curP = NW_THEME_PRESETS[presetKey] || NW_THEME_PRESETS.workbench_black;
-    const contrast = _nwPref('contrast', 'default');
-    const font = _nwPref('font', 'Samsung Sans');
-    const fontSize = _nwPref('fontSize', '14px');
-    const convW = _nwPref('convWidth', 'default');
-    const sr = _nwPref('screenReader', '0') === '1';
+    const isLight = document.documentElement.dataset.theme === 'light';
+    const presetKey = isLight ? 'light' : _nwPref('themePreset', 'antigravity_dark');
+
+    let seasonalRow = $('#seasonalTouchesToggle')?.closest('.setrow');
+    if (seasonalRow && box.contains(seasonalRow)) seasonalRow.remove();
 
     box.innerHTML = `
       <h2 class="nw-h2">Appearance</h2>
-      <p class="nw-sub">Customize theme presets, colors, typography, and conversation layout.</p>
+      <p class="nw-sub">Choose your Antigravity theme and seasonal interface touches.</p>
 
-      <div class="nw-sec-lbl">Themes</div>
+      <div class="nw-sec-lbl">Theme</div>
       <div class="nw-group-card">
         <div class="nw-row">
-          <div class="nw-row-t"><b>Theme Preset</b><span>Default uses the pure black Workbench workspace background.</span></div>
+          <div class="nw-row-t"><b>Color Theme</b><span>Antigravity Dark uses exact #0e0e11 canvas, #141416 chrome, and #18181b cards.</span></div>
           <select class="nw-sel" id="nwThemePresetSel">
             ${Object.entries(NW_THEME_PRESETS)
               .map(([k, v]) => `<option value="${k}"${k === presetKey ? ' selected' : ''}>${esc(v.name)}</option>`)
               .join('')}
           </select>
         </div>
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Contrast</b></div>
-          <div class="nw-seg" data-seg="contrast">
-            <button type="button" class="${contrast === 'default' ? 'on' : ''}" data-val="default">Default</button>
-            <button type="button" class="${contrast === 'strong' ? 'on' : ''}" data-val="strong">Strong</button>
-          </div>
-        </div>
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Font</b></div>
-          <select class="nw-sel" id="nwFontSel">
-            ${['Samsung Sans', 'Google Sans', 'Inter', 'System UI'].map((f) => `<option${f === font ? ' selected' : ''}>${f}</option>`).join('')}
-          </select>
-        </div>
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Font size</b></div>
-          <select class="nw-sel" id="nwFontSizeSel">
-            ${['13px', '14px', '15px', '16px'].map((s) => `<option${s === fontSize ? ' selected' : ''}>${s}</option>`).join('')}
-          </select>
-        </div>
       </div>
 
-      <div class="nw-sec-lbl">Dark Theme</div>
-      <div class="nw-group-card">
-        <div class="nw-row"><div class="nw-row-t"><b>Active Preset</b></div><span class="nw-pill-btn">${esc(curP.name)}</span></div>
-        <div class="nw-row"><div class="nw-row-t"><b>Background</b></div><span class="nw-swatch-pill"><i style="background:${curP.bg}"></i>${curP.bg.toUpperCase()}</span></div>
-        <div class="nw-row"><div class="nw-row-t"><b>Foreground</b></div><span class="nw-swatch-pill"><i style="background:${curP.fg}"></i>${curP.fg.toUpperCase()}</span></div>
-        <div class="nw-row"><div class="nw-row-t"><b>Accent</b></div><span class="nw-swatch-pill"><i style="background:${curP.accent}"></i>${curP.accent.toUpperCase()}</span></div>
-        <div class="nw-code-prev">
-          <div class="nw-cp-lbl">Code Preview</div>
-          <pre><span style="color:#6b7280">// Greet a user by name</span>
-<span style="color:#60a5fa">const</span> <span style="color:#93c5fd">greet</span> = (name: <span style="color:#34d399">string</span>) =&gt; {
-  <span style="color:#c084fc">return</span> <span style="color:#fbbf24">\`Hello, \${name}!\`</span>;
-};</pre>
-        </div>
-      </div>
-
-      <details class="nw-adv-det" open>
-        <summary>Advanced Settings</summary>
-        <div class="nw-sec-lbl" style="margin-top:12px">Chat Layout</div>
-        <div class="nw-group-card">
-          <div class="nw-row">
-            <div class="nw-row-t"><b>Conversation width</b><span>Configure the maximum width of the conversation panel.</span></div>
-            <div class="nw-seg" data-seg="convWidth">
-              ${['narrow', 'default', 'wide', 'fill'].map((w) => `<button type="button" class="${convW === w ? 'on' : ''}" data-val="${w}">${w[0].toUpperCase() + w.slice(1)}</button>`).join('')}
-            </div>
-          </div>
-        </div>
-        <div class="nw-sec-lbl">Accessibility</div>
-        <div class="nw-group-card">
-          <div class="nw-row">
-            <div class="nw-row-t"><b>Screen reader mode</b><span>Optimize the interface and terminal output for screen readers.</span></div>
-            <label class="nw-switch"><input type="checkbox" id="nwSrToggle"${sr ? ' checked' : ''}/><span></span></label>
-          </div>
-        </div>
-        <div id="nwApp3dSlot" class="nw-legacy-slot" style="margin-top:10px"></div>
-      </details>
+      <div class="nw-sec-lbl">Seasonal Touches</div>
+      <div id="nwSeasonalSlot" class="nw-group-card"></div>
     `;
 
     $('#nwThemePresetSel', box).onchange = (e) => {
       applyThemePreset(e.target.value);
-      _renderAppearanceSettings();
       notify(`Theme: ${NW_THEME_PRESETS[e.target.value]?.name || e.target.value}`);
     };
-    const widthMap = { narrow: '40rem', default: '48rem', wide: '60rem', fill: '96%' };
-    $$('.nw-seg', box).forEach((seg) => {
-      $$('button', seg).forEach((b) => {
-        b.onclick = () => {
-          _setNwPref(seg.dataset.seg, b.dataset.val);
-          $$('button', seg).forEach((x) => x.classList.toggle('on', x === b));
-          if (seg.dataset.seg === 'convWidth') {
-            document.documentElement.style.setProperty('--max-conversation', widthMap[b.dataset.val] || '48rem');
-          }
-        };
-      });
-    });
-    $('#nwFontSel', box).onchange = (e) => _setNwPref('font', e.target.value);
-    $('#nwFontSizeSel', box).onchange = (e) => _setNwPref('fontSize', e.target.value);
-    $('#nwSrToggle', box).onchange = (e) => _setNwPref('screenReader', e.target.checked ? '1' : '0');
 
-    const slot = $('#nwApp3dSlot', box);
-    ['vizToggle', 'miniToggle', 'aiTheme', 'setSwarmSize', 'replayBoot'].forEach((id) => {
-      const row = $('#' + id)?.closest('.setrow');
-      if (row && slot) slot.appendChild(row);
-    });
-  }
-
-  function _renderShortcutsSettings() {
-    const box = $('#nw-panel-shortcuts');
-    if (!box) return;
-    const groups = [
-      {
-        name: 'Navigation',
-        items: [
-          ['Open Conversation Picker', 'Ctrl + K'],
-          ['Open File Search', 'Ctrl + P'],
-          ['Open Command Palette', 'Ctrl + Shift + P'],
-          ['New Conversation', 'Ctrl + N'],
-          ['Close Tab', 'Ctrl + W'],
-          ['Go Back', 'Ctrl + ['],
-          ['Go Forward', 'Ctrl + ]'],
-          ['Open Settings', 'Ctrl + ,'],
-        ],
-      },
-      {
-        name: 'Automations',
-        items: [
-          ['New Tab', 'Ctrl + T'],
-          ['Reopen Closed Tab', 'Ctrl + Shift + T'],
-          ['Select Previous Conversation', 'Alt + ↑'],
-          ['Select Next Conversation', 'Alt + ↓'],
-        ],
-      },
-      {
-        name: 'Conversation',
-        items: [
-          ['Focus Input', 'Ctrl + L'],
-          ['Cancel Generation', 'Ctrl + D'],
-          ['Toggle Model Selector', 'Ctrl + /'],
-          ['Toggle Project Selector', 'Ctrl + ;'],
-          ['Toggle Voice Recording', 'Ctrl + M'],
-          ['Mute Voice Mic', 'Alt + M'],
-          ['Mute Voice Speaker', 'Alt + Shift + M'],
-        ],
-      },
-    ];
-    box.innerHTML = `
-      <h2 class="nw-h2">Shortcuts</h2>
-      <p class="nw-sub">Keyboard shortcuts for quick navigation and control.</p>
-      <input type="text" class="nw-inp" id="nwScSearch" placeholder="Search shortcuts..." style="margin-bottom:14px" />
-      <div id="nwScList"></div>
-    `;
-    const render = (q = '') => {
-      const low = q.trim().toLowerCase();
-      $('#nwScList', box).innerHTML = groups
-        .map((g) => {
-          const rows = g.items.filter(([lbl, k]) => !low || lbl.toLowerCase().includes(low) || k.toLowerCase().includes(low));
-          if (!rows.length) return '';
-          return `<div class="nw-sec-lbl">${g.name}</div><div class="nw-group-card">${rows
-            .map(([lbl, k]) => `<div class="nw-row"><div class="nw-row-t"><b>${lbl}</b></div><kbd class="nw-kbd">${k}</kbd></div>`)
-            .join('')}</div>`;
-        })
-        .join('') || '<div class="muted">No matching shortcuts.</div>';
-    };
-    render();
-    $('#nwScSearch', box).oninput = (e) => render(e.target.value);
-  }
-
-  function _renderNotificationsSettings() {
-    const box = $('#nw-panel-notifications');
-    if (!box) return;
-    const notifOn = _nwPref('notifAgent', '1') === '1';
-    const soundOn = _nwPref('soundAgent', '1') === '1';
-    const vol = Number(_nwPref('notifVol', '100'));
-    box.innerHTML = `
-      <h2 class="nw-h2">Notifications</h2>
-      <p class="nw-sub">Manage your notification preferences.</p>
-
-      <div class="nw-sec-lbl">General</div>
-      <div class="nw-group-card">
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Enable notifications for agent</b><span>Show system notifications when your action is needed or the agent finishes.</span></div>
-          <label class="nw-switch"><input type="checkbox" id="nwNotifOn"${notifOn ? ' checked' : ''}/><span></span></label>
-        </div>
-      </div>
-
-      <div class="nw-sec-lbl">Sound</div>
-      <div class="nw-group-card">
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Enable sounds for agent</b><span>Play a sound when your action is needed or the agent finishes.</span></div>
-          <label class="nw-switch"><input type="checkbox" id="nwSoundOn"${soundOn ? ' checked' : ''}/><span></span></label>
-        </div>
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Volume</b><span>Set the volume of agent sounds.</span></div>
-          <div class="nw-slider-wrap">
-            <input type="range" min="0" max="100" value="${vol}" class="nw-slider" id="nwNotifVol" />
-            <span class="nw-slider-val" id="nwNotifVolVal">${vol}%</span>
-          </div>
-        </div>
-      </div>
-    `;
-    $('#nwNotifOn', box).onchange = (e) => _setNwPref('notifAgent', e.target.checked ? '1' : '0');
-    $('#nwSoundOn', box).onchange = (e) => _setNwPref('soundAgent', e.target.checked ? '1' : '0');
-    const v = $('#nwNotifVol', box);
-    v.oninput = () => { $('#nwNotifVolVal', box).textContent = v.value + '%'; _setNwPref('notifVol', v.value); };
-  }
-
-  function _normalizeModelPrefId(raw, liveModels, fallbackId) {
-    const val = String(raw || '').trim();
-    const list = Array.isArray(liveModels) ? liveModels : [];
-    if (val && list.some((m) => m && m.id === val)) return val;
-    if (val) {
-      const slug = val.toLowerCase().replace(/[^a-z0-9./:-]+/g, '-').replace(/^-+|-+$/g, '');
-      const bySlug = list.find((m) => m && (String(m.id || '').toLowerCase() === slug || String(m.name || '').toLowerCase() === val.toLowerCase()));
-      if (bySlug) return bySlug.id;
+    const seasonalSlot = $('#nwSeasonalSlot', box);
+    if (!seasonalRow && seasonalSlot) {
+      const on = global.NixHolidayFrost ? !!global.NixHolidayFrost.isEnabled() : localStorage.getItem('jetski.seasonalTouches.enabled') !== 'false';
+      seasonalRow = document.createElement('div');
+      seasonalRow.className = 'setrow';
+      seasonalRow.dataset.testid = 'seasonal-touches-setting-row';
+      seasonalRow.innerHTML = `<div class="t"><b>Seasonal touches</b><span>Small holiday details through Jan 1</span></div><button id="seasonalTouchesToggle" type="button" class="hf-switch agy-switch${on ? ' on' : ' off'}" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="Seasonal touches"><i></i></button>`;
     }
-    if (fallbackId && list.some((m) => m && m.id === fallbackId)) return fallbackId;
-    return (list[0] && list[0].id) || fallbackId || '';
+    if (seasonalRow && seasonalSlot) {
+      seasonalSlot.appendChild(seasonalRow);
+      const btn = $('#seasonalTouchesToggle', seasonalRow);
+      if (btn && typeof global.bindSeasonalTouchesToggle === 'function') {
+        global.bindSeasonalTouchesToggle(btn);
+      }
+    }
   }
 
-  function _renderModelsSettings() {
-    const box = $('#nw-panel-models');
+  function _renderPluginsSettings() {
+    const box = $('#nw-panel-plugins');
     if (!box) return;
-    const planLabel = googleAuthState.plan || (googleAuthState.verified ? 'Google AI Pro' : 'Sign in to connect');
-    const overage = _nwPref('overage', '0') === '1';
-    const liveModels = (global.state && Array.isArray(global.state.models) && global.state.models.length)
-      ? global.state.models
-      : [];
-    const activeChatModel = (global.state && global.state.model) || localStorage.getItem('nix.model') || '';
-    const orch = _normalizeModelPrefId(_nwPref('orchModel', ''), liveModels, activeChatModel);
-    const exec = _normalizeModelPrefId(_nwPref('execModel', ''), liveModels, activeChatModel);
-
-    const buildModelOpts = (selectedId) => {
-      if (!liveModels.length) {
-        return `<option value="${esc(selectedId)}">${esc(selectedId || 'Loading live models…')}</option>`;
-      }
-      return liveModels
-        .map((m) => `<option value="${esc(m.id)}"${m.id === selectedId ? ' selected' : ''}>${esc(m.name || m.id)}</option>`)
-        .join('');
-    };
-
     box.innerHTML = `
-      <div style="display:flex;align-items:center;gap:10px">
-        <h2 class="nw-h2" style="margin:0">Models &amp; Usage</h2>
-        <button type="button" class="icon-btn" id="nwModRefBtn" title="Refresh quota &amp; models" style="width:26px;height:26px;color:#9ca3af"><svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button>
-      </div>
-      <p class="nw-sub">Manage your live model routing, quota, and credits.</p>
+      <h2 class="nw-h2">Plugins &amp; MCP</h2>
+      <p class="nw-sub">Manage installed plugins, skills, and Model Context Protocol (MCP) servers.</p>
 
-      <div class="nw-sec-lbl">Plan</div>
       <div class="nw-group-card">
         <div class="nw-row">
-          <div class="nw-row-t"><b>Your plan: ${esc(planLabel)}</b><span>Switch or refresh your Google / Workbench account anytime for fresh quota.</span></div>
-          <button type="button" class="nw-btn-blue" id="nwModPlanBtn">${googleAuthState.verified ? 'Switch Account' : 'Sign in'}</button>
-        </div>
-      </div>
-
-      <div class="nw-sec-lbl">Model Credits</div>
-      <div class="nw-group-card">
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Enable AI credit overages</b><span>When toggled on, Nix will use AI credits to fulfill model requests once you're out of model quota.</span></div>
-          <label class="nw-switch"><input type="checkbox" id="nwOverageTog"${overage ? ' checked' : ''}/><span></span></label>
-        </div>
-      </div>
-
-      <div class="nw-sec-lbl">Orchestrator Settings</div>
-      <p class="nw-sub" style="margin-top:-2px">Choose the live models used for Tasks &amp; ADK execution. All selections route directly to real authenticated backends.</p>
-      <div class="nw-group-card">
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Orchestrator Model</b><span>Plans the work, makes design decisions, and reviews the result.</span></div>
-          <select class="nw-sel" id="nwOrchSel">
-            ${buildModelOpts(orch)}
-          </select>
-        </div>
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Executor Model</b><span>Carries out the plan: searches, edits, builds, and tests.</span></div>
-          <select class="nw-sel" id="nwExecSel">
-            ${buildModelOpts(exec)}
-          </select>
-        </div>
-      </div>
-
-      <div class="nw-sec-lbl">Live Model Usage</div>
-      <div class="nw-group-card">
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Weekly Limit Remaining</b><span id="nwWeeklySub">Fetching live telemetry…</span></div>
-          <div class="nw-quota-ring" id="nwWeeklyRing"><b>—</b>${_svgRing(0)}</div>
-        </div>
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Five Hour Limit Remaining</b><span id="nwFiveHSub">Rolling 5-hour rate window.</span></div>
-          <div class="nw-quota-ring" id="nwFiveHRing"><b>—</b>${_svgRing(0)}</div>
-        </div>
-      </div>
-
-      <div class="nw-sec-lbl">Offline Video, Cutout &amp; Viral Reel AI Models</div>
-      <div class="nw-group-card" id="nwOfflineMediaModelsBox">
-        <div class="nw-row"><div class="nw-row-t"><b>Loading offline media models…</b><span>RVM Character Cutout, BiRefNet, SAM 2, Faster-Whisper, Real-ESRGAN</span></div></div>
-      </div>
-
-      <details class="nw-adv-det">
-        <summary>Workspace, CLI Account &amp; Custom Providers</summary>
-        <div id="nwModLegacySlot" class="nw-legacy-slot" style="margin-top:10px"></div>
-      </details>
-    `;
-
-    // Populate live Offline Media & Cutout Models download manager
-    const loadOfflineModels = async () => {
-      const mBox = $('#nwOfflineMediaModelsBox', box);
-      if (!mBox) return;
-      try {
-        const d = await API.get('/api/adk/media-models');
-        const list = d.models || [];
-        mBox.innerHTML = list.map((m) => `
-          <div class="nw-row">
-            <div class="nw-row-t">
-              <b>${esc(m.name)} <span style="font-size:11px;color:#8e9099;font-weight:400">(${m.size_mb} MB · ${esc(m.category)})</span></b>
-              <span>${esc(m.description)}</span>
-            </div>
-            <button type="button" class="${m.installed ? 'nw-pill-btn' : 'nw-btn-blue'} nw-dl-media-btn" data-mmid="${esc(m.id)}" ${m.installed ? 'disabled' : ''}>
-              ${m.installed ? 'Installed ✓' : 'Download'}
-            </button>
+          <div class="nw-row-t">
+            <b>Installed Plugins &amp; MCP Servers</b>
+            <span id="nwPluginsSummary">Checking installed plugins and MCP servers…</span>
           </div>
-        `).join('');
-        $$('.nw-dl-media-btn', mBox).forEach((b) => {
-          b.onclick = async () => {
-            b.disabled = true;
-            b.textContent = 'Downloading…';
-            try {
-              const r = await API.post('/api/adk/media-models/download', { model_id: b.dataset.mmid });
-              notify(r.ok ? `Installed ${b.dataset.mmid}` : `Error: ${r.error}`);
-              loadOfflineModels();
-            } catch (err) {
-              notify('Download failed: ' + err.message);
-              b.disabled = false;
-              b.textContent = 'Retry';
-            }
-          };
-        });
-      } catch (err) {
-        mBox.innerHTML = `<div class="nw-row"><div class="nw-row-t"><b>Offline models unavailable</b><span>${esc(err.message)}</span></div></div>`;
-      }
-    };
-    loadOfflineModels();
-
-    // Refresh live models & live usage telemetry from backend (never static prototype data)
-    (async () => {
-      try {
-        if (!liveModels.length) {
-          const md = await API.get('/api/models');
-          const list = md && Array.isArray(md.models) ? md.models : [];
-          if (list.length) {
-            if (global.state) global.state.models = list;
-            const oSel = $('#nwOrchSel', box);
-            const eSel = $('#nwExecSel', box);
-            const oId = _normalizeModelPrefId(_nwPref('orchModel', ''), list, activeChatModel || md.default || '');
-            const eId = _normalizeModelPrefId(_nwPref('execModel', ''), list, activeChatModel || md.default || '');
-            if (oSel) oSel.innerHTML = list.map((m) => `<option value="${esc(m.id)}"${m.id === oId ? ' selected' : ''}>${esc(m.name || m.id)}</option>`).join('');
-            if (eSel) eSel.innerHTML = list.map((m) => `<option value="${esc(m.id)}"${m.id === eId ? ' selected' : ''}>${esc(m.name || m.id)}</option>`).join('');
-          }
-        }
-      } catch {}
-      try {
-        const u = await API.get('/api/usage');
-        const pv = (u && u.providers) || {};
-        const primary = pv.antigravity || pv.gemini_account || pv.gemini || null;
-        const wRing = $('#nwWeeklyRing', box);
-        const fRing = $('#nwFiveHRing', box);
-        const wSub = $('#nwWeeklySub', box);
-        if (primary && wRing && fRing) {
-          const wp = Math.max(0, Math.min(100, Number(primary.weekly_pct_left ?? 100)));
-          const fp = Math.max(0, Math.min(100, Number(primary.five_h_pct_left ?? 100)));
-          wRing.innerHTML = `<b>${wp}%</b>${_svgRing(wp)}`;
-          fRing.innerHTML = `<b>${fp}%</b>${_svgRing(fp)}`;
-          if (wSub) wSub.textContent = `Resets in ${primary.weekly_reset_in || '7d'} · live telemetry`;
-        } else if (wSub) {
-          wSub.textContent = 'Quota automatically refreshes on your billing cycle.';
-        }
-      } catch {}
-    })();
-
-    $('#nwModRefBtn', box).onclick = async () => {
-      await refreshGoogleAuthStatus(true);
-      if (typeof global.loadModels === 'function') global.loadModels().catch(() => {});
-      _renderModelsSettings();
-      notify('Models & quota refreshed');
-    };
-    $('#nwModPlanBtn', box).onclick = () => {
-      const c = $('#nwGoogleAuthCircle');
-      if (c) c.click();
-    };
-    $('#nwOverageTog', box).onchange = (e) => _setNwPref('overage', e.target.checked ? '1' : '0');
-    $('#nwOrchSel', box).onchange = (e) => { _setNwPref('orchModel', e.target.value); notify(`Orchestrator: ${e.target.value}`); };
-    $('#nwExecSel', box).onchange = (e) => { _setNwPref('execModel', e.target.value); notify(`Executor: ${e.target.value}`); };
-
-    const slot = $('#nwModLegacySlot', box);
-    ['setWorkspace', 'setNixAuth', 'setModelHealth', 'customOpenaiUrl', 'fbStatus', 'fbProjectId'].forEach((id) => {
-      const row = $('#' + id)?.closest('.setrow');
-      if (row && slot) slot.appendChild(row);
-    });
-  }
-
-  function _renderBrowserSettings() {
-    const box = $('#nw-panel-browser');
-    if (!box) return;
-    const openIn = _nwPref('openLinksIn', 'builtin');
-    const dlLoc = _nwPref('downloadLoc', 'C:\\Users\\amr22\\Downloads');
-    box.innerHTML = `
-      <h2 class="nw-h2">Browser</h2>
-      <p class="nw-sub">Configure built-in browser, link opening, and browser subagent preferences.</p>
-
-      <div class="nw-sec-lbl">Built-in Browser</div>
-      <div class="nw-group-card">
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Open links in</b><span>Choose where links open by default when clicked.</span></div>
-          <div class="nw-seg" data-seg="openLinksIn">
-            <button type="button" class="${openIn === 'external' ? 'on' : ''}" data-val="external">External Browser</button>
-            <button type="button" class="${openIn === 'builtin' ? 'on' : ''}" data-val="builtin">Built-in Browser</button>
-          </div>
-        </div>
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Download location</b><span>Folder where files downloaded in the built-in browser are saved.<br/><code style="color:#e5e7eb">${esc(dlLoc)}</code></span></div>
-          <button type="button" class="nw-pill-btn" id="nwDlChangeBtn">Change...</button>
-        </div>
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Browsing history</b><span>Clear visited URLs and autocomplete suggestions from the built-in browser.</span></div>
-          <button type="button" class="nw-pill-btn" id="nwClearHistBtn">Clear</button>
-        </div>
-      </div>
-
-      <div class="nw-sec-lbl">Browser Subagent</div>
-      <div class="nw-group-card">
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Browser actuation rules</b><span>Configure allowed and denied URLs for the browser subagent. It runs in the built-in browser, so no separate browser install is needed.</span></div>
-          <button type="button" class="nw-pill-btn" id="nwBrRulesBtn">Edit</button>
+          <button type="button" class="nw-btn-blue" id="nwOpenPluginsHubBtn">Open Plugins Hub</button>
         </div>
       </div>
     `;
-    $$('.nw-seg button', box).forEach((b) => {
-      b.onclick = () => {
-        _setNwPref('openLinksIn', b.dataset.val);
-        $$('.nw-seg button', box).forEach((x) => x.classList.toggle('on', x === b));
-      };
-    });
-    $('#nwDlChangeBtn', box).onclick = () => {
-      const next = prompt('Download folder path:', dlLoc);
-      if (next && next.trim()) { _setNwPref('downloadLoc', next.trim()); _renderBrowserSettings(); }
-    };
-    $('#nwClearHistBtn', box).onclick = () => {
-      localStorage.removeItem('nix.browserHistory');
-      notify('Built-in browser history cleared');
-    };
-    $('#nwBrRulesBtn', box).onclick = () => notify('Browser actuation rules: localhost & workspace origins allowed.');
-  }
 
-  function _renderAccountSettings() {
-    const box = $('#nw-panel-account');
-    if (!box) return;
-    const telem = _nwPref('telemetry', '1') === '1';
-    const mkt = _nwPref('marketing', '0') === '1';
-    const email = googleAuthState.account_email || 'Not signed in';
-    const planLabel = googleAuthState.plan || (googleAuthState.verified ? 'Google AI Pro' : 'Free / Local');
-
-    box.innerHTML = `
-      <h2 class="nw-h2">Account</h2>
-      <p class="nw-sub">Manage your plan, credentials, and general preferences.</p>
-
-      <div class="nw-sec-lbl">General</div>
-      <div class="nw-group-card">
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Enable telemetry</b><span>Collect anonymous diagnostic metrics to improve Nix Agent reliability.</span></div>
-          <label class="nw-switch"><input type="checkbox" data-pref="telemetry"${telem ? ' checked' : ''}/><span></span></label>
-        </div>
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Marketing emails</b><span>Receive product updates, tips, and announcements via email.</span></div>
-          <label class="nw-switch"><input type="checkbox" data-pref="marketing"${mkt ? ' checked' : ''}/><span></span></label>
-        </div>
-      </div>
-
-      <div class="nw-sec-lbl">Account</div>
-      <div class="nw-group-card">
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Your plan: ${esc(planLabel)}</b><span>Switch accounts anytime to load a fresh quota pool.</span></div>
-          <button type="button" class="nw-btn-blue" id="nwAcctSwitchBtn">Switch Account</button>
-        </div>
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Email</b><span>${esc(email)}</span></div>
-          <button type="button" class="nw-pill-btn" id="nwAcctSignOutBtn">${googleAuthState.verified ? 'Sign Out' : 'Sign In'}</button>
-        </div>
-      </div>
-
-      <div class="nw-sec-lbl">Remote Agents Data</div>
-      <div class="nw-group-card">
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Delete all Remote Agents data</b><span>Permanently delete cached remote sessions and local quota cache.</span></div>
-          <button type="button" class="nw-btn-red" id="nwDelRemoteBtn">Delete All Data</button>
-        </div>
-      </div>
-    `;
-    $$('input[data-pref]', box).forEach((i) => { i.onchange = () => _setNwPref(i.dataset.pref, i.checked ? '1' : '0'); });
-    $('#nwAcctSwitchBtn', box).onclick = async () => {
-      try {
-        const res = await API.post('/api/auth/switch-account', { clear_cli_token: true });
-        notify(res.message || 'Cleared previous session — select your new Google account.');
-        startAuthPolling('Switched account — fresh quota loaded!');
-      } catch (e) { notify('Switch error: ' + e.message); }
-    };
-    $('#nwAcctSignOutBtn', box).onclick = async () => {
-      if (googleAuthState.verified) {
-        await API.post('/api/auth/signout', { clear_cli_token: true }).catch(() => {});
-        await refreshGoogleAuthStatus(true);
-        _renderAccountSettings();
-        notify('Signed out and cleared local quota cache.');
-      } else {
-        $('#nwGoogleAuthCircle')?.click();
-      }
-    };
-    $('#nwDelRemoteBtn', box).onclick = async () => {
-      await API.post('/api/auth/signout', { clear_cli_token: true }).catch(() => {});
-      notify('Remote agent cache cleared.');
-    };
-  }
-
-  function _renderConversationsSettings() {
-    const box = $('#nw-panel-conversations');
-    if (!box) return;
-    box.innerHTML = `
-      <h2 class="nw-h2">Conversations</h2>
-      <p class="nw-sub">Manage unassigned conversations not linked to a specific project.</p>
-      <div class="nw-group-card">
-        <div class="nw-row">
-          <div class="nw-row-t"><b>Start a fresh conversation</b><span>Open a clean Home prompt in Nix Agent.</span></div>
-          <button type="button" class="nw-pill-btn" id="nwConvNewBtn">New Conversation</button>
-        </div>
-      </div>
-    `;
-    $('#nwConvNewBtn', box).onclick = () => {
+    $('#nwOpenPluginsHubBtn', box).onclick = () => {
       if (typeof global.closeSettingsModal === 'function') global.closeSettingsModal();
-      $('#newConv')?.click();
+      if (typeof global.go === 'function') global.go('plugins');
+      else {
+        const nav = $('#navCustomizations') || $('.sidebar .nav[data-page="plugins"]');
+        if (nav) nav.click();
+      }
     };
+
+    Promise.all([
+      API.get('/api/plugins').catch(() => ({ plugins: [] })),
+      API.get('/api/mcp/servers').catch(() => ({ servers: [] })),
+    ]).then(([pData, mData]) => {
+      const pCount = Array.isArray(pData.plugins) ? pData.plugins.length : 0;
+      const mCount = Array.isArray(mData.servers) ? mData.servers.length : 0;
+      const sumEl = $('#nwPluginsSummary', box);
+      if (sumEl) sumEl.textContent = `${pCount} plugin${pCount === 1 ? '' : 's'} · ${mCount} MCP server${mCount === 1 ? '' : 's'} configured`;
+    });
+  }
+
+  function _renderUpdatesSettings() {
+    const box = $('#nw-panel-updates');
+    if (!box) return;
+    const autoUpd = _nwPref('autoUpd', '1') === '1';
+
+    box.innerHTML = `
+      <h2 class="nw-h2">Updates (Backend-Only)</h2>
+      <p class="nw-sub">Updates backend agent runtime only — preserves Nix Agent UI &amp; branding.</p>
+
+      <div class="nw-sec-lbl">Backend Runtime Status</div>
+      <div class="nw-group-card">
+        <div class="nw-row">
+          <div class="nw-row-t">
+            <b>Current Version</b>
+            <span id="nwUpdVersion">Checking version…</span>
+          </div>
+          <span class="nw-status-badge muted" id="nwUpdStateBadge">Idle</span>
+        </div>
+        <div class="nw-row">
+          <div class="nw-row-t">
+            <b>Backend Update Status</b>
+            <span id="nwUpdStatusText">Ready to check for backend updates.</span>
+          </div>
+          <div style="display:flex;gap:8px;flex:none">
+            <button type="button" class="nw-pill-btn" id="nwUpdCheckBtn">Check for Backend Updates</button>
+            <button type="button" class="nw-btn-blue" id="nwUpdApplyBtn" disabled>Apply Backend Update</button>
+          </div>
+        </div>
+        <div class="nw-row">
+          <div class="nw-row-t">
+            <b>Automatic Backend Update Check</b>
+            <span>Periodically check for backend agent runtime updates in the background.</span>
+          </div>
+          <label class="nw-switch"><input type="checkbox" id="nwAutoUpdateToggle"${autoUpd ? ' checked' : ''}/><span></span></label>
+        </div>
+      </div>
+
+      <div class="nw-info-note">
+        Updates backend agent runtime only — preserves Nix Agent UI &amp; branding.
+      </div>
+    `;
+
+    const verEl = $('#nwUpdVersion', box);
+    const badgeEl = $('#nwUpdStateBadge', box);
+    const statusEl = $('#nwUpdStatusText', box);
+    const checkBtn = $('#nwUpdCheckBtn', box);
+    const applyBtn = $('#nwUpdApplyBtn', box);
+    const autoTog = $('#nwAutoUpdateToggle', box);
+
+    const hydrateUpdateState = (u) => {
+      if (!u) return;
+      const ver = u.current_version || u.version || (u.manifest && u.manifest.version) || '2.0.0';
+      const st = u.status || u.state || 'idle';
+      if (verEl) verEl.textContent = `v${ver}${u.available_version ? ` → v${u.available_version} available` : ''}`;
+      if (badgeEl) {
+        badgeEl.textContent = String(st).replace(/[-_]/g, ' ');
+        badgeEl.className = `nw-status-badge ${st === 'available' || st === 'ready' || st === 'up-to-date' ? 'ok' : (st === 'error' ? 'err' : 'muted')}`;
+      }
+      if (statusEl && (u.message || u.detail)) statusEl.textContent = u.message || u.detail;
+      if (applyBtn) applyBtn.disabled = !(u.update_available || st === 'available' || st === 'downloaded');
+      if (autoTog && typeof u.auto_check === 'boolean') autoTog.checked = u.auto_check;
+    };
+
+    API.get('/api/update/state')
+      .catch(() => API.get('/api/update/status'))
+      .then(hydrateUpdateState)
+      .catch(() => {
+        if (verEl) verEl.textContent = 'Nix Agent Backend';
+        if (statusEl) statusEl.textContent = 'Backend updater ready.';
+      });
+
+    if (checkBtn) {
+      checkBtn.onclick = async () => {
+        checkBtn.disabled = true;
+        if (statusEl) statusEl.textContent = 'Checking for backend updates…';
+        try {
+          const r = await API.post('/api/update/check', {}).catch(() => API.get('/api/update/check'));
+          hydrateUpdateState(r);
+          if (statusEl && !r.message && !r.detail) {
+            statusEl.textContent = r.update_available
+              ? `Backend update ${r.remote_version || r.available_version || ''} is available.`
+              : 'Backend runtime is up to date.';
+          }
+          notify(r.update_available ? 'Backend update available!' : 'Backend runtime is up to date.');
+        } catch (e) {
+          if (statusEl) statusEl.textContent = 'Check failed: ' + e.message;
+        } finally {
+          checkBtn.disabled = false;
+        }
+      };
+    }
+
+    if (applyBtn) {
+      applyBtn.onclick = async () => {
+        applyBtn.disabled = true;
+        if (statusEl) statusEl.textContent = 'Applying backend-only update…';
+        try {
+          const r = await API.post('/api/update/apply', { backend_only: true });
+          hydrateUpdateState(r);
+          if (statusEl) statusEl.textContent = r.message || 'Backend update applied cleanly.';
+          notify('Backend update applied!');
+        } catch (e) {
+          if (statusEl) statusEl.textContent = 'Apply failed: ' + e.message;
+          applyBtn.disabled = false;
+        }
+      };
+    }
+
+    if (autoTog) {
+      autoTog.onchange = () => {
+        _setNwPref('autoUpd', autoTog.checked ? '1' : '0');
+        API.post('/api/settings', { auto_update_check: autoTog.checked }).catch(() => {});
+      };
+    }
   }
 
   function openSettingsTab(tabId) {
-    activeSettingsTab = tabId === 'customizations' ? 'custom' : (tabId || 'general');
+    const map = {
+      account: 'account',
+      models: 'models',
+      permissions: 'permissions',
+      general: 'permissions',
+      loop: 'permissions',
+      appearance: 'appearance',
+      plugins: 'plugins',
+      mcp: 'plugins',
+      custom: 'plugins',
+      customizations: 'plugins',
+      updates: 'updates',
+      application: 'updates',
+    };
+    activeSettingsTab = map[tabId] || 'account';
     const page = ensureSettingsScaffold();
     if (!page) return;
+    if (_localModelsPollTimer && activeSettingsTab !== 'models') {
+      clearInterval(_localModelsPollTimer);
+      _localModelsPollTimer = null;
+    }
     _syncSettingsProfileAndProjects();
     $$('#nwSetShell [data-nwtab]', page).forEach((b) =>
       b.classList.toggle('on', b.dataset.nwtab === activeSettingsTab)
@@ -1674,21 +1725,12 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
     $$('.nw-panel', page).forEach((p) =>
       p.classList.toggle('on', p.id === `nw-panel-${activeSettingsTab}`)
     );
-    if (activeSettingsTab === 'general') _renderGeneralSettings();
-    if (activeSettingsTab === 'application') _renderApplicationSettings();
-    if (activeSettingsTab === 'appearance') _renderAppearanceSettings();
-    if (activeSettingsTab === 'shortcuts') _renderShortcutsSettings();
-    if (activeSettingsTab === 'notifications') _renderNotificationsSettings();
-    if (activeSettingsTab === 'models') _renderModelsSettings();
-    if (activeSettingsTab === 'browser') _renderBrowserSettings();
     if (activeSettingsTab === 'account') _renderAccountSettings();
-    if (activeSettingsTab === 'conversations') _renderConversationsSettings();
-    if (activeSettingsTab === 'providers') renderProvidersPanel();
-    if (activeSettingsTab === 'mcp') renderMcpPanel();
-    if (activeSettingsTab === 'memory') renderMemoryPanel();
-    if (activeSettingsTab === 'loop') renderLoopAgentPanel();
-    if (activeSettingsTab === 'custom') renderCustomizationsPanel();
-    if (activeSettingsTab === 'automations') renderAutomationsPanel($('#nw-panel-automations'));
+    if (activeSettingsTab === 'models') _renderModelsSettings();
+    if (activeSettingsTab === 'permissions') _renderPermissionsSettings();
+    if (activeSettingsTab === 'appearance') _renderAppearanceSettings();
+    if (activeSettingsTab === 'plugins') _renderPluginsSettings();
+    if (activeSettingsTab === 'updates') _renderUpdatesSettings();
   }
 
   async function renderProvidersPanel() {
@@ -1978,45 +2020,10 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
   async function renderCustomizationsPanel() {
     const box = $('#nw-panel-custom');
     if (!box) return;
-    try {
-      const [skData, agData] = await Promise.all([
-        API.get('/api/skills').catch(() => ({ skills: [] })),
-        API.get('/api/agents/registry').catch(() => ({ agents: [], runs: [] })),
-      ]);
-      const skills = skData.skills || [];
-      const agents = agData.agents || [];
-      box.innerHTML = `
-        <div class="setsec">Skills (${skills.length}) &amp; Custom Subagents (${agents.length})</div>
-        <div class="nw-grid">
-          ${skills
-            .map(
-              (s) => `
-            <div class="nw-card">
-              <div class="nw-card-head">
-                <span class="nw-card-title">${esc(s.name || s.slug || 'Skill')}</span>
-                <span class="nw-pill ok">Skill</span>
-              </div>
-              <div class="muted" style="font-size:12px">${esc(s.description || '')}</div>
-            </div>`
-            )
-            .join('')}
-          ${agents
-            .map(
-              (a) => `
-            <div class="nw-card">
-              <div class="nw-card-head">
-                <span class="nw-card-title">${esc(a.name || a.type_name || 'Agent')}</span>
-                <span class="nw-pill">Subagent</span>
-              </div>
-              <div class="muted" style="font-size:12px">${esc(a.description || '')}</div>
-            </div>`
-            )
-            .join('')}
-        </div>
-      `;
-    } catch (e) {
-      box.innerHTML = `<div class="muted">Failed to load customizations: ${esc(e.message)}</div>`;
+    if (typeof global.mountPluginsHub === 'function') {
+      return global.mountPluginsHub(box);
     }
+    box.innerHTML = '<div class="muted">Loading customizations…</div>';
   }
 
   async function renderAutomationsPanel(container) {
@@ -2083,10 +2090,11 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
   }
 
   /* -------------------------------------------------------------------------- */
-  /* 3b. Workbench 2.0 Shell + Top-Right Account Circle + Chat/Tasks Glow Bar */
+  /* 3b. Workbench 2.0 Shell + Top-Right Account Circle                         */
   /* -------------------------------------------------------------------------- */
-  let composerMode = localStorage.getItem('nix.composerMode') === 'tasks' ? 'tasks' : 'chat';
-  global.__nixComposerMode = composerMode;
+  try { localStorage.removeItem('nix.composerMode'); } catch {}
+  let composerMode = 'chat';
+  global.__nixComposerMode = 'chat';
 
   let googleAuthState = {
     verified: false,
@@ -2721,8 +2729,8 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
         min-width: 196px !important;
       }
       #pop-model {
-        min-width: 264px !important;
-        max-width: 264px !important;
+        min-width: 344px !important;
+        max-width: 356px !important;
       }
       #pop-model-effort {
         min-width: 200px !important;
@@ -2998,59 +3006,6 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
         font-weight: 400;
       }
 
-      /* --- Centered Chat (Left) & Tasks (Right) Separate Glow Pills --- */
-      .nw-mode-wrap {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: min(var(--max-conversation, 48rem), 100%);
-        margin: 0 auto 2px auto;
-      }
-      .nw-mode-row {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 18px;
-      }
-      .nw-mode-pill {
-        min-width: 92px;
-        height: 31px;
-        padding: 0 22px;
-        border-radius: 999px;
-        font-size: 12.5px;
-        font-weight: 500;
-        letter-spacing: 0.01em;
-        color: #8b90a0;
-        background: rgba(255, 255, 255, 0.035);
-        border: 1px solid rgba(255, 255, 255, 0.085);
-        transition: all 0.26s cubic-bezier(.16, 1, .3, 1);
-        cursor: pointer;
-        user-select: none;
-      }
-      .nw-mode-pill:hover {
-        color: #f8fafc;
-        background: rgba(255, 255, 255, 0.075);
-        border-color: rgba(255, 255, 255, 0.16);
-      }
-      .nw-mode-pill.on {
-        color: #ffffff;
-        background: rgba(47, 113, 227, 0.2);
-        border-color: rgba(96, 165, 250, 0.45);
-      }
-      /* Verified Google / Workbench Auth -> BOTH Chat & Tasks Light Up / Glow */
-      .nw-mode-pill.auth-verified {
-        color: #e0f2fe;
-        border-color: rgba(96, 185, 255, 0.52);
-        background: rgba(47, 113, 227, 0.13);
-        box-shadow: 0 0 14px rgba(56, 189, 248, 0.28), inset 0 0 8px rgba(56, 189, 248, 0.12);
-      }
-      .nw-mode-pill.auth-verified.on {
-        color: #ffffff;
-        background: linear-gradient(135deg, rgba(47, 113, 227, 0.88), rgba(56, 189, 248, 0.78));
-        border-color: rgba(147, 222, 255, 0.92);
-        box-shadow: 0 0 22px rgba(56, 189, 248, 0.56), 0 0 8px rgba(47, 113, 227, 0.42);
-      }
-
       /* --- Top-Right Google / Workbench Sign-In Circle --- */
       #nwGoogleAuthCircle {
         position: fixed;
@@ -3212,46 +3167,46 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
       }
       .nw-set-shell {
         position: relative; z-index: 2;
-        width: min(880px, 92vw); height: min(650px, 84vh);
+        width: min(860px, 92vw); height: min(640px, 84vh);
         display: flex; overflow: hidden;
         border-radius: 16px;
-        background: #0a0b0f;
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: #0e0e11;
+        border: 1px solid rgba(255, 255, 255, 0.08);
         box-shadow: 0 30px 90px rgba(0, 0, 0, 0.78);
       }
       .nw-set-nav {
         width: 204px; flex: none;
         display: flex; flex-direction: column;
-        background: #111218;
-        border-right: 1px solid rgba(255, 255, 255, 0.07);
+        background: #141416;
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
       }
       .nw-set-nav-scroll {
         flex: 1; overflow-y: auto; padding: 14px 10px 10px;
         display: flex; flex-direction: column; gap: 2px;
       }
       .nw-set-grp {
-        font-size: 11px; font-weight: 500; color: #6b7280;
+        font-size: 11px; font-weight: 500; color: #9ca3af;
         padding: 4px 10px 4px; letter-spacing: 0.01em;
       }
       .nw-nav-btn {
         width: 100%; text-align: left;
         padding: 7px 10px; border-radius: 8px;
-        font-size: 13px; color: #b4b7c2;
+        font-size: 13px; color: #9ca3af;
         background: transparent; border: 1px solid transparent;
         transition: background 0.14s ease, color 0.14s ease;
       }
-      .nw-nav-btn:hover { background: rgba(255, 255, 255, 0.055); color: #ffffff; }
+      .nw-nav-btn:hover { background: rgba(255, 255, 255, 0.055); color: #f4f4f6; }
       .nw-nav-btn.on {
-        background: rgba(255, 255, 255, 0.095); color: #ffffff; font-weight: 500;
+        background: rgba(255, 255, 255, 0.09); color: #f4f4f6; font-weight: 500;
         border-color: rgba(255, 255, 255, 0.08);
       }
-      .nw-set-showall { font-size: 11.5px; color: #6b7280; padding: 4px 10px; }
+      .nw-set-showall { font-size: 11.5px; color: #9ca3af; padding: 4px 10px; }
       .nw-set-nav-foot {
         padding: 8px 10px 10px;
-        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
         display: flex; flex-direction: column; gap: 6px;
       }
-      .nw-set-div { height: 1px; background: rgba(255, 255, 255, 0.06); margin: 2px 0; }
+      .nw-set-div { height: 1px; background: rgba(255, 255, 255, 0.08); margin: 2px 0; }
       .nw-set-profile {
         display: flex; align-items: center; gap: 9px;
         width: 100%; padding: 6px 8px; border-radius: 10px;
@@ -3263,31 +3218,73 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
       .nw-prof-ava {
         width: 28px; height: 28px; border-radius: 50%; flex: none;
         display: grid; place-items: center; font-size: 12.5px; font-weight: 700; color: #fff;
-        background: linear-gradient(135deg, #3b82f6, #a855f7, #ec4899);
+        background: linear-gradient(135deg, #3b82f6, #8b5cf6);
       }
       .nw-prof-txt { display: flex; flex-direction: column; min-width: 0; }
-      .nw-prof-txt b { font-size: 12.5px; color: #f3f4f6; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .nw-prof-txt span { font-size: 11px; color: #8e9099; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .nw-prof-txt b { font-size: 12.5px; color: #f4f4f6; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .nw-prof-txt span { font-size: 11px; color: #9ca3af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .nw-set-main {
         position: relative; flex: 1; min-width: 0;
-        display: flex; flex-direction: column; background: #0a0b0f;
+        display: flex; flex-direction: column; background: #0e0e11;
       }
       .nw-set-close {
         position: absolute; top: 14px; right: 16px; z-index: 4;
         width: 28px; height: 28px; border-radius: 8px;
         display: grid; place-items: center; color: #9ca3af; background: transparent;
       }
-      .nw-set-close:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
+      .nw-set-close:hover { background: rgba(255, 255, 255, 0.08); color: #f4f4f6; }
       .nw-set-body {
         flex: 1; overflow-y: auto; padding: 26px 34px 34px;
       }
-      .nw-h2 { font-size: 20px; font-weight: 600; color: #f8fafc; margin: 0 0 4px; letter-spacing: -0.015em; }
-      .nw-sub { font-size: 13px; color: #8e9099; margin: 0 0 18px; line-height: 1.45; }
-      .nw-sec-lbl { font-size: 13px; font-weight: 500; color: #e5e7eb; margin: 18px 0 8px; }
+      .nw-h2 { font-size: 20px; font-weight: 600; color: #f4f4f6; margin: 0 0 4px; letter-spacing: -0.015em; }
+      .nw-sub { font-size: 13px; color: #9ca3af; margin: 0 0 18px; line-height: 1.45; }
+      .nw-sec-lbl { font-size: 12.5px; font-weight: 500; color: #d1d5db; margin: 18px 0 8px; }
       .nw-group-card {
-        border-radius: 12px; background: #0f1015;
+        border-radius: 12px; background: #18181b;
         border: 1px solid rgba(255, 255, 255, 0.08);
         overflow: hidden;
+      }
+      .nw-status-badge {
+        display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+        font-size: 11px; font-weight: 500; white-space: nowrap;
+      }
+      .nw-status-badge.ok { background: rgba(34, 197, 94, 0.14); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.28); }
+      .nw-status-badge.muted { background: rgba(255, 255, 255, 0.06); color: #9ca3af; border: 1px solid rgba(255, 255, 255, 0.08); }
+      .nw-status-badge.err { background: rgba(239, 68, 68, 0.14); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.28); }
+      .nw-gpu-badge {
+        display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px;
+        font-size: 11px; font-family: var(--mono); color: #93c5fd;
+        background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.26);
+      }
+      .nw-btn-danger {
+        padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 500;
+        background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3);
+        cursor: pointer; transition: background 0.14s ease, color 0.14s ease;
+      }
+      .nw-btn-danger:hover { background: rgba(239, 68, 68, 0.26); color: #fff; }
+      .nw-model-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .nw-model-chip {
+        padding: 5px 10px; border-radius: 8px; font-size: 12px; color: #d1d5db;
+        background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
+        cursor: pointer; transition: background 0.14s ease, border-color 0.14s ease;
+      }
+      .nw-model-chip:hover { background: rgba(255, 255, 255, 0.1); color: #f4f4f6; }
+      .nw-model-chip.on { background: rgba(47, 113, 227, 0.2); border-color: rgba(47, 113, 227, 0.55); color: #fff; font-weight: 500; }
+      .nw-local-cat-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 8px 10px; border-radius: 9px;
+        background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .nw-prog-track {
+        width: 100%; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden;
+      }
+      .nw-prog-fill {
+        height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2F71E3, #60a5fa);
+        transition: width 0.25s ease;
+      }
+      .nw-info-note {
+        margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 12px; color: #9ca3af;
+        background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08);
       }
       .nw-row {
         display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -3606,8 +3603,6 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
       .composer .comp-context { width: 26px !important; height: 26px !important; }
       .composer .chip { height: 26px !important; padding: 0 8px !important; font-size: 12.5px !important; gap: 5px !important; }
       .composer .comp-mic, .composer .comp-live, .composer .send { width: 28px !important; height: 28px !important; }
-      .nw-mode-pill { min-width: 78px !important; height: 27px !important; padding: 0 17px !important; font-size: 12px !important; }
-      .nw-mode-row { gap: 12px !important; }
       .sidebar .nav { height: 29px !important; font-size: 12.5px !important; }
       .proj-item { padding: 5px 8px !important; font-size: 12.5px !important; }
       .greeting { font-size: clamp(20px, 2.2vw, 26px) !important; letter-spacing: -0.02em; }
@@ -4172,18 +4167,10 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
 
   function applyAuthVisualState() {
     const verified = !!googleAuthState.verified;
-    global.__nixComposerMode = composerMode;
-
-    $$('.nw-mode-pill').forEach((btn) => {
-      btn.classList.toggle('auth-verified', verified);
-      btn.classList.toggle('on', btn.dataset.mode === composerMode);
-    });
+    global.__nixComposerMode = 'chat';
 
     $$('.composer textarea').forEach((ta) => {
-      ta.placeholder =
-        composerMode === 'tasks'
-          ? 'Describe a task to plan, build & verify in workspace…'
-          : 'Ask anything, @ to mention, / for actions';
+      ta.placeholder = 'Ask anything, @ to mention, / for actions';
     });
 
     const circle = $('#nwGoogleAuthCircle');
@@ -5041,113 +5028,12 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
     injectAuthAndModeStyles();
     ensureGoogleAuthCircle();
 
-    // Remove any legacy nw-task-controls (Local project folder path + Run Task) if present
-    $$('.nw-task-controls').forEach((el) => el.remove());
+    try { localStorage.removeItem('nix.composerMode'); } catch {}
+    composerMode = 'chat';
+    global.__nixComposerMode = 'chat';
 
-    const docks = $$('.composer-dock');
-    docks.forEach((dock) => {
-      if ($('.nw-mode-wrap', dock)) return;
-
-      const wrap = document.createElement('div');
-      wrap.className = 'nw-mode-wrap';
-      const savedAutonomy = localStorage.getItem('nix.taskAutonomy') || 'auto_safe';
-      const savedEngine = localStorage.getItem('nix.taskEngine') || 'local_tasks_agent';
-      wrap.innerHTML = `
-        <div class="nw-mode-row" role="tablist" aria-label="Agent Mode">
-          <button type="button" class="nw-mode-pill" data-mode="chat" role="tab">Chat</button>
-          <button type="button" class="nw-mode-pill" data-mode="tasks" role="tab">Tasks</button>
-        </div>
-        <div class="nw-task-opts-strip ${composerMode === 'tasks' ? 'on' : ''}" aria-label="Task Execution Options">
-          <select class="nw-task-opt-sel" data-topt="autonomy" title="Task Autonomy Mode">
-            <option value="auto_safe" ${savedAutonomy === 'auto_safe' ? 'selected' : ''}>Auto-Run Safe</option>
-            <option value="ask_before_writes" ${savedAutonomy === 'ask_before_writes' ? 'selected' : ''}>Ask Before Writes</option>
-            <option value="plan_first" ${savedAutonomy === 'plan_first' ? 'selected' : ''}>Plan First (HITL)</option>
-          </select>
-          <select class="nw-task-opt-sel" data-topt="engine" title="Local Task Engine (Zero Paid API)">
-            <option value="local_tasks_agent" ${savedEngine === 'local_tasks_agent' || savedEngine === 'auto' ? 'selected' : ''}>Tasks Agent + ADK (Local · Free)</option>
-            <option value="drive_bus" ${savedEngine === 'drive_bus' ? 'selected' : ''}>Drive Bus + Prompt Enhancer (3s Sync)</option>
-            <option value="adk" ${savedEngine === 'adk' ? 'selected' : ''}>ADK Multi-Agent</option>
-            <option value="computer_use" ${savedEngine === 'computer_use' ? 'selected' : ''}>Local Browser Takeover</option>
-          </select>
-          <span class="nw-task-agent-pill" style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:rgba(34,197,94,.13);border:1px solid rgba(34,197,94,.32);color:#86efac;font-size:11px;">● <span class="nw-task-agent-txt">Tasks Agent Idle</span></span>
-          <button type="button" class="nw-task-active-badge" title="View active background tasks">Tasks: <b class="nw-task-cnt">0</b></button>
-        </div>
-      `;
-      dock.insertBefore(wrap, dock.firstChild);
-      $$('[data-topt="autonomy"]', wrap).forEach((sel) => {
-        sel.onchange = () => {
-          localStorage.setItem('nix.taskAutonomy', sel.value);
-          $$('[data-topt="autonomy"]').forEach((o) => { o.value = sel.value; });
-        };
-      });
-      $$('[data-topt="engine"]', wrap).forEach((sel) => {
-        sel.onchange = () => {
-          localStorage.setItem('nix.taskEngine', sel.value);
-          $$('[data-topt="engine"]').forEach((o) => { o.value = sel.value; });
-        };
-      });
-      const badgeBtn = $('.nw-task-active-badge', wrap);
-      if (badgeBtn) {
-        badgeBtn.onclick = () => {
-          const art = $('#art');
-          if (art) art.classList.add('on');
-          if (typeof global.activateDock === 'function') global.activateDock('overview');
-        };
-      }
-      if (!global.__refreshNixActiveTasksBadge) {
-        global.__refreshNixActiveTasksBadge = async () => {
-          try {
-            const d = await API.get('/api/tasks/active');
-            const cnt = Number(d.active_count || 0);
-            $$('.nw-task-cnt').forEach((el) => { el.textContent = String(cnt); });
-          } catch {}
-        };
-      }
-      if (!global.__initNixTasksAgent) {
-        global.__initNixTasksAgent = async () => {
-          $$('.nw-task-agent-txt').forEach((el) => { el.textContent = 'Initializing Tasks Agent…'; });
-          try {
-            const r = await API.post('/api/tasks/init', { user_id: 'local_user' });
-            if (r && r.ok) {
-              global.__nixTasksAgentSession = r;
-              $$('.nw-task-agent-txt').forEach((el) => {
-                el.textContent = 'Tasks Agent Ready · Local ADK (Free)';
-              });
-              if (typeof r.active_tasks === 'number') {
-                $$('.nw-task-cnt').forEach((el) => { el.textContent = String(r.active_tasks); });
-              }
-            }
-          } catch {
-            $$('.nw-task-agent-txt').forEach((el) => { el.textContent = 'Tasks Agent Ready (ADK)'; });
-          }
-        };
-      }
-      if (composerMode === 'tasks') global.__initNixTasksAgent();
-
-      $$('.nw-mode-pill', wrap).forEach((btn) => {
-        btn.onclick = () => {
-          composerMode = btn.dataset.mode === 'tasks' ? 'tasks' : 'chat';
-          localStorage.setItem('nix.composerMode', composerMode);
-          $$('.nw-task-opts-strip').forEach((s) => s.classList.toggle('on', composerMode === 'tasks'));
-          applyAuthVisualState();
-          if (composerMode === 'tasks') {
-            if (typeof global.__initNixTasksAgent === 'function') global.__initNixTasksAgent();
-            if (typeof global.__refreshNixActiveTasksBadge === 'function') global.__refreshNixActiveTasksBadge();
-            const ta = $('textarea', dock);
-            if (ta) ta.focus();
-          }
-          // Drive Three.js AI animation responsiveness on Chat <-> Tasks switch
-          try {
-            if (global.ambientScene && typeof global.ambientScene.setAIContext === 'function') {
-              global.ambientScene.setAIContext({ mode: composerMode, energy: composerMode === 'tasks' ? 0.72 : 0.25 });
-            }
-            if (typeof global.setAgentAction === 'function') {
-              global.setAgentAction(composerMode === 'tasks' ? 'planning' : 'idle', { energy: composerMode === 'tasks' ? 0.65 : 0.2 });
-            }
-          } catch {}
-        };
-      });
-    });
+    // Remove any legacy Chat/Task mode switchers or split task option strips if present
+    $$('.nw-task-controls, .nw-mode-wrap, .nw-mode-row, .nw-task-opts-strip, .nix-apple-orb-host').forEach((el) => el.remove());
 
     applyAuthVisualState();
     refreshGoogleAuthStatus(false);
@@ -5275,76 +5161,8 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
   }
 
   function ensureOverviewFloatCard() {
-    const btn = $('#overviewCardToggle');
-    if (!btn || $('#nwOverviewFloat')) return;
-
-    const card = document.createElement('div');
-    card.id = 'nwOverviewFloat';
-    document.body.appendChild(card);
-
-    const renderCard = async () => {
-      let subCnt = 0, bgCnt = 0;
-      try {
-        const [ag, bg] = await Promise.all([
-          API.get('/api/agents/registry').catch(() => ({ agents: [], runs: [] })),
-          API.get('/api/bg_tasks').catch(() => ({ tasks: [] })),
-        ]);
-        subCnt = (ag.runs || ag.agents || []).length;
-        bgCnt = (bg.tasks || []).length;
-      } catch {}
-
-      card.innerHTML = `
-        <div class="nw-ov-head"><span>Overview</span><span style="opacity:.6">⋮</span></div>
-        <button type="button" class="nw-ov-row" data-ov="review"><svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M12 12v6"/></svg><span>Review</span></button>
-        <button type="button" class="nw-ov-row" data-ov="files"><svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>Files</span></button>
-        <button type="button" class="nw-ov-row" data-ov="terminal"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg><span>Terminal</span></button>
-        <button type="button" class="nw-ov-row" data-ov="plugins"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg><span style="flex:1">Plugins</span><span style="color:#6b7280">›</span></button>
-        <div class="nw-ov-sec"><span>Subagents</span><span class="nw-ov-cnt">${subCnt}</span></div>
-        <div class="nw-ov-sec"><span>Background Tasks</span><span class="nw-ov-cnt">${bgCnt}</span></div>
-        <div class="nw-ov-sec"><span>Artifacts</span><span class="nw-ov-cnt">1</span></div>
-        <div class="nw-ov-file" data-ov="plan"><span style="color:#60a5fa">&lt;/&gt;</span><span>Execution Plan</span></div>
-        <div class="nw-ov-sec"><span>Modified Files</span><span class="nw-ov-cnt">3</span></div>
-        <div class="nw-ov-file" data-ov="files"><span>index.html</span><span class="ov-p">New UI/index.html</span></div>
-        <div class="nw-ov-file" data-ov="files"><span>app.js</span><span class="ov-p">New UI/app.js</span></div>
-        <div class="nw-ov-file" data-ov="files"><span>components.js</span><span class="ov-p">New UI/components.js</span></div>
-        <button type="button" class="nw-ov-more" data-ov="files">See all</button>
-        <div class="nw-ov-sec"><span>Uploads</span><span class="nw-ov-cnt">0</span></div>
-        <div class="nw-ov-more" style="opacity:.65;cursor:default">Drop files or paste images into composer</div>
-      `;
-
-      $$('[data-ov]', card).forEach((el) => {
-        el.onclick = () => {
-          const k = el.dataset.ov;
-          card.classList.remove('open');
-          btn.classList.remove('on');
-          if (k === 'terminal') { global.show?.('terminal'); return; }
-          if (k === 'plugins') { if (typeof global.openSettingsModal === 'function') global.openSettingsModal('mcp'); return; }
-          const art = $('#art');
-          if (art) art.classList.add('on');
-          $(`#artTabs button[data-t="${k === 'plan' ? 'plan' : (k === 'review' ? 'review' : 'files')}"]`)?.click();
-        };
-      });
-    };
-
-    btn.onclick = (e) => {
-      e.stopPropagation();
-      $('#nwAppbarMenu')?.classList.remove('open');
-      $('#nwAppbarSubMenu')?.classList.remove('open');
-      const open = card.classList.toggle('open');
-      btn.classList.toggle('on', open);
-      if (open) {
-        const r = btn.getBoundingClientRect();
-        card.style.top = r.bottom + 6 + 'px';
-        card.style.right = Math.max(12, window.innerWidth - r.right) + 'px';
-        renderCard();
-      }
-    };
-    document.addEventListener('click', (e) => {
-      if (!card.contains(e.target) && !btn.contains(e.target)) {
-        card.classList.remove('open');
-        btn.classList.remove('on');
-      }
-    });
+    // Disabled: #overviewCardToggle exclusively toggles the real right split-screen #art pane.
+    $('#nwOverviewFloat')?.remove();
   }
 
   function syncTopBarWorkspaceTabs() {
@@ -5360,20 +5178,22 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
       files: 'Files',
       review: 'Review',
       memory: 'Memory',
+      sideq: 'Side Question',
+      plugins: 'Plugins',
       swarm: 'Swarm',
       browser: 'Browser',
       terminal: 'Terminal',
       automation: 'Automation',
     };
 
-    let openTabs = ['overview'];
+    let openTabs = ['overview', 'browser', 'terminal'];
     try {
       const saved = JSON.parse(localStorage.getItem('nix.artOpenTabs') || '[]');
       if (Array.isArray(saved) && saved.length) {
         openTabs = saved.filter((k) => !!TAB_LABELS[k]);
       }
     } catch {}
-    if (!openTabs.length) openTabs = ['overview'];
+    if (!openTabs.length) openTabs = ['overview', 'browser', 'terminal'];
 
     const saveOpenTabs = () => {
       try {
@@ -5418,8 +5238,9 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
       }
     };
 
-    const rebuild = () => {
-      const activeKey = getActiveKey();
+    const rebuild = (ev) => {
+      const evKey = ev && ev.detail && ev.detail.active;
+      const activeKey = (evKey && TAB_LABELS[evKey]) ? evKey : getActiveKey();
       ensureTabOpen(activeKey);
 
       // Include any dock tool tabs that were opened via app.js
@@ -5438,7 +5259,7 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
           const isDock = DOCK_KEYS.has(key);
           const lbl = TAB_LABELS[key] || key;
           const showX = key !== 'overview' || canCloseOverview;
-          return `<button type="button" class="ab-art-tab${on ? ' on' : ''}" data-abkey="${esc(key)}" data-abt="${isDock ? '' : esc(key)}" data-abdock="${isDock ? esc(key) : ''}" title="${esc(lbl)}"><span>${esc(lbl)}</span>${showX ? '<span class="ab-tab-x" data-abx="1" title="Close tab">×</span>' : ''}</button>`;
+          return `<button type="button" class="ab-art-tab${on ? ' on' : ''}" data-abkey="${esc(key)}" data-abt="${isDock ? '' : esc(key)}" data-abdock="${isDock ? esc(key) : ''}" ${isDock ? `data-dock="${esc(key)}"` : `data-t="${esc(key)}"`} title="${esc(lbl)}"><span>${esc(lbl)}</span>${showX ? '<span class="ab-tab-x" data-abx="1" title="Close tab">×</span>' : ''}</button>`;
         })
         .join('');
     };
@@ -5518,6 +5339,157 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
   }
 
   /* -------------------------------------------------------------------------- */
+  /* 3d. Antigravity 2.0 Agent Launcher (#agLauncher): Status, /compact & Swarm */
+  /* -------------------------------------------------------------------------- */
+  let _agRefreshInFlight = false;
+  async function refreshAgentLauncher() {
+    const launcher = $('#agLauncher');
+    if (!launcher || _agRefreshInFlight) return;
+    _agRefreshInFlight = true;
+    try {
+      const [health, reg, sw] = await Promise.all([
+        API.get('/api/health').catch(() => null),
+        API.get('/api/agents/registry').catch(() => null),
+        API.get('/api/swarm/list').catch(() => null),
+      ]);
+
+      const dot = $('#agStatusDot', launcher);
+      const lbl = $('#agStatusText', launcher);
+      const badge = $('#agAgentsBadge', launcher);
+      const swarmMeta = $('#agSwarmMeta', launcher);
+
+      const online = !!(health && (health.ok !== false));
+      const working = !!(global.nixState && global.nixState.working);
+      if (dot) {
+        dot.classList.toggle('offline', !online);
+        dot.classList.toggle('working', online && working);
+      }
+      if (lbl) {
+        lbl.textContent = !online ? 'Nix Agent · Offline' : (working ? 'Nix Agent · Working' : 'Nix Agent · Online');
+      }
+
+      const regAgents = (reg && Array.isArray(reg.agents)) ? reg.agents : [];
+      const regRuns = (reg && Array.isArray(reg.runs)) ? reg.runs : [];
+      const agentsCount = (health && typeof health.agents_count === 'number') ? health.agents_count : regAgents.length;
+      if (badge) {
+        badge.textContent = `${agentsCount} agents`;
+      }
+
+      const swarms = (sw && Array.isArray(sw.swarms)) ? sw.swarms : [];
+      const activeSwarms = swarms.filter((s) => !['done', 'completed', 'stopped', 'failed'].includes(String(s.status || '').toLowerCase()));
+      const activeWorkers = activeSwarms.reduce((acc, s) => acc + (Number(s.agent_count) || 0), 0);
+      const activeRuns = regRuns.filter((r) => ['running', 'working', 'queued', 'active'].includes(String(r.status || '').toLowerCase())).length;
+
+      if (swarmMeta) {
+        const swarmTxt = activeSwarms.length
+          ? `<b>${activeSwarms.length}</b> active swarm${activeSwarms.length > 1 ? 's' : ''} · <b>${activeWorkers}</b> worker${activeWorkers === 1 ? '' : 's'}`
+          : `<b>${swarms.length}</b> swarm${swarms.length === 1 ? '' : 's'} · <b>0</b> active workers`;
+        const subTxt = activeRuns
+          ? ` · ${activeRuns} running`
+          : (regRuns.length ? ` · ${regRuns.length} runs` : '');
+        swarmMeta.innerHTML = `${swarmTxt}${subTxt}`;
+      }
+    } finally {
+      _agRefreshInFlight = false;
+    }
+  }
+
+  function ensureAgentLauncher() {
+    const art = $('#art');
+    if (!art || $('#agLauncher')) return;
+
+    const launcher = document.createElement('div');
+    launcher.id = 'agLauncher';
+    launcher.setAttribute('aria-label', 'Nix Agent Status, Context Compact & Swarm Launcher');
+    launcher.innerHTML = `
+      <div class="ag-status-bar">
+        <div class="ag-status-left">
+          <span class="ag-status-dot" id="agStatusDot" aria-hidden="true"></span>
+          <span class="ag-status-label" id="agStatusText">Nix Agent · Checking…</span>
+          <span class="ag-pill-meta" id="agAgentsBadge">— agents</span>
+        </div>
+        <button type="button" class="ag-btn primary" id="agCompactBtn" title="Compact active conversation context (/compact)">
+          <svg viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
+          <span>Compact</span>
+        </button>
+      </div>
+      <div class="ag-swarm-bar">
+        <div class="ag-swarm-left">
+          <span class="ag-swarm-meta" id="agSwarmMeta">Swarms: loading…</span>
+        </div>
+        <button type="button" class="ag-btn" id="agOpenSwarmBtn" title="Open Agent Swarm dock">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="5.5" cy="18" r="2.2"/><circle cx="18.5" cy="18" r="2.2"/><path d="M12 7.2v4.3M12 11.5l-5 4.8M12 11.5l5 4.8"/></svg>
+          <span>Open Swarm</span>
+        </button>
+      </div>
+    `;
+
+    const dockBody = $('.dock-body', art);
+    if (dockBody) art.insertBefore(launcher, dockBody);
+    else art.appendChild(launcher);
+
+    const compactBtn = $('#agCompactBtn', launcher);
+    if (compactBtn) {
+      compactBtn.onclick = async () => {
+        if (compactBtn.disabled) return;
+        const labelSpan = $('span', compactBtn);
+        compactBtn.disabled = true;
+        if (labelSpan) labelSpan.textContent = 'Compacting…';
+        try {
+          if (typeof global.compactCurrent === 'function') {
+            await global.compactCurrent();
+          } else {
+            const cid = (global.state && global.state.cid) || (global.nixState && global.nixState.cid);
+            if (!cid) {
+              notify('Start or open a conversation first.');
+              return;
+            }
+            const res = await API.post('/api/conversations/' + encodeURIComponent(cid) + '/compact', {
+              model: (global.state && global.state.model) || undefined,
+            });
+            if (res && res.error) {
+              notify(res.error);
+            } else {
+              notify(res && res.unchanged
+                ? 'Conversation is already compact.'
+                : `Compacted ${res.before} → ${res.after} messages`);
+            }
+          }
+        } catch (err) {
+          notify('Compact failed: ' + (err && err.message ? err.message : String(err)));
+        } finally {
+          compactBtn.disabled = false;
+          if (labelSpan) labelSpan.textContent = 'Compact';
+        }
+      };
+    }
+
+    const swarmBtn = $('#agOpenSwarmBtn', launcher);
+    if (swarmBtn) {
+      swarmBtn.onclick = () => {
+        if (typeof global.openDock === 'function') {
+          global.openDock('swarm');
+        } else {
+          const tab = $('#artTabs button[data-dock="swarm"]');
+          if (tab) tab.click();
+          else if (typeof global.show === 'function') global.show('swarm');
+        }
+      };
+    }
+
+    refreshAgentLauncher();
+    const artToggle = $('#artToggle');
+    if (artToggle && !artToggle.__agBound) {
+      artToggle.__agBound = true;
+      artToggle.addEventListener('click', () => setTimeout(refreshAgentLauncher, 80));
+    }
+    global.addEventListener('nix:dock-change', () => refreshAgentLauncher());
+    setInterval(() => {
+      if (!document.hidden && art.classList.contains('on')) refreshAgentLauncher();
+    }, 15000);
+  }
+
+  /* -------------------------------------------------------------------------- */
   /* 4. Initialization & Public API                                             */
   /* -------------------------------------------------------------------------- */
   function init() {
@@ -5529,6 +5501,7 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
     ensureChatTasksSwitcher();
     ensureAppbarContextMenu();
     ensureOverviewFloatCard();
+    ensureAgentLauncher();
     syncTopBarWorkspaceTabs();
     ensureThreeJsResponsiveness();
 
@@ -5562,6 +5535,7 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
     enhanceConversationTurn,
     openSettingsTab,
     refreshSettingsPanels,
+    refreshAgentLauncher,
     refreshAutomations: () => renderAutomationsPanel($('#nw-panel-automations')),
   };
 
@@ -5573,125 +5547,6 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
     init();
   }
 })(window);
-
-
-/* === Nix Agent 2: Apple-UI Circular Glowing Mode Orb & Wheel Picker === */
-(function initNixAppleModeOrb() {
-  if (window.__nixAppleOrbInit) return;
-  window.__nixAppleOrbInit = true;
-
-  if (!document.getElementById('nixAppleOrbStyles')) {
-    const st = document.createElement('style');
-    st.id = 'nixAppleOrbStyles';
-    st.textContent = "\n/* === Nix Agent 2: Apple-UI Circular Glowing Mode Orb & Wheel-Scroll Picker === */\n.nix-apple-orb-host {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n}\n.nix-apple-mode-orb {\n  width: 32px;\n  height: 32px;\n  border-radius: 999px;\n  border: 1px solid rgba(255, 255, 255, 0.24);\n  background: radial-gradient(circle at 30% 30%, rgba(56, 189, 248, 0.92), rgba(79, 70, 229, 0.88));\n  color: #fff;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  box-shadow: 0 0 14px rgba(56, 189, 248, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.45);\n  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.25s ease;\n  outline: none;\n  padding: 0;\n  animation: nixOrbPulse 3.2s ease-in-out infinite;\n}\n.nix-apple-mode-orb[data-active-mode=\"tasks\"] {\n  background: radial-gradient(circle at 30% 30%, rgba(52, 211, 153, 0.95), rgba(124, 58, 237, 0.9));\n  box-shadow: 0 0 16px rgba(52, 211, 153, 0.58), inset 0 1px 2px rgba(255, 255, 255, 0.45);\n}\n.nix-apple-mode-orb:hover {\n  transform: scale(1.1);\n}\n.nix-apple-mode-orb:active {\n  transform: scale(0.95);\n}\n@keyframes nixOrbPulse {\n  0%, 100% { filter: brightness(1); }\n  50% { filter: brightness(1.14); }\n}\n.nix-apple-wheel-pop {\n  position: absolute;\n  bottom: 42px;\n  left: 0;\n  width: 148px;\n  height: 118px;\n  border-radius: 22px;\n  background: rgba(22, 26, 36, 0.78);\n  backdrop-filter: blur(28px) saturate(190%);\n  -webkit-backdrop-filter: blur(28px) saturate(190%);\n  border: 1px solid rgba(255, 255, 255, 0.18);\n  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.16);\n  display: none;\n  overflow: hidden;\n  z-index: 9999;\n  transform-origin: bottom left;\n  animation: nixApplePopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);\n}\n.nix-apple-wheel-pop.open {\n  display: block;\n}\n@keyframes nixApplePopIn {\n  from { opacity: 0; transform: translateY(8px) scale(0.92); }\n  to { opacity: 1; transform: translateY(0) scale(1); }\n}\n.nix-apple-wheel-lens {\n  position: absolute;\n  left: 10px;\n  right: 10px;\n  top: 50%;\n  height: 36px;\n  transform: translateY(-50%);\n  border-radius: 12px;\n  background: rgba(255, 255, 255, 0.11);\n  border: 1px solid rgba(255, 255, 255, 0.15);\n  pointer-events: none;\n  z-index: 1;\n}\n.nix-apple-wheel-track {\n  position: relative;\n  z-index: 2;\n  height: 100%;\n  overflow-y: auto;\n  scroll-snap-type: y mandatory;\n  scrollbar-width: none;\n  padding: 41px 0;\n  box-sizing: border-box;\n}\n.nix-apple-wheel-track::-webkit-scrollbar { display: none; }\n.nix-apple-wheel-item {\n  height: 36px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 7px;\n  font-size: 13px;\n  font-weight: 500;\n  letter-spacing: -0.01em;\n  color: rgba(255, 255, 255, 0.5);\n  scroll-snap-align: center;\n  cursor: pointer;\n  user-select: none;\n  transition: color 0.18s ease, transform 0.18s ease;\n  background: transparent;\n  border: 0;\n  width: 100%;\n}\n.nix-apple-wheel-item.active {\n  color: #ffffff;\n  font-weight: 600;\n  transform: scale(1.05);\n}\n";
-    document.head.appendChild(st);
-  }
-
-  function iconSvg(mode) {
-    if (mode === 'tasks') {
-      return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>';
-    }
-    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
-  }
-
-  function upgradeRow(row) {
-    if (!row || row.dataset.appleOrbUpgraded === '1') return;
-    const chatBtn = row.querySelector('[data-mode="chat"]');
-    const taskBtn = row.querySelector('[data-mode="tasks"]');
-    if (!chatBtn || !taskBtn) return;
-
-    row.dataset.appleOrbUpgraded = '1';
-    chatBtn.style.display = 'none';
-    taskBtn.style.display = 'none';
-
-    const currentMode = () => (localStorage.getItem('nix.composerMode') === 'tasks' ? 'tasks' : 'chat');
-
-    const host = document.createElement('div');
-    host.className = 'nix-apple-orb-host';
-    host.innerHTML = `
-      <button type="button" class="nix-apple-mode-orb" data-active-mode="${currentMode()}" title="Switch Mode (Chat / Task)" aria-label="Switch Mode (Chat or Task)">
-        ${iconSvg(currentMode())}
-      </button>
-      <div class="nix-apple-wheel-pop" role="listbox" aria-label="Select Chat or Task">
-        <div class="nix-apple-wheel-lens"></div>
-        <div class="nix-apple-wheel-track">
-          <button type="button" class="nix-apple-wheel-item ${currentMode() === 'chat' ? 'active' : ''}" data-pick="chat">Chat</button>
-          <button type="button" class="nix-apple-wheel-item ${currentMode() === 'tasks' ? 'active' : ''}" data-pick="tasks">Task</button>
-        </div>
-      </div>
-    `;
-    row.appendChild(host);
-
-    const orb = host.querySelector('.nix-apple-mode-orb');
-    const pop = host.querySelector('.nix-apple-wheel-pop');
-    const track = host.querySelector('.nix-apple-wheel-track');
-    const items = Array.from(host.querySelectorAll('.nix-apple-wheel-item'));
-
-    function syncVisual(mode) {
-      document.querySelectorAll('.nix-apple-mode-orb').forEach((o) => {
-        o.setAttribute('data-active-mode', mode);
-        o.innerHTML = iconSvg(mode);
-        o.title = mode === 'tasks' ? 'Mode: Task (click to switch)' : 'Mode: Chat (click to switch)';
-      });
-      document.querySelectorAll('.nix-apple-wheel-item').forEach((it) => {
-        it.classList.toggle('active', it.dataset.pick === mode);
-      });
-    }
-
-    function selectMode(mode, closeAfter) {
-      if (mode === 'tasks') taskBtn.click();
-      else chatBtn.click();
-      syncVisual(mode);
-      if (closeAfter) pop.classList.remove('open');
-    }
-
-    orb.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const willOpen = !pop.classList.contains('open');
-      document.querySelectorAll('.nix-apple-wheel-pop.open').forEach((p) => p.classList.remove('open'));
-      if (willOpen) {
-        pop.classList.add('open');
-        const idx = currentMode() === 'tasks' ? 1 : 0;
-        track.scrollTo({ top: idx * 36, behavior: 'instant' });
-      }
-    });
-
-    items.forEach((it, idx) => {
-      it.addEventListener('click', (e) => {
-        e.stopPropagation();
-        track.scrollTo({ top: idx * 36, behavior: 'smooth' });
-        selectMode(it.dataset.pick, true);
-      });
-    });
-
-    let snapTimer = null;
-    track.addEventListener('scroll', () => {
-      clearTimeout(snapTimer);
-      snapTimer = setTimeout(() => {
-        const idx = Math.round(track.scrollTop / 36);
-        const picked = idx >= 1 ? 'tasks' : 'chat';
-        if (picked !== currentMode()) selectMode(picked, false);
-        else syncVisual(picked);
-      }, 95);
-    }, { passive: true });
-
-    document.addEventListener('click', (e) => {
-      if (!host.contains(e.target)) pop.classList.remove('open');
-    });
-  }
-
-  function scan() {
-    document.querySelectorAll('.nw-mode-row').forEach(upgradeRow);
-  }
-
-  scan();
-  const obs = new MutationObserver(scan);
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-})();
-
-
-/* === NA2 Hide Task Side Boxes (Orchestrator Auto) === */
-(function(){const s=document.createElement("style");s.id="na2HideTaskBoxes";s.textContent=".nw-task-opts-strip,.nw-task-opts-strip.on,.nw-task-opt-sel,.nw-task-agent-pill,.nw-task-active-badge{display:none!important;}";document.head.appendChild(s);localStorage.setItem("nix.taskEngine","auto");localStorage.setItem("nix.taskAutonomy","auto_safe");})();
 
 
 /* === NA2 Deep Fix: Inline Video Player in Chat, Live Review Panel & Overview Issues/Memory === */
@@ -5736,13 +5591,26 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
       text-decoration: none;
     }
     .na2-ov-widget {
-      margin: 10px;
+      margin: 12px 0 4px;
       padding: 12px;
       border-radius: 14px;
       background: rgba(18, 22, 32, 0.78);
       border: 1px solid rgba(255,255,255,0.12);
       color: #e2e8f0;
       font-size: 12px;
+      position: relative;
+      z-index: 0;
+    }
+    html[data-theme="light"] .na2-ov-widget {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: rgba(15, 23, 42, 0.12);
+      color: #1e293b;
+    }
+    html[data-theme="light"] .na2-ov-widget h4 {
+      color: #0f766e;
+    }
+    html[data-theme="light"] .na2-ov-row {
+      border-bottom-color: rgba(15, 23, 42, 0.08);
     }
     .na2-ov-widget h4 {
       margin: 0 0 8px 0;
@@ -5778,14 +5646,14 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
       if (!ov || !ov.ok) return;
 
       // 1. Populate Review / Workspace panel with latest real rendered video + Media Memory switcher
-      const artBody = document.querySelector('#artBody, .art-body, #art .body, #art');
-      if (artBody && ov.recent_media && ov.recent_media.length > 0) {
+      const artBody = document.querySelector('#artBody');
+      if (artBody && ov.recent_media && ov.recent_media.length > 0 && document.querySelector('#artTabs button[data-t="review"].on')) {
         let host = document.getElementById('na2LiveReviewHost');
         if (!host) {
           host = document.createElement('div');
           host.id = 'na2LiveReviewHost';
           host.className = 'na2-ov-widget';
-          artBody.prepend(host);
+          artBody.appendChild(host);
         }
         const latest = ov.recent_media[0];
         const thumbs = ov.recent_media.slice(0, 5).map((m, i) => `
@@ -5816,7 +5684,7 @@ html[data-theme="light"] .nw-input{background:rgb(0 0 0/.04)}
       }
 
       // 2. Populate Overview Panel with OAuth, Quota, Memory counts & Live Issues
-      const ovHostParent = document.querySelector('#overviewCard, #artOverview, #artBody, #art');
+      const ovHostParent = document.querySelector('#ovList') || document.querySelector('#artBody');
       if (ovHostParent) {
         let ovBox = document.getElementById('na2OverviewHealthBox');
         if (!ovBox) {

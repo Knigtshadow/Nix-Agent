@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
-<title>Nix Agent — Agent Manager</title>
+<title>Nix Agent</title>
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="icon" type="image/png" href="assets/nix-logo.png" />
 <link rel="preload" href="assets/fonts/SamsungSans-Regular.woff" as="font" type="font/woff" crossorigin />
@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="platform.css" />
 <link rel="stylesheet" href="composer.css" />
 <link rel="stylesheet" href="popover.css" />
+<link rel="stylesheet" href="css/holiday-frost.css?v=34" />
 
 </head>
 <body data-page="home">
@@ -30,33 +31,33 @@
 <div class="app" id="app">
   <aside class="sidebar">
     <div class="rail-head">
-      <img src="assets/nix-logo-mark.svg" alt="A" style="width:19px;height:19px" />
-      <button class="icon-btn" id="sideToggle" title="Toggle Sidebar" aria-label="Toggle Sidebar"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
-      <button class="icon-btn" id="railBackBtn" title="Back" aria-label="Back"><svg class="icon" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
-      <button class="icon-btn" id="railFwdBtn" title="Forward" aria-label="Forward"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-      <button class="icon-btn" id="railSearchBtn" title="Search conversations (Ctrl+K)" aria-label="Search"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg></button>
+      <img src="assets/nix-logo-mark.svg" alt="Nix Agent" style="width:19px;height:19px" />
+      <button class="icon-btn" id="sideToggle" title="Toggle Sidebar" aria-label="Toggle Sidebar"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M212.31-140q-29.92,0-51.11-21.19T140-212.31V-747.69q0-29.92 21.19-51.11T212.31-820H747.69q29.92,0 51.11,21.19T820-747.69v535.38q0,29.92-21.19,51.11T747.69-140H212.31ZM320-200V-760H212.31q-4.62,0-8.46,3.85T200-747.69v535.38q0,4.62 3.85,8.46t8.46,3.85H320Zm60,0H747.69q4.62,0 8.46-3.85t3.85-8.46V-747.69q0-4.62-3.85-8.46T747.69-760H380v560Z"/></svg></button>
+      <button class="icon-btn" id="railBackBtn" title="Back" aria-label="Back"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M294.92-450L522.77-222.15L480-180L180-480L480-780l42.77,42.15L294.92-510H780v60H294.92Z"/></svg></button>
+      <button class="icon-btn" id="railFwdBtn" title="Forward" aria-label="Forward"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M665.08-450H180v-60H665.08L437.23-737.85L480-780L780-480L480-180l-42.77-42.15L665.08-450Z"/></svg></button>
+      <button class="icon-btn" id="railSearchBtn" title="Search Conversations (Ctrl+K)" aria-label="Search Conversations"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M781.69-136.92L530.46-388.16q-30,24.77-69,38.77t-80.69,14q-102.46,0-173.54-71.08T136.16-580t71.08-173.54t173.54-71.08t173.54,71.08T625.38-580q0,42.85-14.38,81.85t-38.38,67.85L823.84-179.08l-42.15,42.15ZM380.77-395.38q77.31,0 130.96-53.65T565.39-580T511.73-710.96T380.77-764.62T249.81-710.96T196.15-580t53.65,130.96t130.96,53.65Z"/></svg></button>
       <span class="spacer"></span>
     </div>
     <div class="nav-group">
-      <button class="nav on" id="newConv"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>New Conversation</span></button>
-      <button class="nav" id="navAutomations" data-page="scheduled"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Automations</span></button>
-      <button class="nav" id="navCustomizations"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Customizations</span></button>
+      <button class="nav on" id="newConv"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M450-450H250q-12.75,0-21.37-8.63T220-480.01t8.62-21.37T250-510H450V-710q0-12.75 8.63-21.37T480.01-740t21.37,8.62T510-710v200H710q12.75,0 21.37,8.63T740-479.99t-8.62,21.37T710-450H510v200q0,12.75-8.63,21.37T479.99-220t-21.37-8.62T450-250V-450Z"/></svg><span>New Conversation</span></button>
+      <button class="nav" id="navAutomations" data-page="scheduled"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M618.92-298.92l42.15-42.15L510-492.16V-680H450v212.15L618.92-298.92ZM480.07-100q-78.84,0-148.2-29.92T211.18-211.13T129.93-331.76T100-479.93t29.92-148.2t81.21-120.68t120.63-81.25T479.93-860t148.2,29.92t120.68,81.21t81.25,120.63T860-480.07t-29.92,148.2T748.87-211.18T628.24-129.93T480.07-100ZM480-480Zm0,320q133,0 226.5-93.5T800-480T706.5-706.5T480-800T253.5-706.5T160-480t93.5,226.5T480-160Z"/></svg><span>Automations</span></button>
+      <button class="nav" id="navCustomizations"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M140-520v-300h300v300H140Zm0 380v-300h300v300H140Zm380-380v-300h300v300H520Zm120 380v-120H520v-60h120v-120h60v120h120v60H700v120h-60ZM200-580h180v-180H200v180Zm380 0h180v-180H580v180ZM200-200h180v-180H200v180Z"/></svg><span>Plugins</span></button>
       <div class="rail-divider"></div>
     </div>
     <div class="rail-scroll">
-      <div class="sec"><button class="sec-title">Projects<svg class="icon" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="sec"><button class="sec-title">Projects<svg class="icon agy-ico" style="width:14px;height:14px" viewBox="0 -960 960 960" fill="currentColor"><path d="M480-357.85L253.85-584L296-626.15l184,184l184-184L706.15-584L480-357.85Z"/></svg></button>
         <span class="sec-actions">
-          <button class="icon-btn" id="projFilterBtn" title="Filter projects &amp; conversations"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button>
-          <button class="icon-btn" id="projAdd" title="New project"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v4M10 13h4"/></svg></button>
+          <button class="icon-btn" id="projFilterBtn" title="Display Options" aria-label="Display Options"><svg class="icon agy-ico" style="width:15px;height:15px" viewBox="0 -960 960 960" fill="currentColor"><path d="M411.15-260v-60H548.46v60H411.15Zm-155-190v-60H703.46v60H256.16ZM140-640v-60H820v60H140Z"/></svg></button>
+          <button class="icon-btn" id="projAdd" title="Create New Project" aria-label="Create New Project"><svg class="icon agy-ico" style="width:15px;height:15px" viewBox="0 -960 960 960" fill="currentColor"><path d="M450-450H250q-12.75,0-21.37-8.63T220-480.01t8.62-21.37T250-510H450V-710q0-12.75 8.63-21.37T480.01-740t21.37,8.62T510-710v200H710q12.75,0 21.37,8.63T740-479.99t-8.62,21.37T710-450H510v200q0,12.75-8.63,21.37T479.99-220t-21.37-8.62T450-250V-450Z"/></svg></button>
         </span></div>
       <div id="projList"></div>
-      <div class="sec" style="margin-top:8px"><button class="sec-title">Conversations<svg class="icon" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-        <span class="sec-actions"><button class="icon-btn" id="newConv2" title="New Conversation"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></span></div>
-      <div class="conv-search"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="convSearch" type="text" placeholder="Search conversations" autocomplete="off" spellcheck="false" aria-label="Search conversations"/></div>
+      <div class="sec" style="margin-top:8px"><button class="sec-title">Conversations<svg class="icon agy-ico" style="width:14px;height:14px" viewBox="0 -960 960 960" fill="currentColor"><path d="M480-357.85L253.85-584L296-626.15l184,184l184-184L706.15-584L480-357.85Z"/></svg></button>
+        <span class="sec-actions"><button class="icon-btn" id="newConv2" title="New Conversation" aria-label="New Conversation"><svg class="icon agy-ico" style="width:15px;height:15px" viewBox="0 -960 960 960" fill="currentColor"><path d="M450-450H250q-12.75,0-21.37-8.63T220-480.01t8.62-21.37T250-510H450V-710q0-12.75 8.63-21.37T480.01-740t21.37,8.62T510-710v200H710q12.75,0 21.37,8.63T740-479.99t-8.62,21.37T710-450H510v200q0,12.75-8.63,21.37T479.99-220t-21.37-8.62T450-250V-450Z"/></svg></button></span></div>
+      <div class="conv-search"><svg class="icon agy-ico" style="width:14px;height:14px" viewBox="0 -960 960 960" fill="currentColor"><path d="M781.69-136.92L530.46-388.16q-30,24.77-69,38.77t-80.69,14q-102.46,0-173.54-71.08T136.16-580t71.08-173.54t173.54-71.08t173.54,71.08T625.38-580q0,42.85-14.38,81.85t-38.38,67.85L823.84-179.08l-42.15,42.15ZM380.77-395.38q77.31,0 130.96-53.65T565.39-580T511.73-710.96T380.77-764.62T249.81-710.96T196.15-580t53.65,130.96t130.96,53.65Z"/></svg><input id="convSearch" type="text" placeholder="Search conversations" autocomplete="off" spellcheck="false" aria-label="Search conversations"/></div>
       <div id="convList"><div class="rail-empty">No conversations yet</div></div>
     </div>
     <div class="rail-bottom">
-      <button class="nav" data-page="settings"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.91z"/></svg><span>Settings</span><span class="nav-upd-dot" id="navSettingsUpdDot" title="New update package available"></span></button>
+      <button class="nav" data-page="settings"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M387.69-100L372.46-221.85q-16.08-5.38-32.96-15.08t-30.19-20.77L196.46-210L104.16-370l97.61-73.77q-1.38-8.92-1.96-17.92t-0.58-17.92q0-8.54 0.58-17.35t1.96-19.27L104.16-590l92.31-159.23l112.46,47.31q14.46-11.46 30.89-20.96t32.27-15.27L387.69-860H572.31l15.23,122.23q18,6.54 32.58,15.27t29.42,20.58l114-47.31L855.84-590l-99.15,74.92q2.15,9.69 2.35,18.12T759.23-480q0,8.15-0.38,16.58t-2.77,19.27L854.46-370L762.15-210L649.54-258.08q-14.85,11.85-30.31,20.96t-31.69,14.88L572.31-100H387.69ZM440-160h78.62L533-267.15q30.62-8 55.96-22.73t48.88-37.88L737.23-286l39.38-68l-86.77-65.38q5-15.54 6.81-30.46T698.46-480q0-15.62-1.81-30.15t-6.81-29.69L777.38-606L738-674L637.46-631.62q-20.08-21.46-48.12-37.92t-56.73-23.31L520-800H440.62L427.38-693.23q-30.62,7.23-56.54,22.15t-49.46,38.46L222-674l-39.38,68L269-541.62q-5,14.23-7,29.62t-2,32.38Q260-464 262-449t6.62,29.62l-86,65.38L222-286l99-42q22.77,23.38 48.69,38.31T427-266.77L440-160Zm40.46-200q49.92,0 84.96-35.04T600.46-480t-35.04-84.96T480.46-600q-50.54,0-85.27,35.04T360.46-480t34.73,84.96T480.46-360ZM480-480Z"/></svg><span>Settings</span><span class="nav-upd-dot" id="navSettingsUpdDot" title="New update package available"></span></button>
     </div>
   </aside>
 
@@ -64,39 +65,41 @@
     <canvas id="ambientBg" aria-hidden="true"></canvas>
     <canvas id="waveBg" class="ai-theme-bg" aria-hidden="true"></canvas>
     <canvas id="cosmicBg" class="ai-theme-bg" aria-hidden="true"></canvas>
-    <div id="nix3dHud" aria-hidden="true"><span class="hud-dot"></span><span id="nix3dHudText">Nix 3D · Ready</span></div>
+    <div id="nix3dHud" aria-hidden="true" style="display:none"><span class="hud-dot"></span><span id="nix3dHudText">Nix 3D · Ready</span></div>
     <div class="ambient-scrim" id="ambientScrim" aria-hidden="true"></div>
 
     <div class="appbar" id="appbar">
       <div class="ab-zone-left" id="abZoneLeft">
-        <img class="ab-collapsed-logo" src="assets/nix-logo-mark.svg" alt="N" style="width:18px;height:18px" />
-        <button class="side-tab-btn" id="sideToggle2" title="Collapse Left Panel" aria-label="Collapse Left Panel" aria-expanded="true">
-          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg>
+        <img class="ab-collapsed-logo" src="assets/nix-logo-mark.svg" alt="Nix Agent" style="width:18px;height:18px" />
+        <button class="side-tab-btn" id="sideToggle2" title="Toggle Sidebar" aria-label="Toggle Sidebar" aria-expanded="true">
+          <svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M212.31-140q-29.92,0-51.11-21.19T140-212.31V-747.69q0-29.92 21.19-51.11T212.31-820H747.69q29.92,0 51.11,21.19T820-747.69v535.38q0,29.92-21.19,51.11T747.69-140H212.31ZM320-200V-760H212.31q-4.62,0-8.46,3.85T200-747.69v535.38q0,4.62 3.85,8.46t8.46,3.85H320Zm60,0H747.69q4.62,0 8.46-3.85t3.85-8.46V-747.69q0-4.62-3.85-8.46T747.69-760H380v560Z"/></svg>
         </button>
         <div class="ab-collapsed-nav" id="abCollapsedNav">
-          <button class="side-tab-btn" id="abBackBtn" title="Back" aria-label="Back"><svg class="icon" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
-          <button class="side-tab-btn" id="abFwdBtn" title="Forward" aria-label="Forward"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-          <button class="side-tab-btn" id="abSearchBtn" title="Search (Ctrl+K)" aria-label="Search"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></svg></button>
+          <button class="side-tab-btn" id="abBackBtn" title="Back" aria-label="Back"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M294.92-450L522.77-222.15L480-180L180-480L480-780l42.77,42.15L294.92-510H780v60H294.92Z"/></svg></button>
+          <button class="side-tab-btn" id="abFwdBtn" title="Forward" aria-label="Forward"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M665.08-450H180v-60H665.08L437.23-737.85L480-780L780-480L480-180l-42.77-42.15L665.08-450Z"/></svg></button>
+          <button class="side-tab-btn" id="abSearchBtn" title="Search Conversations (Ctrl+K)" aria-label="Search Conversations"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M781.69-136.92L530.46-388.16q-30,24.77-69,38.77t-80.69,14q-102.46,0-173.54-71.08T136.16-580t71.08-173.54t173.54-71.08t173.54,71.08T625.38-580q0,42.85-14.38,81.85t-38.38,67.85L823.84-179.08l-42.15,42.15ZM380.77-395.38q77.31,0 130.96-53.65T565.39-580T511.73-710.96T380.77-764.62T249.81-710.96T196.15-580t53.65,130.96t130.96,53.65Z"/></svg></button>
         </div>
         <span class="ab-title" id="appbarTitle">Nix Agent</span>
         <div class="ab-left-actions">
-          <button type="button" class="nw-task-top-pill" id="nwTaskComputerPill" title="View executed sandbox code &amp; terminal"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Computer</span></button>
-          <button type="button" class="nw-task-top-pill" id="nwTaskPlanPill" title="Task progress &amp; skills"><span id="nwTaskPlanPillTxt">Complete</span></button>
           <button type="button" class="upd-appbar-pill" id="appbarUpdPill" title="New update package available — click to install">⬆ Update Ready</button>
-          <button class="side-tab-btn" id="appbarCogBtn" title="Conversation Actions &amp; Plugins" aria-label="Conversation Actions &amp; Plugins"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/></svg></button>
-          <button class="side-tab-btn" id="overviewCardToggle" title="Overview Card" aria-label="Overview Card"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></button>
+          <button class="side-tab-btn" id="abMoreBtn" title="More options" aria-label="More options"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M480-189.23q-24.75,0-42.37-17.62T420-249.23t17.62-42.37T480-309.23t42.37,17.62T540-249.23t-17.62,42.37T480-189.23ZM480-420q-24.75,0-42.37-17.62T420-480t17.62-42.37T480-540t42.37,17.62T540-480t-17.62,42.37T480-420Zm0-230.77q-24.75,0-42.37-17.62T420-710.77t17.62-42.37T480-770.77t42.37,17.62T540-710.77t-17.62,42.37T480-650.77Z"/></svg></button>
+          <button class="side-tab-btn" id="overviewCardToggle" title="Toggle Overview Panel" aria-label="Toggle Overview Panel" data-testid="toggle-overview-panel" aria-pressed="false"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M290-290H550v-60H290v60Zm0-160H670v-60H290v60Zm0-160H670v-60H290v60ZM212.31-140Q182-140 161-161t-21-51.31V-747.69Q140-778 161-799t51.31-21H747.69Q778-820 799-799t21,51.31v535.38Q820-182 799-161t-51.31,21H212.31Zm0-60H747.69q4.62,0 8.46-3.85t3.85-8.46V-747.69q0-4.62-3.85-8.46T747.69-760H212.31q-4.62,0-8.46,3.85T200-747.69v535.38q0,4.62 3.85,8.46t8.46,3.85Z"/></svg></button>
         </div>
       </div>
       <div class="ab-zone-right" id="abZoneRight">
         <div class="ab-art-strip" id="abArtStrip" aria-label="Workspace Tabs">
-          <div class="ab-art-tabs" id="abArtTabs"></div>
-          <button type="button" class="side-tab-btn ab-art-add" id="abArtNewTab" title="New Workspace Tab" aria-label="New Workspace Tab"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          <div class="ab-art-tabs" id="abArtTabs">
+            <button type="button" class="on" data-t="overview"><svg class="icon agy-ico ab-tab-ico" width="14" height="14" viewBox="0 -960 960 960" fill="currentColor"><path d="M729.61-557.69q-6,0-8-6Q706.38-622 664.19-664.19t-100.5-57.42q-6-2-6-8q0-7 6-8q58.31-15.23 100.5-57.42t57.42-100.5q2-6 8-6q7,0 8,6q15.85,58.31 57.8,100.53t100.12,57.4q6,1 6,8q0,6-6,8q-58.31,15.23-100.5,57.42t-57.42,100.5q-1,6-8,6Z"/></svg><span>Overview</span><span class="ab-tab-x" data-close-art="overview" title="Close tab" aria-label="Close Overview">×</span></button>
+            <button type="button" data-dock="browser"><svg class="icon agy-ico ab-tab-ico" width="14" height="14" viewBox="0 -960 960 960" fill="currentColor"><path d="M332.5-129.96q-69.35-29.96-120.96-81.58T129.96-332.5T100-480.31t29.96-147.5t81.58-120.65T332.5-830.04T480.31-860t147.5,29.96t120.65,81.58t81.58,120.65T860-480.31T830.04-332.5T748.46-211.54T627.81-129.96T480.31-100T332.5-129.96ZM480-160.85q30.62-40.62 51.54-81.92t34.08-90.31H394.38q13.92,50.54 34.46,91.85T480-160.85Zm-77.46-11q-23-33-41.31-75.04t-28.46-86.19H197.08q31.69,62.31 85,104.69t120.46,56.54Zm154.92,0Q624.61-186 677.92-228.38t85-104.69H627.23q-12.08,44.54-30.39,86.58t-39.39,74.65ZM171.92-393.08H320.62q-3.77-22.31-5.46-43.73T313.46-480t1.69-43.19t5.46-43.73H171.92q-5.77,20.38-8.85,42.38T160-480t3.08,44.54t8.85,42.38Zm208.69,0H579.39q3.77-22.31 5.46-43.35T586.54-480t-1.69-43.58t-5.46-43.35H380.61q-3.77,22.31-5.46,43.35T373.46-480t1.69,43.58t5.46,43.35Zm258.77,0H788.08q5.77-20.38 8.85-42.38T800-480t-3.08-44.54t-8.85-42.38H639.38q3.77,22.31 5.46,43.73T646.54-480t-1.69,43.19t-5.46,43.73ZM627.23-626.92H762.92Q730.85-690 678.5-731.62T557.46-788.54q23,34.92 40.92,76.39t28.85,85.23Zm-232.85,0H565.62q-13.92-50.15-35.04-92.42T480-799.15q-29.46,37.54-50.58,79.81t-35.04,92.42Zm-197.31,0H332.77q10.92-43.77 28.85-85.23t40.92-76.39q-69.08,15.31-121.23,57.12t-84.23,104.5Z"/></svg><span>Browser</span><span class="ab-tab-x" data-close-art="browser" title="Close tab" aria-label="Close Browser">×</span></button>
+            <button type="button" data-dock="terminal"><svg class="icon agy-ico ab-tab-ico" width="14" height="14" viewBox="0 -960 960 960" fill="currentColor"><path d="M384-349.85l42.15-42.77L338.77-480l87-87l-42.15-42.77L253.85-480L384-349.85Zm192,0L706.15-480L576-610.15l-42.15,42.77L621.23-480l-87.38,87.38L576-349.85ZM212.31-140Q182-140 161-161t-21-51.31V-747.69Q140-778 161-799t51.31-21H747.69Q778-820 799-799t21,51.31v535.38Q820-182 799-161t-51.31,21H212.31Zm0-60H747.69q4.62,0 8.46-3.85t3.85-8.46V-747.69q0-4.62-3.85-8.46T747.69-760H212.31q-4.62,0-8.46,3.85T200-747.69v535.38q0,4.62 3.85,8.46t8.46,3.85Z"/></svg><span>Terminal</span><span class="ab-tab-x" data-close-art="terminal" title="Close tab" aria-label="Close Terminal">×</span></button>
+          </div>
+          <button type="button" class="side-tab-btn ab-art-add" id="abArtNewTab" title="New Workspace Tab" aria-label="New Workspace Tab"><svg class="icon agy-ico" width="16" height="16" viewBox="0 -960 960 960" fill="currentColor"><path d="M450-450H250q-12.75,0-21.37-8.63T220-480.01t8.62-21.37T250-510H450V-710q0-12.75 8.63-21.37T480.01-740t21.37,8.62T510-710v200H710q12.75,0 21.37,8.63T740-479.99t-8.62,21.37T710-450H510v200q0,12.75-8.63,21.37T479.99-220t-21.37-8.62T450-250V-450Z"/></svg></button>
         </div>
         <div class="ab-right-controls">
           <button type="button" class="side-tab-btn ab-art-expand" id="artExpandBtn" title="Expand Workspace Panel" aria-label="Expand Workspace Panel" aria-pressed="false">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            <svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M268.46-268.46H170q-12.75,0-21.37-8.63T140-298.48t8.62-21.37T170-328.46H292.31q15.37,0 25.76,10.39t10.39,25.76V-170q0,12.75-8.63,21.37T298.45-140t-21.37-8.62T268.46-170v-98.46Zm423.46,0V-170q0,12.75-8.63,21.37T661.91-140t-21.37-8.62T631.92-170V-292.31q0-15.37 10.39-25.76t25.76-10.39H790.38q12.75,0 21.37,8.63t8.62,21.38t-8.62,21.37t-21.37,8.62H691.92ZM268.46-691.54V-790q0-12.75 8.63-21.37T298.48-820t21.37,8.62T328.46-790v122.31q0,15.37-10.39,25.76t-25.76,10.39H170q-12.75,0-21.37-8.63T140-661.55t8.62-21.37T170-691.54h98.46Zm423.46,0h98.46q12.75,0 21.37,8.63t8.62,21.38t-8.62,21.37t-21.37,8.62H668.08q-15.37,0-25.76-10.39t-10.39-25.76V-790q0-12.75 8.63-21.37T661.94-820t21.37,8.62T691.92-790v98.46Z"/></svg>
           </button>
-          <button class="side-tab-btn" id="artToggle" title="Toggle Workspace Panel" aria-label="Toggle Workspace Panel"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/></svg></button>
+          <button class="side-tab-btn" id="artToggle" title="Toggle Workspace Panel" aria-label="Toggle Workspace Panel"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M212.31-140q-29.92,0-51.11-21.19T140-212.31V-747.69q0-29.92 21.19-51.11T212.31-820H747.69q29.92,0 51.11,21.19T820-747.69v535.38q0,29.92-21.19,51.11T747.69-140H212.31ZM580-200V-760H212.31q-4.62,0-8.46,3.85T200-747.69v535.38q0,4.62 3.85,8.46t8.46,3.85H580Z"/></svg></button>
         </div>
       </div>
     </div>
@@ -105,31 +108,13 @@
     <div class="tabbar" id="tabbar" role="tablist" aria-label="Open views">
       <div class="tabs-scroll" id="tabsList"></div>
       <button class="tab-add" id="tabAdd" title="New conversation tab" aria-label="New conversation tab">
-        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        <svg class="agy-ico" width="15" height="15" viewBox="0 -960 960 960" fill="currentColor"><path d="M450-450H250q-12.75,0-21.37-8.63T220-480.01t8.62-21.37T250-510H450V-710q0-12.75 8.63-21.37T480.01-740t21.37,8.62T510-710v200H710q12.75,0 21.37,8.63T740-479.99t-8.62,21.37T710-450H510v200q0,12.75-8.63,21.37T479.99-220t-21.37-8.62T450-250V-450Z"/></svg>
       </button>
     </div>
 
-    <!-- ZERO-CLUTTER GEMINI TASKS CANVAS (uses the single bottom composer as input) -->
-    <section class="gem-tasks-panel" id="geminiTasksPanel" aria-label="Gemini Agentic Execution Tasks">
-      <div class="gem-slim-bar">
-        <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:220px;flex-wrap:wrap">
-          <span style="font-weight:600;color:#93c5fd">📁 Storage:</span>
-          <select id="gemStorageSelect" style="max-width:240px" title="Target storage root"></select>
-          <input id="gemStorageCustom" type="text" placeholder="+ subfolder (e.g. my-app)" style="width:165px" />
-          <button type="button" id="gemTasksRefreshBtn" title="Refresh storage & tasks" style="padding:3px 7px;border-radius:7px;background:rgba(255,255,255,.06);color:var(--fg2);font-size:11px">↻</button>
-        </div>
-        <div class="gem-tpl-row">
-          <button type="button" class="gem-tpl" data-tpl="Build a complete responsive web app with HTML/CSS/JS, generate a PNG app icon pack in assets/icons, and verify syntax.">🌐 Web App</button>
-          <button type="button" class="gem-tpl" data-tpl="Generate a complete app icon pack (512px PNG, 192px PNG, favicon.ico, icon.svg) and hero banner in assets/.">🎨 Icon Pack</button>
-          <button type="button" class="gem-tpl" data-tpl="Inspect the existing files in this storage directory, refactor and fix any issues, and run syntax verification.">🔧 Refactor</button>
-        </div>
-      </div>
-      <div id="gemTaskFeed" style="display:flex;flex-direction:column;gap:9px"></div>
-    </section>
-
     <aside class="art" id="art" aria-label="Workspace panel">
       <div class="art-resize" id="artResize" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
-      <div class="dock-head"><span>Workspace</span><span class="spacer"></span><button class="icon-btn" id="dockClose" title="Close panel" aria-label="Close panel"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="dock-head"><span>Workspace</span><span class="spacer"></span><button class="icon-btn" id="dockClose" title="Close panel" aria-label="Close panel"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M480-437.85L277.08-234.92q-8.31,8.31-20.88,8.5t-21.27-8.5T226.23-256t8.69-21.08L437.85-480L234.92-682.92q-8.31-8.31-8.5-20.88t8.5-21.27T256-733.77t21.08,8.69L480-522.15L682.92-725.08q8.31-8.31 20.88-8.5t21.27,8.5T733.77-704t-8.69,21.08L522.15-480L725.08-277.08q8.31,8.31 8.5,20.88t-8.5,21.27T704-226.23t-21.08-8.69L480-437.85Z"/></svg></button></div>
       <div class="tabs" id="artTabs">
         <button class="on" data-t="overview">Overview</button><button data-t="plan">Plan</button><button data-t="files">Files</button><button data-t="review">Review</button><button data-t="memory">Memory</button>
         <span class="tabs-sep"></span>
@@ -139,7 +124,28 @@
         <button data-dock="automation" title="Automation">Automation<span class="tab-x" title="Close tab">×</span></button>
       </div>
       <div class="dock-body">
-        <div class="body" id="artBody"></div>
+        <div class="body" id="artBody">
+          <div class="ov-search-wrap">
+            <div class="ov-search-bar">
+              <svg class="icon agy-ico" width="16" height="16" viewBox="0 -960 960 960" fill="currentColor"><path d="M781.69-136.92L530.46-388.16q-30,24.77-69,38.77t-80.69,14q-102.46,0-173.54-71.08T136.16-580t71.08-173.54t173.54-71.08t173.54,71.08T625.38-580q0,42.85-14.38,81.85t-38.38,67.85L823.84-179.08l-42.15,42.15ZM380.77-395.38q77.31,0 130.96-53.65T565.39-580T511.73-710.96T380.77-764.62T249.81-710.96T196.15-580t53.65,130.96t130.96,53.65Z"/></svg>
+              <input id="ovQuickSearch" type="text" placeholder="Search or enter a URL" autocomplete="off"/>
+            </div>
+            <button type="button" class="icon-btn" id="ovMoreBtn" title="More options" aria-label="More options"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M480-189.23q-24.75,0-42.37-17.62T420-249.23t17.62-42.37T480-309.23t42.37,17.62T540-249.23t-17.62,42.37T480-189.23ZM480-420q-24.75,0-42.37-17.62T420-480t17.62-42.37T480-540t42.37,17.62T540-480t-17.62,42.37T480-420Zm0-230.77q-24.75,0-42.37-17.62T420-710.77t17.62-42.37T480-770.77t42.37,17.62T540-710.77t-17.62,42.37T480-650.77Z"/></svg></button>
+          </div>
+          <div id="ovList">
+            <div class="ov-row" data-t="review"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M510-530h60v-80h80v-60H570v-80H510v80H430v60h80v80ZM430-370H650v-60H430v60ZM332.31-220Q302-220 281-241t-21-51.31V-827.69Q260-858 281-879t51.31-21H610L820-690v397.69Q820-262 799-241t-51.31,21H332.31Zm0-60H747.69q4.62,0 8.46-3.85t3.85-8.46V-660L580-840H332.31q-4.62,0-8.46,3.85T320-827.69v535.38q0,4.62 3.85,8.46t8.46,3.85Zm-160,220Q142-60 121-81t-21-51.31V-660h60v527.69q0,4.62 3.85,8.46t8.46,3.85H580v60H172.31Z"/></svg><span class="fp2">Review</span></div>
+            <div class="ov-row" data-t="files"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M330-250H630v-60H330v60Zm0-160H630v-60H330v60ZM252.31-100Q222-100 201-121t-21-51.31V-787.69Q180-818 201-839t51.31-21H570L780-650v477.69Q780-142 759-121t-51.31,21H252.31ZM540-620V-800H252.31q-4.62,0-8.46,3.85T240-787.69v615.38q0,4.62 3.85,8.46t8.46,3.85H707.69q4.62,0 8.46-3.85t3.85-8.46V-620H540Z"/></svg><span class="fp2">Open File</span></div>
+            <div class="ov-row" data-dock="terminal"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M384-349.85l42.15-42.77L338.77-480l87-87l-42.15-42.77L253.85-480L384-349.85Zm192,0L706.15-480L576-610.15l-42.15,42.77L621.23-480l-87.38,87.38L576-349.85ZM212.31-140Q182-140 161-161t-21-51.31V-747.69Q140-778 161-799t51.31-21H747.69Q778-820 799-799t21,51.31v535.38Q820-182 799-161t-51.31,21H212.31Zm0-60H747.69q4.62,0 8.46-3.85t3.85-8.46V-747.69q0-4.62-3.85-8.46T747.69-760H212.31q-4.62,0-8.46,3.85T200-747.69v535.38q0,4.62 3.85,8.46t8.46,3.85Z"/></svg><span class="fp2">Terminal</span></div>
+            <div class="ov-row" data-dock="browser"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M332.5-129.96q-69.35-29.96-120.96-81.58T129.96-332.5T100-480.31t29.96-147.5t81.58-120.65T332.5-830.04T480.31-860t147.5,29.96t120.65,81.58t81.58,120.65T860-480.31T830.04-332.5T748.46-211.54T627.81-129.96T480.31-100T332.5-129.96ZM480-160.85q30.62-40.62 51.54-81.92t34.08-90.31H394.38q13.92,50.54 34.46,91.85T480-160.85Zm-77.46-11q-23-33-41.31-75.04t-28.46-86.19H197.08q31.69,62.31 85,104.69t120.46,56.54Zm154.92,0Q624.61-186 677.92-228.38t85-104.69H627.23q-12.08,44.54-30.39,86.58t-39.39,74.65ZM171.92-393.08H320.62q-3.77-22.31-5.46-43.73T313.46-480t1.69-43.19t5.46-43.73H171.92q-5.77,20.38-8.85,42.38T160-480t3.08,44.54t8.85,42.38Zm208.69,0H579.39q3.77-22.31 5.46-43.35T586.54-480t-1.69-43.58t-5.46-43.35H380.61q-3.77,22.31-5.46,43.35T373.46-480t1.69,43.58t5.46,43.35Zm258.77,0H788.08q5.77-20.38 8.85-42.38T800-480t-3.08-44.54t-8.85-42.38H639.38q3.77,22.31 5.46,43.73T646.54-480t-1.69,43.19t-5.46,43.73ZM627.23-626.92H762.92Q730.85-690 678.5-731.62T557.46-788.54q23,34.92 40.92,76.39t28.85,85.23Zm-232.85,0H565.62q-13.92-50.15-35.04-92.42T480-799.15q-29.46,37.54-50.58,79.81t-35.04,92.42Zm-197.31,0H332.77q10.92-43.77 28.85-85.23t40.92-76.39q-69.08,15.31-121.23,57.12t-84.23,104.5Z"/></svg><span class="fp2">Browser</span></div>
+            <div class="ov-row" data-t="sideq"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M240-400h320v-60H240v60Zm0-120h480v-60H240v60Zm0-120h480v-60H240v60ZM100-100v-687.69Q100-818 121-839t51.31-21h615.38Q818-860 839-839t21,51.31v455.38Q860-302 839-281t-51.31,21H260L100-100Zm135.38-220H787.69q4.62,0 8.46-3.85t3.85-8.46v-455.38q0-4.62-3.85-8.46T787.69-800H172.31q-4.62,0-8.46,3.85T160-787.69v542.31L235.38-320Z"/></svg><span class="fp2">Side Question</span></div>
+            <div class="ov-row" data-t="plugins"><svg class="icon agy-ico" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M350-140H212.31Q182-140 161-161t-21-51.31V-350q44-4 74-33.5T244-456q0-43-30-72.5T140-562v-145.69Q140-738 161-759t51.31-21H360q6-45 36.5-72.5T468-880q41,0 71.5,27.5T576-780h131.69Q738-780 759-759t21,51.31V-576q45,6 72.5,36.5T880-468q0,41-27.5,71.5T780-360v147.69Q780-182 759-161t-51.31,21H562q-4-44-33.5-74T456-244q-43,0-72.5,30T350-140Zm-150-60h98.46q17.23-47.69 57.54-75.85T456-304q59.69,0 100,28.15T613.54-200H707.69q4.62,0 8.46-3.85t3.85-8.46V-412h48q21.54,0 36.77-15.23T820-464q0-21.54-15.23-36.77T768-516h-48v-191.69q0-4.62-3.85-8.46T707.69-720H516v-48q0-21.54-15.23-36.77T464-820q-21.54,0-36.77,15.23T412-768v48H212.31q-4.62,0-8.46,3.85T200-707.69V-612q47.69,17.23 75.85,57.54T304-456q0,59.69-28.15,100T200-298.46V-200Z"/></svg><span class="fp2">Plugins</span><span class="ov-chev">›</span></div>
+            <div class="ov-sec"><b>Artifacts</b><span class="n">0</span></div>
+            <div class="ov-sec"><b>Subagents</b><span class="n">0</span></div>
+            <div class="ov-sec"><b>Background Tasks</b><span class="n">0</span></div>
+            <div class="ov-sec"><b>Goals</b><span class="n">0</span></div>
+            <div class="ov-sec"><b>Modified Files</b><span class="n">0</span></div>
+          </div>
+        </div>
         <div class="dock-panes" id="dockPanes"></div>
       </div>
     </aside>
@@ -148,7 +154,7 @@
     <section class="page home on" id="page-home">
       <div class="hero">
         <div class="hero-mark-wrap" id="heroWrap">
-          <canvas id="heroMark" class="hero-mark-cv" aria-hidden="true"></canvas>
+          <canvas id="heroMark" class="hero-mark-cv" aria-hidden="true" style="display:none"></canvas>
           <img class="hero-mark" src="assets/nix-logo-mark.svg" alt="Nix Agent" />
         </div>
         <h1 class="greeting">Hey Amr, what should we build today?</h1>
@@ -180,40 +186,14 @@
       <div id="taskList"></div>
     </section>
 
-    <!-- SETTINGS -->
+    <!-- SETTINGS (Clean 6-Section Antigravity Settings Modal) -->
     <section class="page settings" id="page-settings">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
         <button id="settingsBackBtn" class="back-arrow-btn" title="Back to previous view" aria-label="Back">←</button>
         <h2 style="margin:0">Settings</h2>
       </div>
-      <div class="setsec">Agent</div>
-      <div class="setrow"><div class="t"><b>Default model</b><span>Used for new conversations</span></div><select id="setModel"></select></div>
-      <div class="setrow"><div class="t"><b>Agent engine</b><span>Auto uses Workbench / Nix CLI for main models and Direct Gemini API when configured</span></div><select id="setEngine"><option value="auto">Auto (Workbench + Gemini)</option><option value="nix_cli">Workbench / Nix CLI</option><option value="nix_native">Direct / Native</option></select></div>
-      <div class="setrow"><div class="t"><b>Permission preset</b><span>Review asks before writes/edits/commands; Turbo auto-approves</span></div><select id="setPreset"><option value="review">Review</option><option value="turbo">Turbo</option></select></div>
-      <div class="setrow"><div class="t"><b>Thinking effort</b><span>Reasoning depth hint</span></div><select id="setEffort"><option>Low</option><option>Medium</option><option selected>High</option><option>Extra High</option></select></div>
-      <div class="setrow"><div class="t"><b>Agent profile</b><span>Pro / Turbo / Research / Quick — sets preset + effort + behaviour</span></div><select id="setProfile"><option value="pro">Nix Pro</option><option value="turbo">Nix Turbo</option><option value="research">Nix Research</option><option value="quick">Nix Quick</option></select></div>
-      <div class="setsec">Appearance &amp; panels</div>
-      <div class="setrow"><div class="t"><b>Appearance</b><span>Dark theme follows the Nix desktop shell</span></div><button id="themeBtn2">Toggle theme</button></div>
-      <div class="setrow"><div class="t"><b>Three.js 3D AI animation</b><span>Interactive 3D visualization driven by build, process, agent &amp; model</span></div><button id="vizToggle">Turn off</button></div>
-      <div class="setrow"><div class="t"><b>Chat background</b><span>Ambient AI-reactive motes in conversations</span></div><button id="miniToggle">Turn off</button></div>
-      <div class="setrow"><div class="t"><b>AI animation theme</b><span>Backdrop animation behind the agent workspace — Default keeps the clean Workbench look</span></div><select id="aiTheme"><option value="default">Default (Workbench)</option><option value="waveform">Waveform</option><option value="cosmic">Cosmic Star</option></select></div>
-      <div class="setrow"><div class="t"><b>Swarm agents</b><span>Default parallel agent count for new swarms</span></div><select id="setSwarmSize"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div>
-      <div class="setrow"><div class="t"><b>Replay intro</b><span>Show the opening animation again</span></div><button id="replayBoot">Replay</button></div>
-      <div class="setsec">Workspace &amp; account</div>
-      <div class="setrow"><div class="t"><b>Workspace</b><span id="setWorkspace">—</span></div></div>
-      <div class="setrow"><div class="t"><b>Nix CLI Account</b><span id="setNixAuth">checking…</span></div><div style="display:flex;gap:8px"><button id="nixRefreshBtn">Refresh models</button><button id="nixLoginBtn">Sign in</button></div></div>
-      <div class="setrow"><div class="t"><b>Model health</b><span id="setModelHealth">Not checked — validates the current model with a tiny request</span></div><button id="modelHealthBtn">Check model</button></div>
-      <div class="setrow"><div class="t"><b>Custom OpenAI provider</b><span>Connect Ollama, LM Studio, OpenRouter, Groq, or OpenAI endpoint</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="customOpenaiUrl" type="text" placeholder="http://127.0.0.1:11434/v1" style="width:175px;background:rgb(255 255 255/.05);border:1px solid var(--glass-border);border-radius:8px;color:var(--fg);padding:6px 8px;font:inherit;font-size:12px"/><input id="customOpenaiKey" type="password" placeholder="API key (optional)" style="width:130px;background:rgb(255 255 255/.05);border:1px solid var(--glass-border);border-radius:8px;color:var(--fg);padding:6px 8px;font:inherit;font-size:12px"/><button id="saveCustomOpenaiBtn" type="button">Save &amp; Sync</button></div></div>
-      <div class="setsec">Firebase Backend</div>
-      <div class="setrow"><div class="t"><b>Firebase connection</b><span id="fbStatus">Not configured — add your Firebase project to enable Cloud Firestore, Realtime DB, Auth &amp; Storage sync</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button id="fbSyncBtn" type="button" title="Sync conversations &amp; tasks to Firebase">Sync Now</button></div></div>
-      <div class="setrow"><div class="t"><b>Firebase Project &amp; Keys</b><span>Project ID, Web API Key, Realtime DB URL &amp; Storage Bucket</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end;max-width:460px"><input id="fbProjectId" type="text" placeholder="project-id" style="width:135px;background:rgb(255 255 255/.05);border:1px solid var(--glass-border);border-radius:8px;color:var(--fg);padding:6px 8px;font:inherit;font-size:12px"/><input id="fbApiKey" type="password" placeholder="Web API Key (AIza…)" style="width:145px;background:rgb(255 255 255/.05);border:1px solid var(--glass-border);border-radius:8px;color:var(--fg);padding:6px 8px;font:inherit;font-size:12px"/><input id="fbDbUrl" type="text" placeholder="https://…firebaseio.com" style="width:165px;background:rgb(255 255 255/.05);border:1px solid var(--glass-border);border-radius:8px;color:var(--fg);padding:6px 8px;font:inherit;font-size:12px"/><input id="fbBucket" type="text" placeholder="project.appspot.com" style="width:140px;background:rgb(255 255 255/.05);border:1px solid var(--glass-border);border-radius:8px;color:var(--fg);padding:6px 8px;font:inherit;font-size:12px"/><button id="fbSaveBtn" type="button" style="background:var(--primary);color:#fff;border:none;font-weight:600">Save Firebase</button></div></div>
-      <div class="setsec">Updates &amp; Maintenance</div>
-      <div class="setrow"><div class="t"><b>App version</b><span id="setUpdVersion">—</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="updLogOpenBtn" type="button" title="View a simple explanation of what changed">Update Log</button><button id="updCheckBtn">Check for updates</button><button id="updBuildBtn" title="Package the current Nix Agent build into updates/latest">Build package</button><button id="apkDownloadBtn" type="button" title="Download or install signed Nix-Agent.apk">Android APK</button><button id="dbCompactBtn" type="button" title="Checkpoint WAL and compact SQLite database">Optimize DB</button></div></div>
-      <div class="setrow"><div class="t"><b>Update source</b><span>Updates folder, package .zip, or feed URL (manifest.json)</span></div><input id="updSource" type="text" placeholder="updates/ folder, package.zip, or https://…" style="max-width:280px;background:rgb(255 255 255/.05);border:1px solid var(--glass-border);border-radius:8px;color:var(--fg);padding:7px 10px;font:inherit;font-size:12.5px"/></div>
-      <div class="setrow"><div class="t"><b>Apply update</b><span id="updStatus">Checks updates/latest, backs up current files, verifies SHA-256 hashes, and restarts app. Rolls back on failure.</span></div><button id="updApplyBtn" disabled>Install &amp; restart</button></div>
-      <div class="setrow" style="align-items:flex-start"><div class="t" style="width:100%"><b>Update packages</b><div id="updPkgList" style="margin-top:6px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--fg-dim)">Loading packages…</div></div></div>
-      <div class="setrow"><div class="t"><b>Rollback</b><span id="updBackup">Restore the most recent backup</span></div><button id="updRollbackBtn">Rollback</button></div>
-      <div class="setrow"><div class="t"><b>Restart app</b><span>Relaunch the backend on the same port</span></div><button id="restartBtn">Restart</button></div>
+      <div class="setrow" style="display:none"><div class="t"><b>Default model</b><span>Used for new conversations</span></div><select id="setModel"></select></div>
+      <div class="setrow" data-testid="seasonal-touches-setting-row"><div class="t"><b>Seasonal touches</b><span>Small holiday details through Jan 1</span></div><button id="seasonalTouchesToggle" type="button" class="hf-switch" role="switch" aria-checked="true" aria-label="Seasonal touches"><i></i></button></div>
     </section>
 
     <!-- EDITOR -->
@@ -396,90 +376,50 @@
   </div>
 </div>
 
+<!-- Antigravity Real Persistent Sign-In Gate (hidden by default; shown ONLY when authenticated:false) -->
+<div id="authGate" class="auth-gate" role="dialog" aria-modal="true" aria-label="Sign in to Nix Agent" hidden>
+  <div class="auth-card">
+    <img class="auth-logo" src="assets/nix-logo-mark.svg" alt="Nix Agent" width="52" height="52" />
+    <h1 class="auth-title">Sign in to Nix Agent</h1>
+    <p class="auth-sub">Sign in once with your Google account. Your desktop session stays signed in across restarts until you sign out.</p>
+    <div id="authSavedAccounts" class="auth-saved-list" hidden></div>
+    <button id="authGoogleSignInBtn" type="button" class="auth-google-btn">
+      <svg class="auth-g-ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+        <path fill="#FBBC05" d="M5.27 14.29A7.12 7.12 0 0 1 4.9 12c0-.8.14-1.57.37-2.29V6.62H1.29A11.97 11.97 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.98-3.09z"/>
+        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+      </svg>
+      <span>Sign in with Google</span>
+    </button>
+    <div id="authGateStatus" class="auth-status" aria-live="polite"></div>
+    <details class="auth-oauth-details" id="authOauthDetails">
+      <summary>Google OAuth Setup</summary>
+      <div class="auth-oauth-form">
+        <label class="auth-lbl">Google OAuth Client ID
+          <input id="authOauthClientId" type="text" class="auth-input" placeholder="xxxxx.apps.googleusercontent.com" autocomplete="off" />
+        </label>
+        <label class="auth-lbl">Google OAuth Client Secret (optional for Desktop/PKCE)
+          <input id="authOauthClientSecret" type="password" class="auth-input" placeholder="GOCSPX-..." autocomplete="off" />
+        </label>
+        <label class="auth-lbl">Authorized Redirect URI
+          <input id="authRedirectUri" type="text" readonly class="auth-input mono" value="http://127.0.0.1:8081/auth/google/callback" />
+        </label>
+        <button id="authOauthSaveBtn" type="button" class="auth-save-btn">Save Google OAuth Config</button>
+      </div>
+    </details>
+  </div>
+</div>
+
 <script src="bootstrap.js"></script>
 <script src="assets/vendor/three.min.js"></script>
 <script src="tabs.js"></script>
 <script src="app.js"></script>
 
-<!-- Nix Cognitive Core, 3D Agent Characters, Auto AI Researcher & Tablet Polish -->
-
-
-<button id="nixCogFab" type="button" title="Nix Cognitive Core & Settings">
-  <span class="dot" id="nixCogDot"></span>
-  <span id="nixCogLabel">Nix Core · L4</span>
-</button>
-
-<div id="nixCogDrawer" role="dialog" aria-label="Nix Cognitive Core">
-  <h3>
-    <span>Nix Cognitive Core</span>
-    <button type="button" class="nix-btn ghost" id="nixAmoledBtn" style="padding:5px 9px;font-size:11px">AMOLED: Off</button>
-  </h3>
-  <div class="nix-sec" style="margin-top:4px;border-top:none;padding-top:0">
-    <div class="nix-sec-lbl">Autonomy Level (Feng et al. L1–L5)</div>
-    <div class="nix-lv-row" id="nixLvRow">
-      <button type="button" class="nix-lv-btn" data-lv="L1">L1</button>
-      <button type="button" class="nix-lv-btn" data-lv="L2">L2</button>
-      <button type="button" class="nix-lv-btn" data-lv="L3">L3</button>
-      <button type="button" class="nix-lv-btn active" data-lv="L4">L4</button>
-      <button type="button" class="nix-lv-btn" data-lv="L5">L5</button>
-    </div>
-    <div id="nixLvDesc" style="font-size:11px;color:#94a0b8;margin-top:6px"></div>
-  </div>
-  <div class="nix-sec">
-    <div class="nix-sec-lbl">CoALA 4-Tier Memory &amp; Reliability (p^10)</div>
-    <div class="nix-kpi-grid" id="nixKpis">
-      <div class="nix-kpi"><div class="v" id="kRel">100%</div><div class="k">Step Reliability</div></div>
-      <div class="nix-kpi"><div class="v" id="kLus">100%</div><div class="k">Lusser 10-Step (p^10)</div></div>
-      <div class="nix-kpi"><div class="v" id="kMem">0 / 0</div><div class="k">Semantic / ACE Lessons</div></div>
-      <div class="nix-kpi"><div class="v" id="kSki">0 / 0</div><div class="k">Skills / Episodic Runs</div></div>
-      <div class="nix-kpi"><div class="v" id="kKi">0</div><div class="k">Tier-2 Knowledge Items</div></div>
-      <div class="nix-kpi"><div class="v" style="font-size:12px;color:#38bdf8">Active</div><div class="k">A2A v1 · MCP Streamable HTTP</div></div>
-    </div>
-    <div id="nixShield" style="font-size:11px;color:#22c55e;margin-top:6px">Shield: Clean (Lethal Trifecta Guard Active)</div>
-  </div>
-  <div class="nix-sec">
-    <div class="nix-sec-lbl">Nix Core Agents &amp; Subagents</div>
-    <div id="nixAgentChips" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px"></div>
-    <div class="nix-row">
-      <input id="nixSubPrompt" class="nix-inp" type="text" placeholder="Dispatch task to selected core agent..." />
-      <button type="button" class="nix-btn" id="nixRunSub">Run</button>
-    </div>
-    <div id="nixSubRuns" style="font-size:11px;color:#94a0b8;margin-top:6px;max-height:110px;overflow:auto"></div>
-  </div>
-  <div class="nix-sec">
-    <div class="nix-sec-lbl">Tablet Safety &amp; Auto AI Intelligence Updater</div>
-    <div class="nix-row" style="margin-bottom:8px">
-      <button type="button" class="nix-btn ghost" id="nixDevCtrlBtn" style="flex:1">Tablet Control: Locked</button>
-      <button type="button" class="nix-btn ghost" id="nixResToggle" style="flex:1">Auto Research: On</button>
-    </div>
-    <div class="nix-row">
-      <div id="nixResStatus" style="flex:1;font-size:11px;color:#94a0b8">Background AI research &amp; precision calibration active.</div>
-      <button type="button" class="nix-btn" id="nixResNow" style="padding:6px 10px">Research Now</button>
-    </div>
-  </div>
-  <div class="nix-sec">
-    <div class="nix-sec-lbl">HarnessTransport &amp; BREAKPOINTS_V2 Parity</div>
-    <div class="nix-lv-row" id="nixTransportRow" style="grid-template-columns:repeat(4,1fr);margin-bottom:6px">
-      <button type="button" class="nix-lv-btn" data-tr="cloud" title="Mode A: Cloud Managed Sandbox">Cloud</button>
-      <button type="button" class="nix-lv-btn" data-tr="remote" title="Mode B: Remote Control / SSH Relay">SSH/Relay</button>
-      <button type="button" class="nix-lv-btn" data-tr="edge" title="Mode C: On-Device ADK / JGit / Nano">On-Device</button>
-      <button type="button" class="nix-lv-btn active" data-tr="vm" title="Mode D: Local Linux VM / Termux Bridge">Termux/VM</button>
-    </div>
-    <div id="nixBpBadge" style="font-size:11px;color:#38bdf8">Viewport: BREAKPOINTS_V2 · 33ms Frame Coalescer · SEP-1865 + A2UI</div>
-  </div>
-  <div class="nix-sec">
-    <div class="nix-sec-lbl">Direct Google Gemini API Key</div>
-    <div class="nix-row">
-      <input id="nixGemKey" class="nix-inp" type="password" placeholder="AIza... (stored locally, isolated)" autocomplete="off" />
-      <button type="button" class="nix-btn" id="nixSaveGem">Save</button>
-    </div>
-    <div id="nixGemStatus" style="font-size:11px;color:#94a0b8;margin-top:5px"></div>
-  </div>
-</div>
-
 <script src="extras.js"></script>
 <script src="theme.js"></script>
 <script src="components.js"></script>
 <script src="platform.js"></script>
+<script src="js/holiday-frost.js?v=34"></script>
 </body>
 </html>

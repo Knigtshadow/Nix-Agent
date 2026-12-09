@@ -1,14 +1,16 @@
 /**
- * Nix Agent 2 — Clean Official Electron Desktop Runtime (Zero Antigravity)
- * Attaches to live NA2 server (8082 or 8081) or launches tools/server.py silently (windowsHide: true).
+ * Nix Agent — Clean Official Electron Desktop Runtime (Zero Antigravity)
+ * Attaches to live Nix Agent server (8081 or 8082) or launches tools/server.py silently (windowsHide: true).
  */
-const { app, BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, session, shell } = require('electron');
 const { spawn } = require('child_process');
+const fs = require('fs');
 const http = require('http');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const CANDIDATE_PORTS = [8082, 8081];
+const CANDIDATE_PORTS = [8081, 8082];
+const PERSIST_PARTITION = 'persist:nix-agent';
 let serverProc = null;
 let mainWin = null;
 
@@ -40,6 +42,7 @@ async function ensureBackendRunning() {
   const py = process.platform === 'win32' ? 'pythonw' : 'python3';
   serverProc = spawn(py, [path.join(ROOT, 'tools', 'server.py')], {
     cwd: ROOT,
+    env: { ...process.env, NIX_PORT: '8081', PYTHONIOENCODING: 'utf-8' },
     windowsHide: true,
     stdio: 'ignore',
     detached: false,
@@ -50,21 +53,25 @@ async function ensureBackendRunning() {
     port = await findLivePort();
     if (port) return port;
   }
-  return 8082;
+  return 8081;
 }
 
 async function createWindow() {
   const port = await ensureBackendRunning();
+  const icoPath = path.join(ROOT, 'assets', 'nix-logo.ico');
+  const pngPath = path.join(ROOT, 'assets', 'nix-logo.png');
+  const appIcon = fs.existsSync(icoPath) ? icoPath : pngPath;
   mainWin = new BrowserWindow({
     width: 1380,
     height: 880,
     minWidth: 960,
     minHeight: 640,
-    title: 'Nix Agent 2',
+    title: 'Nix Agent',
     backgroundColor: '#0b0f19',
-    icon: path.join(ROOT, 'icon.png'),
+    icon: appIcon,
     autoHideMenuBar: true,
     webPreferences: {
+      partition: PERSIST_PARTITION,
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -84,6 +91,15 @@ if (!gotLock) { app.quit(); } else {
   app.on("second-instance", () => { if (mainWin) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus(); } });
 }
 app.whenReady().then(createWindow);
+
+app.on('before-quit', () => {
+  try {
+    const ses = session.fromPartition(PERSIST_PARTITION);
+    if (ses && ses.cookies && typeof ses.cookies.flushStore === 'function') {
+      ses.cookies.flushStore().catch(() => {});
+    }
+  } catch (_) {}
+});
 
 app.on('window-all-closed', () => {
   if (serverProc && !serverProc.killed) {
