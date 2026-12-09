@@ -722,6 +722,15 @@ def run_get(cid: str) -> dict | None:
     with _runs_lock:
         return _runs.get(cid)
 
+def run_end(cid: str) -> None:
+    with _runs_lock:
+        run = _runs.get(cid)
+        if not run:
+            return
+        run["done"] = True
+        with run["wake"]:
+            run["wake"].notify_all()
+
 # --------------------------------------------------------------------------- #
 # Database
 # --------------------------------------------------------------------------- #
