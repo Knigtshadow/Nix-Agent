@@ -1,6 +1,6 @@
 """Nix Agent — full agentic app backend (stdlib only, no dependencies).
 
-Serves the Nix Agent UI (`nix_ui.html`) and a dual-engine agent runtime:
+Serves the final canonical Nix Agent UI (`Frontend/index.html`) and a dual-engine agent runtime:
 
   * Static UI + assets from the project root.
   * Primary Antigravity / Nix CLI main agent (`tools/nix_cli_engine.py`) with streaming
@@ -5950,12 +5950,24 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             return self._json({"ok": _heavy_tasks.delete_task(tid) if _heavy_tasks else False})
         return self._json({"error": "not found"}, 404)
 
-    # Files that belong to the workbench front end served at '/' and '/newui/'.
+    # Files that belong to the final canonical Frontend served at '/'.
     WORKBENCH_FILES = ("styles.css", "platform.css", "composer.css", "popover.css", "bootstrap.js",
-                       "app.js", "extras.js", "theme.js", "components.js", "platform.js", "tabs.js")
+                       "app.js", "extras.js", "theme.js", "components.js", "platform.js", "tabs.js",
+                       "narrator_bootstrap.js")
+
+    LEGACY_UI_REDIRECTS = {
+        "/nix_ui.html", "/newui", "/newui/", "/newui/index.html",
+        "/frontend", "/frontend/", "/frontend/index.html",
+    }
 
     def static(self, path: str):
-        ui_dir = "Frontend" if (ROOT / "Frontend" / "index.html").is_file() else "frontend"
+        if path.lower() in self.LEGACY_UI_REDIRECTS:
+            self.send_response(302)
+            self.send_header("Location", "/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        ui_dir = "Frontend"
         if path in ("/", ""):
             rel = str(Path(ui_dir) / "index.html")
         else:

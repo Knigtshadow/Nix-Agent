@@ -1,9 +1,6 @@
-# Nix Agent — Workbench UI
+# Nix Agent — Final Canonical Production Frontend (`Frontend/`)
 
-A complete, self-contained front end for the Nix Agent workbench. It is the full
-workbench interface split into separate source files: no framework, no remote
-scripts, no CDN assets and no external stylesheet. The only third-party runtime
-asset is the bundled 3D library in `assets/vendor/`.
+**Status: FINAL_PRODUCTION** — This directory (`Frontend/`) is the sole final canonical production frontend for Nix Agent (Antigravity Desktop 1:1 UI build). All legacy/archived frontends have been removed, and `tools/updater.py` protects `Frontend/` from backend-only auto-updates.
 
 ## Files
 
@@ -53,10 +50,11 @@ calls are same-origin `/api/...` requests handled by `tools/server.py`.
 
 ## Integration
 
-The workbench server serves this folder directly:
+`tools/server.py` locks `Frontend/` as the sole canonical frontend directory:
 
-- `/` serves `New UI/index.html` directly; its CSS/JS files are also aliased at the root.
-- `/newui/<file>` resolves to `<project>/New UI/<file>`.
+- `/` serves `Frontend/index.html` directly; its CSS/JS and `swarm_board/` assets are served from `Frontend/`.
+- Legacy paths (`/nix_ui.html`, `/newui/*`, `/frontend/*`) automatically redirect to `/`.
+- `tools/updater.py` keeps `Frontend/` protected from backend-only updates.
 
 No changes are needed when the folder is served from another root: keep all
 files together and open `index.html` from any static server.

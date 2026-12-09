@@ -1,0 +1,9 @@
+{
+  "name": "Nix Agent Final Frontend (Antigravity Desktop 1:1 Build)",
+  "status": "FINAL_PRODUCTION",
+  "canonical_dir": "Frontend",
+  "entry": "Frontend/index.html",
+  "locked_by_updater": true,
+  "legacy_frontends_removed": true,
+  "finalized_at": "2026-12-09"
+}
