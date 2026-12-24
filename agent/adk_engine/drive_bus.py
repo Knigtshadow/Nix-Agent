@@ -703,7 +703,7 @@ class DriveBus:
         rem_prefix = DEFAULT_RCLONE_REMOTE.split(":", 1)[0] + ":"
         cmd = [
             "rclone",
-            "sync",
+            "copy",
             rem_prefix,
             str(self.workspace),
             f"--drive-root-folder-id={DEFAULT_DRIVE_FOLDER_ID}",
@@ -717,9 +717,15 @@ class DriveBus:
             "--exclude", "drive_bus/**",
             "--exclude", "venv/**",
             "--exclude", ".venv/**",
+            "--exclude", "frontend/**",
+            "--exclude", "Frontend/**",
+            "--exclude", "**/*.bak*",
+            "--exclude", "**/*.gdoc",
+            "--exclude", "**/*.gsheet",
         ]
         try:
-            res = subprocess.run(cmd, capture_output=True, text=True, timeout=90, check=True)
+            flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=90, check=True, creationflags=flags)
             return {"ok": True, "synced_at": time.time(), "output": (res.stdout or res.stderr)[-500:]}
         except Exception as exc:
             return {"ok": False, "error": str(exc)}

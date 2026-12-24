@@ -46,3 +46,8 @@ data/_*.cpp
 electron-runtime/
 dist/
 build/
+*.bak*
+_*.py
+_*.json
+drive_bus/
+updates/

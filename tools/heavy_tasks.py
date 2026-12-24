@@ -266,22 +266,36 @@ class HeavyTaskManager:
         return self._row_to_dict(row, include_logs=True) if row else None
 
     def cancel_task(self, tid: str) -> dict[str, Any]:
-        with self._lock:
-            self._cancel_flags[tid] = True
         with self.db_lock, self.db_fn() as c:
             row = c.execute("SELECT status FROM heavy_tasks WHERE id=?", (tid,)).fetchone()
             if not row:
                 return {"ok": False, "error": f"heavy task not found: {tid}"}
+            if row["status"] in ("queued", "running"):
+                with self._lock:
+                    self._cancel_flags[tid] = True
             if row["status"] == "queued":
-                c.execute("UPDATE heavy_tasks SET status='cancelled', stage='cancelled', updated=?, finished=? WHERE id=?",
-                          (time.time(), time.time(), tid))
+                c.execute(
+                    "UPDATE heavy_tasks SET status='cancelled', stage='cancelled', updated=?, finished=? WHERE id=?",
+                    (time.time(), time.time(), tid),
+                )
         return {"ok": True, "id": tid, "cancelling": True}
 
     def delete_task(self, tid: str) -> bool:
         self.cancel_task(tid)
+        with self._lock:
+            self._cancel_flags.pop(tid, None)
         with self.db_lock, self.db_fn() as c:
             cur = c.execute("DELETE FROM heavy_tasks WHERE id=?", (tid,))
             return cur.rowcount > 0
+
+    def shutdown(self, wait: bool = False) -> None:
+        """Gracefully shut down the background heavy-task thread pool."""
+        try:
+            self._pool.shutdown(wait=wait, cancel_futures=True)
+        except TypeError:
+            self._pool.shutdown(wait=wait)
+        except Exception:
+            pass
 
 
 HEAVY_TASK_TOOL_SPECS: list[dict] = [

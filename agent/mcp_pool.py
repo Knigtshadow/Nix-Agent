@@ -45,7 +45,18 @@ class ServerSpec:
         return (self.command, self.args, self.env, self.cwd)
 
     def env_dict(self) -> dict[str, str]:
-        merged = dict(os.environ)
+        try:
+            from agent.adk_engine.guardrails import build_zero_credential_env
+
+            merged = build_zero_credential_env(dict(os.environ))
+        except Exception:
+            safe_keys = {
+                "PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "COMSPEC", "TEMP", "TMP",
+                "HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "APPDATA", "LOCALAPPDATA",
+                "PROGRAMFILES", "PROGRAMFILES(X86)", "LANG", "LC_ALL", "TERM",
+                "PYTHONPATH", "VIRTUAL_ENV", "CONDA_PREFIX", "NODE_PATH",
+            }
+            merged = {k: v for k, v in os.environ.items() if k.upper() in safe_keys}
         merged.update(dict(self.env))
         merged.setdefault("PYTHONUTF8", "1")
         merged.setdefault("PYTHONIOENCODING", "utf-8")
@@ -208,7 +219,14 @@ class _StdioJsonRpcSession:
                     if os.name != "nt":
                         os.killpg(os.getpgid(self._proc.pid), signal.SIGKILL)
                     else:
-                        self._proc.kill()
+                        import subprocess as _sp
+
+                        _sp.run(
+                            ["taskkill", "/F", "/T", "/PID", str(self._proc.pid)],
+                            capture_output=True,
+                            timeout=5,
+                            creationflags=getattr(_sp, "CREATE_NO_WINDOW", 0),
+                        )
                 except Exception:
                     try:
                         self._proc.kill()
@@ -228,9 +246,13 @@ async def _open_stdlib_session(spec: ServerSpec):
         "stderr": asyncio.subprocess.DEVNULL,
         "cwd": spec.cwd,
         "env": spec.env_dict(),
+        "limit": 4 * 1024 * 1024,  # 4 MiB line limit prevents LimitOverrunError on large JSON-RPC results
     }
     if os.name == "nt":
-        kwargs["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+        kwargs["creationflags"] = (
+            getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+            | getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        )
     else:
         kwargs["start_new_session"] = True
     proc = await asyncio.create_subprocess_exec(spec.command, *spec.args, **kwargs)

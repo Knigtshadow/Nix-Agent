@@ -27,6 +27,7 @@ import difflib
 import gzip
 import hashlib
 import html
+import base64
 import json
 import os
 import queue
@@ -79,6 +80,8 @@ import antigravity_storage as ag_storage  # noqa: E402
 import antigravity_computer as ag_computer  # noqa: E402
 import antigravity_script_jail as ag_script_jail  # noqa: E402
 import antigravity_notifications as ag_notifications  # noqa: E402
+# Agentic Intelligence Brain — deep learning, continuous learning from tasks & internet
+import nix_brain as nix_brain_mod  # noqa: E402
 import auto_researcher as ares  # Autonomous background AI intelligence updater
 import cognitive_core as cog  # CoALA 4-tier memory, Policy Monitor, Gemini Direct, Android tools
 import core_agents as ca  # Nix Core Agents & Dynamic Subagent Runtime
@@ -227,11 +230,11 @@ def _boot_auto_update_sync() -> None:
 KI_STORE = ki.DualTierKnowledgeStore(DATA)
 PROXY = os.environ.get("NIX_PROXY", "http://127.0.0.1:8645")
 NIX_ENGINE_PROXY_URL = os.environ.get("NIX_ENGINE_PROXY", "").strip().rstrip("/")
-HOST = os.environ.get("NIX_HOST", "0.0.0.0")
+HOST = os.environ.get("NIX_HOST", "127.0.0.1")
 PORT = int(os.environ.get("NIX_PORT", "8082"))
 
 DEFAULT_MODEL = os.environ.get("NIX_DEFAULT_MODEL", "").strip()
-DEFAULT_ENGINE = os.environ.get("NIX_DEFAULT_ENGINE", "auto").strip().lower()
+DEFAULT_ENGINE = os.environ.get("NIX_DEFAULT_ENGINE", "claude_agent_sdk").strip().lower()
 # Antigravity & Gemini models catalog fallback
 FALLBACK_MODELS = [
     "gemini-4-hydrogen-high", "gemini-4-neon-high", "claude-sonnet-5-5-high",
@@ -734,12 +737,24 @@ def run_end(cid: str) -> None:
 # --------------------------------------------------------------------------- #
 # Database
 # --------------------------------------------------------------------------- #
+_WAL_INITIALIZED = False
+
+
 def db() -> sqlite3.Connection:
+    global _WAL_INITIALIZED
     DATA.mkdir(exist_ok=True)
     conn = sqlite3.connect(DB_PATH, timeout=30)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA busy_timeout=30000")
+    if not _WAL_INITIALIZED:
+        try:
+            conn.execute("PRAGMA journal_mode=WAL")
+            conn.execute("PRAGMA synchronous=NORMAL")
+        except sqlite3.OperationalError:
+            pass
+        _WAL_INITIALIZED = True
     return conn
+
 
 def init_db() -> None:
     with _db_lock, db() as c:
@@ -2837,6 +2852,503 @@ def _hook_after_tool(cid: str, name: str, args: dict, result: str, hook_cfg: dic
                    error="" if not result.startswith(("tool error", "error", "not a")) else result[:400])
     hooks.run_event("PostToolUse", hook_cfg, payload, WORKSPACE)
 
+# ---------------------------------------------------------------------------
+# Claude SDK backend agent (official Anthropic Claude SDK / Messages API)
+# ---------------------------------------------------------------------------
+CLAUDE_SDK_PUBLIC_MODEL = "claude-sdk-local"
+CLAUDE_SDK_UPSTREAM_MODEL = os.environ.get("NIX_CLAUDE_MODEL", "upstage/solar-mini4:free").strip()
+CLAUDE_SDK_BASE_URL = os.environ.get("NIX_ANTHROPIC_BASE_URL", "http://127.0.0.1:8646").rstrip("/")
+CLAUDE_SDK_API_KEY = (os.environ.get("NIX_ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_API_KEY") or "local-nous-router").strip()
+CLAUDE_ONLY_AGENT = os.environ.get("NIX_CLAUDE_ONLY", "1").strip() != "0"
+CLAUDE_AGENT_SDK_PUBLIC_MODEL = "claude-agent-sdk-local"
+CLAUDE_AGENT_SDK_CLI_MODEL = os.environ.get("NIX_CLAUDE_CLI_MODEL", "claude-sonnet-5").strip()
+CLAUDE_AGENT_SDK_ENGINE = "claude_agent_sdk"
+CLAUDE_AGENT_SDK_CLI = os.environ.get("NIX_CLAUDE_CLI", "C:/Users/amr22/.local/bin/claude")
+_AGENT_SDK_READY_CACHE: bool | None = None
+
+
+def _agent_sdk_ready() -> bool:
+    global _AGENT_SDK_READY_CACHE
+    if _AGENT_SDK_READY_CACHE is None:
+        try:
+            import claude_agent_sdk  # noqa: F401
+
+            _AGENT_SDK_READY_CACHE = True
+        except Exception:
+            _AGENT_SDK_READY_CACHE = False
+    return _AGENT_SDK_READY_CACHE
+
+
+def _ensure_anthropic_bridge() -> bool:
+    """Make sure the local Anthropic-compatible bridge is listening on 8646."""
+    import socket
+    import subprocess
+    import time
+
+    def alive() -> bool:
+        try:
+            with socket.socket() as s:
+                s.settimeout(0.5)
+                return s.connect_ex(("127.0.0.1", 8646)) == 0
+        except Exception:
+            return False
+
+    if alive():
+        return True
+    bridge = Path(__file__).with_name("local_anthropic_bridge.py")
+    if not bridge.is_file():
+        return False
+    try:
+        kwargs: dict = {}
+        if os.name == "nt":
+            kwargs["creationflags"] = subprocess.DETACHED_PROCESS | getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        subprocess.Popen(
+            [sys.executable, str(bridge)],
+            cwd=str(ROOT),
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            **kwargs,
+        )
+    except Exception:
+        return False
+    for _ in range(40):
+        time.sleep(0.25)
+        if alive():
+            return True
+    return False
+
+
+def _run_claude_agent_sdk_background(
+    *,
+    cid: str,
+    prompt: str,
+    emit,
+    workspace: Path | None = None,
+    preset: str = "review",
+    read_only: bool = True,
+    effort: str = "High",
+    profile: str = "pro",
+    perm_mode: str = "default",
+    auto_approve: bool = False,
+    max_turns: int = 24,
+    slash_spec: dict | None = None,
+    is_cancelled=None,
+) -> dict:
+    """Unified background runner routing purely to Claude Agent SDK."""
+    if not _agent_sdk_ready():
+        msg = "claude-agent-sdk is not installed in this Python environment."
+        emit("error", {"message": msg})
+        emit("done", {"elapsed": 0, "turns": 0, "tools": 0, "engine": "claude_agent_sdk", "ok": False})
+        return {"ok": False, "stopped": False, "error": msg, "response": ""}
+    if not _ensure_anthropic_bridge():
+        msg = "Local Anthropic bridge (127.0.0.1:8646) is not running and could not be started."
+        emit("error", {"message": msg})
+        emit("done", {"elapsed": 0, "turns": 0, "tools": 0, "engine": "claude_agent_sdk", "ok": False})
+        return {"ok": False, "stopped": False, "error": msg, "response": ""}
+
+    try:
+        from claude_agent_engine import run_claude_agent_sdk_agent
+    except ImportError:
+        import sys as _sys
+
+        _tdir = str(Path(__file__).resolve().parent)
+        if _tdir not in _sys.path:
+            _sys.path.insert(0, _tdir)
+        from claude_agent_engine import run_claude_agent_sdk_agent
+
+    chunks: list[str] = []
+    state = {"err": "", "stopped": False}
+
+    def _wrapped_emit(kind: str, data: dict) -> None:
+        if callable(is_cancelled) and is_cancelled():
+            _cancel[cid] = True
+        if kind == "delta":
+            chunks.append(str((data or {}).get("text") or ""))
+        elif kind == "error":
+            state["err"] = str((data or {}).get("message") or "Claude Agent SDK error")
+        elif kind == "stopped":
+            state["stopped"] = True
+        emit(kind, data)
+
+    sys_prompt = build_system_prompt(None)
+    prof = AGENT_PROFILES.get(profile)
+    if prof:
+        sys_prompt += prof.get("hint", "")
+    sys_prompt += EFFORT_HINT.get(effort, "")
+    try:
+        run_claude_agent_sdk_agent(
+            cid,
+            prompt,
+            CLAUDE_AGENT_SDK_PUBLIC_MODEL,
+            preset,
+            _wrapped_emit,
+            read_only=read_only,
+            effort=effort,
+            slash_spec=slash_spec,
+            profile=profile,
+            auto_approve=auto_approve,
+            perm_mode=perm_mode,
+            deps={
+                "execute_tool": execute_tool,
+                "permission_check": _claude_permission,
+                "wait_approval": wait_approval,
+                "build_system_prompt": build_system_prompt,
+                "workspace": str(workspace or WORKSPACE),
+                "tool_output_cap": TOOL_OUTPUT_CAP,
+                "add_message": add_message,
+                "cancel": lambda c: bool(_cancel.get(c)) or (callable(is_cancelled) and bool(is_cancelled())),
+                "max_turns": max_turns,
+                "system_prompt": sys_prompt,
+            },
+        )
+    finally:
+        _cancel.pop(cid, None)
+
+    if state["stopped"]:
+        return {"ok": False, "stopped": True, "error": "", "response": "".join(chunks)}
+    if state["err"] and not chunks:
+        return {"ok": False, "stopped": False, "error": state["err"], "response": ""}
+    return {"ok": True, "stopped": False, "error": state["err"], "response": "".join(chunks) or "Completed."}
+
+
+def _claude_sdk_model_entry() -> dict:
+    return {
+        "id": CLAUDE_SDK_PUBLIC_MODEL,
+        "name": "Claude SDK · local agent",
+        "provider": "anthropic",
+        "provider_group": "anthropic",
+        "engine": "claude_sdk",
+        "auth_source": "nous_local_router",
+        "requires_api_key": False,
+        "efforts": ["Low", "Medium", "High", "Extra High"],
+        "role": "Claude Agent SDK backend (local model)",
+        "usable": True,
+        "default": True,
+    }
+
+
+def _claude_agent_sdk_model_entry() -> dict:
+    return {
+        "id": CLAUDE_AGENT_SDK_PUBLIC_MODEL,
+        "name": "Claude Agent SDK · local agent",
+        "provider": "anthropic",
+        "provider_group": "anthropic",
+        "engine": "claude_agent_sdk",
+        "auth_source": "nous_local_router",
+        "requires_api_key": False,
+        "efforts": ["Low", "Medium", "High", "Extra High"],
+        "role": "Claude Agent SDK backend (local model via Claude Code CLI)",
+        "usable": True,
+        "default": True,
+    }
+
+
+def _to_anthropic_tools(specs: list[dict] | None, read_only: bool = False) -> list[dict]:
+    out: list[dict] = []
+    for t in specs or []:
+        fn = (t or {}).get("function") or {}
+        name = fn.get("name")
+        if not name:
+            continue
+        if read_only and name not in READ_ONLY_TOOLS:
+            continue
+        out.append({
+            "name": name,
+            "description": fn.get("description") or "",
+            "input_schema": fn.get("parameters") or {"type": "object", "properties": {}},
+        })
+    return out
+
+
+def _to_anthropic_messages(messages: list[dict] | None) -> tuple[str, list[dict]]:
+    """Convert Nix chat history (OpenAI-style tool_calls) to Anthropic content blocks."""
+    system_parts: list[str] = []
+    out: list[dict] = []
+    pending_results: list[dict] = []
+
+    def flush_results() -> None:
+        nonlocal pending_results
+        if pending_results:
+            out.append({"role": "user", "content": pending_results})
+            pending_results = []
+
+    for m in messages or []:
+        role = m.get("role")
+        if role == "system":
+            system_parts.append(str(m.get("content") or ""))
+            continue
+        if role == "tool":
+            pending_results.append({
+                "type": "tool_result",
+                "tool_use_id": str(m.get("tool_call_id") or ""),
+                "content": str(m.get("content") or ""),
+            })
+            continue
+        flush_results()
+        content = m.get("content")
+        if role == "user":
+            if isinstance(content, list):
+                blocks = []
+                for b in content:
+                    if not isinstance(b, dict):
+                        continue
+                    if b.get("type") == "text":
+                        blocks.append({"type": "text", "text": str(b.get("text") or "")})
+                    elif b.get("type") == "tool_result":
+                        blocks.append({
+                            "type": "tool_result",
+                            "tool_use_id": str(b.get("tool_use_id") or ""),
+                            "content": str(b.get("content") or ""),
+                        })
+                out.append({"role": "user", "content": blocks or [{"type": "text", "text": ""}]})
+            else:
+                out.append({"role": "user", "content": str(content or "")})
+        elif role == "assistant":
+            blocks: list[dict] = []
+            if content:
+                blocks.append({"type": "text", "text": str(content)})
+            for tc in (m.get("tool_calls") or []):
+                fn = tc.get("function") or {}
+                try:
+                    args = json.loads(fn.get("arguments") or "{}")
+                except Exception:
+                    args = {}
+                blocks.append({
+                    "type": "tool_use",
+                    "id": str(tc.get("id") or ""),
+                    "name": fn.get("name") or "",
+                    "input": args if isinstance(args, dict) else {},
+                })
+            if not blocks:
+                blocks = [{"type": "text", "text": ""}]
+            out.append({"role": "assistant", "content": blocks})
+    flush_results()
+
+    # Anthropic requires alternating roles; merge adjacent same-role turns.
+    merged: list[dict] = []
+    for m in out:
+        if merged and merged[-1].get("role") == m.get("role"):
+            prev = merged[-1].get("content")
+            cur = m.get("content")
+            if isinstance(prev, list) and isinstance(cur, list):
+                prev.extend(cur)
+            elif isinstance(prev, str) and isinstance(cur, str):
+                merged[-1]["content"] = prev + "\n" + cur
+            else:
+                merged.append(m)
+        else:
+            merged.append(m)
+    return "\n\n".join(p for p in system_parts if p.strip()), merged
+
+
+def _claude_permission(perm_mode: str, auto_approve: bool, preset: str,
+                      name: str, args: dict, read_only: bool) -> tuple[str, str]:
+    if read_only:
+        return evaluate_local_permission("plan", name, args, True)
+    mode = (perm_mode or "").strip().lower()
+    if mode not in ("review", "default", "auto", "turbo"):
+        mode = "turbo" if (auto_approve or str(preset).lower() == "turbo") else "default"
+    if auto_approve and mode == "default" and str(preset).lower() == "turbo":
+        mode = "turbo"
+    return evaluate_local_permission(mode, name, args, read_only)
+
+
+def run_claude_sdk_agent(cid: str, message: str, model: str, preset: str, emit,
+                        read_only: bool = False, effort: str = "High",
+                        context_files: list[str] | None = None, slash_spec: dict | None = None,
+                        profile: str = "pro", auto_approve: bool = False,
+                        perm_mode: str = "default") -> None:
+    """Run one chat turn with the official Claude SDK (Anthropic Messages API).
+
+    All Nix tools are exposed to the model and executed through the existing
+    execute_tool/policy/approval path, so permissions and artifacts behave as
+    they do for the native engines. Other engines are never used as a fallback.
+    """
+    started = now()
+    tools_run = 0
+    total_prompt = 0
+    total_completion = 0
+    try:
+        from anthropic import Anthropic
+    except Exception as exc:  # noqa: BLE001
+        emit("error", {"message": f"Claude SDK is not available in this build: {exc}"})
+        emit("done", {"elapsed": 0, "turns": 0, "tools": 0, "prompt_tokens": 0, "completion_tokens": 0, "engine": "claude_sdk"})
+        return
+
+    prof = AGENT_PROFILES.get(profile)
+    if prof:
+        if not read_only and not auto_approve:
+            preset = prof["preset"]
+        if not (slash_spec and slash_spec.get("effort_override")):
+            effort = prof["effort"]
+    if slash_spec and slash_spec.get("effort_override"):
+        effort = slash_spec["effort_override"]
+    effort = effort if effort in EFFORT_TOKENS else "High"
+
+    sys_prompt = build_system_prompt(None)
+    if prof:
+        sys_prompt += prof["hint"]
+    sys_prompt += EFFORT_HINT.get(effort, "")
+
+    upstream_model = CLAUDE_SDK_UPSTREAM_MODEL or "upstage/solar-mini4:free"
+    if not _ensure_anthropic_bridge():
+        emit("error", {"message": "Local Anthropic bridge (127.0.0.1:8646) is not running and could not be started."})
+        emit("done", {"elapsed": 0, "turns": 0, "tools": 0, "engine": "claude_sdk", "ok": False})
+        return
+    try:
+        client = Anthropic(base_url=CLAUDE_SDK_BASE_URL, api_key=CLAUDE_SDK_API_KEY, timeout=600.0)
+    except Exception as exc:  # noqa: BLE001
+        emit("error", {"message": f"Could not initialize the Claude SDK client: {exc}"})
+        emit("done", {"elapsed": 0, "turns": 0, "tools": 0, "engine": "claude_sdk"})
+        return
+
+    tools = _to_anthropic_tools(TOOL_SPECS, read_only=read_only)
+    if read_only:
+        tools = [t for t in tools if t["name"] not in ("spawn_subagent",)]
+    history = get_messages(cid)
+    if context_files:
+        try:
+            history = _inject_context_files(history, context_files)
+        except Exception:
+            pass
+    system, msgs = _to_anthropic_messages(history)
+    if system:
+        sys_prompt = system + "\n\n" + sys_prompt
+
+    max_turns = (slash_spec.get("max_turns_override") if slash_spec else None) or MAX_TURNS
+    set_paused(cid, False)
+    try:
+        for turn in range(max_turns):
+            if _cancel.get(cid) or wait_if_paused(cid, emit, "thinking"):
+                emit("stopped", {})
+                return
+            emit("phase", {"phase": "thinking", "turn": turn})
+            content_parts: list[str] = []
+            reasoning_parts: list[str] = []
+            tool_uses: list[dict] = []
+            usage: dict = {}
+            try:
+                with client.messages.stream(
+                    model=upstream_model,
+                    max_tokens=EFFORT_TOKENS.get(effort, 4096),
+                    system=sys_prompt,
+                    messages=msgs,
+                    tools=tools or None,
+                ) as stream:
+                    for event in stream:
+                        if _cancel.get(cid):
+                            emit("stopped", {})
+                            return
+                        if event.type == "content_block_delta":
+                            delta = event.delta
+                            if getattr(delta, "type", "") == "text_delta":
+                                content_parts.append(str(getattr(delta, "text", "") or ""))
+                                emit("delta", {"text": str(getattr(delta, "text", "") or "")})
+                            elif getattr(delta, "type", "") == "thinking_delta":
+                                reasoning_parts.append(str(getattr(delta, "thinking", "") or ""))
+                                emit("thinking", {"text": str(getattr(delta, "thinking", "") or "")})
+                        elif event.type == "message_delta":
+                            usage = dict(usage or {})
+                            if getattr(event, "usage", None):
+                                usage.update(event.usage)
+                    msg = stream.get_final_message()
+            except Exception as exc:  # noqa: BLE001
+                emit("error", {"message": f"Claude SDK error: {exc}"})
+                emit("done", {"elapsed": round(now() - started, 1), "turns": turn + 1,
+                              "tools": tools_run, "engine": "claude_sdk", "ok": False})
+                return
+
+            text = "".join(content_parts)
+            for block in getattr(msg, "content", []) or []:
+                if getattr(block, "type", "") == "tool_use":
+                    tool_uses.append({
+                        "id": str(block.id),
+                        "name": str(block.name),
+                        "input": block.input if isinstance(block.input, dict) else {},
+                    })
+            pt = int(getattr(msg, "usage", None).input_tokens or 0) if getattr(msg, "usage", None) else 0
+            ct = int(getattr(msg, "usage", None).output_tokens or 0) if getattr(msg, "usage", None) else 0
+            total_prompt += pt
+            total_completion += ct
+            if pt or ct:
+                emit("usage", {"prompt_tokens": pt, "completion_tokens": ct,
+                               "total_prompt": total_prompt, "total_completion": total_completion})
+
+            if not tool_uses:
+                add_message(cid, "assistant", text or "(no response)",
+                            prompt_tokens=pt or None, completion_tokens=ct or None)
+                touch_conversation(cid)
+                emit("phase", {"phase": "done"})
+                emit("done", {"elapsed": round(now() - started, 1), "turns": turn + 1,
+                              "tools": tools_run, "prompt_tokens": total_prompt,
+                              "completion_tokens": total_completion, "engine": "claude_sdk"})
+                return
+
+            add_message(cid, "assistant", text or None,
+                        tool_calls=[{"id": t["id"], "type": "function",
+                                     "function": {"name": t["name"], "arguments": json.dumps(t["input"], ensure_ascii=False)}}
+                                    for t in tool_uses],
+                        prompt_tokens=pt or None, completion_tokens=ct or None)
+            msgs.append({"role": "assistant",
+                         "content": [{"type": "text", "text": text} if text else {"type": "text", "text": ""}] +
+                                    [{"type": "tool_use", "id": t["id"], "name": t["name"], "input": t["input"]} for t in tool_uses]})
+
+            for t in tool_uses:
+                if _cancel.get(cid) or wait_if_paused(cid, emit, "running"):
+                    emit("stopped", {})
+                    return
+                name = t["name"]
+                args = t["input"] or {}
+                emit("phase", {"phase": TOOL_PHASE.get(name, "running"), "tool": name})
+                pol_decision, pol_reason = cog.evaluate_policy_gate(cid, name, args, preset)
+                decision, reason = _claude_permission(perm_mode, auto_approve, preset, name, args, read_only)
+                if pol_decision == "deny":
+                    decision, reason = "deny", pol_reason
+                elif pol_decision in ("ask", "force_ask") and decision != "deny":
+                    decision, reason = "ask", pol_reason
+
+                if decision == "deny":
+                    result = reason or "tool call blocked by policy"
+                    ok = False
+                elif decision == "ask":
+                    emit("approval", {"id": t["id"], "name": name, "args": args,
+                                      "summary": reason or str(args.get("path") or args.get("command") or "")})
+                    emit("phase", {"phase": "pausing", "tool": "approval"})
+                    approved = wait_approval(cid, t["id"])
+                    if not approved:
+                        result = "user declined this action"
+                        ok = False
+                    else:
+                        emit("tool", {"id": t["id"], "name": name, "args": args, "status": "running"})
+                        try:
+                            result = execute_tool(name, args, cid)
+                            ok = not str(result).startswith("tool error")
+                        except Exception as exc:  # noqa: BLE001
+                            result = f"tool error: {exc}"
+                            ok = False
+                else:
+                    emit("tool", {"id": t["id"], "name": name, "args": args, "status": "running"})
+                    try:
+                        result = execute_tool(name, args, cid)
+                        ok = not str(result).startswith("tool error")
+                    except Exception as exc:  # noqa: BLE001
+                        result = f"tool error: {exc}"
+                        ok = False
+
+                emit("tool_result", {"id": t["id"], "ok": ok, "output": str(result)[:1200]})
+                add_message(cid, "tool", str(result)[:TOOL_OUTPUT_CAP], tool_call_id=t["id"], name=name)
+                msgs.append({"role": "user", "content": [{"type": "tool_result",
+                                                         "tool_use_id": t["id"],
+                                                         "content": str(result)[:TOOL_OUTPUT_CAP]}]})
+                tools_run += 1
+            emit("metrics", {"turns": turn + 1, "tools": tools_run, "elapsed": round(now() - started, 1)})
+    except Exception as exc:  # noqa: BLE001
+        traceback.print_exc()
+        emit("error", {"message": f"Claude SDK engine failed: {exc}"})
+        emit("done", {"elapsed": round(now() - started, 1), "turns": 0, "tools": tools_run,
+                      "engine": "claude_sdk", "ok": False})
+
+
 def agent_loop(cid: str, model: str, preset: str, emit, read_only: bool = False,
                effort: str = "High", context_files: list[str] | None = None,
                slash_spec: dict | None = None, profile: str = "pro",
@@ -3080,6 +3592,26 @@ def agent_loop(cid: str, model: str, preset: str, emit, read_only: bool = False,
                     steps_count=turn + 1, tool_errors=breaker.total_errors,
                 )
                 KI_STORE.distill_conversation_async(cid, last_user or "(goal)", content or "", tools_history)
+                # --- Agentic Intelligence Brain: record turn for continuous learning ---
+                try:
+                    if _brain_loop is not None:
+                        errs = []
+                        for m in msgs:
+                            if m.get("role") == "tool":
+                                txt = str(m.get("content") or "")
+                                if txt.startswith(("tool error", "error", "not a", "edit_file error")):
+                                    errs.append(txt[:300])
+                        _brain_loop.record_turn(
+                            conversation_id=cid,
+                            user_input=last_user or "(goal)",
+                            agent_response=content or "",
+                            success=(breaker.total_errors == 0 and tools_run > 0),
+                            tools_used=tools_history,
+                            errors=errs,
+                            domain=classify_intent(last_user or "")["task_type"],
+                        )
+                except Exception:  # noqa: BLE001
+                    pass
                 return
 
             # Persist the assistant turn that requested tools (with reasoning + usage).
@@ -3766,8 +4298,26 @@ def run_nix_cli_main_agent(
         verified=True, steps_count=int(res.get("turns") or 1), tool_errors=0,
     )
     KI_STORE.distill_conversation_async(cid, message or "(goal)", reply, res.get("tools_history") or [])
+    # --- Agentic Intelligence Brain: record turn for continuous learning (Nix CLI) ---
+    try:
+        if _brain_loop is not None:
+            errs = []
+            if not res.get("ok"):
+                errs.append(res.get("error", "")[:300])
+            _brain_loop.record_turn(
+                conversation_id=cid,
+                user_input=message or "(goal)",
+                agent_response=reply,
+                success=bool(res.get("ok")),
+                tools_used=res.get("tools_history") or [],
+                errors=errs,
+                domain=classify_intent(message or "")["task_type"],
+            )
+    except Exception:  # noqa: BLE001
+        pass
 
 def run_task(task_id: str) -> None:
+    """Execute a scheduled background task purely via Claude Agent SDK."""
     with db() as c:
         row = c.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
     if not row:
@@ -3775,32 +4325,33 @@ def run_task(task_id: str) -> None:
     preset = row["preset"] or "review"
     # Scheduled runs have nobody to approve live; keep them read-only.
     read_only = True
-    use_model = effective_default_model()
-    if not ALLOW_BACKGROUND_GEMINI and (_is_gemini_model(use_model) or _should_use_nix_cli(use_model, DEFAULT_ENGINE)):
-        nxt = compute_next(row["schedule"])
-        with _db_lock, db() as c:
-            c.execute(
-                "UPDATE tasks SET last_run=?, next_run=?, last_status=? WHERE id=?",
-                (now(), nxt, "skipped: background Gemini disabled (open app to run)", task_id),
-            )
-        return
-    cid = create_conversation(f"⏰ {row['title']}", use_model, preset)
+    use_model = CLAUDE_AGENT_SDK_PUBLIC_MODEL
+    cid = create_conversation(f"⏰ {row['title']}", use_model, preset, CLAUDE_AGENT_SDK_ENGINE)
     add_message(cid, "user", row["prompt"])
     events: list = []
-    if _should_use_nix_cli(use_model, DEFAULT_ENGINE):
-        run_nix_cli_main_agent(cid, row["prompt"], use_model, preset, lambda k, d: events.append((k, d)), read_only=read_only)
-    else:
-        agent_loop(cid, use_model, preset, lambda k, d: events.append((k, d)), read_only=read_only)
+    res = _run_claude_agent_sdk_background(
+        cid=cid,
+        prompt=row["prompt"],
+        emit=lambda k, d: events.append((k, d)),
+        workspace=WORKSPACE,
+        preset=preset,
+        read_only=read_only,
+        effort="High",
+        profile="pro",
+        perm_mode="plan",
+        auto_approve=False,
+    )
     status = "ok"
-    for k, d in events:
-        if k == "error":
-            status = "error: " + d.get("message", "")[:120]
-        if k == "stopped":
-            status = "stopped"
+    if res.get("stopped"):
+        status = "stopped"
+    elif not res.get("ok"):
+        status = "error: " + str(res.get("error") or "background task failed")[:120]
     nxt = compute_next(row["schedule"])
     with _db_lock, db() as c:
-        c.execute("UPDATE tasks SET last_run=?, next_run=?, last_status=? WHERE id=?",
-                  (now(), nxt, status, task_id))
+        c.execute(
+            "UPDATE tasks SET last_run=?, next_run=?, last_status=? WHERE id=?",
+            (now(), nxt, status, task_id),
+        )
 
 def scheduler_loop() -> None:
     while True:
@@ -3929,7 +4480,98 @@ def list_models(force_refresh: bool = False) -> list[dict]:
         except Exception:  # noqa: BLE001
             pass
 
-    # Keep default catalog clean: Antigravity models ALWAYS first, then Gemini, then Local llama.cpp models.
+    # 1c. Live Nous Portal / Hermes Proxy (`127.0.0.1:8645/v1/models`) — loads REAL live models!
+    hermes_models_list: list[dict] = []
+    nous_proxy_loaded = False
+    try:
+        import http.client as _hc
+        _np_port = int(os.environ.get("NOUS_PROXY_PORT", "8645"))
+        _conn = _hc.HTTPConnection("127.0.0.1", _np_port, timeout=1.8)
+        try:
+            _conn.request("GET", "/v1/models")
+            _resp = _conn.getresponse()
+            if _resp.status == 200:
+                _payload = json.loads(_resp.read().decode("utf-8", "replace"))
+                _raw_list = _payload.get("data") if isinstance(_payload, dict) else []
+                _priority_prefixes = (
+                    "nousresearch/", "hermes", "anthropic/", "openai/", "google/",
+                    "deepseek/", "qwen/", "mistralai/", "meta/", "x-ai/", "upstage/",
+                )
+                _scored: list[tuple[int, int, dict]] = []
+                for _item in _raw_list or []:
+                    if not isinstance(_item, dict):
+                        continue
+                    _mid = str(_item.get("id") or "").strip()
+                    if not _mid or _mid in seen or ":batch" in _mid.lower():
+                        continue
+                    _pr = _item.get("pricing") or {}
+                    _is_free = (
+                        ":free" in _mid.lower()
+                        or (
+                            str(_pr.get("prompt", "")).strip() in ("0", "0.0", "0.0000000000")
+                            and str(_pr.get("completion", "")).strip() in ("0", "0.0", "0.0000000000")
+                        )
+                    )
+                    if not _is_free:
+                        continue
+                    _rank = 0
+                    _ctx = int(_item.get("context_length") or 0)
+                    _scored.append((_rank, -_ctx, _item))
+
+                _scored.sort(key=lambda t: (t[0], t[1], str(t[2].get("id") or "")))
+                _eff_map = {"low": "Low", "medium": "Medium", "high": "High", "max": "Extra High", "minimal": "Low"}
+                for _rank, _neg_ctx, _item in _scored[:80]:
+                    _mid = str(_item.get("id") or "").strip()
+                    if _mid in seen:
+                        continue
+                    seen.add(_mid)
+                    _raw_name = str(_item.get("name") or _mid).strip()
+                    if ": " in _raw_name:
+                        _raw_name = _raw_name.split(": ", 1)[1].strip()
+                    _ctx = int(_item.get("context_length") or 0)
+                    _is_free = _rank == 0
+                    _rsn = _item.get("reasoning") or {}
+                    _supp = [_eff_map[e.lower()] for e in (_rsn.get("supported_efforts") or []) if str(e).lower() in _eff_map]
+                    _efforts = list(dict.fromkeys(_supp)) if _supp else ["Low", "Medium", "High"]
+                    hermes_models_list.append({
+                        "id": _mid,
+                        "name": _raw_name or _mid,
+                        "provider": "nous_proxy",
+                        "provider_group": "nous",
+                        "engine": "nous_proxy",
+                        "auth_source": "nous_portal_proxy",
+                        "requires_api_key": False,
+                        "is_free": _is_free,
+                        "context_length": _ctx,
+                        "efforts": _efforts,
+                        "role": "Nous Portal · Free" if _is_free else "Nous Portal · Live Proxy",
+                        "usable": True,
+                    })
+                nous_proxy_loaded = bool(hermes_models_list)
+        finally:
+            _conn.close()
+    except Exception:  # noqa: BLE001
+        pass
+
+    if not nous_proxy_loaded:
+        hermes_bin = shutil.which("hermes.exe") or shutil.which("hermes")
+        if hermes_bin and "hermes-cli/default" not in seen:
+            seen.add("hermes-cli/default")
+            hermes_models_list.append({
+                "id": "hermes-cli/default",
+                "name": "Hermes Agent (Nous Portal)",
+                "provider": "hermes",
+                "provider_group": "nous",
+                "engine": "hermes_cli",
+                "auth_source": "nous_portal_oauth",
+                "requires_api_key": False,
+                "efforts": ["Low", "Medium", "High"],
+                "role": "Nous Portal · OAuth CLI",
+                "usable": True,
+            })
+
+    # Keep default catalog clean & live (Aether AI Agent model-agnostic config):
+    # Antigravity / Google CLI first, then Gemini Account, Nous Portal, Local GPU (E:\Model), then Claude Agent SDK.
     antigravity_models = [
         m for m in cli_models_list
         if str(m.get("provider_group") or m.get("provider") or "").lower() == "antigravity"
@@ -3938,35 +4580,41 @@ def list_models(force_refresh: bool = False) -> list[dict]:
         m for m in cli_models_list
         if str(m.get("provider_group") or m.get("provider") or "").lower() in {"gemini", "google"}
     ]
-    models = antigravity_models + gemini_models + local_models_list
+    models = antigravity_models + gemini_models + hermes_models_list + local_models_list
+    claude_entry = _claude_agent_sdk_model_entry()
+    # Always keep all live models visible in the picker; background agent execution remains purely on claude_agent_sdk.
+    claude_id = claude_entry.get("id")
+    if claude_id and claude_id not in seen:
+        seen.add(claude_id)
+        models.append(claude_entry)
+    if not models:
+        models = [claude_entry] + [
+            {
+                "id": m,
+                "name": m,
+                "provider": "gemini" if _is_gemini_model(m) else "antigravity",
+                "provider_group": "gemini" if _is_gemini_model(m) else "antigravity",
+                "engine": "nix_cli",
+                "usable": _is_model_usable(m),
+                "efforts": model_efforts(m),
+            }
+            for m in FALLBACK_MODELS
+        ]
     for _m in models:
         _m.setdefault("efforts", model_efforts(_m.get("id", "")))
 
-    if models:
-        _model_cache.update(at=now(), models=models)
-        return models
-    return [
-        {
-            "id": m,
-            "name": m,
-            "provider": "gemini" if _is_gemini_model(m) else "antigravity",
-            "provider_group": "gemini" if _is_gemini_model(m) else "antigravity",
-            "engine": "nix_cli",
-            "usable": _is_model_usable(m),
-            "efforts": model_efforts(m),
-        }
-        for m in FALLBACK_MODELS
-    ]
+    _model_cache.update(at=now(), models=models)
+    return models
 
 def effective_default_model(models: list[dict] | None = None) -> str:
     avail = models if models is not None else list_models()
     ids = [m["id"] for m in avail]
-    if DEFAULT_MODEL and DEFAULT_MODEL in ids:
-        return DEFAULT_MODEL
     antigravity_ids = [
         m["id"] for m in avail
         if str(m.get("provider_group") or m.get("provider") or "").lower() == "antigravity"
     ]
+    if DEFAULT_MODEL and DEFAULT_MODEL in ids:
+        return DEFAULT_MODEL
     prefs = (
         "gemini-4-neon-medium",
         "gemini-4-neon-high",
@@ -5143,7 +5791,10 @@ def _na2_try_handle_post(handler, path, loc):
         handler._json({"ok": ok_d, "text": txt_d, "error": err_d, "stats": st_d}, 200 if ok_d else 500)
         return True
     if path == "/api/unified/run":
-        body = next((v for k,v in loc.items() if isinstance(v, dict) and ("prompt" in v or "goal" in v)), None) or (handler._json_body() if hasattr(handler, "_json_body") else {})
+        body = next((v for k,v in loc.items() if isinstance(v, dict) and ("prompt" in v or "goal" in v)), None)
+        if not body:
+            _cl = int(handler.headers.get("Content-Length", "0") or 0)
+            body = json.loads(handler.rfile.read(_cl).decode("utf-8", "ignore")) if _cl > 0 else {}
         prompt = str(body.get("prompt") or body.get("goal") or "").strip()
         if not prompt:
             handler._json({"ok": False, "error": "Missing prompt"}, 400)
@@ -5245,12 +5896,25 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
 </body></html>"""
         self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
 
-    def _body(self) -> dict:
-        length = int(self.headers.get("Content-Length", 0) or 0)
-        if not length:
+    def _body(self) -> dict | None:
+        raw_len = (self.headers.get("Content-Length") or "0").strip()
+        try:
+            length = int(raw_len)
+        except ValueError:
+            self._json({"error": "invalid Content-Length"}, 400)
+            return None
+        if length < 0:
+            self._json({"error": "invalid Content-Length"}, 400)
+            return None
+        if length > 10 * 1024 * 1024:
+            self.close_connection = True
+            self._json({"error": "request body too large"}, 413)
+            return None
+        if length == 0:
             return {}
         try:
-            return json.loads(self.rfile.read(length).decode("utf-8"))
+            data = json.loads(self.rfile.read(length).decode("utf-8"))
+            return data if isinstance(data, dict) else {}
         except ValueError:
             return {}
 
@@ -5259,16 +5923,23 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         if not host:
             return True
         h = host.lower().strip()
-        return (
-            h in ("127.0.0.1", "localhost", "::1")
-            or h.startswith(("10.", "192.168.", "172."))
-        )
+        if h in ("127.0.0.1", "localhost", "::1"):
+            return True
+        try:
+            import ipaddress
+
+            ip = ipaddress.ip_address(h)
+            return ip.is_loopback or ip.is_private
+        except ValueError:
+            return False
 
     def _cross_site(self) -> bool:
-        """CSRF guard: allow same-origin, local LAN/VM origins, and local file://
-        installer launches (Origin: null), while rejecting remote third-party websites."""
+        """CSRF guard: allow same-origin and RFC 1918 / loopback origins,
+        while rejecting remote third-party websites and sandboxed Origin: null."""
         origin = (self.headers.get("Origin") or "").strip()
-        if origin and origin != "null" and not origin.startswith(("file://", "content://")):
+        if origin == "null":
+            return True
+        if origin and not origin.startswith(("file://", "content://")):
             host = urllib.parse.urlsplit(origin).hostname
             if not self._is_local_host(host):
                 return True
@@ -5707,7 +6378,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             return self._json({
                 "name": "Nix Agent",
                 "description": "Autonomous software engineering and cognitive agent runtime powered by Antigravity & Gemini.",
-                "version": "2.2.0",
+                "version": "2.35.2",
                 "protocolVersion": "1.0",
                 "url": f"http://{HOST}:{PORT}/a2a",
                 "mcpEndpoint": f"http://{HOST}:{PORT}/mcp",
@@ -5886,6 +6557,165 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             "url": "/api/adk/artifact?path=" + urllib.parse.quote(str(saved_path)),
         })
 
+    def _voice_stt_status(self) -> dict:
+        gem_key = bool(cog.get_gemini_api_key(DATA))
+        has_whisper = False
+        try:
+            import importlib.util
+            has_whisper = importlib.util.find_spec("whisper") is not None
+        except Exception:
+            has_whisper = False
+        backends = []
+        if gem_key:
+            backends.append("gemini")
+        if has_whisper:
+            backends.append("whisper")
+        return {
+            "ok": True,
+            "available": bool(backends),
+            "backends": backends,
+            "primary": backends[0] if backends else "none",
+            "ffmpeg": bool(shutil.which("ffmpeg")),
+        }
+
+    def _transcribe_audio_bytes(self, audio_bytes: bytes, mime_type: str = "audio/webm", lang: str = "") -> dict:
+        t0 = time.monotonic()
+        clean_mime = (mime_type or "audio/webm").split(";", 1)[0].strip().lower()
+        if clean_mime in ("application/octet-stream", ""):
+            clean_mime = "audio/webm"
+        if clean_mime == "audio/x-wav":
+            clean_mime = "audio/wav"
+
+        errors = []
+        gem_key = cog.get_gemini_api_key(DATA)
+        if gem_key:
+            b64_audio = base64.b64encode(audio_bytes).decode("ascii")
+            lang_hint = f" The speaker's browser language is {lang}, but transcribe whatever language is actually spoken (including English or Arabic)." if lang else ""
+            prompt = (
+                "Transcribe the spoken audio verbatim into plain text. "
+                "Return ONLY the exact spoken words with normal punctuation. "
+                "Do not add commentary, speaker labels, timestamps, quotes, or markdown. "
+                "If there is only silence, background noise, or no intelligible speech, return an empty string."
+                + lang_hint
+            )
+            payload = {
+                "contents": [{
+                    "parts": [
+                        {"text": prompt},
+                        {"inline_data": {"mime_type": clean_mime, "data": b64_audio}},
+                    ]
+                }],
+                "generationConfig": {"temperature": 0.0, "maxOutputTokens": 512},
+            }
+            body_bytes = json.dumps(payload).encode("utf-8")
+            for model_name in ("gemini-2.5-flash", "gemini-2.0-flash"):
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={urllib.parse.quote(gem_key)}"
+                req = urllib.request.Request(
+                    url,
+                    data=body_bytes,
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                try:
+                    with urllib.request.urlopen(req, timeout=25) as resp:
+                        data = json.loads(resp.read().decode("utf-8", errors="replace"))
+                    parts = (
+                        ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+                    )
+                    text = "".join(str(p.get("text") or "") for p in parts).strip()
+                    if text.lower() in ("", '""', "''", "(silence)", "[silence]", "[no speech]", "(no speech)"):
+                        text = ""
+                    return {
+                        "ok": True,
+                        "text": text,
+                        "backend": f"gemini:{model_name}",
+                        "elapsed_ms": int((time.monotonic() - t0) * 1000),
+                    }
+                except Exception as exc:
+                    errors.append(f"{model_name}: {exc}")
+
+        # Local OpenAI Whisper fallback
+        try:
+            import tempfile
+            import whisper
+            global _whisper_stt_model
+            if "_whisper_stt_model" not in globals() or globals()["_whisper_stt_model"] is None:
+                globals()["_whisper_stt_model"] = whisper.load_model("base")
+            ext = {
+                "audio/webm": ".webm",
+                "audio/ogg": ".ogg",
+                "audio/wav": ".wav",
+                "audio/mpeg": ".mp3",
+                "audio/mp3": ".mp3",
+                "audio/mp4": ".m4a",
+            }.get(clean_mime, ".webm")
+            with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as tf:
+                tf.write(audio_bytes)
+                tmp_path = tf.name
+            try:
+                res = globals()["_whisper_stt_model"].transcribe(tmp_path, fp16=False)
+                text = str((res or {}).get("text") or "").strip()
+                return {
+                    "ok": True,
+                    "text": text,
+                    "backend": "whisper:base",
+                    "elapsed_ms": int((time.monotonic() - t0) * 1000),
+                }
+            finally:
+                try:
+                    os.unlink(tmp_path)
+                except Exception:
+                    pass
+        except Exception as exc:
+            errors.append(f"whisper: {exc}")
+
+        return {
+            "ok": False,
+            "text": "",
+            "error": "; ".join(errors) or "No speech-to-text backend available",
+            "elapsed_ms": int((time.monotonic() - t0) * 1000),
+        }
+
+    def _handle_voice_transcribe(self):
+        """Transcribe recorded voice audio (raw audio/* or JSON audio_b64) into text."""
+        try:
+            length = int(self.headers.get("Content-Length") or "0")
+        except ValueError:
+            length = 0
+        if length <= 0:
+            return self._json({"ok": False, "error": "Empty audio body"}, 400)
+        if length > 25 * 1024 * 1024:
+            return self._json({"ok": False, "error": "Audio payload too large (max 25 MB)"}, 413)
+
+        ctype = (self.headers.get("Content-Type") or "audio/webm").strip()
+        qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        lang = (self.headers.get("X-Voice-Lang") or (qs.get("lang") or [""])[0] or "").strip()
+
+        raw = self.rfile.read(length)
+        if ctype.lower().startswith("application/json"):
+            try:
+                body = json.loads(raw.decode("utf-8", errors="replace"))
+            except Exception:
+                return self._json({"ok": False, "error": "Invalid JSON body"}, 400)
+            b64 = str(body.get("audio_b64") or "").strip()
+            if not b64:
+                return self._json({"ok": False, "error": "Missing audio_b64"}, 400)
+            try:
+                audio_bytes = base64.b64decode(b64)
+            except Exception:
+                return self._json({"ok": False, "error": "Invalid base64 audio"}, 400)
+            mime_type = str(body.get("mime_type") or "audio/webm")
+            lang = str(body.get("lang") or lang)
+        else:
+            audio_bytes = raw
+            mime_type = ctype
+
+        if len(audio_bytes) < 200:
+            return self._json({"ok": True, "text": "", "backend": "none", "elapsed_ms": 0})
+
+        result = self._transcribe_audio_bytes(audio_bytes, mime_type=mime_type, lang=lang)
+        return self._json(result, 200 if result.get("ok") else 502)
+
     def do_POST(self):
         if self._guard():
             return
@@ -5898,6 +6728,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             return
         if path == "/api/upload":
             return self._handle_file_upload()
+        if path == "/api/voice/transcribe":
+            return self._handle_voice_transcribe()
         return self.api_post(path)
 
     def do_PATCH(self):
@@ -6001,17 +6833,48 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 "build_version": _RUNTIME_BUILD_VERSION,
                 "nix_engine": eng_h,
                 "nix_cli": nix_cli.nix_cli_status(live=False),
-                "default_engine": DEFAULT_ENGINE,
+                "default_engine": CLAUDE_AGENT_SDK_ENGINE if CLAUDE_ONLY_AGENT else DEFAULT_ENGINE,
                 "workspace": str(WORKSPACE),
                 "seasonal_touches_supported": True,
                 "agents_count": _count_registered_agents(),
+            })
+        if path == "/api/live-reload":
+            fe_dir = ROOT / "Frontend"
+            fe_sig = []
+            if fe_dir.is_dir():
+                for ext in ("*.html", "*.css", "*.js"):
+                    for p in fe_dir.glob(ext):
+                        try:
+                            st = p.stat()
+                            fe_sig.append(f"{p.name}:{st.st_mtime_ns}:{st.st_size}")
+                        except OSError:
+                            pass
+            be_sig = []
+            for d in (ROOT / "tools", ROOT / "agent"):
+                if d.is_dir():
+                    for p in d.glob("*.py"):
+                        try:
+                            st = p.stat()
+                            be_sig.append(f"{d.name}/{p.name}:{st.st_mtime_ns}:{st.st_size}")
+                        except OSError:
+                            pass
+            fe_hash = hashlib.sha256("|".join(sorted(fe_sig)).encode("utf-8")).hexdigest()[:12]
+            be_hash = hashlib.sha256("|".join(sorted(be_sig)).encode("utf-8")).hexdigest()[:12]
+            return self._json({
+                "ok": True,
+                "frontend_hash": fe_hash,
+                "backend_hash": be_hash,
+                "boot_version": _RUNTIME_BUILD_VERSION,
+                "ts": time.time(),
             })
         if path == "/api/cli/status":
             return self._json({
                 "ok": True,
                 "nix_cli": nix_cli.nix_cli_status(live=True),
-                "default_engine": DEFAULT_ENGINE,
+                "default_engine": CLAUDE_AGENT_SDK_ENGINE if CLAUDE_ONLY_AGENT else DEFAULT_ENGINE,
             })
+        if path == "/api/voice/status":
+            return self._json(self._voice_stt_status())
         if _na2_try_handle_get(self, path, urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)):
             return
         if path in ("/api/auth/me", "/api/auth/status", "/api/auth/unified-status"):
@@ -6283,7 +7146,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 "models": models,
                 "default": default_m,
                 "default_model": default_m,
-                "default_engine": DEFAULT_ENGINE,
+                "default_engine": CLAUDE_AGENT_SDK_ENGINE if CLAUDE_ONLY_AGENT else DEFAULT_ENGINE,
                 "nix_cli_ready": bool(nix_cli.nix_cli_status(live=False).get("authenticated")),
             })
         if path == "/api/providers":
@@ -6310,6 +7173,27 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             return self._json({"ok": True, **cog.get_cognitive_summary(db, WORKSPACE)})
         if path == "/api/cognitive/transport":
             return self._json({"ok": True, "harness_transport": cog.get_harness_transport()})
+        # --- Agentic Intelligence Brain endpoints ---
+        if path == "/api/brain/status":
+            st = _brain_loop.get_brain_status() if _brain_loop else {"enabled": False}
+            return self._json({"ok": True, **st})
+        if path == "/api/brain/patterns":
+            domain = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("domain") or ["general"])[0]
+            bl = _brain_loop if _brain_loop else nix_brain_mod.get_brain_loop()
+            return self._json({"ok": True, "patterns": bl.learner.get_patterns(domain, limit=30)})
+        if path == "/api/brain/failures":
+            domain = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("domain") or ["general"])[0]
+            unresolved = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("unresolved") or ["1"])[0] == "1"
+            bl = _brain_loop if _brain_loop else nix_brain_mod.get_brain_loop()
+            return self._json({"ok": True, "failures": bl.failures.get_failures(domain, unresolved_only=unresolved, limit=30)})
+        if path == "/api/brain/learnings":
+            topic = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("topic") or [""])[0]
+            bl = _brain_loop if _brain_loop else nix_brain_mod.get_brain_loop()
+            return self._json({"ok": True, "learnings": bl.researcher.get_learnings(topic, limit=30) if topic else []})
+        if path == "/api/brain/procedures":
+            domain = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("domain") or ["general"])[0]
+            bl = _brain_loop if _brain_loop else nix_brain_mod.get_brain_loop()
+            return self._json({"ok": True, "procedures": bl.distiller.get_procedures(domain, limit=30)})
         if path == "/api/agent/gemini-cli/status":
             return self._json(gcli_brain.gemini_cli_status())
         if path == "/api/agent/memory":
@@ -7047,6 +7931,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
 
     def api_post(self, path: str, patch: bool = False):
         body = self._body()
+        if body is None:
+            return
         if _na2_try_handle_post(self, path, locals()):
             return
         if path == "/api/task-agent-pro/run":
@@ -7293,7 +8179,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     "jsonrpc": "2.0", "id": req_id,
                     "result": {
                         "protocolVersion": "2025-03-26",
-                        "serverInfo": {"name": "nix-agent-mcp", "version": "2.2.0"},
+                        "serverInfo": {"name": "nix-agent-mcp", "version": "2.35.2"},
                         "capabilities": {"tools": {}},
                     },
                 })
@@ -8650,10 +9536,16 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         gemini_mode = str(body.get("gemini_mode") or "").strip().lower()
         read_only_req = bool(body.get("read_only") is True)
         engine = str(body.get("engine") or DEFAULT_ENGINE or "auto").strip().lower()
-        if engine not in ("auto", "nix_cli", "nix_native", "gemini_cli", "gemini_desktop"):
+        if engine not in ("auto", "nix_cli", "nix_native", "gemini_cli", "gemini_desktop", "claude_sdk", "claude_agent_sdk"):
             engine = "auto"
         if profile not in AGENT_PROFILES:
             profile = "pro"
+        if engine == "claude_sdk":
+            engine = "claude_agent_sdk"
+        if CLAUDE_ONLY_AGENT and engine != "claude_agent_sdk":
+            engine = "claude_agent_sdk"
+        if engine == "claude_agent_sdk":
+            model = CLAUDE_AGENT_SDK_PUBLIC_MODEL
         context_files = body.get("context_files") or []
         if not isinstance(context_files, list):
             context_files = []
@@ -8916,6 +9808,10 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         )
         use_nix_cli = _should_use_nix_cli(model, engine)
         active_engine = "antigravity_exact" if use_exact_engine else ("nix_cli" if use_nix_cli else "nix_native")
+        if engine in ("claude_sdk", "claude_agent_sdk"):
+            use_exact_engine = False
+            use_nix_cli = False
+            active_engine = "claude_agent_sdk"
 
         self._sse_cid = cid
         self._sse_detached = False
@@ -8949,6 +9845,75 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 self._sse("compact", c_res)
                 self._sse("phase", {"phase": "done"})
                 self._sse("done", {"elapsed": 0, "turns": 1, "tools": 0, "subagents": 0})
+                return
+            if engine == "claude_agent_sdk":
+                if not _agent_sdk_ready():
+                    run_claude_sdk_agent(
+                        cid, message, model, preset, self._sse,
+                        read_only=read_only_req,
+                        effort=effort,
+                        profile=profile,
+                        context_files=context_files,
+                        slash_spec=slash_spec,
+                        auto_approve=bool(body.get("auto_approve")) or effective_perm_mode == "turbo",
+                        perm_mode=effective_perm_mode if effective_perm_mode in ("review", "default", "auto", "turbo") else _get_permission_mode(),
+                    )
+                    return
+                if not _ensure_anthropic_bridge():
+                    self._sse("error", {"message": "Local Anthropic bridge (127.0.0.1:8646) is not running and could not be started."})
+                    self._sse("done", {"elapsed": 0, "turns": 0, "tools": 0, "engine": "claude_agent_sdk", "ok": False})
+                    return
+                try:
+                    from claude_agent_engine import run_claude_agent_sdk_agent
+                except ImportError:  # run as a module from the repo root
+                    import os as _os
+                    import sys as _sys
+
+                    _sys.path.insert(0, _os.path.join(_os.path.dirname(__file__)))
+                    from claude_agent_engine import run_claude_agent_sdk_agent
+
+                _sys_prompt = build_system_prompt(None)
+                _prof = AGENT_PROFILES.get(profile)
+                if _prof:
+                    _sys_prompt += _prof.get("hint", "")
+                _sys_prompt += EFFORT_HINT.get(effort, "")
+                _perm = effective_perm_mode if effective_perm_mode in ("review", "default", "auto", "turbo") else _get_permission_mode()
+                if _perm not in ("review", "default", "auto", "turbo"):
+                    _perm = "review" if read_only_req else "default"
+                run_claude_agent_sdk_agent(
+                    cid, message, model, preset, self._sse,
+                    read_only=read_only_req,
+                    effort=effort,
+                    context_files=context_files,
+                    slash_spec=slash_spec,
+                    profile=profile,
+                    auto_approve=bool(body.get("auto_approve")) or effective_perm_mode == "turbo",
+                    perm_mode=_perm,
+                    deps={
+                        "execute_tool": execute_tool,
+                        "permission_check": _claude_permission,
+                        "wait_approval": wait_approval,
+                        "build_system_prompt": build_system_prompt,
+                        "workspace": str(WORKSPACE),
+                        "tool_output_cap": TOOL_OUTPUT_CAP,
+                        "add_message": add_message,
+                        "cancel": lambda c: bool(_cancel.get(c)),
+                        "max_turns": (slash_spec.get("max_turns_override") if slash_spec else None) or MAX_TURNS,
+                        "system_prompt": _sys_prompt,
+                    },
+                )
+                return
+            if engine == "claude_sdk":
+                run_claude_sdk_agent(
+                    cid, message, model, preset, self._sse,
+                    read_only=read_only_req,
+                    effort=effort,
+                    profile=profile,
+                    context_files=context_files,
+                    slash_spec=slash_spec,
+                    auto_approve=bool(body.get("auto_approve")) or effective_perm_mode == "turbo",
+                    perm_mode=effective_perm_mode if effective_perm_mode in ("review", "default", "auto", "turbo") else _get_permission_mode(),
+                )
                 return
             if use_exact_engine and exact_eng is not None:
                 prompt_for_exact = message
@@ -9120,6 +10085,8 @@ _firebase: fb.FirebaseBackend | None = None
 # Antigravity desktop backend singletons
 _ag_storage: ag_storage.StorageManager | None = None
 _ag_settings: ag_storage.SettingsService | None = None
+# Agentic Intelligence Brain
+_brain_loop: nix_brain_mod.BrainLoop | None = None
 
 
 def _get_firebase() -> fb.FirebaseBackend:
@@ -9150,128 +10117,39 @@ def _run_heavy_job(
     """
     target_dir = safe_path(workspace_dir) if workspace_dir else WORKSPACE
     target_dir.mkdir(parents=True, exist_ok=True)
-    use_model = (model or "").strip() or effective_default_model()
-    use_model, _ = _pick_usable_model(use_model)
 
-    def _run_internal_agent(task_prompt: str) -> dict:
-        # Internal Nix Agent builder: drives real write_file/edit_file/create_image/run_command on storage.
-        # Prefer Nix CLI agent in target_dir if Gemini subscription CLI is authenticated, else native agent_loop.
-        if _should_use_nix_cli(use_model, "auto"):
-            cli_r = nix_cli.run_nix_cli_agent(
-                cid=tid,
-                message=task_prompt,
-                model=use_model,
-                workspace=target_dir,
-                emit=on_event,
-                preset="turbo",
-                effort=effort or "Medium",
-                profile="turbo",
-                read_only=False,
-                is_cancelled=is_cancelled,
-            )
-            if cli_r.get("ok") or cli_r.get("stopped"):
-                return cli_r
-        native_model = use_model
-        if nix_cli.is_nix_cli_model(native_model) and not NIX_ENGINE_PROXY_URL:
-            if cog.get_gemini_api_key(DATA):
-                native_model = "gemini-direct/gemini-4-hydrogen"
-            elif _custom_openai_configured():
-                cands = [m["id"] for m in list_models() if m.get("provider") == "custom-openai"]
-                native_model = cands[0] if cands else native_model
-        cid = create_conversation(f"[Task] {title}", native_model, "turbo", "nix_native")
-        add_message(cid, "user", task_prompt)
-        chunks: list[str] = []
-        err_holder = {"err": "", "stopped": False}
-
-        def _emit_wrap(kind: str, data: dict) -> None:
-            if is_cancelled():
-                _cancel[cid] = True
-            if kind == "delta":
-                chunks.append(str(data.get("text") or ""))
-            elif kind == "error":
-                err_holder["err"] = str(data.get("message") or "heavy task error")
-            elif kind == "stopped":
-                err_holder["stopped"] = True
-            on_event(kind, data)
-
-        try:
-            agent_loop(
-                cid, native_model, "turbo", _emit_wrap,
-                read_only=False, effort=effort or "Medium", profile="turbo",
-                slash_spec={
-                    "max_turns_override": 24,
-                    "effort_override": effort or "Medium",
-                    "directive": f"[INTERNAL STORAGE BUILDER]\nTarget directory: `{target_dir}`. Build, edit, create images/assets, and verify all deliverables directly on storage.",
-                },
-            )
-        finally:
-            _cancel.pop(cid, None)
-        if err_holder["stopped"]:
-            return {"ok": False, "stopped": True, "response": "".join(chunks)}
-        if err_holder["err"] and not chunks:
-            return {"ok": False, "error": err_holder["err"], "response": ""}
-        return {"ok": True, "response": "".join(chunks) or "Internal build completed."}
-
-    if engine in ("gemini_cli", "gemini_bridge") or (engine == "auto" and _is_gemini_model(use_model)):
-        def _gemini_generate(prompt: str, mdl: str, eff: str) -> tuple[bool, str, str]:
-            # 0. Official headless Google Gemini CLI (no API key, no agy, no open browser)
-            if engine == "gemini_cli" or gcli_brain.gemini_cli_status().get("ready"):
-                ok_cli, txt_cli, err_cli = gcli_brain.complete_with_gemini_cli(
-                    prompt, model="" if engine == "gemini_cli" else mdl, workspace=target_dir, timeout=180.0
-                )
-                if ok_cli and txt_cli.strip():
-                    return True, txt_cli, ""
-                if engine == "gemini_cli":
-                    return False, "", err_cli
-            # 1. Signed-in Gemini subscription via local Nix CLI runtime (fallback)
-            if nix_cli.is_nix_cli_model(mdl) and nix_cli.nix_cli_status(live=False).get("authenticated"):
-                return nix_cli.nix_cli_complete(
-                    prompt, model=mdl, effort=eff or "Extra High", workspace=target_dir, timeout=180.0
-                )
-            # 2. Signed-in Google OAuth subscription via NixClient (nix_mcp/client.py)
-            if not cog.is_gemini_direct_model(mdl):
-                try:
-                    resp = get_nix_client().chat_completions(
-                        model=mdl, messages=[{"role": "user", "content": prompt}], max_tokens=8192
-                    )
-                    txt = (((resp.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
-                    if txt:
-                        return True, txt, ""
-                except Exception as e:  # noqa: BLE001
-                    if not cog.get_gemini_api_key(DATA):
-                        return False, "", str(e)
-            # 3. Direct Gemini API fallback if user explicitly selected gemini-direct/*
-            if cog.get_gemini_api_key(DATA):
-                dm = mdl if cog.is_gemini_direct_model(mdl) else "gemini-direct/gemini-4-neon"
-                txt = cog.gemini_direct_complete(DATA, dm, [{"role": "user", "content": prompt}], max_tokens=8192, effort=eff or "High")
-                return (bool(txt), txt, "" if txt else "empty Gemini Direct response")
-            return False, "", "Please sign in to your Google Gemini subscription account first."
-
-        return gbridge.execute_gemini_bridged_task(
-            tid=tid,
-            title=title,
-            goal=goal,
-            target_dir=target_dir,
-            model=use_model,
-            effort=effort or "Medium",
-            gemini_generate_fn=_gemini_generate,
-            safe_path_fn=safe_path,
-            write_file_fn=tool_write_file,
-            edit_file_fn=tool_edit_file,
-            create_image_fn=tool_create_image,
-            create_asset_fn=tool_create_asset,
-            check_syntax_fn=tool_check_syntax,
-            run_command_fn=tool_run_command,
-            fallback_agent_fn=_run_internal_agent,
-            on_event=on_event,
-            is_cancelled=is_cancelled,
-        )
-
-    return _run_internal_agent(f"[Heavy Task: {title}]\nTarget directory: {target_dir}\n\n{goal}")
+    # Background heavy jobs route purely to Claude Agent SDK.
+    cid = create_conversation(f"[Task] {title}", CLAUDE_AGENT_SDK_PUBLIC_MODEL, "turbo", CLAUDE_AGENT_SDK_ENGINE)
+    task_prompt = f"[Heavy Task: {title}]\nTarget directory: {target_dir}\n\n{goal}"
+    add_message(cid, "user", task_prompt)
+    return _run_claude_agent_sdk_background(
+        cid=cid,
+        prompt=task_prompt,
+        emit=on_event,
+        workspace=target_dir,
+        preset="turbo",
+        read_only=False,
+        effort=effort or "High",
+        profile="pro",
+        perm_mode="auto",
+        auto_approve=True,
+        max_turns=24,
+        slash_spec={
+            "max_turns_override": 24,
+            "effort_override": effort or "High",
+            "directive": (
+                f"[BACKGROUND CLAUDE AGENT SDK BUILDER]\n"
+                f"Target directory: `{target_dir}`. Plan with think_plan, apply surgical edits, "
+                f"verify every modified file with verify_change, and record lessons with reflect_trace."
+            ),
+        },
+        is_cancelled=is_cancelled,
+    )
 
 
 def main() -> None:
     global _http_server, _auto_researcher, _heavy_tasks, _firebase
+    global _ag_storage, _ag_settings, _brain_loop
     init_db()
     _firebase = fb.FirebaseBackend(DATA)
     _heavy_tasks = htasks.HeavyTaskManager(
@@ -9283,6 +10161,12 @@ def main() -> None:
         defaults=ag_storage.DEFAULTS,
     )
     _ag_settings = ag_storage.SettingsService(_ag_storage)
+    # Agentic Intelligence Brain — deep learning, continuous learning
+    _brain_loop = nix_brain_mod.get_brain_loop(
+        fetch_url_fn=tool_fetch_url,
+        web_search_fn=tool_web_search,
+    )
+    nix_brain_mod.init_agent_brain()
     _auto_researcher = ares.AutoIntelligenceUpdater(
         db_fn=db, db_lock=_db_lock,
         curate_ace_fn=cog.curate_ace_insight,
@@ -9291,11 +10175,9 @@ def main() -> None:
         workspace=WORKSPACE,
         build_update_fn=upd.build_staged_package,
     )
-    # Automatic background research and update loop is disabled.
-    if ALLOW_BACKGROUND_GEMINI:
-        threading.Thread(target=scheduler_loop, daemon=True).start()
-    else:
-        print("Background Gemini Scheduler: DISABLED by default (open app to use Gemini; set NIX_ALLOW_BACKGROUND_GEMINI=1 to override)")
+    # Start background scheduler routed purely to Claude Agent SDK.
+    threading.Thread(target=scheduler_loop, name="claude-sdk-scheduler", daemon=True).start()
+    print("Background Scheduler: active (routed purely to claude_agent_sdk)")
     # Restore durable provider sessions and load each provider's REAL model list
     # at launch. Runs in the background so startup stays fast.
     def _restore_providers():
@@ -9337,6 +10219,8 @@ def main() -> None:
         server.serve_forever()
     except KeyboardInterrupt:
         print("\nshutting down")
+        if _heavy_tasks is not None:
+            _heavy_tasks.shutdown(wait=False)
         server.shutdown()
 
 if __name__ == "__main__":

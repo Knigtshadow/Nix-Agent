@@ -2,6 +2,7 @@
   "name": "nix-agent",
   "productName": "Nix Agent",
   "version": "2.35.2",
+  "private": true,
   "description": "Nix Agent - Agentic Desktop Application",
   "main": "electron/main.js",
   "scripts": {

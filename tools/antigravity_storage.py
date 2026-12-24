@@ -210,5 +210,5 @@ class SettingsService:
     def on_setting_changed(self, key: str, listener: Callable[[Any], None]) -> None:
         self._listeners.setdefault(key, []).append(listener)
 
-    async def get_all(self) -> dict[str, Any]:
-        return await self.storage_manager.get_items()
+    def get_all(self) -> dict[str, Any]:
+        return self.storage_manager.get_items_sync()

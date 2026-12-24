@@ -146,7 +146,8 @@ function actionSvg(act){return ACTION_ICONS[act]||TASK_ICONS.chat;}
 function iconHue(key){return ICON_COLORS[key]||'#6A9FCB';}
 
 const AGY_BRAND_ICONS={
-  gemini:'<svg class="agy-brand-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="agyGemGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#4285F4"/><stop offset="45%" stop-color="#34A853"/><stop offset="72%" stop-color="#FBBC05"/><stop offset="100%" stop-color="#EA4335"/></linearGradient></defs><path d="M12 2C12.7 7.2 16.8 11.3 22 12C16.8 12.7 12.7 16.8 12 22C11.3 16.8 7.2 12.7 2 12C7.2 11.3 11.3 7.2 12 2Z" fill="url(#agyGemGrad)"/></svg>',
+  gemini:'<svg class="agy-brand-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="agyGemGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#078EFA"/><stop offset="40%" stop-color="#8E75B2"/><stop offset="75%" stop-color="#AD89EB"/><stop offset="100%" stop-color="#4796E3"/></linearGradient><filter id="agyGemGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.5" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="over"/></filter></defs><path d="M12 2C12.7 7.2 16.8 11.3 22 12C16.8 12.7 12.7 16.8 12 22C11.3 16.8 7.2 12.7 2 12C7.2 11.3 11.3 7.2 12 2Z" fill="url(#agyGemGrad)" filter="url(#agyGemGlow)"/><circle cx="12" cy="12" r="1.4" fill="#FFFFFF" opacity="0.9"/></svg>',
+  cloud:'<svg class="agy-brand-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.2 14.2c-1.1 0-2-.9-2-2 0-1.1-.9-2-2-2h0c-1.1 0-2-.9-2-2 0-1.1-.9-2-2-2a2 2 0 0 0-2 2c0 1.1.9 2 2 2h16c1.1 0 2 .9 2 2 0 1.1-.9 2-2 2z"/><path d="M16 22v-4a4 4 0 0 0-4-4h-2a4 4 0 0 0-4 4v4"/></svg>',
   claude:'<svg class="agy-brand-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5V21.5M2.5 12H21.5M5.2 5.2L18.8 18.8M18.8 5.2L5.2 18.8M7.6 3.2L16.4 20.8M20.8 7.6L3.2 16.4" stroke="#D97757" stroke-width="1.9" stroke-linecap="round"/></svg>',
   orchestrator:'<svg class="agy-brand-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"></svg>',
   local:'<svg class="agy-brand-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>'
@@ -155,6 +156,7 @@ function modelBrandIcon(idOrName){
   const s=String(idOrName||'').toLowerCase();
   if(s.startsWith('local:')||s.endsWith('.gguf'))return AGY_BRAND_ICONS.local;
   if(s.includes('claude')||s.includes('opus')||s.includes('sonnet')||s.includes('haiku'))return AGY_BRAND_ICONS.claude;
+  if(s.includes('cloud')||s.includes('antigravity')||s.includes('nix_cli')||s.includes('nix-native'))return AGY_BRAND_ICONS.cloud;
   if(s.includes('orchestrator'))return AGY_BRAND_ICONS.orchestrator;
   return AGY_BRAND_ICONS.gemini;
 }
@@ -2041,13 +2043,53 @@ function handleAct(act,anchor){
 
 /* ================= Voice Input (Mic) & Live Agent Conversation ================= */
 const voiceState={
-  rec:null,listening:false,mode:'composer',composer:null,
+  rec:null,mediaRec:null,mediaStream:null,audioCtx:null,vadTimer:null,
+  chunks:[],listening:false,transcribing:false,cancelNext:false,submitOnStop:false,
+  mode:'composer',composer:null,origPlaceholder:'',
   liveOpen:false,ttsOn:true,handsFree:true,speaking:false,
   rate:Number(localStorage.getItem('nix.voiceRate')||1.25),
-  spokenIdx:0,liveTurnEl:null,liveAcc:'',finalBuffer:''
+  spokenIdx:0,liveTurnEl:null,liveAcc:'',finalBuffer:'',
+  preferServerStt:/\bElectron\b/i.test(navigator.userAgent||'')
 };
 function _getSpeechRecognition(){
   return window.SpeechRecognition||window.webkitSpeechRecognition||null;
+}
+function _syncVoiceButtons(){
+  const active=!!(voiceState.listening||voiceState.transcribing);
+  $$('.mic-btn').forEach(b=>{
+    b.classList.toggle('listening',active&&voiceState.mode==='composer');
+    b.setAttribute('aria-pressed',active&&voiceState.mode==='composer'?'true':'false');
+  });
+  const nldMic=$('#nldMicBtn');
+  if(nldMic)nldMic.classList.toggle('muted',!voiceState.listening&&!voiceState.transcribing);
+}
+function _cleanupMediaCapture(){
+  if(voiceState.vadTimer){clearInterval(voiceState.vadTimer);voiceState.vadTimer=null;}
+  if(voiceState.audioCtx){try{voiceState.audioCtx.close();}catch{}voiceState.audioCtx=null;}
+  if(voiceState.mediaStream){
+    try{voiceState.mediaStream.getTracks().forEach(t=>t.stop());}catch{}
+    voiceState.mediaStream=null;
+  }
+}
+function _pickAudioMime(){
+  if(typeof MediaRecorder==='undefined'||!MediaRecorder.isTypeSupported)return '';
+  const cands=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'];
+  for(const m of cands){try{if(MediaRecorder.isTypeSupported(m))return m;}catch{}}
+  return '';
+}
+async function _transcribeAudioBlob(blob){
+  const lang=navigator.language||'en-US';
+  const mime=(blob&&blob.type)||'audio/webm';
+  const res=await fetch('/api/voice/transcribe?lang='+encodeURIComponent(lang),{
+    method:'POST',
+    headers:{'Content-Type':mime,'X-Voice-Lang':lang},
+    body:blob
+  });
+  const data=await res.json().catch(()=>({ok:false,error:'Invalid server response'}));
+  if(!res.ok||!data.ok){
+    throw new Error(data.error||('HTTP '+res.status));
+  }
+  return String(data.text||'').trim();
 }
 let _liveClockTimer=null,_liveStartAt=0;
 function _ensureDockedLivePanel(){
@@ -2068,7 +2110,7 @@ function _ensureDockedLivePanel(){
         <div class="nld-ctrls">
           <button type="button" class="nld-icon-btn" id="nldMicBtn" title="Mute / Unmute Mic"><svg class="icon" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></button>
           <button type="button" class="nld-icon-btn" id="nldSpkBtn" title="Mute / Unmute Voice"><svg class="icon" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
-          <button type="button" class="nld-pill-btn" id="nldAutoBtn" title="Toggle Hands-Free"><svg class="icon" viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0z"/></svg><svg class="icon" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button type="button" class="nld-pill-btn" id="nldAutoBtn" title="Voice Speed"><svg class="icon" viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0z"/></svg><svg class="icon" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
           <button type="button" class="nld-icon-btn plain" id="nldCollapseBtn" title="Collapse / Expand"><svg class="icon" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
           <span class="nld-sep"></span>
           <button type="button" class="nld-end-btn" id="nldEndBtn"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span>End</span></button>
@@ -2077,10 +2119,14 @@ function _ensureDockedLivePanel(){
       <div class="nld-body" id="nldBody"><span class="nld-muted">Listening. Ask anything.</span></div>
     `;
     panel.querySelector('#nldEndBtn').onclick=stopLiveConversation;
-    panel.querySelector('#nldMicBtn').onclick=()=>{
+    panel.querySelector('#nldMicBtn').onclick=async()=>{
       if(voiceState.speaking||state.streaming){stopSpeaking();if(state.streaming)stopCurrentRun();}
-      if(voiceState.listening){stopListening();}else{startListening('live');}
-      panel.querySelector('#nldMicBtn').classList.toggle('muted',!voiceState.listening);
+      if(voiceState.listening){
+        stopListening({submit:true});
+      }else if(!voiceState.transcribing){
+        await startListening('live');
+      }
+      _syncVoiceButtons();
     };
     panel.querySelector('#nldSpkBtn').onclick=()=>{
       voiceState.ttsOn=!voiceState.ttsOn;
@@ -2203,7 +2249,7 @@ function _speakSegment(txt){
         voiceState.speaking=false;
         if(voiceState.liveOpen&&!state.streaming){
           setAgentAction('idle',{energy:.15});
-          if(voiceState.handsFree){_setLiveUI('','Live Agent · Listening next…','Listening…');setTimeout(()=>{if(voiceState.liveOpen&&!state.streaming&&!voiceState.listening)startListening('live');},320);}
+          if(voiceState.handsFree){_setLiveUI('','Live Agent · Listening next…','Listening…');setTimeout(()=>{if(voiceState.liveOpen&&!state.streaming&&!voiceState.listening&&!voiceState.transcribing)startListening('live');},320);}
           else{_setLiveUI('','Live Agent · Ready','Tap Speak when ready');}
         }
       }
@@ -2229,22 +2275,270 @@ function _flushLiveSpeech(finalFlush=false){
     voiceState.spokenIdx+=m[1].length;
   }
 }
-function stopListening(){
-  if(voiceState.rec){try{voiceState.rec.stop();}catch{}}
-  voiceState.listening=false;
-  $$('.mic-btn').forEach(b=>b.classList.remove('listening'));
-  if(voiceState.liveOpen&&!state.streaming&&!voiceState.speaking)_setLiveUI('','Live Agent · Ready','Tap Speak to talk');
+function _restoreComposerPlaceholder(comp){
+  if(!comp)return;
+  const ta=comp.querySelector('textarea');
+  if(ta&&voiceState.origPlaceholder){
+    ta.placeholder=voiceState.origPlaceholder;
+    voiceState.origPlaceholder='';
+  }
 }
-async function startListening(mode,comp){
-  const SR=_getSpeechRecognition();
-  if(!SR){
-    toast('Speech recognition is not supported in this browser — type your command or use Live text.');
+function stopListening(opts){
+  const cfg=opts||{};
+  voiceState.cancelNext=!!cfg.cancel;
+  voiceState.submitOnStop=!!cfg.submit;
+  if(voiceState.rec){
+    const r=voiceState.rec;
+    voiceState.rec=null;
+    try{if(cfg.cancel&&r.abort)r.abort();else r.stop();}catch{}
+  }
+  if(voiceState.mediaRec){
+    const mr=voiceState.mediaRec;
+    voiceState.mediaRec=null;
+    if(mr.state&&mr.state!=='inactive'){
+      try{mr.stop();}catch{}
+    }
+  }
+  _cleanupMediaCapture();
+  voiceState.listening=false;
+  if(cfg.cancel){
+    voiceState.transcribing=false;
+    _restoreComposerPlaceholder(voiceState.composer);
+  }
+  _syncVoiceButtons();
+  if(voiceState.liveOpen&&!state.streaming&&!voiceState.speaking&&!voiceState.transcribing){
+    _setLiveUI('','Live Agent · Ready','Tap Mic to talk');
+  }
+}
+async function _startMediaRecorderListening(mode,comp){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){
+    toast('Microphone recording is not supported in this browser.');
+    if(mode==='live'&&voiceState.liveOpen)_setLiveUI('','Live Agent · Unavailable','Microphone unavailable — type below');
     return false;
   }
+  let stream=null;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({
+      audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}
+    });
+  }catch(err){
+    const denied=(err&&(err.name==='NotAllowedError'||err.name==='PermissionDeniedError'));
+    const msg=denied?'Microphone permission denied — allow mic access in Windows/app settings.':'Could not access microphone: '+(err&&err.message?err.message:err);
+    toast(msg);
+    if(mode==='live'&&voiceState.liveOpen)_setLiveUI('','Live Agent · Mic Error',denied?'Microphone permission denied':'No microphone detected');
+    return false;
+  }
+  const mimeType=_pickAudioMime();
+  let mr=null;
+  try{
+    mr=mimeType?new MediaRecorder(stream,{mimeType}):new MediaRecorder(stream);
+  }catch(err){
+    stream.getTracks().forEach(t=>t.stop());
+    toast('Could not start audio recorder: '+(err&&err.message?err.message:err));
+    return false;
+  }
+  voiceState.mediaStream=stream;
+  voiceState.mediaRec=mr;
+  voiceState.chunks=[];
+  voiceState.mode=mode;
+  voiceState.composer=comp||null;
+  voiceState.listening=true;
+  voiceState.cancelNext=false;
+  voiceState.submitOnStop=false;
+  _syncVoiceButtons();
+
+  if(mode==='composer'&&comp){
+    const ta=comp.querySelector('textarea');
+    if(ta){
+      voiceState.origPlaceholder=ta.placeholder||'';
+      ta.placeholder='Listening… Click mic again to transcribe & send';
+    }
+    toast('Listening… Click mic again when done.');
+  }else if(mode==='live'){
+    _setLiveUI('listening','Live Agent · Listening…','Listening. Speak your command…');
+    setAgentAction('researching',{energy:.78,label:'Listening…'});
+  }
+
+  // Web Audio VAD (Voice Activity Detection) for Live Agent & live level feedback
+  let speechDetected=false;
+  let speechStartAt=0;
+  let lastVoiceAt=0;
+  let noiseFloor=0.012;
+  let calibSamples=0;
+  const startedAt=Date.now();
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){
+      const ctx=new AC();
+      const src=ctx.createMediaStreamSource(stream);
+      const analyser=ctx.createAnalyser();
+      analyser.fftSize=1024;
+      src.connect(analyser);
+      voiceState.audioCtx=ctx;
+      const buf=new Float32Array(analyser.fftSize);
+      voiceState.vadTimer=setInterval(()=>{
+        if(!voiceState.listening||!voiceState.mediaRec)return;
+        analyser.getFloatTimeDomainData(buf);
+        let sum=0;
+        for(let i=0;i<buf.length;i++)sum+=buf[i]*buf[i];
+        const rms=Math.sqrt(sum/buf.length);
+        const now=Date.now();
+        if(calibSamples<6){
+          noiseFloor=Math.min(0.06,Math.max(0.008,(noiseFloor*calibSamples+rms)/(calibSamples+1)));
+          calibSamples++;
+        }
+        const thresh=Math.max(0.016,noiseFloor*2.3);
+        if(rms>=thresh){
+          if(!speechDetected){
+            if(!speechStartAt)speechStartAt=now;
+            if(now-speechStartAt>=110){
+              speechDetected=true;
+              if(mode==='live'&&voiceState.liveOpen){
+                _setLiveUI('listening','Live Agent · Hearing you…','Hearing you…');
+              }
+            }
+          }
+          lastVoiceAt=now;
+        }else{
+          if(!speechDetected)speechStartAt=0;
+        }
+        if(mode==='live'){
+          if(speechDetected&&lastVoiceAt&&(now-lastVoiceAt>=1350)){
+            stopListening({submit:true});
+          }else if(speechDetected&&(now-startedAt>=30000)){
+            stopListening({submit:true});
+          }else if(!speechDetected&&(now-startedAt>=14000)){
+            // Restart quietly if hands-free and still open with no speech yet
+            stopListening({cancel:true});
+            if(voiceState.liveOpen&&voiceState.handsFree&&!state.streaming&&!voiceState.speaking){
+              setTimeout(()=>{if(voiceState.liveOpen&&!state.streaming&&!voiceState.listening&&!voiceState.transcribing)startListening('live');},250);
+            }
+          }
+        }else if(mode==='composer'&&(now-startedAt>=60000)){
+          stopListening({submit:true});
+        }
+      },60);
+    }
+  }catch{}
+
+  mr.ondataavailable=ev=>{
+    if(ev.data&&ev.data.size>0)voiceState.chunks.push(ev.data);
+  };
+  mr.onstop=async()=>{
+    const cancelled=voiceState.cancelNext;
+    const shouldSubmit=voiceState.submitOnStop;
+    const chunks=voiceState.chunks.slice();
+    voiceState.chunks=[];
+    voiceState.listening=false;
+    voiceState.mediaRec=null;
+    _cleanupMediaCapture();
+    if(cancelled||!chunks.length){
+      _restoreComposerPlaceholder(comp);
+      _syncVoiceButtons();
+      if(!state.streaming)setAgentAction('idle',{energy:.08});
+      return;
+    }
+    const blob=new Blob(chunks,{type:mr.mimeType||mimeType||'audio/webm'});
+    if(blob.size<350){
+      _restoreComposerPlaceholder(comp);
+      _syncVoiceButtons();
+      if(mode==='live'&&voiceState.liveOpen&&!state.streaming){
+        if(voiceState.handsFree){
+          setTimeout(()=>{if(voiceState.liveOpen&&!state.streaming&&!voiceState.listening&&!voiceState.transcribing)startListening('live');},300);
+        }else{
+          _setLiveUI('','Live Agent · Ready','Did not catch that — tap Mic to talk');
+        }
+      }
+      return;
+    }
+
+    voiceState.transcribing=true;
+    _syncVoiceButtons();
+    if(mode==='composer'&&comp){
+      const ta=comp.querySelector('textarea');
+      if(ta)ta.placeholder='Transcribing voice…';
+    }else if(mode==='live'&&voiceState.liveOpen){
+      _setLiveUI('thinking','Live Agent · Transcribing…','Transcribing…');
+    }
+
+    try{
+      const spoken=await _transcribeAudioBlob(blob);
+      voiceState.transcribing=false;
+      _restoreComposerPlaceholder(comp);
+      _syncVoiceButtons();
+      if(mode==='live'&&voiceState.liveOpen){
+        if(spoken){
+          submitLiveCommand(spoken);
+        }else if(!state.streaming){
+          if(voiceState.handsFree){
+            _setLiveUI('listening','Live Agent · Listening…','Did not catch that — listening again…');
+            setTimeout(()=>{if(voiceState.liveOpen&&!state.streaming&&!voiceState.listening&&!voiceState.transcribing)startListening('live');},350);
+          }else{
+            _setLiveUI('','Live Agent · Ready','Did not catch that — tap Mic to talk');
+            setAgentAction('idle',{energy:.12});
+          }
+        }
+      }else if(mode==='composer'&&comp){
+        const ta=comp.querySelector('textarea');
+        if(spoken){
+          const existing=(ta&&ta.value?ta.value.trim():'');
+          const combined=existing?(existing+' '+spoken):spoken;
+          if(shouldSubmit){
+            if(ta){ta.value='';ta.style.height='auto';updateComposerDetect(comp,'');syncSendButtons();clearDraft();}
+            send_(combined);
+          }else if(ta){
+            ta.value=combined;
+            ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,300)+'px';
+            updateComposerDetect(comp,ta.value);syncSendButtons();ta.focus();
+          }
+        }else{
+          toast('No speech detected — try speaking closer to the mic.');
+        }
+        if(!state.streaming)setAgentAction('idle',{energy:.08});
+      }
+    }catch(err){
+      voiceState.transcribing=false;
+      _restoreComposerPlaceholder(comp);
+      _syncVoiceButtons();
+      toast('Voice transcription failed: '+(err&&err.message?err.message:err));
+      if(mode==='live'&&voiceState.liveOpen&&!state.streaming){
+        _setLiveUI('','Live Agent · Error','Transcription error — tap Mic to retry');
+      }
+      if(!state.streaming)setAgentAction('idle',{energy:.08});
+    }
+  };
+
+  try{
+    mr.start(250);
+    return true;
+  }catch(err){
+    voiceState.listening=false;
+    voiceState.mediaRec=null;
+    _cleanupMediaCapture();
+    _restoreComposerPlaceholder(comp);
+    _syncVoiceButtons();
+    toast('Could not start recording: '+(err&&err.message?err.message:err));
+    return false;
+  }
+}
+async function startListening(mode,comp){
   stopSpeaking();
-  if(voiceState.listening){stopListening();return false;}
+  if(voiceState.listening){stopListening({cancel:true});return false;}
+  if(voiceState.transcribing)return false;
+
+  const SR=_getSpeechRecognition();
+  // In Electron or browsers without SpeechRecognition (or after an SR network/service error),
+  // use MediaRecorder + backend /api/voice/transcribe directly.
+  if(voiceState.preferServerStt||!SR){
+    return _startMediaRecorderListening(mode,comp);
+  }
+
   if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
-    try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());}catch{}
+    try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());}catch(err){
+      toast('Microphone permission denied — allow mic access to use voice.');
+      if(mode==='live'&&voiceState.liveOpen)_setLiveUI('','Live Agent · Mic Denied','Microphone permission denied');
+      return false;
+    }
   }
   const rec=new SR();
   rec.lang=navigator.language||'en-US';
@@ -2254,14 +2548,16 @@ async function startListening(mode,comp){
   voiceState.mode=mode;
   voiceState.composer=comp||null;
   voiceState.finalBuffer='';
+  voiceState.cancelNext=false;
+  voiceState.submitOnStop=false;
   voiceState.listening=true;
-  if(mode==='composer'&&comp){
-    const mb=comp.querySelector('.mic-btn');if(mb)mb.classList.add('listening');
-  }else if(mode==='live'){
+  _syncVoiceButtons();
+  if(mode==='live'){
     _setLiveUI('listening','Live Agent · Listening…','Speak your command now…');
     setAgentAction('researching',{energy:.78,label:'Listening…'});
   }
   let lastTranscript='';
+  let fellBack=false;
   rec.onresult=ev=>{
     let fin='',inter='';
     for(let i=0;i<ev.results.length;i++){
@@ -2285,57 +2581,75 @@ async function startListening(mode,comp){
   };
   rec.onerror=ev=>{
     voiceState.listening=false;
-    $$('.mic-btn').forEach(b=>b.classList.remove('listening'));
+    voiceState.rec=null;
+    _syncVoiceButtons();
+    // Automatically fall back to MediaRecorder + server STT when browser SpeechRecognition fails
+    if(ev.error==='network'||ev.error==='service-not-allowed'||ev.error==='audio-capture'){
+      fellBack=true;
+      voiceState.preferServerStt=true;
+      _startMediaRecorderListening(mode,comp);
+      return;
+    }
     if(ev.error!=='aborted'&&ev.error!=='no-speech'){
       toast('Voice input error: '+ev.error);
     }
     if(mode==='live'&&voiceState.liveOpen&&!state.streaming){
-      _setLiveUI('','Live Agent · Ready',ev.error==='not-allowed'?'Microphone permission denied':'Tap Speak to retry');
+      _setLiveUI('','Live Agent · Ready',ev.error==='not-allowed'?'Microphone permission denied':'Tap Mic to retry');
     }
   };
   rec.onend=()=>{
+    if(fellBack)return;
     const wasListening=voiceState.listening;
+    const cancelled=voiceState.cancelNext;
+    const shouldSubmit=voiceState.submitOnStop;
     voiceState.listening=false;
-    $$('.mic-btn').forEach(b=>b.classList.remove('listening'));
+    voiceState.rec=null;
+    _syncVoiceButtons();
+    if(cancelled)return;
     const spoken=(voiceState.finalBuffer||lastTranscript||'').trim();
     if(mode==='live'&&voiceState.liveOpen){
       if(spoken){
         submitLiveCommand(spoken);
       }else if(wasListening&&!state.streaming){
-        _setLiveUI('','Live Agent · Ready','Did not catch that — tap Speak to talk');
-        setAgentAction('idle',{energy:.12});
+        if(voiceState.handsFree){
+          setTimeout(()=>{if(voiceState.liveOpen&&!state.streaming&&!voiceState.listening&&!voiceState.transcribing)startListening('live');},350);
+        }else{
+          _setLiveUI('','Live Agent · Ready','Did not catch that — tap Mic to talk');
+          setAgentAction('idle',{energy:.12});
+        }
       }
     }else if(mode==='composer'&&comp){
       const ta=comp.querySelector('textarea');
-      if(ta&&spoken){
-        ta.value=spoken;ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,300)+'px';
-        updateComposerDetect(comp,ta.value);syncSendButtons();ta.focus();
+      if(spoken){
+        if(shouldSubmit){
+          if(ta){ta.value='';ta.style.height='auto';updateComposerDetect(comp,'');syncSendButtons();clearDraft();}
+          send_(spoken);
+        }else if(ta){
+          ta.value=spoken;ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,300)+'px';
+          updateComposerDetect(comp,ta.value);syncSendButtons();ta.focus();
+        }
       }
       if(!state.streaming)setAgentAction('idle',{energy:.08});
     }
   };
   try{rec.start();return true;}catch(e){
-    voiceState.listening=false;$$('.mic-btn').forEach(b=>b.classList.remove('listening'));
-    toast('Could not start microphone: '+(e.message||e));return false;
+    voiceState.listening=false;voiceState.rec=null;_syncVoiceButtons();
+    voiceState.preferServerStt=true;
+    return _startMediaRecorderListening(mode,comp);
   }
 }
 function toggleComposerMic(anchor){
   const comp=anchor?anchor.closest('.composer'):document.querySelector(bodyComposerSel());
+  if(voiceState.transcribing)return;
   if(voiceState.listening){
-    stopListening();
-    const ta=comp&&comp.querySelector('textarea');
-    if(ta&&ta.value.trim()){
-      const msg=ta.value.trim();
-      ta.value='';ta.style.height='auto';updateComposerDetect(comp,'');syncSendButtons();clearDraft();
-      send_(msg);
-    }
+    stopListening({submit:true});
     return;
   }
   startListening('composer',comp);
 }
 function submitLiveCommand(text){
   const cmd=(text||'').trim();if(!cmd)return;
-  stopListening();stopSpeaking();
+  stopListening({cancel:true});stopSpeaking();
   _appendLiveMsg('user',cmd);
   voiceState.liveAcc='';voiceState.spokenIdx=0;
   voiceState.liveTurnEl=document.createElement('div');
@@ -2378,7 +2692,7 @@ function stopLiveConversation(){
   voiceState.liveOpen=false;
   document.body.classList.remove('nix-live-open');
   clearInterval(_liveClockTimer);_liveClockTimer=null;
-  stopListening();stopSpeaking();
+  stopListening({cancel:true});stopSpeaking();
   const panel=$('#nixLiveDock');
   if(panel){
     panel.classList.remove('on');
@@ -2393,11 +2707,12 @@ function stopLiveConversation(){
 if($('#liveCloseBtn'))$('#liveCloseBtn').onclick=stopLiveConversation;
 if($('#liveMicBtn'))$('#liveMicBtn').onclick=()=>{
   if(voiceState.speaking||state.streaming){stopSpeaking();if(state.streaming)stopCurrentRun();}
-  if(voiceState.listening){stopListening();}else{startListening('live');}
+  if(voiceState.listening){stopListening({submit:true});}else if(!voiceState.transcribing){startListening('live');}
 };
 if($('#liveInterruptBtn'))$('#liveInterruptBtn').onclick=()=>{
   stopSpeaking();
   if(state.streaming)stopCurrentRun();
+  stopListening({cancel:true});
   startListening('live');
 };
 if($('#liveTtsToggle'))$('#liveTtsToggle').onclick=e=>{
@@ -2591,39 +2906,104 @@ function _openModelEffortPop(entry,anchorBtn){
     const grouped=_groupModelsByProvider(state.models);
     const activeBase=_baseModelInfo({id:state.model,name:state.model}).baseId.toLowerCase();
     const agEntries=grouped.antigravity||[];
+    const gemEntries=grouped.gemini||[];
+    const nousEntries=grouped.nous||[];
     const localEntries=grouped.local||[];
-    const allEntries=[...agEntries,...localEntries];
+    const otherEntries=Object.keys(grouped)
+      .filter(k=>!['antigravity','gemini','nous','local'].includes(k))
+      .flatMap(k=>grouped[k]||[]);
+    const allEntries=[...agEntries,...gemEntries,...nousEntries,...localEntries,...otherEntries];
     const badgeFor=(entry)=>{
       const low=(entry.baseId+' '+entry.name).toLowerCase();
-      if(entry.group==='local')return '<span class="nw-mtag">Local</span>';
-      if(low.includes('neon')||low.includes('orchestrator'))return '<span class="nw-mtag">New <span class="nw-info-i" title="Latest Antigravity model">i</span></span>';
-      if(low.includes('carbon')||low.includes('hydrogen'))return '<span class="nw-info-i" style="margin-left:4px" title="Antigravity Gemini 4 model">i</span>';
-      return '';
+      const raw=(state.models||[]).find(m=>m.id===entry.baseId)||entry.raw||entry;
+      const parts=[];
+      if(raw.is_free||low.includes(':free'))parts.push('<span class="nw-mtag free">FREE</span>');
+      const ctx=Number(raw.context_length||0);
+      if(ctx>=1000000)parts.push(`<span class="nw-mtag ctx">${Math.round(ctx/1000000)}M</span>`);
+      else if(ctx>=16000)parts.push(`<span class="nw-mtag ctx">${Math.round(ctx/1000)}K</span>`);
+      if(entry.group==='local')parts.push('<span class="nw-mtag">GPU</span>');
+      else if(low.includes('claude-agent-sdk'))parts.push('<span class="nw-mtag">BG</span>');
+      else if(entry.group==='gemini'&&!parts.length)parts.push('<span class="nw-mtag">OAuth</span>');
+      return parts.join('');
     };
     const renderEntryRow=(entry)=>{
       const sel=entry.baseId.toLowerCase()===activeBase;
+      const raw=(state.models||[]).find(m=>m.id===entry.baseId)||entry;
+      const isFree=!!(raw.is_free||(entry.baseId||'').toLowerCase().includes(':free'));
       const hasEff=(entry.efforts&&entry.efforts.length)>1;
       const effLabel=sel?normalizedEffort():(entry.efforts&&entry.efforts.includes('Medium')?'Medium':(entry.efforts&&entry.efforts[0]||''));
       const effTxt=hasEff?`<span class="nw-meff">${esc(effLabel)}</span>`:'';
+      const dotCls=entry.usable===false?'nix-live-dot idle':'nix-live-dot';
       const rightGlyph=sel
         ? '<svg class="pi-check icon" style="opacity:1" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>'
         : '<span class="nw-mchev">›</span>';
-      return `<div class="model-row${sel?' sel-row':''}"><button type="button" class="pop-item model-pick${sel?' sel':''}" data-base-model="${esc(entry.baseId)}" data-group="${entry.group}">${modelBrandIcon(entry.baseId)}<span class="pi-main"><span class="nw-mname">${esc(entry.name)}</span>${effTxt}${badgeFor(entry)}</span></button>${hasEff?`<button type="button" class="model-eff-btn" data-eff-trigger="${esc(entry.baseId)}" data-group="${entry.group}" title="Thinking effort for ${esc(entry.name)}" aria-label="Thinking effort">${rightGlyph}</button>`:`<span class="model-eff-btn" style="pointer-events:none">${rightGlyph}</span>`}</div>`;
+      return `<div class="model-row${sel?' sel-row':''}" data-model-grp="${esc(entry.group)}" data-model-free="${isFree?'1':'0'}" data-model-search="${esc((entry.name+' '+entry.baseId+' '+entry.group).toLowerCase())}"><button type="button" class="pop-item model-pick${sel?' sel':''}" data-base-model="${esc(entry.baseId)}" data-group="${entry.group}"><span class="${dotCls}" title="${entry.usable===false?'Standby':'Live'}"></span>${modelBrandIcon(entry.baseId)}<span class="pi-main"><span class="nw-mname">${esc(entry.name)}</span>${effTxt}${badgeFor(entry)}</span></button>${hasEff?`<button type="button" class="model-eff-btn" data-eff-trigger="${esc(entry.baseId)}" data-group="${entry.group}" title="Thinking effort for ${esc(entry.name)}" aria-label="Thinking effort">${rightGlyph}</button>`:`<span class="model-eff-btn" style="pointer-events:none">${rightGlyph}</span>`}</div>`;
     };
-    let h='<div class="pop-head">Model</div>';
-    if(!allEntries.length){
-      h+='<div class="pop-empty">No models loaded</div>';
-    }else{
-      for(const entry of agEntries)h+=renderEntryRow(entry);
-      if(localEntries.length){
-        if(agEntries.length)h+='<div class="pop-sep"></div>';
-        h+='<div class="nw-u-grp" style="padding:4px 10px 2px;font-size:10.5px;color:#34d399;">Local Models</div>';
-        for(const entry of localEntries)h+=renderEntryRow(entry);
-      }
+    const renderGroup=(label,color,items)=>{
+      if(!items.length)return '';
+      let s=`<div class="nix-mgroup" data-group-wrap="${esc(label)}"><div class="nw-u-grp" style="padding:4px 8px 2px;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:${color};">${esc(label)} (${items.length})</div>`;
+      for(const entry of items)s+=renderEntryRow(entry);
+      return s+'</div>';
+    };
+    const liveProviders=[agEntries.length,gemEntries.length,nousEntries.length,localEntries.length,otherEntries.length].filter(Boolean).length;
+    let h=`<div class="nix-model-head"><div class="pop-head">Live Models · ${allEntries.length}</div><button type="button" class="nix-model-refresh" data-refresh-models="1">Refresh</button></div>`;
+    if(allEntries.length>4){
+      h+=`<input type="search" class="nix-model-search" placeholder="Filter live models…" autocomplete="off" />`;
+      h+=`<div class="nix-mfilters"><button type="button" class="nix-mf-btn on" data-mf="all">All</button><button type="button" class="nix-mf-btn" data-mf="free">Free</button><button type="button" class="nix-mf-btn" data-mf="google">Google</button><button type="button" class="nix-mf-btn" data-mf="nous">Nous (${nousEntries.length})</button><button type="button" class="nix-mf-btn" data-mf="local">GPU</button></div>`;
     }
+    h+='<div class="nix-model-scroll">';
+    if(!allEntries.length){
+      h+='<div class="pop-empty">No live models detected — click Refresh</div>';
+    }else{
+      h+=renderGroup('Google CLI / Antigravity','#60a5fa',agEntries);
+      h+=renderGroup('Gemini Account','#a78bfa',gemEntries);
+      h+=renderGroup('Nous Portal (Live Proxy)','#f59e0b',nousEntries);
+      h+=renderGroup('Local GPU (E:\\Model)','#34d399',localEntries);
+      h+=renderGroup('Background SDK','#38bdf8',otherEntries);
+    }
+    h+='</div>';
     h+='<div class="pop-sep"></div><button type="button" class="pop-item nw-usage-btn" data-open-usage="1"><svg class="icon" viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0z"/></svg><span class="pi-main">View Usage</span><span class="nw-mchev">›</span></button>';
-    h+='<div class="pop-sep"></div><div class="agy-plan-foot"><div class="agy-plan-meta"><b>Google AI Pro</b><span>Higher limits on AI Ultra</span></div><button type="button" class="agy-plan-btn" data-open-settings-models="1">Manage Models</button></div>';
+    h+=`<div class="pop-sep"></div><div class="agy-plan-foot"><div class="agy-plan-meta"><b>${liveProviders} Active Provider${liveProviders===1?'':'s'}</b><span>Live sync · BG: Claude SDK</span></div><button type="button" class="agy-plan-btn" data-open-settings-models="1">Manage</button></div>`;
     pop.innerHTML=h;
+    const refBtn=pop.querySelector('[data-refresh-models]');
+    if(refBtn)refBtn.onclick=async(ev)=>{
+      ev.stopPropagation();
+      refBtn.disabled=true;refBtn.textContent='…';
+      try{await API.post('/api/models/refresh',{});await loadModels();openPop('model');}
+      catch(_){refBtn.disabled=false;refBtn.textContent='Refresh';}
+    };
+    const searchEl=pop.querySelector('.nix-model-search');
+    let activeFilter='all';
+    const applyModelFilter=()=>{
+      const q=(searchEl?searchEl.value:'').trim().toLowerCase();
+      pop.querySelectorAll('.model-row').forEach(r=>{
+        const txt=r.dataset.modelSearch||'';
+        const grp=r.dataset.modelGrp||'';
+        const isFree=r.dataset.modelFree==='1';
+        let ok=!q||txt.includes(q);
+        if(ok&&activeFilter==='free')ok=isFree;
+        else if(ok&&activeFilter==='google')ok=(grp==='antigravity'||grp==='gemini');
+        else if(ok&&activeFilter==='nous')ok=(grp==='nous');
+        else if(ok&&activeFilter==='local')ok=(grp==='local');
+        r.style.display=ok?'':'none';
+      });
+      pop.querySelectorAll('.nix-mgroup').forEach(g=>{
+        const any=[...g.querySelectorAll('.model-row')].some(r=>r.style.display!=='none');
+        g.style.display=any?'':'none';
+      });
+    };
+    if(searchEl){
+      searchEl.onclick=(ev)=>ev.stopPropagation();
+      searchEl.oninput=applyModelFilter;
+    }
+    pop.querySelectorAll('[data-mf]').forEach(btn=>{
+      btn.onclick=(ev)=>{
+        ev.stopPropagation();
+        activeFilter=btn.dataset.mf||'all';
+        pop.querySelectorAll('[data-mf]').forEach(b=>b.classList.toggle('on',b===btn));
+        applyModelFilter();
+      };
+    });
     const planBtn=pop.querySelector('[data-open-settings-models]');
     if(planBtn)planBtn.onclick=()=>{closePops();if(window.NixWorkbenchUI&&window.NixWorkbenchUI.openSettings)window.NixWorkbenchUI.openSettings('models');};
     const findEntry=(base,grp)=>allEntries.find(x=>x.baseId===base&&x.group===grp)||allEntries.find(x=>x.baseId===base);
@@ -2671,16 +3051,55 @@ function _openModelEffortPop(entry,anchorBtn){
         const renderUsageLive=(u)=>{
           window._nixLastUsage=u||{};
           const pv=u&&u.providers?u.providers:{};
+          const perModel=Array.isArray(u&&u.per_model?u.per_model:[])?u.per_model:[];
+          const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(n||0);
+          const pctColor=(pct)=>{
+            const p=Number(pct)||0;
+            return p>30?'#52a354':p>12?'#f59e0b':'#ef4444';
+          };
+          const ring=(pct)=>{
+            const p=Math.max(0,Math.min(100,Number(pct)||0)),r=7.5,c=2*Math.PI*r,off=c*(1-p/100);
+            const col=p>30?'#52a354':p>12?'#f59e0b':'#ef4444';
+            return `<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="${r}" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2"/><circle cx="10" cy="10" r="${r}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 10 10)"/></svg>`;
+          };
+          // Per-model usage rows with accurate limits (infinity or token counts)
+          let modelRows='';
+          for(const m of perModel){
+            const mid=m.id||m.name||'unknown';
+            const bucket=m.bucket||'other';
+            const t5h=m.tokens_5h||0, t7d=m.tokens_7d||0;
+            const tr5h=m.turns_5h||0, tr7d=m.turns_7d||0;
+            const qpct=m.quota_pct_left==null?null:m.quota_pct_left;
+            const depleted=Boolean(m.depleted);
+            const hasLimit=qpct!=null;
+            const limitLabel=hasLimit?`${qpct}% left`:(depleted?'Depleted':'∞');
+            const limitColor=hasLimit?pctColor(qpct):'#60a5fa';
+            modelRows+=`
+              <div class="nw-u-row" style="border-bottom:1px solid rgba(255,255,255,0.06);padding:6px 0">
+                <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0">
+                  <div style="font-size:11.5px;color:var(--fg);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(mid)}</div>
+                  <span style="font-size:10px;color:var(--muted);flex:none">${bucket}</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted);flex:none;min-width:120px">
+                  <span>5h: ${fmt(t5h)} (${tr5h}t) · 7d: ${fmt(t7d)} (${tr7d}t)</span>
+                  <span style="color:${limitColor};font-weight:500">${hasLimit?limitLabel:'∞ no limit'}</span>
+                </div>
+              </div>`;
+          }
+          if(!modelRows){
+            modelRows='<div style="padding:8px 10px;font-size:11.5px;color:var(--muted)">No per-model usage data yet.</div>';
+          }
           const gem=pv.gemini_desktop||pv.antigravity||pv.gemini_account||{weekly_pct_left:100,weekly_reset_in:'7d',five_h_pct_left:100,five_h_reset_in:'5h'};
           const cg=pv.claude_gpt||{weekly_pct_left:100,weekly_reset_in:'7d',five_h_pct_left:100,five_h_reset_in:'5h'};
           up.innerHTML=`
             <div class="pop-head">Usage</div>
-            <div class="nw-u-grp agy-u-section">Gemini Models</div>
-            <div class="nw-u-row"><div><div class="agy-u-lbl">Weekly limit</div><span>Resets in ${esc(gem.weekly_reset_in||'7d')}</span></div><div class="nw-u-val"><span>${gem.weekly_pct_left}% left</span>${ring(gem.weekly_pct_left)}</div></div>
-            <div class="nw-u-row"><div><div class="agy-u-lbl">5h limit</div><span>Resets in ${esc(gem.five_h_reset_in||'5h')}</span></div><div class="nw-u-val"><span>${gem.five_h_pct_left}% left</span>${ring(gem.five_h_pct_left)}</div></div>
-            <div class="nw-u-grp agy-u-section" style="margin-top:10px">Claude and GPT models</div>
-            <div class="nw-u-row"><div><div class="agy-u-lbl">Weekly limit</div><span>Resets in ${esc(cg.weekly_reset_in||'7d')}</span></div><div class="nw-u-val"><span>${cg.weekly_pct_left}% left</span>${ring(cg.weekly_pct_left)}</div></div>
-            <div class="nw-u-row"><div><div class="agy-u-lbl">5h limit</div><span>Resets in ${esc(cg.five_h_reset_in||'5h')}</span></div><div class="nw-u-val"><span>${cg.five_h_pct_left}% left</span>${ring(cg.five_h_pct_left)}</div></div>
+            <div class="nw-u-grp agy-u-section">Per-Model Usage</div>
+            ${modelRows}
+            <div class="nw-u-grp agy-u-section" style="margin-top:10px">Provider Limits</div>
+            <div class="nw-u-row"><div><div class="agy-u-lbl">Gemini Models</div><span>Resets in ${esc(gem.weekly_reset_in||'7d')}</span></div><div class="nw-u-val"><span>${gem.weekly_pct_left}% left</span>${ring(gem.weekly_pct_left)}</div></div>
+            <div class="nw-u-row"><div><div class="agy-u-lbl">Gemini 5h limit</div><span>Resets in ${esc(gem.five_h_reset_in||'5h')}</span></div><div class="nw-u-val"><span>${gem.five_h_pct_left}% left</span>${ring(gem.five_h_pct_left)}</div></div>
+            <div class="nw-u-row"><div><div class="agy-u-lbl">Claude &amp; GPT Weekly</div><span>Resets in ${esc(cg.weekly_reset_in||'7d')}</span></div><div class="nw-u-val"><span>${cg.weekly_pct_left}% left</span>${ring(cg.weekly_pct_left)}</div></div>
+            <div class="nw-u-row"><div><div class="agy-u-lbl">Claude &amp; GPT 5h</div><span>Resets in ${esc(cg.five_h_reset_in||'5h')}</span></div><div class="nw-u-val"><span>${cg.five_h_pct_left}% left</span>${ring(cg.five_h_pct_left)}</div></div>
           `;
         };
         const positionUsage=()=>{
@@ -2792,7 +3211,7 @@ function _openModelEffortPop(entry,anchorBtn){
 function usageRow(label,left,pct){return `<div class="usage-row"><div class="ut"><span>${label}</span><span>${left}</span></div><div class="usage-bar"><i style="width:${pct}%"></i></div></div>`;}
 
 /* ================= rich markdown + code cards with Copy ================= */
-function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 const AGY_FILE_PILL_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>';
 function _decodeFileUri(uri){
   let p=String(uri||'').replace(/^file:\/\/\/?/i,'');
@@ -4274,7 +4693,7 @@ async function send_(text){
       if(voiceState.liveOpen){
         _flushLiveSpeech(true);
         if(!voiceState.ttsOn||!window.speechSynthesis||!window.speechSynthesis.speaking){
-          if(voiceState.handsFree){_setLiveUI('','Live Agent · Listening next…','Listening…');setTimeout(()=>{if(voiceState.liveOpen&&!state.streaming&&!voiceState.listening)startListening('live');},350);}
+          if(voiceState.handsFree){_setLiveUI('','Live Agent · Listening next…','Listening…');setTimeout(()=>{if(voiceState.liveOpen&&!state.streaming&&!voiceState.listening&&!voiceState.transcribing)startListening('live');},350);}
           else{_setLiveUI('','Live Agent · Ready','Tap Speak when ready');}
         }
       }
@@ -5895,4 +6314,25 @@ async function syncStartupUpdates(){
   if(authSt&&authSt.authenticated){
     await _hydrateWorkspaceAfterAuth();
   }
+  // Auto-reflect Frontend & backend updates without manual restarts
+  (function initLiveReload(){
+    let lastFe=null,lastBoot=null;
+    const poll=async()=>{
+      try{
+        const r=await fetch('/api/live-reload',{cache:'no-store',credentials:'same-origin'});
+        if(!r.ok)return;
+        const d=await r.json();
+        if(lastFe&&d.frontend_hash&&d.frontend_hash!==lastFe){
+          if(!state.streaming){location.reload();return;}
+        }
+        if(lastBoot&&d.boot_version&&d.boot_version!==lastBoot){
+          if(!state.streaming){location.reload();return;}
+        }
+        lastFe=d.frontend_hash||lastFe;
+        lastBoot=d.boot_version||lastBoot;
+      }catch{}
+    };
+    poll();
+    setInterval(poll,2500);
+  })();
 })();

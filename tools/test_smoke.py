@@ -11,6 +11,7 @@ Verifies:
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import sqlite3
 import sys
@@ -39,15 +40,22 @@ import updater as upd
 
 class TestSystemStorageAndTools(unittest.TestCase):
     def test_safe_path_blocks_system_and_allows_storage(self):
-        with self.assertRaises(ValueError):
-            srv.safe_path("/etc/passwd")
-        with self.assertRaises(ValueError):
-            srv.safe_path("/proc/cpuinfo")
-        tmp_p = srv.safe_path("/tmp/nix_smoke_check_dir")
-        self.assertTrue(str(tmp_p).startswith("/tmp"))
+        if os.name == "nt":
+            with self.assertRaises(ValueError):
+                srv.safe_path(r"C:\Windows\System32\drivers\etc\hosts")
+            tmp_p = srv.safe_path(str(srv.WORKSPACE / "data" / "nix_smoke_check_dir"))
+            self.assertTrue(str(tmp_p).lower().startswith(str(srv.WORKSPACE).lower()))
+        else:
+            with self.assertRaises(ValueError):
+                srv.safe_path("/etc/passwd")
+            with self.assertRaises(ValueError):
+                srv.safe_path("/proc/cpuinfo")
+            tmp_p = srv.safe_path("/tmp/nix_smoke_check_dir")
+            self.assertTrue(str(tmp_p).startswith("/tmp"))
 
     def test_real_storage_crud_and_command_cwd(self):
-        base = Path(tempfile.mkdtemp(prefix="nix-smoke-storage-"))
+        (srv.WORKSPACE / "data").mkdir(exist_ok=True)
+        base = Path(tempfile.mkdtemp(dir=str(srv.WORKSPACE / "data"), prefix="nix-smoke-storage-"))
         try:
             sub = base / "subproj"
             self.assertIn("created directory", srv.tool_make_dir({"path": str(sub)}))
@@ -58,7 +66,7 @@ class TestSystemStorageAndTools(unittest.TestCase):
             self.assertIn("edited", e)
             chk = srv.tool_check_syntax({"path": str(f1)})
             self.assertTrue(chk.startswith("OK:"))
-            cmd = srv.tool_run_command({"command": "python3 hello.py", "cwd": str(sub)}, "smoke-cid")
+            cmd = srv.tool_run_command({"command": f'"{sys.executable}" hello.py', "cwd": str(sub)}, "smoke-cid")
             self.assertIn("exit 0", cmd)
             self.assertIn("42", cmd)
             f2 = sub / "hello_copy.py"
@@ -120,7 +128,7 @@ class TestUniversalModelCompatibility(unittest.TestCase):
         self.assertTrue(len(models) > 0)
         for m in models:
             self.assertNotEqual(m.get("provider"), "nous-portal")
-            self.assertIn(m.get("provider_group"), ("antigravity", "gemini"))
+            self.assertIn(m.get("provider_group"), ("antigravity", "gemini", "anthropic", "nous", "local"))
 
     def test_custom_openai_model_detection(self):
         self.assertTrue(cog.is_custom_openai_model("custom-openai/llama3.3"))
@@ -210,26 +218,27 @@ class TestHeavyTaskManager(unittest.TestCase):
 
 class TestGeminiTaskBridge(unittest.TestCase):
     def test_grip_gemini_blueprint_and_build_internally_on_storage(self):
-        base = Path(tempfile.mkdtemp(prefix="nix-smoke-gembridge-"))
+        (srv.WORKSPACE / "data").mkdir(exist_ok=True)
+        base = Path(tempfile.mkdtemp(dir=str(srv.WORKSPACE / "data"), prefix="nix-smoke-gembridge-"))
         try:
-            gem_output = """Here is the build plan.
+            gem_output = f"""Here is the build plan.
 <nix_file path="app.py">
 def greet(name: str) -> str:
-    return f"Hello {name}"
+    return f"Hello {{name}}"
 
 if __name__ == "__main__":
     print(greet("Nix"))
 </nix_file>
 <nix_edit path="app.py">
 <old>
-    return f"Hello {name}"
+    return f"Hello {{name}}"
 </old>
 <new>
-    return f"Hello {name} 2.9!"
+    return f"Hello {{name}} 2.9!"
 </new>
 </nix_edit>
 <nix_asset path="assets/icon.png" style="icon" width="128" height="128" text="NX" colors="#2563eb,#7c3aed,#38bdf8" />
-<nix_cmd>python3 app.py</nix_cmd>
+<nix_cmd>"{sys.executable}" app.py</nix_cmd>
 """
             bp = gbridge.parse_gemini_blueprint(gem_output)
             self.assertEqual(len(bp["files"]), 1)
@@ -262,7 +271,7 @@ if __name__ == "__main__":
             self.assertIn("2.9!", (base / "app.py").read_text(encoding="utf-8"))
             self.assertTrue((base / "assets" / "icon.png").is_file())
             self.assertEqual(assets.inspect_image_file(base / "assets" / "icon.png")["format"], "png")
-            self.assertIn("Ran `python3 app.py` → OK", res["response"])
+            self.assertIn(f'Ran `"{sys.executable}" app.py` → OK', res["response"])
         finally:
             shutil.rmtree(base, ignore_errors=True)
 

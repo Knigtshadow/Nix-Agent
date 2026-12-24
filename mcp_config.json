@@ -21,6 +21,13 @@
         "PYTHONPATH": "tools"
       },
       "description": "Local deterministic MCP workers (asset indexer, ffprobe/ffmpeg media editor, QA verifier)"
+    },
+    "token-saver": {
+      "command": "python",
+      "args": [
+        "C:\\Users\\amr22\\.gemini\\config\\token-saver\\server.py"
+      ],
+      "description": "Continuous token/usage saver (file_outline, smart_read, smart_search, compact_run, smart_tree, telemetry)"
     }
   }
 }

@@ -1,0 +1,25 @@
+{
+  "name": "architectural_planter",
+  "description": "Build a modern concrete planter box with soil bed and multi-canopy stylized shrub foliage.",
+  "tags": [
+    "archviz",
+    "planter",
+    "plant",
+    "foliage",
+    "prop",
+    "garden",
+    "villa",
+    "interior"
+  ],
+  "parameters_schema": {
+    "name": "string (default 'Aether_Planter')",
+    "width": "float meters (default 1.2)",
+    "depth": "float meters (default 0.6)",
+    "height": "float meters (default 0.55)",
+    "location": "[x, y, z] (default [0, 0, 0])"
+  },
+  "code": "def build(name='Aether_Planter', width=1.2, depth=0.6, height=0.55, location=(0, 0, 0)):\n    w, d, h = float(width), float(depth), float(height)\n    lx, ly, lz = float(location[0]), float(location[1]), float(location[2])\n    bm = bmesh.new()\n    bmesh.ops.create_cube(bm, size=1.0, matrix=mathutils.Matrix.Translation((lx, ly, lz + h * 0.5)) @ mathutils.Matrix.Diagonal((w, d, h, 1.0)))\n    for idx, off_x in enumerate((-w * 0.25, 0.0, w * 0.25)):\n        rad = min(w, d) * (0.30 if idx == 1 else 0.23)\n        bmesh.ops.create_icosphere(bm, subdivisions=2, radius=rad, matrix=mathutils.Matrix.Translation((lx + off_x, ly, lz + h + rad * 0.72)))\n    mesh = bpy.data.meshes.new(name)\n    bm.to_mesh(mesh)\n    bm.free()\n    obj = bpy.data.objects.new(name, mesh)\n    bpy.context.scene.collection.objects.link(obj)\n    return {'created': [obj.name], 'dims': [w, d, h]}\n",
+  "usage_count": 0,
+  "created_at": 1797429245.0494514,
+  "builtin_seed": true
+}

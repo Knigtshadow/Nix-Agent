@@ -1,0 +1,25 @@
+{
+  "name": "cyberpunk_streetlamp",
+  "description": "Build a stylized industrial/cyberpunk streetlamp with tapered pole, cantilevered arm, lamp housing, and emissive point light.",
+  "tags": [
+    "cyberpunk",
+    "street",
+    "alley",
+    "lamp",
+    "light",
+    "prop",
+    "urban",
+    "night"
+  ],
+  "parameters_schema": {
+    "name": "string (default 'Cyber_Lamp')",
+    "height": "float meters (default 4.6)",
+    "arm_length": "float meters (default 1.2)",
+    "glow_color": "[r, g, b] (default [0.15, 0.85, 1.0])",
+    "location": "[x, y, z] (default [0, 0, 0])"
+  },
+  "code": "def build(name='Cyber_Lamp', height=4.6, arm_length=1.2, glow_color=(0.15, 0.85, 1.0), location=(0, 0, 0)):\n    h, arm = float(height), float(arm_length)\n    lx, ly, lz = float(location[0]), float(location[1]), float(location[2])\n    bm = bmesh.new()\n    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=12, radius1=0.14, radius2=0.07, depth=h, matrix=mathutils.Matrix.Translation((lx, ly, lz + h * 0.5)))\n    bmesh.ops.create_cube(bm, size=1.0, matrix=mathutils.Matrix.Translation((lx, ly + arm * 0.5, lz + h - 0.12)) @ mathutils.Matrix.Diagonal((0.12, arm, 0.10, 1.0)))\n    bmesh.ops.create_cube(bm, size=1.0, matrix=mathutils.Matrix.Translation((lx, ly + arm, lz + h - 0.22)) @ mathutils.Matrix.Diagonal((0.28, 0.45, 0.12, 1.0)))\n    mesh = bpy.data.meshes.new(name)\n    bm.to_mesh(mesh)\n    bm.free()\n    obj = bpy.data.objects.new(name, mesh)\n    bpy.context.scene.collection.objects.link(obj)\n    ldata = bpy.data.lights.new(name=f'{name}_Light', type='AREA')\n    ldata.energy = 180.0\n    ldata.color = tuple(float(c) for c in list(glow_color)[:3])\n    ldata.size = 0.4\n    lobj = bpy.data.objects.new(f'{name}_Light', ldata)\n    lobj.location = (lx, ly + arm, lz + h - 0.32)\n    bpy.context.scene.collection.objects.link(lobj)\n    return {'created': [obj.name, lobj.name], 'height': h}\n",
+  "usage_count": 0,
+  "created_at": 1797429245.0489902,
+  "builtin_seed": true
+}

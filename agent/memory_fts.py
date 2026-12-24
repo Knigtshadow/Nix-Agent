@@ -30,13 +30,21 @@ DEFAULT_FTS_DB = ROOT / "data" / "coala_memory.db"
 VALID_TIERS = ("episodic", "semantic", "procedural")
 
 _TOKEN_RE = re.compile(r"[0-9A-Za-z_\u00C0-\u024F\u0600-\u06FF]+")
+_STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "but", "by", "for", "from", "has",
+    "have", "how", "i", "in", "into", "is", "it", "its", "me", "my", "no", "not",
+    "of", "on", "or", "our", "so", "that", "the", "their", "then", "there", "these",
+    "this", "to", "up", "was", "we", "were", "what", "when", "where", "which", "who",
+    "why", "will", "with", "would", "you", "your",
+}
 
 
-def sanitize_fts_query(query: str) -> str:
+def sanitize_fts_query(query: str, *, mode: str = "or") -> str:
     """Convert arbitrary user text into a safe FTS5 MATCH expression.
 
-    Strips FTS5 syntax operators/punctuation that would otherwise raise
-    sqlite3.OperationalError and joins extracted tokens with OR for recall.
+    Strips FTS5 syntax operators/punctuation, removes common low-signal English
+    stopwords when stronger tokens exist, and supports ``"or"`` (broad recall)
+    or ``"and"`` (high-precision) query modes.
     """
     raw = (query or "").strip()
     if not raw:
@@ -45,17 +53,20 @@ def sanitize_fts_query(query: str) -> str:
     if not tokens:
         return ""
     # Deduplicate while preserving order; quote each token to avoid reserved words (AND/OR/NOT/NEAR)
+    filtered = [t for t in tokens if len(t) > 1 and t.lower() not in _STOPWORDS]
+    chosen = filtered if filtered else tokens
     seen: set[str] = set()
     quoted: list[str] = []
-    for tok in tokens:
+    for tok in chosen:
         low = tok.lower()
         if low in seen:
             continue
         seen.add(low)
         quoted.append(f'"{tok}"')
-        if len(quoted) >= 24:
+        if len(quoted) >= 16:
             break
-    return " OR ".join(quoted)
+    joiner = " AND " if mode == "and" else " OR "
+    return joiner.join(quoted)
 
 
 def _parse_rule_frontmatter(text: str) -> tuple[list[str], str]:
@@ -381,32 +392,64 @@ class UnifiedCoalaMemory:
                 if tl and tl not in target_tiers:
                     target_tiers.append(tl)
 
-        fts_q = sanitize_fts_query(query)
+        fts_and = sanitize_fts_query(query, mode="and")
+        fts_or = sanitize_fts_query(query, mode="or")
         with self._lock, closing(self._connect()) as c, c:
-            if fts_q and not include_invalidated:
-                clauses = ["coala_memory_fts MATCH ?", "m.invalidated_at IS NULL", "m.confidence >= ?"]
-                params: list[Any] = [fts_q, float(min_confidence)]
-                if target_tiers:
-                    ph = ",".join("?" for _ in target_tiers)
-                    clauses.append(f"m.tier IN ({ph})")
-                    params.extend(target_tiers)
-                if namespace:
-                    clauses.append("m.namespace = ?")
-                    params.append(namespace.strip())
-                params.append(limit)
-                # In SQLite FTS5, bm25() is negative (more negative = stronger match).
-                # Multiplying by (0.5 + 0.5 * confidence) boosts high-confidence hits.
-                sql = (
-                    "SELECT m.*, bm25(coala_memory_fts) AS raw_bm25, "
-                    "(-bm25(coala_memory_fts)) * (0.5 + 0.5 * m.confidence) AS rank_score "
-                    "FROM coala_memory_fts "
-                    "JOIN coala_memory m ON m.id = coala_memory_fts.rowid "
-                    f"WHERE {' AND '.join(clauses)} "
-                    "ORDER BY rank_score DESC, m.confidence DESC, m.valid_from DESC "
-                    "LIMIT ?"
-                )
-                rows = c.execute(sql, params).fetchall()
-                return [self._row_to_dict(r, score=r["rank_score"]) for r in rows]
+            if fts_or and not include_invalidated:
+                def _run_fts(fts_expr: str, fetch_limit: int) -> list[sqlite3.Row]:
+                    clauses = ["coala_memory_fts MATCH ?", "m.invalidated_at IS NULL", "m.confidence >= ?"]
+                    params: list[Any] = [fts_expr, float(min_confidence)]
+                    if target_tiers:
+                        ph = ",".join("?" for _ in target_tiers)
+                        clauses.append(f"m.tier IN ({ph})")
+                        params.extend(target_tiers)
+                    if namespace:
+                        clauses.append("m.namespace = ?")
+                        params.append(namespace.strip())
+                    params.append(fetch_limit)
+                    sql = (
+                        "SELECT m.*, bm25(coala_memory_fts) AS raw_bm25, "
+                        "(-bm25(coala_memory_fts)) * (0.5 + 0.5 * m.confidence) AS rank_score "
+                        "FROM coala_memory_fts "
+                        "JOIN coala_memory m ON m.id = coala_memory_fts.rowid "
+                        f"WHERE {' AND '.join(clauses)} "
+                        "ORDER BY rank_score DESC, m.confidence DESC, m.valid_from DESC "
+                        "LIMIT ?"
+                    )
+                    return c.execute(sql, params).fetchall()
+
+                # High-precision AND pass first, topped up by broad OR recall if needed.
+                rows: list[sqlite3.Row] = []
+                seen_ids: set[int] = set()
+                precision_ids: set[int] = set()
+                if fts_and and fts_and != fts_or:
+                    for r in _run_fts(fts_and, max(limit * 2, 12)):
+                        rid = int(r["id"])
+                        if rid not in seen_ids:
+                            seen_ids.add(rid)
+                            precision_ids.add(rid)
+                            rows.append(r)
+                if len(rows) < limit:
+                    for r in _run_fts(fts_or, max(limit * 3, 18)):
+                        rid = int(r["id"])
+                        if rid not in seen_ids:
+                            seen_ids.add(rid)
+                            rows.append(r)
+
+                # Apply gentle temporal recency decay (episodic decays faster than semantic/procedural).
+                now = time.time()
+                scored: list[dict[str, Any]] = []
+                for r in rows:
+                    rid = int(r["id"])
+                    age_days = max(0.0, (now - float(r["valid_from"] or now)) / 86400.0)
+                    tier_val = str(r["tier"] or "semantic")
+                    half_life = 21.0 if tier_val == "episodic" else (180.0 if tier_val == "procedural" else 365.0)
+                    recency = 0.70 + 0.30 * (0.5 ** (age_days / half_life))
+                    precision_boost = 1.25 if rid in precision_ids else 1.0
+                    base = float(r["rank_score"] or 0.0)
+                    scored.append(self._row_to_dict(r, score=round(base * recency * precision_boost, 6)))
+                scored.sort(key=lambda d: (float(d.get("score") or 0.0), float(d.get("confidence") or 0.0)), reverse=True)
+                return scored[:limit]
 
             # Empty query or historical search (including invalidated rows)
             clauses = ["confidence >= ?"]

@@ -42,7 +42,7 @@ async function ensureBackendRunning() {
   const py = process.platform === 'win32' ? 'pythonw' : 'python3';
   serverProc = spawn(py, [path.join(ROOT, 'tools', 'server.py')], {
     cwd: ROOT,
-    env: { ...process.env, NIX_PORT: '8081', PYTHONIOENCODING: 'utf-8' },
+    env: { ...process.env, NIX_HOST: '127.0.0.1', NIX_PORT: '8081', PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' },
     windowsHide: true,
     stdio: 'ignore',
     detached: false,
@@ -58,6 +58,21 @@ async function ensureBackendRunning() {
 
 async function createWindow() {
   const port = await ensureBackendRunning();
+
+  // Grant microphone / media permissions for Voice Input & Live Agent on loopback
+  const ses = session.fromPartition(PERSIST_PARTITION);
+  if (ses) {
+    const allowedPerms = new Set(['media', 'audioCapture', 'microphone', 'speech-recognition']);
+    ses.setPermissionRequestHandler((webContents, permission, callback) => {
+      callback(allowedPerms.has(permission));
+    });
+    if (typeof ses.setPermissionCheckHandler === 'function') {
+      ses.setPermissionCheckHandler((webContents, permission) => {
+        return allowedPerms.has(permission);
+      });
+    }
+  }
+
   const icoPath = path.join(ROOT, 'assets', 'nix-logo.ico');
   const pngPath = path.join(ROOT, 'assets', 'nix-logo.png');
   const appIcon = fs.existsSync(icoPath) ? icoPath : pngPath;
@@ -83,7 +98,60 @@ async function createWindow() {
     return { action: 'deny' };
   });
 
-  await mainWin.loadURL(`http://127.0.0.1:${port}/`);
+  const allowedOrigin = `http://127.0.0.1:${port}`;
+  mainWin.webContents.on('will-navigate', (event, targetUrl) => {
+    if (!String(targetUrl || '').startsWith(allowedOrigin)) {
+      event.preventDefault();
+      if (/^https?:\/\//i.test(targetUrl)) shell.openExternal(targetUrl);
+    }
+  });
+
+  await mainWin.loadURL(`${allowedOrigin}/`);
+
+  // Live Hot-Reload: auto-reflect Frontend & backend edits without manual restarts
+  let feTimer = null;
+  const frontendDir = path.join(ROOT, 'Frontend');
+  try {
+    fs.watch(frontendDir, { recursive: true }, (_ev, fname) => {
+      if (!fname || !/\.(html|css|js|svg|png)$/i.test(String(fname))) return;
+      if (feTimer) clearTimeout(feTimer);
+      feTimer = setTimeout(() => {
+        if (mainWin && !mainWin.isDestroyed()) {
+          mainWin.webContents.reloadIgnoringCache();
+        }
+      }, 280);
+    });
+  } catch (_) {}
+
+  let beTimer = null;
+  const restartBackendIfOwned = () => {
+    if (!serverProc || serverProc.killed) return;
+    try {
+      if (process.platform === 'win32' && serverProc.pid) {
+        require('child_process').spawnSync('taskkill', ['/PID', String(serverProc.pid), '/T', '/F'], { windowsHide: true });
+      } else {
+        serverProc.kill();
+      }
+    } catch (_) {}
+    serverProc = null;
+    ensureBackendRunning().then((newPort) => {
+      if (mainWin && !mainWin.isDestroyed()) {
+        mainWin.loadURL(`http://127.0.0.1:${newPort}/`);
+      }
+    }).catch(() => {});
+  };
+  for (const sub of ['tools', 'agent']) {
+    const dir = path.join(ROOT, sub);
+    if (!fs.existsSync(dir)) continue;
+    try {
+      fs.watch(dir, { recursive: true }, (_ev, fname) => {
+        const s = String(fname || '');
+        if (!s || !/\.py$/i.test(s) || s.includes('__pycache__')) return;
+        if (beTimer) clearTimeout(beTimer);
+        beTimer = setTimeout(restartBackendIfOwned, 900);
+      });
+    } catch (_) {}
+  }
 }
 
 const gotLock = app.requestSingleInstanceLock();
@@ -103,7 +171,13 @@ app.on('before-quit', () => {
 
 app.on('window-all-closed', () => {
   if (serverProc && !serverProc.killed) {
-    try { serverProc.kill(); } catch (_) {}
+    try {
+      if (process.platform === 'win32' && serverProc.pid) {
+        require('child_process').spawnSync('taskkill', ['/PID', String(serverProc.pid), '/T', '/F'], { windowsHide: true });
+      } else {
+        serverProc.kill();
+      }
+    } catch (_) {}
   }
   if (process.platform !== 'darwin') app.quit();
 });

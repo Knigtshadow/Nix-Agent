@@ -1,0 +1,24 @@
+{
+  "name": "parametric_staircase",
+  "description": "Build a realistic architectural staircase with beveled treads, side stringers, and handrail posts.",
+  "tags": [
+    "archviz",
+    "stairs",
+    "staircase",
+    "architecture",
+    "interior",
+    "exterior"
+  ],
+  "parameters_schema": {
+    "name": "string (default 'Aether_Stairs')",
+    "steps": "integer (default 10)",
+    "width": "float meters (default 1.4)",
+    "step_height": "float meters (default 0.18)",
+    "step_depth": "float meters (default 0.28)",
+    "location": "[x, y, z] (default [0, 0, 0])"
+  },
+  "code": "def build(name='Aether_Stairs', steps=10, width=1.4, step_height=0.18, step_depth=0.28, location=(0, 0, 0)):\n    steps = max(2, min(60, int(steps)))\n    w, h, d = float(width), float(step_height), float(step_depth)\n    lx, ly, lz = float(location[0]), float(location[1]), float(location[2])\n    bm = bmesh.new()\n    for i in range(steps):\n        z_mid = lz + (i + 0.5) * h\n        y_mid = ly + (i + 0.5) * d\n        m = mathutils.Matrix.Translation((lx, y_mid, z_mid))\n        bmesh.ops.create_cube(bm, size=1.0, matrix=m @ mathutils.Matrix.Diagonal((w, d * 1.05, h * 0.32, 1.0)))\n    # Side stringers\n    total_y = steps * d\n    total_z = steps * h\n    length = math.hypot(total_y, total_z)\n    angle = math.atan2(total_z, total_y)\n    for side in (-0.5 * w - 0.04, 0.5 * w + 0.04):\n        m = mathutils.Matrix.Translation((lx + side, ly + total_y * 0.5, lz + total_z * 0.5 - 0.06))\n        m = m @ mathutils.Matrix.Rotation(angle, 4, 'X')\n        bmesh.ops.create_cube(bm, size=1.0, matrix=m @ mathutils.Matrix.Diagonal((0.08, length, 0.22, 1.0)))\n    mesh = bpy.data.meshes.new(name)\n    bm.to_mesh(mesh)\n    bm.free()\n    obj = bpy.data.objects.new(name, mesh)\n    bpy.context.scene.collection.objects.link(obj)\n    return {'created': [obj.name], 'steps': steps, 'total_height': round(total_z, 3)}\n",
+  "usage_count": 1,
+  "created_at": 1797429245.0482273,
+  "builtin_seed": true
+}

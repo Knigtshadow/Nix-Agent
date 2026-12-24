@@ -191,17 +191,17 @@ public class MainActivity extends Activity {
         // inside the app, which breaks the Portal's Vercel security checkpoint.
         // onCreateWindow below forwards every popup to the real external browser.
         s.setSupportMultipleWindows(true);
-        s.setAllowFileAccess(true);
+        s.setAllowFileAccess(false);
         s.setAllowContentAccess(true);
-        s.setAllowFileAccessFromFileURLs(true);
-        s.setAllowUniversalAccessFromFileURLs(true);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
         s.setBuiltInZoomControls(false);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+            s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         }
         if (Build.VERSION.SDK_INT >= 33) {
             s.setAlgorithmicDarkeningAllowed(false);
@@ -322,12 +322,31 @@ public class MainActivity extends Activity {
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
                 mainHandler.post(() -> {
+                    Uri origin = request.getOrigin();
+                    String originStr = origin != null ? origin.toString() : "";
+                    if (activeBaseUrl == null || !originStr.startsWith(activeBaseUrl)) {
+                        try {
+                            request.deny();
+                        } catch (Exception ignored) {
+                        }
+                        return;
+                    }
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
                             checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                         requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1002);
                     }
                     try {
-                        request.grant(request.getResources());
+                        java.util.List<String> allowed = new java.util.ArrayList<>();
+                        for (String r : request.getResources()) {
+                            if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) {
+                                allowed.add(r);
+                            }
+                        }
+                        if (!allowed.isEmpty()) {
+                            request.grant(allowed.toArray(new String[0]));
+                        } else {
+                            request.deny();
+                        }
                     } catch (Exception ignored) {
                     }
                 });
@@ -549,6 +568,9 @@ public class MainActivity extends Activity {
                         fullUrl = activeBaseUrl + "/Nix-Agent.apk";
                     } else if (fullUrl.startsWith("/")) {
                         fullUrl = activeBaseUrl + fullUrl;
+                    }
+                    if (activeBaseUrl == null || !fullUrl.startsWith(activeBaseUrl + "/")) {
+                        throw new SecurityException("APK URL must originate from active Nix server");
                     }
                     URL url = new URL(fullUrl);
                     HttpURLConnection conn = (HttpURLConnection) url.openConnection();

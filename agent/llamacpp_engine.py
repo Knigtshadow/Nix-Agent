@@ -27,9 +27,26 @@ from typing import Any, Generator
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MODELS_DIR = ROOT / "models"
 CONFIG_PATH = ROOT / "data" / "local_models_config.json"
-DEFAULT_PORT = 11435
-DEFAULT_CTX_SIZE = 8192
-DEFAULT_NGL = 99
+AETHER_CONFIG_PATH = ROOT / "data" / "aether_models_config.json"
+
+
+def _load_aether_local_defaults() -> dict[str, Any]:
+    """Read Aether RTX 5050 Vulkan1 runtime tuning when available."""
+    try:
+        if AETHER_CONFIG_PATH.is_file():
+            raw = json.loads(AETHER_CONFIG_PATH.read_text(encoding="utf-8"))
+            lr = raw.get("local_runtime") if isinstance(raw, dict) else None
+            if isinstance(lr, dict):
+                return lr
+    except Exception:
+        pass
+    return {}
+
+
+_AETHER_LOCAL = _load_aether_local_defaults()
+DEFAULT_PORT = int(_AETHER_LOCAL.get("port") or 11435)
+DEFAULT_CTX_SIZE = int(_AETHER_LOCAL.get("ctx_size") or 8192)
+DEFAULT_NGL = int((_AETHER_LOCAL.get("gpu_layer_rules") or {}).get("le_6_2gb") or 99)
 
 _CREATE_NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 _DIRECT_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))

@@ -259,8 +259,72 @@ class DaemonManager:
                     pass
 
 
+_DPAPI_PREFIX = "dpapi:"
+_SENSITIVE_TOKEN_KEYS = ("access_token", "refresh_token", "client_secret")
+
+
+def _dpapi_protect(plaintext: str) -> str:
+    if os.name != "nt" or not plaintext or plaintext.startswith(_DPAPI_PREFIX):
+        return plaintext
+    try:
+        import base64
+        import ctypes
+        from ctypes import wintypes
+
+        class _DATA_BLOB(ctypes.Structure):
+            _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_char))]
+
+        raw = plaintext.encode("utf-8")
+        in_buf = ctypes.create_string_buffer(raw, len(raw))
+        in_blob = _DATA_BLOB(len(raw), in_buf)
+        out_blob = _DATA_BLOB()
+        if ctypes.windll.crypt32.CryptProtectData(
+            ctypes.byref(in_blob), None, None, None, None, 0x01, ctypes.byref(out_blob)
+        ):
+            try:
+                protected = ctypes.string_at(out_blob.pbData, out_blob.cbData)
+                return _DPAPI_PREFIX + base64.b64encode(protected).decode("ascii")
+            finally:
+                ctypes.windll.kernel32.LocalFree(out_blob.pbData)
+    except Exception:  # noqa: BLE001
+        pass
+    return plaintext
+
+
+def _dpapi_unprotect(value: str) -> str:
+    if os.name != "nt" or not isinstance(value, str) or not value.startswith(_DPAPI_PREFIX):
+        return value
+    try:
+        import base64
+        import ctypes
+        from ctypes import wintypes
+
+        class _DATA_BLOB(ctypes.Structure):
+            _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_char))]
+
+        raw = base64.b64decode(value[len(_DPAPI_PREFIX) :])
+        in_buf = ctypes.create_string_buffer(raw, len(raw))
+        in_blob = _DATA_BLOB(len(raw), in_buf)
+        out_blob = _DATA_BLOB()
+        if ctypes.windll.crypt32.CryptUnprotectData(
+            ctypes.byref(in_blob), None, None, None, None, 0x01, ctypes.byref(out_blob)
+        ):
+            try:
+                return ctypes.string_at(out_blob.pbData, out_blob.cbData).decode("utf-8")
+            finally:
+                ctypes.windll.kernel32.LocalFree(out_blob.pbData)
+    except Exception:  # noqa: BLE001
+        pass
+    return ""
+
+
 class OAuthCredentialStore:
-    """Manages standalone OAuth2 credentials at ``~/.nix-mcp/auth.json``."""
+    """Manages standalone OAuth2 credentials at ``~/.nix-mcp/auth.json``.
+
+    On Windows, sensitive token fields are encrypted at rest with DPAPI
+    (``CryptProtectData``, current-user scope) while remaining backward-compatible
+    with existing plaintext files.
+    """
 
     def __init__(self, path: str | Path):
         self.path = Path(path).expanduser()
@@ -273,13 +337,23 @@ class OAuthCredentialStore:
             return {}
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
-            return data if isinstance(data, dict) else {}
+            if not isinstance(data, dict):
+                return {}
+            out = dict(data)
+            for k in _SENSITIVE_TOKEN_KEYS:
+                if isinstance(out.get(k), str) and out[k].startswith(_DPAPI_PREFIX):
+                    out[k] = _dpapi_unprotect(out[k])
+            return out
         except Exception:  # noqa: BLE001
             return {}
 
     def save(self, data: dict[str, Any]) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+        to_write = dict(data)
+        for k in _SENSITIVE_TOKEN_KEYS:
+            if isinstance(to_write.get(k), str) and to_write[k]:
+                to_write[k] = _dpapi_protect(to_write[k])
+        self.path.write_text(json.dumps(to_write, indent=2), encoding="utf-8")
         try:
             os.chmod(self.path, 0o600)
         except OSError:

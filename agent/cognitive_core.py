@@ -710,24 +710,45 @@ def evaluate_policy_gate(
             "Explicit human approval required before network or secret-touching shell execution.",
         )
 
-    # Rule #1: Turbo / L5 do NOT auto-approve local side effects. Read-only
-    # tools stay seamless; anything that writes, runs or changes state must ask.
-    if preset == "turbo" or autonomy["id"] == "L5":
-        local_mutations = {
-            "write_file", "edit_file", "make_dir", "copy_path", "move_path",
-            "delete_path", "run_command", "create_image", "create_asset",
-            "submit_heavy_task", "self_update", "compile_skill", "android_ui_action",
-            "manage_task", "browser_action",
-        }
-        if tool_name in local_mutations:
-            return "ask", "Turbo / L5: explicit user confirmation required before a local change."
-        return "allow", "Read-only tool — no confirmation needed."
+    # Autonomy Level Enforcement (L1-L5)
+    local_mutations = {
+        "write_file", "edit_file", "make_dir", "copy_path", "move_path",
+        "delete_path", "run_command", "create_image", "create_asset",
+        "submit_heavy_task", "self_update", "compile_skill", "android_ui_action",
+        "manage_task", "browser_action",
+    }
+    shell_tools = {"run_command", "submit_heavy_task", "self_update"}
+    write_tools = {"write_file", "edit_file", "make_dir", "copy_path", "move_path", "delete_path"}
+    read_only_tools = {
+        "list_dir", "read_file", "glob_files", "search",
+        "recall", "query_facts", "list_knowledge_items", "read_knowledge_item",
+        "memory_recall", "memory_context", "think_plan", "verify_change",
+    }
 
-    # Autonomy Level Enforcement (L1-L4)
-    if autonomy["id"] == "L1" and tool_name not in ("list_dir", "read_file", "glob_files", "search", "recall", "query_facts", "list_knowledge_items", "read_knowledge_item"):
-        return "ask", "Autonomy Level L1 (Operator): Explicit approval required."
-    if autonomy["id"] == "L3" and tool_name in ("write_file", "edit_file"):
-        return "allow", "Autonomy Level L3 (Consultant): Workspace edits auto-approved."
+    # Turbo / L5: honor explicit user auto-approval for local workspace edits & shell commands.
+    # All hard security denies (destructive commands, .env/SSH/secret reads, exfil webhooks,
+    # Groundfall injection, locked tablet control) and tainted-session Lethal Trifecta
+    # `force_ask` guards already ran above and remain strictly enforced.
+    if preset == "turbo" or autonomy["id"] == "L5":
+        if tool_name in read_only_tools:
+            return "allow", "Read-only tool — no confirmation needed."
+        return "allow", "Turbo / L5: auto-approved by user selection (safety guards active)."
+
+    # L1 (Operator): gate all non-read-only tools
+    if autonomy.get("gate_all_tools") and tool_name not in read_only_tools:
+        return "ask", f"Autonomy Level {autonomy['id']} ({autonomy['name']}): Explicit approval required."
+
+    # L2 / L3 / L4: honor allow_auto_write and allow_auto_shell explicitly
+    if tool_name in shell_tools:
+        if autonomy.get("allow_auto_shell"):
+            return "allow", f"Autonomy Level {autonomy['id']} ({autonomy['name']}): Shell execution auto-approved."
+        return "ask", f"Autonomy Level {autonomy['id']} ({autonomy['name']}): Approval required before running shell or system actions."
+    if tool_name in write_tools:
+        if autonomy.get("allow_auto_write"):
+            return "allow", f"Autonomy Level {autonomy['id']} ({autonomy['name']}): Workspace edits auto-approved."
+        return "ask", f"Autonomy Level {autonomy['id']} ({autonomy['name']}): Approval required before modifying workspace files."
+    if tool_name in local_mutations and not (autonomy.get("allow_auto_write") and autonomy.get("allow_auto_shell")):
+        return "ask", f"Autonomy Level {autonomy['id']} ({autonomy['name']}): Approval required before side effects."
 
     return "allow", ""
 

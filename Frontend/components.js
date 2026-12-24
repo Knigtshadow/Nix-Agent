@@ -27,7 +27,8 @@
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   async function apiFetch(url, opts = {}) {
@@ -823,6 +824,8 @@ html[data-theme="light"] .ag-btn.primary:hover{
           <button type="button" class="nw-nav-btn" data-nwtab="appearance">Appearance</button>
           <button type="button" class="nw-nav-btn" data-nwtab="plugins">Plugins &amp; MCP</button>
           <button type="button" class="nw-nav-btn" data-nwtab="updates">Updates</button>
+          <button type="button" class="nw-nav-btn" data-nwtab="brain">Brain Dashboard</button>
+          <button type="button" class="nw-nav-btn" data-nwtab="computer">Computer</button>
         </div>
         <div class="nw-set-nav-foot">
           <button type="button" class="nw-set-profile" data-nwtab="account" id="nwProfileBtn">
@@ -845,6 +848,8 @@ html[data-theme="light"] .ag-btn.primary:hover{
           <div id="nw-panel-appearance" class="nw-panel"></div>
           <div id="nw-panel-plugins" class="nw-panel"></div>
           <div id="nw-panel-updates" class="nw-panel"></div>
+          <div id="nw-panel-brain" class="nw-panel"></div>
+          <div id="nw-panel-computer" class="nw-panel"></div>
           <div id="nw-panel-legacy-bucket" style="display:none"></div>
         </div>
       </div>
@@ -1348,6 +1353,204 @@ html[data-theme="light"] .ag-btn.primary:hover{
     refreshLocalStatus();
   }
 
+  /* ================= Agentic Intelligence Brain Dashboard ================= */
+  async function _renderBrainDashboard() {
+    const box = $('#nw-panel-brain');
+    if (!box) return;
+    try {
+      const [st, patterns, failures, learnings, procs] = await Promise.all([
+        API.get('/api/brain/status').catch(() => ({})),
+        API.get('/api/brain/patterns?domain=general&limit=8').catch(() => ({ patterns: [] })),
+        API.get('/api/brain/failures?domain=general&unresolved=1&limit=8').catch(() => ({ failures: [] })),
+        API.get('/api/brain/learnings?topic=&limit=8').catch(() => []),
+        API.get('/api/brain/procedures?domain=general&limit=8').catch(() => ({ procedures: [] })),
+      ]);
+
+      box.innerHTML = `
+        <h2 class="nw-h2">Agentic Intelligence Brain</h2>
+        <p class="nw-sub">Continuous deep learning from your tasks, errors, and internet research.</p>
+
+        <div class="nw-kpi-row">
+          <div class="nw-kpi"><span>Patterns Learned</span><b>${st.patterns || 0}</b></div>
+          <div class="nw-kpi"><span>Unresolved Failures</span><b>${st.unresolved_failures || 0}</b></div>
+          <div class="nw-kpi"><span>Internet Learnings</span><b>${st.learnings || 0}</b></div>
+          <div class="nw-kpi"><span>Procedures</span><b>${st.procedures || 0}</b></div>
+        </div>
+
+        <div class="nw-sec-lbl">Recent Patterns</div>
+        <div class="nw-grid" style="margin-top:8px">
+          ${(patterns.patterns || []).map((p) => `
+            <div class="nw-card">
+              <div class="nw-card-head">
+                <span class="nw-card-title">${esc(p.pattern_text || '').substring(0,60)}</span>
+                <span class="nw-pill ${p.confidence>0.7?'ok':p.confidence>0.4?'warn':'err'}">${Math.round((p.confidence||0)*100)}%</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:4px">Domain: ${esc(p.domain||'general')} · Success: ${p.success_count||0} · Failures: ${p.failure_count||0}</div>
+            </div>`).join('') || '<div class="muted">No patterns learned yet.</div>'}
+        </div>
+
+        <div class="nw-sec-lbl" style="margin-top:14px">Unresolved Failures</div>
+        <div class="nw-grid" style="margin-top:8px">
+          ${(failures.failures || []).map((f) => `
+            <div class="nw-card">
+              <div class="nw-card-head">
+                <span class="nw-card-title">${esc(f.error_text || '').substring(0,60)}</span>
+                <span class="nw-pill err">${f.occurrences||1}x</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:4px">Signature: ${esc(f.error_signature||'').substring(0,40)} · ${new Date((f.last_seen||0)*1000).toLocaleDateString()}</div>
+            </div>`).join('') || '<div class="muted">No unresolved failures.</div>'}
+        </div>
+
+        <div class="nw-sec-lbl" style="margin-top:14px">Recent Learnings</div>
+        <div class="nw-grid" style="margin-top:8px">
+          ${(learnings || []).map((l) => `
+            <div class="nw-card">
+              <div class="nw-card-head">
+                <span class="nw-card-title">${esc(l.topic||'').substring(0,60)}</span>
+                <span class="nw-pill ok">${Math.round((l.confidence||0.5)*100)}%</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:4px">${esc(l.summary||'').substring(0,100)}</div>
+            </div>`).join('') || '<div class="muted">No learnings yet.</div>'}
+        </div>
+      `;
+    } catch (e) {
+      box.innerHTML = `<div class="muted">Failed to load brain dashboard: ${esc(e.message)}</div>`;
+    }
+  }
+
+  /* ================= Antigravity Computer Actuator UI ================= */
+  async function _renderComputerControls() {
+    const box = $('#nw-panel-computer');
+    if (!box) return;
+    try {
+      const screen = await API.get('/api/antigravity/computer/screen').catch(() => ({ available: false, width: 0, height: 0 }));
+      box.innerHTML = `
+        <h2 class="nw-h2">Computer Actuator</h2>
+        <p class="nw-sub">Control the desktop: move/click/type, take screenshots, and run sandboxed scripts.</p>
+
+        <div class="nw-sec-lbl">Screen</div>
+        <div class="nw-group-card">
+          <div class="nw-row">
+            <div class="nw-row-t">
+              <b>Resolution</b>
+              <span>${screen.available ? (screen.width||0)+' × '+(screen.height||0) : 'Unavailable'}</span>
+            </div>
+            <span class="nw-pill ${screen.available?'ok':'err'}">${screen.available?'Available':'Not available'}</span>
+          </div>
+        </div>
+
+        <div class="nw-sec-lbl">Mouse &amp; Keyboard</div>
+        <div class="nw-grid" style="margin-top:8px">
+          <div class="nw-card">
+            <div class="nw-row-t"><b>Move Cursor</b><span>Move mouse to X,Y coordinates</span></div>
+            <div style="display:flex;gap:6px;margin-top:8px">
+              <input type="number" id="compX" class="nw-input" placeholder="X" style="flex:1" />
+              <input type="number" id="compY" class="nw-input" placeholder="Y" style="flex:1" />
+              <button type="button" class="nw-btn primary" id="compMoveBtn">Move</button>
+            </div>
+          </div>
+          <div class="nw-card">
+            <div class="nw-row-t"><b>Click</b><span>Left/right click at current position</span></div>
+            <div style="display:flex;gap:6px;margin-top:8px">
+              <button type="button" class="nw-btn" id="compClickBtn">Click</button>
+              <select id="compClickBtnType" class="nw-sel" style="flex:1"><option value="left">Left</option><option value="right">Right</option></select>
+            </div>
+          </div>
+          <div class="nw-card">
+            <div class="nw-row-t"><b>Type Text</b><span>Type text at current cursor position</span></div>
+            <div style="display:flex;gap:6px;margin-top:8px">
+              <input type="text" id="compTypeText" class="nw-input" placeholder="Text to type" style="flex:1" />
+              <button type="button" class="nw-btn primary" id="compTypeBtn">Type</button>
+            </div>
+          </div>
+          <div class="nw-card">
+            <div class="nw-row-t"><b>Press Key</b><span>Press a single key (e.g. Enter, Escape, Tab)</span></div>
+            <div style="display:flex;gap:6px;margin-top:8px">
+              <input type="text" id="compKey" class="nw-input" placeholder="Key name" style="flex:1" />
+              <button type="button" class="nw-btn" id="compKeyBtn">Press</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="nw-sec-lbl" style="margin-top:14px">Screen Capture</div>
+        <div class="nw-group-card">
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button type="button" class="nw-btn primary" id="compScreenshotBtn">Take Screenshot</button>
+            <span id="compScreenshotStatus" style="font-size:11.5px;color:var(--muted)"></span>
+          </div>
+          <div id="compScreenshotPreview" style="margin-top:8px"></div>
+        </div>
+
+        <div class="nw-sec-lbl" style="margin-top:14px">Sandboxed Script</div>
+        <div class="nw-group-card">
+          <div class="nw-row">
+            <div class="nw-row-t"><b>Run Python Script</b><span>Execute in isolated zero-egress jail</span></div>
+          </div>
+          <textarea id="compScriptText" class="nw-input" rows="6" placeholder="result = 2 + 2\nresult" style="margin-top:8px;font-family:var(--mono);font-size:11.5px"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button type="button" class="nw-btn primary" id="compRunBtn">Run Script</button>
+            <span id="compRunStatus" style="font-size:11.5px;color:var(--muted)"></span>
+          </div>
+          <div id="compRunOutput" style="margin-top:8px;font-family:var(--mono);font-size:11px;color:var(--muted);background:rgb(255 255 255/.04);border-radius:6px;padding:8px;max-height:200px;overflow:auto"></div>
+        </div>
+      `;
+
+      const mvBtn = $('#compMoveBtn', box);
+      if (mvBtn) mvBtn.onclick = async () => {
+        const x = $('#compX', box)?.value, y = $('#compY', box)?.value;
+        if (x == null || y == null) return notify('Enter X and Y');
+        const r = await API.post('/api/antigravity/computer/move', { x: Number(x), y: Number(y), duration: 0.1 });
+        notify(r.ok ? 'Cursor moved' : 'Move failed: ' + (r.error || ''));
+      };
+
+      const clBtn = $('#compClickBtn', box);
+      if (clBtn) clBtn.onclick = async () => {
+        const sel = $('#compClickBtnType', box);
+        const r = await API.post('/api/antigravity/computer/click', { button: sel ? sel.value : 'left' });
+        notify(r.ok ? 'Clicked' : 'Click failed: ' + (r.error || ''));
+      };
+
+      const tyBtn = $('#compTypeBtn', box);
+      if (tyBtn) tyBtn.onclick = async () => {
+        const inp = $('#compTypeText', box);
+        const r = await API.post('/api/antigravity/computer/type', { message: inp?.value || '' });
+        notify(r.ok ? `Typed ${r.chars} chars` : 'Type failed: ' + (r.error || ''));
+      };
+
+      const kyBtn = $('#compKeyBtn', box);
+      if (kyBtn) kyBtn.onclick = async () => {
+        const inp = $('#compKey', box);
+        const r = await API.post('/api/antigravity/computer/press', { key: inp?.value || '' });
+        notify(r.ok ? `Pressed ${inp.value}` : 'Press failed: ' + (r.error || ''));
+      };
+
+      const ssBtn = $('#compScreenshotBtn', box);
+      if (ssBtn) ssBtn.onclick = async () => {
+        const r = await API.post('/api/antigravity/computer/screenshot', {});
+        const st = $('#compScreenshotStatus', box);
+        const prev = $('#compScreenshotPreview', box);
+        if (r.ok) {
+          st.textContent = `Screenshot: ${r.bytes} bytes`;
+          prev.innerHTML = `<img src="data:image/png;base64,${r.image_base64}" style="max-width:100%;max-height:200px;border-radius:6px;border:1px solid var(--card-border)" />`;
+        } else {
+          st.textContent = 'Screenshot failed: ' + (r.error || '');
+        }
+      };
+
+      const runBtn = $('#compRunBtn', box);
+      if (runBtn) runBtn.onclick = async () => {
+        const ta = $('#compScriptText', box);
+        const st = $('#compRunStatus', box);
+        const out = $('#compRunOutput', box);
+        const r = await API.post('/api/antigravity/script-jail/run', { script: ta?.value || '', timeout: 30 });
+        st.textContent = r.ok ? 'Script ran OK' : 'Script failed';
+        out.textContent = (r.output || r.error || '') + '\nexit_code: ' + (r.exit_code ?? -1);
+      };
+    } catch (e) {
+      box.innerHTML = `<div class="muted">Failed to load computer controls: ${esc(e.message)}</div>`;
+    }
+  }
+
   function _renderPermissionsSettings() {
     const box = $('#nw-panel-permissions');
     if (!box) return;
@@ -1710,6 +1913,8 @@ html[data-theme="light"] .ag-btn.primary:hover{
       customizations: 'plugins',
       updates: 'updates',
       application: 'updates',
+      brain: 'brain',
+      computer: 'computer',
     };
     activeSettingsTab = map[tabId] || 'account';
     const page = ensureSettingsScaffold();
@@ -1731,6 +1936,8 @@ html[data-theme="light"] .ag-btn.primary:hover{
     if (activeSettingsTab === 'appearance') _renderAppearanceSettings();
     if (activeSettingsTab === 'plugins') _renderPluginsSettings();
     if (activeSettingsTab === 'updates') _renderUpdatesSettings();
+    if (activeSettingsTab === 'brain') _renderBrainDashboard();
+    if (activeSettingsTab === 'computer') _renderComputerControls();
   }
 
   async function renderProvidersPanel() {

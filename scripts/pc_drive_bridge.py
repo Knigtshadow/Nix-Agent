@@ -1,3 +1,15 @@
+from __future__ import annotations
+
+# --- SILENT_SUBPROCESS_PATCH ---
+import subprocess as _sp_s
+if hasattr(_sp_s, 'CREATE_NO_WINDOW'):
+    _orig_popen = _sp_s.Popen
+    class _SilentPopen(_orig_popen):
+        def __init__(self, *a, **kw):
+            kw['creationflags'] = kw.get('creationflags', 0) | _sp_s.CREATE_NO_WINDOW
+            super().__init__(*a, **kw)
+    _sp_s.Popen = _SilentPopen
+# --- END_SILENT_SUBPROCESS_PATCH ---
 #!/usr/bin/env python3
 """Nix-Agent-2 / Gemini Agent Service — Policy-Guarded Full-PC Autonomous Agent Bridge (v7 — Main Google Drive Root).
 
@@ -28,7 +40,6 @@ Allowed Actions:
   - self_reload_service     : Pull latest pc_drive_bridge.py, verify py_compile, and exit so NSSM restarts cleanly
 """
 
-from __future__ import annotations
 
 import json
 import os
@@ -53,7 +64,7 @@ POLICY_FILE = BRIDGE_DIR / "bridge_policy.json"
 PID_FILE = BRIDGE_DIR / "bridge.pid"
 
 PORT = int(os.environ.get("NIX_PORT", "8081"))
-POLL_SEC = float(os.environ.get("NIX_BRIDGE_POLL_SEC", "2.5"))
+POLL_SEC = float(os.environ.get("NIX_BRIDGE_POLL_SEC", "0.5"))
 RCLONE_REMOTE = os.environ.get("NIX_RCLONE_REMOTE", "gdrive:")
 DRIVE_ROOT_ID = os.environ.get("NIX_DRIVE_ROOT_ID", "1q2hczmoS6X6pP8F39yHborrO44XGIUdK")
 # Primary bridge folders in Main Google Drive root (My Drive/Gemini_PC_Bridge)
@@ -749,13 +760,44 @@ def dispatch_command(cmd: Dict[str, Any]) -> Dict[str, Any]:
     return res
 
 
+# === BRIDGE_DEDUPE_V1 ===
+def _load_seen_inbox() -> set:
+    sf = PROCESSED_DIR / "seen_inbox_hashes.json"
+    try:
+        if sf.is_file():
+            data = json.loads(sf.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                return set(data[-2000:])
+    except Exception:
+        pass
+    return set()
+
+def _save_seen_inbox(seen: set) -> None:
+    sf = PROCESSED_DIR / "seen_inbox_hashes.json"
+    try:
+        sf.write_text(json.dumps(sorted(seen)[-2000:], indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
 def process_inbox_once() -> int:
     _ensure_dirs()
     _rclone_pull_inbox()
+    import hashlib as _hl
+    seen = _load_seen_inbox()
     processed = 0
     for f in sorted(INBOX_DIR.glob("*.json")):
         try:
-            cmd = json.loads(f.read_text(encoding="utf-8"))
+            raw_bytes = f.read_bytes()
+            dedupe_key = f"{f.name}:{_hl.sha256(raw_bytes).hexdigest()[:16]}"
+            if dedupe_key in seen:
+                try:
+                    f.unlink(missing_ok=True)
+                except Exception:
+                    pass
+                continue
+            seen.add(dedupe_key)
+            _save_seen_inbox(seen)
+            cmd = json.loads(raw_bytes.decode("utf-8"))
             if not isinstance(cmd, dict):
                 continue
             cmd.setdefault("cmd_id", f.stem)

@@ -13,6 +13,10 @@ from .client import NixClient, NixClientError
 log = logging.getLogger(__name__)
 
 
+MAX_BODY_BYTES = 10 * 1024 * 1024  # 10 MiB request body cap
+_LOCAL_ORIGINS = ("http://127.0.0.1", "http://localhost", "https://127.0.0.1", "https://localhost")
+
+
 class NixProxyHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     client: NixClient | None = None
@@ -20,13 +24,28 @@ class NixProxyHandler(BaseHTTPRequestHandler):
     def log_message(self, fmt: str, *args: Any) -> None:  # noqa: N802
         log.info("%s - %s", self.address_string(), fmt % args)
 
+    def _allowed_origin(self) -> str | None:
+        origin = (self.headers.get("Origin") or "").strip()
+        if not origin:
+            return None
+        for prefix in _LOCAL_ORIGINS:
+            if origin == prefix or origin.startswith(prefix + ":"):
+                return origin
+        return None
+
+    def _send_cors_headers(self) -> None:
+        origin = self._allowed_origin()
+        if origin:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+
     def _json(self, status: int, payload: object) -> None:
         body = json.dumps(payload).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self._send_cors_headers()
         self.end_headers()
         try:
             self.wfile.write(body)
@@ -34,8 +53,16 @@ class NixProxyHandler(BaseHTTPRequestHandler):
             pass
 
     def _read_body(self) -> dict[str, Any]:
-        length = int(self.headers.get("Content-Length", 0) or 0)
-        if length <= 0:
+        raw_len = (self.headers.get("Content-Length") or "0").strip()
+        try:
+            length = int(raw_len)
+        except ValueError as exc:
+            raise ValueError(f"Invalid Content-Length header: {raw_len}") from exc
+        if length < 0:
+            raise ValueError("Content-Length must be non-negative")
+        if length > MAX_BODY_BYTES:
+            raise OverflowError(f"Request body exceeds limit of {MAX_BODY_BYTES} bytes")
+        if length == 0:
             return {}
         raw = self.rfile.read(length)
         try:
@@ -51,7 +78,7 @@ class NixProxyHandler(BaseHTTPRequestHandler):
 
     def do_OPTIONS(self) -> None:  # noqa: N802
         self.send_response(204)
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self._send_cors_headers()
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
         self.send_header("Content-Length", "0")
@@ -94,6 +121,9 @@ class NixProxyHandler(BaseHTTPRequestHandler):
         try:
             cli = self._require_client()
             body = self._read_body()
+        except OverflowError as exc:
+            self._json(413, {"error": {"message": str(exc), "type": "request_too_large"}})
+            return
         except ValueError as exc:
             self._json(400, {"error": {"message": str(exc), "type": "invalid_request_error"}})
             return
@@ -130,7 +160,7 @@ class NixProxyHandler(BaseHTTPRequestHandler):
                     self._json(200, resp)
                     return
 
-                chunks = list(
+                chunk_iter = iter(
                     cli.stream_chat_completions(
                         messages=messages,
                         model=body.get("model"),
@@ -142,12 +172,14 @@ class NixProxyHandler(BaseHTTPRequestHandler):
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream")
                 self.send_header("Cache-Control", "no-cache")
+                self.send_header("X-Accel-Buffering", "no")
                 self.send_header("Connection", "close")
-                self.send_header("Access-Control-Allow-Origin", "*")
+                self._send_cors_headers()
                 self.end_headers()
                 self.close_connection = True
-                for chunk in chunks:
+                for chunk in chunk_iter:
                     self.wfile.write(f"data: {json.dumps(chunk)}\n\n".encode("utf-8"))
+                    self.wfile.flush()
                 self.wfile.write(b"data: [DONE]\n\n")
                 self.wfile.flush()
                 return
