@@ -33,6 +33,8 @@
   }
 
   function go(route) {
+    /* settings is a window over the current screen, not a page */
+    if (route === 'settings') return N.settings.open();
     state.route = route;
     const isChat = route === 'chat';
     $('#viewChat').classList.toggle('on', isChat);
@@ -44,14 +46,14 @@
     if (innerWidth <= 700) app.classList.add('side-closed');
   }
 
-  const TITLES = { tasks: 'Tasks', desktop: 'Desktop chats', automations: 'Automations', plugins: 'Plugins', settings: 'Settings' };
+  const TITLES = { tasks: 'Tasks', desktop: 'Desktop chats', automations: 'Automations', plugins: 'Plugins' };
   function crumbs() {
     const conv = state.conversations.find(c => c.id === state.cid);
     const project = state.cid ? N.sidebar.projectOf(state.cid) : state.project;
     const title = state.route !== 'chat' ? TITLES[state.route] : conv ? conv.title : state.cid ? 'Conversation' : 'New Conversation';
     $('#crumbs').innerHTML = (state.route === 'chat' && project ? `<span class="proj">${esc(project)}</span><span class="sep">/</span>` : '') + `<span class="title">${esc(title)}</span>`;
     $('#moreBtn').hidden = !(state.route === 'chat' && state.cid);
-    document.title = state.route === 'chat' && conv ? `${conv.title} — Nix Agent` : 'Nix Agent';
+    document.title = state.route === 'chat' && conv ? `${conv.title} — Axon` : 'Axon';
     record();
   }
 
@@ -67,7 +69,7 @@
     back: () => travel(-1), forward: () => travel(1),
     search: () => N.pages.search(),
     panel: () => N.panel.toggle(),
-    overview: () => (N.panel.isOpen() && N.panel.active() === 'overview') ? N.panel.setOpen(false) : N.panel.show('overview')
+    overview: () => N.panel.overviewCard($('[data-act="overview"]'))
   };
 
   document.addEventListener('click', e => {
@@ -82,6 +84,7 @@
     const k = e.key.toLowerCase();
     if (mod && e.altKey && k === 'b') { e.preventDefault(); N.panel.toggle(); }
     else if (mod && k === 'b') { e.preventDefault(); toggleSidebar(); }
+    else if (mod && k === ',') { e.preventDefault(); N.settings.open(); }
     else if (mod && k === '/') { e.preventDefault(); N.picker.open(); }
     else if (mod && k === 'k') { e.preventDefault(); N.pages.search(); }
     else if (mod && e.shiftKey && k === 'o') { e.preventDefault(); newConversation(); }
@@ -113,6 +116,8 @@
     { label: 'New Conversation', icon: 'plus', run: newConversation },
     { label: 'Search Conversations', icon: 'search', run: () => N.pages.search() },
     { label: 'Toggle Side Panel', icon: 'panel', run: () => N.panel.toggle() },
+    { label: 'Tasks', icon: 'tasks', run: () => go('tasks') },
+    { label: 'Desktop chats', icon: 'chat', run: () => go('desktop') },
     'sep',
     { label: 'Settings', icon: 'gear', run: () => go('settings') },
     { label: 'Reload', icon: 'refresh', run: () => location.reload() }
@@ -138,7 +143,7 @@
       const first = String(auth.user?.name || '').split(' ')[0];
       if (first) $('#greeting').textContent = `Hey ${first}, what should we build today?`;
       if (auth.auth_required && !auth.authenticated) return N.pages.gate(false);
-    } catch { toast('Cannot reach the Nix Agent backend'); }
+    } catch { toast('Cannot reach the Axon backend'); }
     await Promise.allSettled([N.sidebar.refresh(), N.composer.loadModels(), N.composer.loadPermissions()]);
     $('#input').focus();
   })();

@@ -9,9 +9,9 @@ const state = { effort: 'High', model: 'gemini-4-neon-medium', models: [
   m('gemini-4-neon-medium', 'Gemini Neon (Medium) (Nix CLI)'), m('gemini-4-neon-low', 'Gemini Neon (Low) (Nix CLI)'),
   m('gemini-helium-low', 'Gemini Helium (Low) (Nix CLI)'), m('claude-opus-5-5-high', 'Claude Opus 5.5 (High) (Nix CLI)'),
   { id: 'x/solar:free', name: 'Solar (free)', provider: 'nous', efforts: ['High', 'Low'] }] };
-const N = { $: () => null, $$: () => [], esc: String, state, api: {}, toast() {}, store: { get() {}, set() {}, json: () => ({}), setJson() {} } };
+const N = { $: () => null, $$: () => [], esc: String, state, api: {}, toast() {}, on() {}, store: { get() {}, set() {}, json: () => ({}), setJson() {} } };
 vm.runInNewContext(readFileSync(new URL('../Frontend/js/modelpicker.js', import.meta.url), 'utf8'),
-  { N, window: { N }, document: { addEventListener() {} }, addEventListener() {} });
+  { N, window: { N }, document: { addEventListener() {} }, addEventListener() {}, setTimeout() {} });
 
 const rows = N.modelNames.rows();
 assert.deepEqual([...rows.map(r => r.name)], ['Gemini Neon', 'Gemini Helium', 'Claude Opus 5.5', 'Solar (free)']);

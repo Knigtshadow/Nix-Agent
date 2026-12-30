@@ -74,7 +74,7 @@ class NotificationManager:
             '$xml.LoadXml($template); '
             '$toast = New-Object Windows.UI.Notifications.ToastNotification($xml); '
             '[Windows.UI.Notifications.ToastNotificationManager]::'
-            'CreateToastNotifier("Nix Agent").Show($toast);'
+            'CreateToastNotifier("Axon").Show($toast);'
         )
         # Escape quotes for PowerShell
         ps_script = ps_script.replace('"', '`"')

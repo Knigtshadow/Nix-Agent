@@ -15,7 +15,9 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional
 
-_TRACE_LOG_PATH = os.path.join(os.path.expanduser("~"), ".aether_agent_traces.jsonl")
+# traces are scratch data: keep them in the app's cache folder, not the user's home
+_TRACE_LOG_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                               ".cache", "aether_agent_traces.jsonl")
 
 
 @dataclass

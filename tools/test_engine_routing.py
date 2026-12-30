@@ -43,15 +43,42 @@ class RoutingTests(unittest.TestCase):
         with mock.patch.object(server.gcli_brain, "gemini_cli_status", return_value={"oauth_authenticated": True}):
             self.assertEqual(server._gemini_cli_blocker(), "")
 
-    def test_desktop_chat_returns_the_task_answer(self):
-        with mock.patch.object(server.helpers, "gemini_reply", return_value="ANSWER") as ask:
-            ok, reply, error, _stats = server._gemini_desktop_chat("question")
+    def _desktop(self, events):
+        sent = []
+        with mock.patch.object(server.gemini_app_driver, "stream_reply", return_value=iter(events)) as ask, \
+                mock.patch.object(server, "_gemini_chats", return_value={}):
+            result = server._gemini_desktop_chat("question", "", "gemini-desktop/helium", "low",
+                                                 lambda kind, data: sent.append((kind, data)))
+        return result, sent, ask
+
+    def test_desktop_chat_streams_the_reply_with_the_picked_model_and_level(self):
+        (ok, reply, error, _stats), sent, ask = self._desktop([
+            {"type": "status", "text": "Gemini Helium Low is thinking"},
+            {"type": "delta", "text": "AN"}, {"type": "delta", "text": "SWER"},
+            {"type": "done", "text": "ANSWER", "chat_url": ""},
+        ])
         self.assertEqual((ok, reply, error), (True, "ANSWER", ""))
-        self.assertEqual(ask.call_args[0][0], "question")
-        with mock.patch.object(server.helpers, "gemini_reply", side_effect=RuntimeError("no window")):
-            ok, _reply, error, _stats = server._gemini_desktop_chat("question")
+        self.assertEqual([k for k, _ in sent], ["status", "delta", "delta"])
+        self.assertEqual((ask.call_args.kwargs["mode"], ask.call_args.kwargs["level"]), ("Helium", "Low"))
+
+    def test_desktop_chat_reports_why_gemini_failed(self):
+        (ok, _reply, error, _stats), _sent, _ask = self._desktop([{"type": "error", "text": "no window"}])
         self.assertFalse(ok)
         self.assertIn("no window", error)
+
+
+class GeminiSurfaceTests(unittest.TestCase):
+    def test_work_gets_a_task_and_questions_a_chat(self):
+        self.assertEqual(server._gemini_surface("hello", None, False), ("chat", ""))
+        self.assertEqual(server._gemini_surface("make a reel", None, False), ("task", ""))
+        self.assertEqual(server._gemini_surface("make a reel", None, True), ("chat", ""))
+
+    def test_follow_ups_stay_in_the_task(self):
+        saved = {"url": "u", "surface": "task"}
+        self.assertEqual(server._gemini_surface("what did you change?", saved, False), ("task", "u"))
+
+    def test_work_after_a_chat_opens_a_task(self):
+        self.assertEqual(server._gemini_surface("now build it as a web page", "u", False), ("task", ""))
 
 
 if __name__ == "__main__":

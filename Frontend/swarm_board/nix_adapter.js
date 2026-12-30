@@ -18,72 +18,9 @@
     });
   }
 
-  function buildDemoState() {
-    const now = Date.now();
-    return {
-      swarm: 'demo-swarm',
-      id: 'demo-swarm',
-      etag: 'demo-v1',
-      unchanged: false,
-      title: 'Nix Agent Swarm',
-      live: true,
-      builtinOverview: true,
-      head: 3,
-      member: 'coordinator',
-      rosterKey: 'demo-roster-1',
-      plan: {
-        goal: 'Ready for multi-agent swarm orchestration',
-        tasks: [
-          { id: 't1', title: 'Initialize swarm workspace', status: 'done', owner: 'coordinator' },
-          { id: 't2', title: 'Await user task dispatch', status: 'in_progress', owner: 'worker-1' },
-        ],
-        threads: [
-          { id: 'th1', title: 'Workspace setup', status: 'done', progress: 100, members: ['coordinator'] },
-          { id: 'th2', title: 'Ready for tasks', status: 'active', progress: 50, members: ['worker-1'] },
-        ],
-      },
-      members: [
-        {
-          name: 'coordinator',
-          role: 'coordinator',
-          model: 'gemini-3.1-pro',
-          state: 'waiting',
-          killed: false,
-          brief: 'Coordinates swarm workers and aggregates results.',
-          last_post: 1,
-          conversation_id: 'demo-swarm',
-        },
-        {
-          name: 'worker-1',
-          role: 'worker',
-          model: 'gemini-3.1-flash',
-          state: 'waiting',
-          killed: false,
-          brief: 'Ready to execute assigned subtasks in parallel.',
-          last_post: 2,
-          conversation_id: 'demo-worker-1',
-        },
-      ],
-      messages: [
-        {
-          seq: 1,
-          agent: 'coordinator',
-          text: '@all Swarm board is online. Create or select a swarm to watch live agent collaboration.',
-          time: new Date(now - 60000).toISOString(),
-          ts: now - 60000,
-          channel: 'main',
-        },
-        {
-          seq: 2,
-          agent: 'worker-1',
-          text: '@coordinator Standing by for task assignment.',
-          time: new Date(now - 30000).toISOString(),
-          ts: now - 30000,
-          channel: 'main',
-        },
-      ],
-    };
-  }
+  /* the pane shows only the swarm of the conversation it was opened from */
+  const conversation = (params.get('conversation') || '').trim();
+  const noSwarm = () => ({ swarm: null, conversationId: conversation });
 
   async function resolveSwarmId() {
     if (activeSwarmId) return activeSwarmId;
@@ -91,7 +28,8 @@
       const res = await window.fetch('/api/swarm/list');
       if (res.ok) {
         const data = await res.json();
-        const swarms = Array.isArray(data.swarms) ? data.swarms : [];
+        const swarms = (Array.isArray(data.swarms) ? data.swarms : [])
+          .filter(w => conversation && String(w.cid || '') === conversation);
         if (swarms.length > 0) {
           // Pick the most recently created/updated swarm
           const sorted = swarms.slice().sort((a, b) => {
@@ -141,7 +79,7 @@
   async function fetchSidecarState(reqUrl) {
     const sid = await resolveSwarmId();
     if (!sid) {
-      return makeJsonResponse(buildDemoState());
+      return makeJsonResponse(noSwarm());
     }
     ensureSse(sid);
     const parsed = new URL(reqUrl, window.location.origin);
@@ -154,7 +92,7 @@
       if (!res.ok) {
         if (res.status === 404) {
           activeSwarmId = '';
-          return makeJsonResponse(buildDemoState());
+          return makeJsonResponse(noSwarm());
         }
         return res;
       }
@@ -164,7 +102,7 @@
       return makeJsonResponse(data);
     } catch (_) {
       if (cachedState) return makeJsonResponse(cachedState);
-      return makeJsonResponse(buildDemoState());
+      return makeJsonResponse(noSwarm());
     }
   }
 

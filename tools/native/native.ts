@@ -50,7 +50,7 @@ html[data-theme="light"] .native-titlebar{background:rgb(243 244 246/.94);border
   bar.className = "native-titlebar";
   bar.innerHTML =
     '<div class="ntb-left"><img src="assets/nix-logo.png" alt="" />' +
-    '<span class="ntb-name">Nix Agent</span><span class="ntb-tag">Desktop</span></div>' +
+    '<span class="ntb-name">Axon</span><span class="ntb-tag">Desktop</span></div>' +
     '<div class="ntb-actions">' +
     '<button class="ntb-btn" data-win="minimize" title="Minimize">' + ICONS.minimize + "</button>" +
     '<button class="ntb-btn" data-win="maximize" title="Maximize">' + ICONS.maximize + "</button>" +
@@ -77,7 +77,7 @@ html[data-theme="light"] .native-titlebar{background:rgb(243 244 246/.94);border
 
   /* ---------------- page -> host ---------------- */
   // Keep the native taskbar/title in sync with the conversation title.
-  const syncTitle = (): void => post({ type: "set-title", title: document.title || "Nix Agent" });
+  const syncTitle = (): void => post({ type: "set-title", title: document.title || "Axon" });
   new MutationObserver(syncTitle).observe(document.querySelector("title") || document.head, {
     childList: true, subtree: true, characterData: true,
   });

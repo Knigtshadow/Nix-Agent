@@ -23,9 +23,10 @@
     `<div class="code"><div class="code-head"><span>${esc(lang || 'text')}</span><button class="ibtn" data-copy-code title="Copy" aria-label="Copy code">${N.icon('copy')}</button></div><pre><code>${highlight(code, lang)}</code></pre></div>`;
 
   function link(label, url) {
-    if (/^https?:\/\//i.test(url)) return `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-    if (/^[a-z][a-z0-9+.-]*:/i.test(url) && !/^file:/i.test(url)) return label;
-    return `<a class="file-link" data-open-file="${url.replace(/^file:\/+/i, '')}">${label}</a>`;
+    if (/^https?:\/\//i.test(url)) return `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}${N.icon('external')}</a>`;
+    if (/^[a-z][a-z0-9+.-]+:/i.test(url) && !/^file:/i.test(url)) return label; /* one letter is a Windows drive */
+    const path = url.replace(/^file:\/+/i, '');
+    return `<a class="file-link" data-open-file="${path}">${N.fileIcon(path)}${label}</a>`;
   }
 
   /* Input is raw; output is safe HTML. */
@@ -105,5 +106,16 @@
     if (f) { e.preventDefault(); N.emit('open-file', f.dataset.openFile); }
   });
 
-  Object.assign(N, { md, codeBlock });
+  /* highlighted code cut into lines; a comment or string that runs over a line end keeps its colour */
+  function codeLines(code, lang) {
+    let open = '';
+    return highlight(code, lang).split('\n').map(l => {
+      const line = open + l;
+      const last = line.lastIndexOf('<span class="');
+      open = last > line.lastIndexOf('</span>') ? line.slice(last, line.indexOf('>', last) + 1) : '';
+      return open ? line + '</span>' : line;
+    });
+  }
+
+  Object.assign(N, { md, codeBlock, codeLines });
 })();

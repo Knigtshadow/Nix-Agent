@@ -1,0 +1,51 @@
+/* Settings > Local Models */
+.lm-facts{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:12px 16px;padding:14px 16px;margin:0}
+.lm-facts div{min-width:0}
+.lm-facts dt{color:var(--muted-fg);font-size:12px}
+.lm-facts dd{margin:2px 0 0;font-size:13.5px;overflow-wrap:anywhere}
+.lm .lm-facts+.item-row{border-top:1px solid var(--border)}
+.lm .item-row{align-items:flex-start}
+.lm .item-row.lm-mid{align-items:center}
+.lm .item-row>.btn,.lm-acts{align-self:center}
+.lm .item-row b{overflow-wrap:anywhere}
+.lm-path{overflow-wrap:anywhere}
+.lm-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex:none}
+.lm .btn.lm-quiet{background:transparent;color:var(--fg2);box-shadow:inset 0 0 0 1px var(--card-border)}
+.lm .btn:disabled{cursor:default;filter:none}
+.lm-search{width:100%;font-size:13.5px}
+.lm-search:focus-visible{border-color:var(--primary)}
+.lm-sub{font-size:12.5px;font-weight:500;color:var(--fg2);margin:14px 0 0;overflow-wrap:anywhere}
+.lm-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.lm-tag{display:inline-block;font-size:11.5px;font-weight:450;line-height:18px;padding:0 8px;border-radius:var(--r-pill);background:var(--secondary);color:var(--fg2);white-space:nowrap}
+.item-row b>.lm-tag{margin-left:8px;vertical-align:1px}
+.lm-tag.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.lm-tag.warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.lm-tag.bad{color:var(--err);background:color-mix(in srgb,var(--err) 12%,transparent)}
+.lm-tags a{display:inline-flex;align-items:center;gap:1px;font-size:12px;color:var(--link);border-radius:4px}
+.lm-tags a:hover{text-decoration:underline}
+.lm-tags a svg.ic{width:14px;height:14px}
+.item-row small.lm-err{color:var(--err);display:block;margin-top:4px;overflow-wrap:anywhere}
+.item-row small.lm-why{margin-top:6px;color:var(--fg2)}
+.lm-prog{margin-top:8px}
+.lm-prog small{margin-top:4px;font-variant-numeric:tabular-nums}
+.lm-bar{height:5px;border-radius:5px;background:var(--secondary);overflow:hidden}
+.lm-bar i{display:block;height:100%;background:var(--primary);border-radius:5px;transition:width .9s linear}
+.lm-bar.checking i{animation:shimmer 1.4s ease-in-out infinite}
+.lm-skel i{display:block;height:10px;border-radius:6px;background:var(--secondary);animation:shimmer 1.4s ease-in-out infinite}
+.lm-skel .grow i:first-child{width:38%;height:12px;margin:2px 0 9px}
+.lm-skel .grow i:last-child{width:62%}
+.lm-skel>i{width:78px;height:26px;border-radius:var(--r-pill);align-self:center}
+.lm-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.set-page:has(.lm){position:relative}
+/* Settings stays visible behind a question asked from this page */
+.scrim.lm-under{z-index:149;animation:none}
+.scrim.lm-under:not(.leaving) .modal{animation:none}
+.scrim.lm-ask{align-items:center;padding-block:24px}
+.scrim.lm-ask .modal{width:min(460px,100%)}
+.scrim.lm-ask .note{overflow-wrap:anywhere}
+@media (max-width:760px){
+  .lm-facts{grid-template-columns:1fr 1fr}
+  .lm-model .grow,.lm-card .grow{flex-basis:100%}
+  .lm-model .lm-acts,.lm-card .lm-acts{justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){.lm-bar i{transition:none}.lm-bar.checking i,.lm-skel i{animation:none}}

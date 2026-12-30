@@ -11,8 +11,8 @@
   const ctx = cv.getContext('2d');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let w = 0, h = 0, raf = 0, stars = [], shots = [];
-  let enabled = true;
-  try { enabled = localStorage.getItem(KEY) !== 'false'; } catch (e) {}
+  let enabled = false;   // the default background is plain black
+  try { enabled = localStorage.getItem(KEY) === 'true'; } catch (e) {}
 
   function resize() {
     w = cv.clientWidth; h = cv.clientHeight;

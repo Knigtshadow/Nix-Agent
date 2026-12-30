@@ -3,6 +3,7 @@ node_modules/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.cache/
 *.apk
 *.log
 server.log
@@ -51,3 +52,10 @@ _*.py
 _*.json
 drive_bus/
 updates/
+
+# downloaded speech model
+data/models/
+
+# local model files and the llama.cpp runtime
+/models/
+/runtime/

@@ -499,9 +499,21 @@ def create_project(db_fn: Callable[[], sqlite3.Connection], lock: threading.Lock
     pid = uuid.uuid4().hex[:10]
     with lock, db_fn() as c:
         existing = c.execute("SELECT * FROM projects WHERE lower(name)=lower(?)", (name,)).fetchone()
+        folder = (path or ".").strip()
+        if folder != ".":
+            same = c.execute("SELECT * FROM projects WHERE lower(path)=lower(?)", (folder,)).fetchone()
+            if same:  # one project per folder
+                c.execute("UPDATE projects SET updated=? WHERE id=?", (ts, same["id"]))
+                return dict(same)
+            if existing and (existing["path"] or ".") != ".":  # same name, another folder
+                base, n = name[:74], 2
+                while c.execute("SELECT 1 FROM projects WHERE lower(name)=lower(?)", (f"{base} {n}",)).fetchone():
+                    n += 1
+                name, existing = f"{base} {n}", None
         if existing:
-            c.execute("UPDATE projects SET updated=? WHERE id=?", (ts, existing["id"]))
-            return dict(existing)
+            c.execute("UPDATE projects SET updated=?, path=? WHERE id=?",
+                      (ts, folder if folder != "." else existing["path"], existing["id"]))
+            return dict(c.execute("SELECT * FROM projects WHERE id=?", (existing["id"],)).fetchone())
         c.execute(
             "INSERT INTO projects(id,name,path,description,created,updated) VALUES(?,?,?,?,?,?)",
             (pid, name, (path or ".").strip(), (description or "").strip()[:300], ts, ts),
@@ -573,6 +585,7 @@ class BackgroundTaskManager:
             "encoding": "utf-8",
             "errors": "replace",
             "bufsize": 1,
+            "env": {"PYTHONIOENCODING": "utf-8", **os.environ},
         }
         if os.name == "nt":
             popen_kw["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
@@ -607,6 +620,26 @@ class BackgroundTaskManager:
                         entry["ended"] = time.time()
 
         threading.Thread(target=_reader, daemon=True).start()
+        return self._public(entry)
+
+    def adopt(self, proc: "subprocess.Popen", command: str, label: str, logs: "deque[str]", started: float) -> dict:
+        """Track a process that is already running and whose output someone else reads into ``logs``."""
+        self.prune_completed()
+        entry = {
+            "id": "bg-" + uuid.uuid4().hex[:8], "command": command, "label": label or command[:60], "proc": proc,
+            "logs": logs, "started": started, "ended": None, "returncode": None,
+        }
+        with self._lock:
+            self._tasks[entry["id"]] = entry
+
+        def _wait() -> None:
+            rc = proc.wait()
+            with self._lock:
+                entry["returncode"] = rc
+                if entry["ended"] is None:
+                    entry["ended"] = time.time()
+
+        threading.Thread(target=_wait, daemon=True).start()
         return self._public(entry)
 
     def _public(self, e: dict, include_logs: bool = False) -> dict:

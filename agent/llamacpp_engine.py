@@ -24,6 +24,11 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Generator
 
+try:
+    from agent import local_runtime
+except ImportError:
+    import local_runtime  # type: ignore[no-redef]
+
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MODELS_DIR = ROOT / "models"
 CONFIG_PATH = ROOT / "data" / "local_models_config.json"
@@ -45,7 +50,9 @@ def _load_aether_local_defaults() -> dict[str, Any]:
 
 _AETHER_LOCAL = _load_aether_local_defaults()
 DEFAULT_PORT = int(_AETHER_LOCAL.get("port") or 11435)
-DEFAULT_CTX_SIZE = int(_AETHER_LOCAL.get("ctx_size") or 8192)
+# the agent's own instructions and tools take about 25k tokens, so a small context cannot run it
+DEFAULT_CTX_SIZE = max(49152, int(_AETHER_LOCAL.get("ctx_size") or 0))
+IDLE_SECONDS = int(os.environ.get("NIX_LOCAL_IDLE", "900"))  # then the graphics card is given back
 DEFAULT_NGL = int((_AETHER_LOCAL.get("gpu_layer_rules") or {}).get("le_6_2gb") or 99)
 
 _CREATE_NO_WINDOW = 0x08000000 if os.name == "nt" else 0
@@ -105,10 +112,14 @@ _DEVICE_RE = re.compile(
 
 
 def _find_llama_server() -> str | None:
-    """Locate the ``llama-server`` binary on PATH or in WinGet package dirs."""
+    """Nix's own copy, then a CUDA build LM Studio holds, then PATH and WinGet, then any other build."""
     env = (os.environ.get("NIX_LLAMA_SERVER_BIN") or "").strip()
     if env and Path(env).is_file():
         return env
+    ready = local_runtime.server_candidates() if os.name == "nt" else []
+    for cand in ready:
+        if cand.is_relative_to(local_runtime.RUNTIME_DIR) or "cuda" in cand.parent.name:
+            return str(cand)
 
     for name in ("llama-server", "llama-server.exe"):
         found = shutil.which(name)
@@ -128,7 +139,7 @@ def _find_llama_server() -> str | None:
         for cand in candidates:
             if cand.is_file():
                 return str(cand)
-    return None
+    return str(ready[0]) if ready else None
 
 
 def _run_silent(cmd: list[str], timeout: int = 15) -> str:
@@ -141,6 +152,7 @@ def _run_silent(cmd: list[str], timeout: int = 15) -> str:
             creationflags=_CREATE_NO_WINDOW,
             encoding="utf-8",
             errors="replace",
+            env=local_runtime.environment(cmd[0]),
         )
         return ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
     except Exception:
@@ -229,6 +241,9 @@ class LlamaCppEngine:
                 self.models_dir = DEFAULT_MODELS_DIR.resolve()
                 self.models_dir.mkdir(parents=True, exist_ok=True)
         self.extra_model_dirs: list[Path] = []
+        self._shared = models_dir is None   # also list the models other apps on this PC hold
+        self.shared_dirs = local_runtime.model_dirs
+        self._runtime_install: dict[str, Any] = {"status": "", "percent": 0.0, "error": None}
         env_dirs = (os.environ.get("NIX_LLAMA_MODELS_DIRS") or "").strip()
         if env_dirs:
             for item in env_dirs.split(os.pathsep):
@@ -245,8 +260,10 @@ class LlamaCppEngine:
         self._devices: list[dict[str, Any]] = []
         self._best_device: dict[str, Any] | None = None
         self._probed: bool = False
+        self._help, self._help_of = "", None
 
         self._proc: subprocess.Popen | None = None
+        self._job: object | None = None
         self._active_model_id: str | None = None
         self._active_model_path: str | None = None
         self._log_tail: collections.deque[str] = collections.deque(maxlen=80)
@@ -270,6 +287,12 @@ class LlamaCppEngine:
                 self._devices = []
                 self._best_device = None
             self._probed = True
+
+    def _supports(self, flag: str) -> bool:
+        """Older builds stop at an option they do not know."""
+        if self._help_of != self._binary:
+            self._help, self._help_of = _run_silent([str(self._binary), "--help"], timeout=20), self._binary
+        return flag in self._help
 
     def _ensure_probed(self) -> None:
         if not self._probed:
@@ -351,7 +374,7 @@ class LlamaCppEngine:
     def _all_model_dirs(self) -> list[Path]:
         primary = Path(self.get_models_dir())
         dirs = [primary]
-        for d in self.extra_model_dirs:
+        for d in [*self.extra_model_dirs, *(self.shared_dirs() if self._shared else [])]:
             if d not in dirs and d.is_dir():
                 dirs.append(d)
         return dirs
@@ -369,13 +392,7 @@ class LlamaCppEngine:
         for base_dir in self._all_model_dirs():
             if not base_dir.is_dir():
                 continue
-            try:
-                entries = sorted(base_dir.rglob("*.gguf"))
-            except OSError:
-                continue
-            for p in entries:
-                if not p.is_file() or p.name.endswith(".part"):
-                    continue
+            for p in local_runtime.gguf_files(base_dir):
                 fname = p.name
                 key = fname.lower()
                 if key in seen_names:
@@ -397,7 +414,8 @@ class LlamaCppEngine:
                     "size_mb": round(size_bytes / (1024 * 1024), 1),
                     "size_gb": round(size_bytes / (1024 ** 3), 2),
                     "catalog_id": cat["id"] if cat else None,
-                    "context": cat["ctx_default"] if cat else DEFAULT_CTX_SIZE,
+                    "context": DEFAULT_CTX_SIZE,
+                    "removable": p.resolve().is_relative_to(primary.resolve()),
                     "provider": "llamacpp",
                 })
         return found
@@ -594,6 +612,91 @@ class LlamaCppEngine:
         t.start()
         return {"ok": True, "model_id": cat["id"], "started": True, "path": str(dest.resolve())}
 
+    def download_file(self, repo: str, file: str) -> dict[str, Any]:
+        """Download one GGUF of a Hugging Face repository into the models folder."""
+        found = next((f for f in local_runtime.files(repo) if f["file"] == file), None)
+        if not found or not found["sha256"]:
+            return {"ok": False, "error": "That file is not in the repository"}
+        key = f"{repo}/{file}".lower()
+        dest = self.models_dir / file
+        if dest.is_file():
+            return {"ok": True, "model_id": key, "already_installed": True, "path": str(dest)}
+        self.models_dir.mkdir(parents=True, exist_ok=True)
+        part = dest.with_suffix(dest.suffix + ".part")
+        left = found["size"] - (part.stat().st_size if part.is_file() else 0)
+        free = shutil.disk_usage(self.models_dir).free
+        if free < left + 2 * 1024 ** 3:
+            return {"ok": False, "error": f"Not enough disk space: {left / 1024 ** 3:.1f} GB needed, {free / 1024 ** 3:.1f} GB free"}
+        with self._lock:
+            if (self._downloads.get(key) or {}).get("status") in ("downloading", "checking"):
+                return {"ok": True, "model_id": key, "already_downloading": True}
+            stop = self._cancel_events[key] = threading.Event()
+            self._downloads[key] = {
+                "model_id": key, "repo": repo, "filename": file, "status": "downloading", "percent": 0.0,
+                "downloaded_bytes": 0, "total_bytes": found["size"], "speed_mb_s": 0.0, "error": None, "started_at": time.time()}
+        url = f"{local_runtime.HF}/{repo}/resolve/main/{urllib.request.quote(file)}"
+        threading.Thread(target=self._download_worker, daemon=True, name="llamacpp-download",
+                         args=({"id": key, "url": url, "sha256": found["sha256"]}, dest, stop)).start()
+        return {"ok": True, "model_id": key, "started": True, "path": str(dest)}
+
+    def install_runtime(self) -> dict[str, Any]:
+        """Fetch the official llama.cpp build for this PC into Nix's own folder."""
+        with self._lock:
+            if self._runtime_install["status"] in ("downloading", "checking"):
+                return {"ok": True, "already_running": True}
+            self._runtime_install = {"status": "downloading", "percent": 0.0, "error": None}
+        state = self._runtime_install
+        nvidia = any("nvidia" in d["name"].lower() for d in self._devices) or bool(shutil.which("nvidia-smi"))
+
+        def work() -> None:
+            try:
+                total = sum(a["size"] for a in local_runtime.runtime_assets(nvidia)["assets"]) or 1
+                done = 0
+
+                def fetch(asset: dict, path: Path) -> None:
+                    nonlocal done
+                    req = urllib.request.Request(asset["url"], headers=local_runtime.UA)
+                    with urllib.request.urlopen(req, timeout=60) as r, open(path, "wb") as out:
+                        for chunk in iter(lambda: r.read(1024 * 1024), b""):
+                            out.write(chunk)
+                            done += len(chunk)
+                            state["percent"] = round(min(99.0, done / total * 100), 1)
+
+                local_runtime.install(nvidia, fetch)
+                self.refresh_hardware()
+                state.update(status="completed", percent=100.0)
+            except Exception as exc:  # noqa: BLE001
+                state.update(status="error", error=str(exc))
+
+        threading.Thread(target=work, daemon=True, name="llamacpp-install").start()
+        return {"ok": True, "started": True}
+
+    def overview(self) -> dict[str, Any]:
+        """What the Local Models page shows."""
+        s = self.status()
+        ram, best = local_runtime.ram_bytes(), self._best_device or {}
+        vram = int(best.get("vram_total_mib") or 0) * 1024 ** 2
+        for m in s["installed_models"]:
+            m["fit"], m["fit_text"] = local_runtime.fit(m["size_bytes"], vram, ram)
+        where = Path(self._binary) if self._binary else None
+        source = "" if not where else "nix" if where.is_relative_to(local_runtime.RUNTIME_DIR) else (
+            "lmstudio" if ".lmstudio" in where.parts else "system")
+        version = where.parent.name.rsplit("-", 1)[-1] if source == "lmstudio" and where else s["version"]
+        try:
+            free = shutil.disk_usage(self.models_dir).free
+        except OSError:
+            free = 0
+        return {**s, "version": version, "runtime_source": source, "gpu": best.get("name") or "CPU",
+                "vram_total_mib": int(best.get("vram_total_mib") or 0), "ram_gb": round(ram / 1024 ** 3),
+                "free_disk_gb": round(free / 1024 ** 3, 1), "runtime_install": dict(self._runtime_install)}
+
+    def suggest(self, words: str = "") -> list[dict[str, Any]]:
+        self._ensure_probed()
+        vram = int((self._best_device or {}).get("vram_total_mib") or 0) * 1024 ** 2
+        have = {m["filename"].lower() for m in self.scan_installed_models()}
+        return [{**m, "installed": m["file"].lower() in have}
+                for m in local_runtime.suggest(vram, local_runtime.ram_bytes(), words)]
+
     def cancel_download(self, model_id: str) -> dict[str, Any]:
         key = (model_id or "").strip().lower()
         with self._lock:
@@ -685,6 +788,14 @@ class LlamaCppEngine:
                     self._downloads[mid]["status"] = "cancelled"
                 return
 
+            if cat.get("sha256"):
+                with self._lock:
+                    self._downloads[mid].update({"status": "checking", "percent": 99.9, "speed_mb_s": 0.0})
+                if total and part.stat().st_size != total:
+                    raise RuntimeError("The connection ended early. Download again to continue where it stopped")
+                if local_runtime.sha256(part) != cat["sha256"].lower():
+                    part.unlink(missing_ok=True)
+                    raise RuntimeError("The file did not match its checksum and was removed. Download it again")
             os.replace(part, dest)
             final_size = dest.stat().st_size
             with self._lock:
@@ -711,6 +822,8 @@ class LlamaCppEngine:
         path, mid = self._resolve_model_path(model_id_or_path)
         if not path or not path.is_file():
             return {"ok": False, "error": f"Model not found: {model_id_or_path}"}
+        if not path.resolve().is_relative_to(self.models_dir.resolve()):
+            return {"ok": False, "error": "That model belongs to another app. Remove it there"}
         with self._lock:
             if self._active_model_path and Path(self._active_model_path).resolve() == path.resolve():
                 self.stop_server()
@@ -741,7 +854,7 @@ class LlamaCppEngine:
         ctx_size: int = DEFAULT_CTX_SIZE,
         ngl: int = DEFAULT_NGL,
         port: int = DEFAULT_PORT,
-        timeout: float = 90.0,
+        timeout: float = 180.0,
     ) -> dict[str, Any]:
         self._ensure_probed()
         if not self._binary:
@@ -779,6 +892,10 @@ class LlamaCppEngine:
                 }
 
             self.stop_server()
+            busy = local_runtime.clear_port(port)
+            if busy:
+                self._last_error = busy
+                return {"ok": False, "error": busy}
             self.port = port
             self.ctx_size = ctx_size
             self.ngl = ngl
@@ -792,12 +909,18 @@ class LlamaCppEngine:
                 "--port", str(port),
             ]
             if self._best_device:
-                cmd.extend(["--device", self._best_device["id"], "-ngl", str(ngl)])
+                # with "fit", llama.cpp itself moves only as many layers to the card as it can hold
+                cmd.extend(["--device", self._best_device["id"]])
+                cmd.extend(["--fit", "on"] if self._supports("--fit") else ["-ngl", str(ngl)])
             cmd.extend([
                 "--ctx-size", str(ctx_size),
                 "--flash-attn", "on",
+                "--cache-type-k", "q8_0", "--cache-type-v", "q8_0",
+                "--parallel", "1",
                 "--jinja",
             ])
+            if self._supports("--sleep-idle-seconds"):
+                cmd.extend(["--sleep-idle-seconds", str(IDLE_SECONDS)])
 
             try:
                 proc = subprocess.Popen(
@@ -808,12 +931,14 @@ class LlamaCppEngine:
                     encoding="utf-8",
                     errors="replace",
                     creationflags=_CREATE_NO_WINDOW,
+                    env=local_runtime.environment(self._binary),
                 )
             except Exception as exc:
                 self._last_error = f"Failed to launch llama-server: {exc}"
                 return {"ok": False, "error": self._last_error}
 
             self._proc = proc
+            self._job = local_runtime.die_with_nix(proc)
             self._active_model_id = resolved_id
             self._active_model_path = str(model_path)
             threading.Thread(

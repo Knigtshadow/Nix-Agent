@@ -38,13 +38,13 @@ def _trim(text: str) -> str:
     return text if len(text) <= MAX_REPLY else text[:MAX_REPLY] + "\n[reply cut]"
 
 
-def antigravity_command(binary: str, prompt: str) -> list[str]:
+def antigravity_command(binary: str, prompt: str, model: str = "") -> list[str]:
     # plan mode: the helper can read and think but not change anything
-    return [binary, "--model", ANTIGRAVITY_MODEL, "--mode", "plan",
+    return [binary, "--model", model or ANTIGRAVITY_MODEL, "--mode", "plan",
             "--print-timeout", "180s", f"--print={_BRIEF}{_NO_SHELL}{prompt}"]
 
 
-def ask_antigravity(prompt: str, cid: str = "", workspace: str | None = None) -> str:
+def ask_antigravity(prompt: str, cid: str = "", workspace: str | None = None, model: str = "") -> str:
     sys.path.insert(0, str(ROOT / "agent"))
     from antigravity_exact_engine import AntigravityExactEngine
 
@@ -55,7 +55,7 @@ def ask_antigravity(prompt: str, cid: str = "", workspace: str | None = None) ->
         raise ValueError("prompt is empty")
     _count(cid)
     done = subprocess.run(
-        antigravity_command(binary, prompt[:6000]), cwd=workspace or str(ROOT), stdin=subprocess.DEVNULL,
+        antigravity_command(binary, prompt[:6000], model), cwd=workspace or str(ROOT), stdin=subprocess.DEVNULL,
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=200,
         creationflags=_NO_WINDOW,
     )

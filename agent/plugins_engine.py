@@ -66,10 +66,15 @@ def _parse_frontmatter(text: str) -> dict[str, str]:
     if not m:
         return {}
     meta: dict[str, str] = {}
+    folded = ""   # the key whose text follows on the indented lines ("description: >-")
     for line in m.group(1).splitlines():
         if ":" in line and not line.startswith((" ", "\t", "-")):
             k, v = line.split(":", 1)
-            meta[k.strip().lower()] = v.strip().strip("\"'")
+            key, value = k.strip().lower(), v.strip()
+            folded = key if re.fullmatch(r"[>|][+-]?", value) else ""
+            meta[key] = "" if folded else value.strip("\"'")
+        elif folded and line.startswith((" ", "\t")):
+            meta[folded] = f"{meta[folded]} {line.strip()}".strip()
     return meta
 
 
@@ -343,6 +348,7 @@ class PluginsEngine:
             ("builtin", GEMINI_BUILTIN_SKILLS_DIR),
             ("user", GEMINI_CONFIG_SKILLS_DIR),
             ("user", AGENTS_SKILLS_DIR),
+            ("user", Path.home() / ".claude" / "skills"),   # the user's CLAUDE.md names skills kept here
         ]
         for scope, base in search_roots:
             if not base.is_dir():

@@ -1,5 +1,5 @@
 {
-  "name": "Nix Agent Frontend",
+  "name": "Axon Frontend",
   "status": "FINAL_PRODUCTION",
   "canonical_dir": "Frontend",
   "entry": "Frontend/index.html",

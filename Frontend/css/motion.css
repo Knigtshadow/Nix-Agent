@@ -1,59 +1,60 @@
 /* Motion: entrances ease out, exits are quicker. app.css switches all of it off for reduced motion. */
-:root{--ease-out:cubic-bezier(.16,1,.3,1);--ease-in:cubic-bezier(.4,0,1,1)}
+:root{--ease-out:cubic-bezier(.16,1,.3,1);--ease-in:cubic-bezier(.4,0,1,1);
+  /* sampled from a damped spring: one settles softly, the other carries past its mark and comes back */
+  --spring:linear(0,0.048,0.161,0.301,0.446,0.58,0.697,0.792,0.867,0.922,0.962,0.989,1.005,1.015,1.019,1.02,1.019,1.016,1.013,1.01,1.008,1.006,1.004,1.002,1.001,1.001,1,1,1);
+  --bounce:linear(0,0.073,0.245,0.46,0.674,0.857,0.996,1.087,1.135,1.148,1.136,1.11,1.078,1.047,1.02,1,0.987,0.98,0.978,0.98,0.984,0.989,0.993,0.997,1,1.002,1.003,1.003,1)}
 
-@keyframes rise{from{opacity:0;translate:0 10px}}
+@keyframes rise{from{opacity:0;translate:0 12px}}
+/* fade quickly, travel on the spring */
+@keyframes flow{0%{opacity:0;translate:0 14px;scale:.985}45%{opacity:1}100%{translate:0 0;scale:1}}
 @keyframes fade{from{opacity:0}}
 @keyframes menu-in{from{opacity:0;scale:.95;translate:0 4px}}
 @keyframes menu-out{to{opacity:0;scale:.97}}
 @keyframes spin{to{rotate:360deg}}
 @keyframes grow-x{from{transform:scaleX(0)}}
-@keyframes sweep{from{background-position:200% 0}to{background-position:-100% 0}}
 
 /* floating layers */
-.menu{animation:menu-in .18s var(--ease-out) both}
+.menu{animation:menu-in .34s var(--spring) both}
+.menu.suggest{transform-origin:50% 100%;animation-name:sheet-in}
+@keyframes sheet-in{from{opacity:0;translate:0 14px;scale:.98}}
 .menu.leaving,.mp.leaving{animation:menu-out .11s var(--ease-in) forwards;pointer-events:none}
 .scrim{animation:fade .18s ease both}
-.scrim .modal{animation:menu-in .26s var(--ease-out) both}
+.scrim .modal{animation:menu-in .46s var(--spring) both}
 .scrim.leaving{animation:fade .14s var(--ease-in) reverse forwards;pointer-events:none}
 .scrim.leaving .modal{animation:menu-out .14s var(--ease-in) forwards}
-.toast{transition:opacity .2s ease,translate .32s var(--ease-out)}
+.toast{transition:opacity .2s ease,translate .5s var(--spring)}
 
 /* views and panels */
 .view.on{animation:rise .24s var(--ease-out)}
 .view-chat.on{animation-name:fade}
-.view-chat.is-home .home>*{animation:rise .5s var(--ease-out) backwards}
+.view-chat.is-home .home>*{animation:flow .7s var(--spring) backwards}
 .view-chat.is-home .home>h1{animation-delay:.07s}
 .home-mark{transition:scale .3s var(--ease-out)}
 .home-mark:hover{scale:1.1}
-.panel:not([hidden]){animation:panel-in .3s var(--ease-out)}
+.panel:not([hidden]){animation:panel-in .5s var(--spring)}
 @keyframes panel-in{from{opacity:0;translate:24px 0}}
-.panel-body>*{animation:rise .22s var(--ease-out) backwards}
+.panel-body>*{animation:flow .42s var(--spring) backwards}
 .panel-body>.term,.panel-body>.browser-frame{animation-name:fade}
-.sidebar{transition:margin .3s var(--ease-out),opacity .2s ease}
+.sidebar{transition:margin .46s var(--spring),opacity .2s ease}
 .side-closed .sidebar{opacity:0}
-.body{transition:padding .3s var(--ease-out)}
+.body{transition:padding .46s var(--spring)}
 
 /* conversation: only what arrives live moves, history just fades in */
 #thread.history{animation:fade .22s ease}
-.user-bubble:not(.past){animation:rise .32s var(--ease-out) backwards}
-.turn .step,.turn .note,.turn .thought{animation:rise .24s var(--ease-out) backwards}
-.turn .ask,.turn .error-box,.turn .actions,.queued,.checklist{animation:rise .3s var(--ease-out) backwards}
+.user-bubble:not(.past){transform-origin:100% 100%;animation:flow .6s var(--spring) backwards}
+.turn .step,.turn .note,.turn .thought{animation:flow .46s var(--spring) backwards}
+.turn .ask,.turn .error-box,.turn .actions,.queued,.checklist{animation:flow .5s var(--spring) backwards}
 .turn.past *{animation:none}
-.turn .prose.live>:last-child{animation:fade .3s ease}
-.working,.step.running .verb,.work.live>summary .lbl{
-  background:linear-gradient(90deg,var(--muted-fg) 35%,var(--fg) 50%,var(--muted-fg) 65%) 0 0/300% 100%;
-  -webkit-background-clip:text;background-clip:text;color:transparent;animation:sweep 2s linear infinite}
-.working{width:max-content}
-
+.turn .prose.typing>:last-child{animation:fade .3s ease}
 /* collapsibles slide open where the browser can animate to auto height */
 @supports (interpolate-size:allow-keywords){
   :root{interpolate-size:allow-keywords}
-  :is(.work,.step,.checklist,.tree details)::details-content{block-size:0;overflow:clip;opacity:0;transition:block-size .24s var(--ease-out),opacity .2s ease,content-visibility .24s allow-discrete}
+  :is(.work,.step,.checklist,.tree details)::details-content{block-size:0;overflow:clip;opacity:0;transition:block-size .42s var(--spring),opacity .22s ease,content-visibility .42s allow-discrete}
   :is(.work,.step,.checklist,.tree details)[open]::details-content{block-size:auto;opacity:1}
 }
 
 /* controls */
-.row,.ibtn,.pill,.ptab,.line,.btn,.ask .opt,.conv .row-x{transition:background .14s ease,color .14s ease,border-color .14s ease,opacity .14s ease,scale .12s ease}
+.row,.ibtn,.pill,.ptab,.line,.btn,.ask .opt,.conv .row-x{transition:background .14s ease,color .14s ease,border-color .14s ease,opacity .14s ease,scale .38s var(--bounce)}
 .row:active,.ptab:active,.line:active{scale:.99}
 .ibtn:not(:disabled):active,.pill:active,.btn:not(:disabled):active{scale:.94}
 .send,.stop{transition:background .18s ease,color .18s ease,scale .18s var(--ease-out),box-shadow .18s ease}
@@ -62,8 +63,9 @@
 .stop:not([hidden]){animation:menu-in .22s var(--ease-out)}
 .composer{transition:box-shadow .2s ease}
 .composer:focus-within{box-shadow:inset 0 1px 0 var(--highlight),0 0 0 1px color-mix(in srgb,var(--fg) 18%,transparent),var(--shadow)}
-.chip{animation:menu-in .2s var(--ease-out) backwards}
-#toBottom:not([hidden]){animation:rise .22s var(--ease-out)}
+.chip{animation:chip-in .5s var(--bounce) backwards}
+@keyframes chip-in{from{opacity:0;scale:.7;translate:0 6px}}
+#toBottom:not([hidden]){animation:flow .44s var(--spring)}
 .conv.fresh{animation:rise .3s var(--ease-out) backwards}
 
 /* model suggestion: a small pane of glass above the composer */
@@ -83,7 +85,3 @@ body[data-mode=video]{--mode:#e8833a}
 body[data-mode=code]{--mode:#3fb68b}
 body[data-mode=research]{--mode:#7c8cff}
 body[data-mode=browse]{--mode:#c678dd}
-body[data-mode] #composer{box-shadow:0 0 0 1px var(--mode),0 0 24px color-mix(in srgb,var(--mode) 35%,transparent);transition:box-shadow .4s}
-.mode-chip{position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:30;display:flex;gap:8px;align-items:center;padding:4px 12px;border-radius:999px;font:inherit;font-size:12px;cursor:pointer;color:inherit;
-  border:1px solid var(--mode);background:color-mix(in srgb,var(--mode) 18%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:reco-in .4s both}
-.mode-chip span{opacity:.6}

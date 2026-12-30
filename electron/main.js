@@ -157,8 +157,9 @@ async function createWindow() {
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) { app.quit(); } else {
   app.on("second-instance", () => { if (mainWin) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus(); } });
+  /* only the instance holding the lock may open a window or start a server */
+  app.whenReady().then(createWindow);
 }
-app.whenReady().then(createWindow);
 
 app.on('before-quit', () => {
   try {

@@ -37,8 +37,10 @@ def test_2_drive_bus_lifecycle_and_self_healing():
         bus = DriveBus(td, sync_to_drive=False)
 
         def _runner(grp, sub):
-            if sub["id"] == "st_exec_1":
+            if sub["id"] == "st_exec_1" and not sub.get("healing_attempt"):   # fails once, the healer retry works
                 return {"ok": False, "error": "Simulated damaged subtask output"}
+            if sub.get("healing_attempt"):
+                return {"ok": True, "output": f"Recovered {sub['title']}"}
             return {"ok": True, "output": f"Verified {sub['title']}"}
 
         job = bus.submit_job(

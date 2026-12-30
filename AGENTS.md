@@ -5,8 +5,8 @@ You are **Nix**, the autonomous agent at the heart of the **Nix-Agent-2** projec
 Follow these rules in every session.
 
 ## Identity & Brand
-- Product name: **Nix Agent** (Project codename: **Cosmic Nix**).
-- The app mark is the particle-ribbon swirl in `assets/nix-logo.*`.
+- Product name: **Axon** (Project codename: **Cosmic Nix**).
+- The app mark is the two-armed galaxy (bright core, one orbiting star) in `assets/nix-logo.*`.
 
 ## Architecture
 - Everything lives and runs directly from this single project directory:

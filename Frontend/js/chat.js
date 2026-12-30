@@ -1,6 +1,6 @@
 /* Conversation thread: history, live streaming, process steps, approvals and questions. */
 (() => {
-  const { $, $$, esc, h, api, state, toast, emit, on, md, codeBlock } = N;
+  const { $, $$, esc, h, api, state, toast, emit, on, codeBlock, Turn, toolName, parseArgs } = N;
   const thread = () => $('#thread');
   const scroller = () => $('#chatScroll');
 
@@ -11,193 +11,19 @@
     if (force) stick = true;
     if (stick) scroller().scrollTop = scroller().scrollHeight;
   }
+  function paintRail() {
+    const rail = $('#rail');
+    const bubbles = $$('.user-bubble', thread());
+    rail.replaceChildren(...(bubbles.length < 2 ? [] : bubbles.slice(-12).map(b => {
+      const dot = h(`<button title="${esc(b.textContent.slice(0, 80))}" aria-label="Go to message"></button>`);
+      dot.onclick = () => { stick = false; b.parentElement === thread() || !b.parentElement ? b.scrollIntoView({ block: 'start' }) : b.parentElement.scrollIntoView({ block: 'start' }); };
+      return dot;
+    })));
+  }
   function initScroll() {
+    new MutationObserver(paintRail).observe(thread(), { childList: true, subtree: false });
     scroller().addEventListener('scroll', () => { stick = atBottom(); $('#toBottom').hidden = stick || state.route !== 'chat'; }, { passive: true });
     $('#toBottom').onclick = () => follow(true);
-  }
-
-  /* ---------- tool descriptions ---------- */
-  const VERBS = {
-    read_file: ['Reading', 'Read'], view_file: ['Reading', 'Read'], Read: ['Reading', 'Read'],
-    list_dir: ['Listing', 'Listed'], glob_files: ['Finding', 'Found'], search: ['Searching', 'Searched'], grep_search: ['Searching', 'Searched'],
-    edit_file: ['Editing', 'Edited'], write_file: ['Writing', 'Wrote'], replace_file_content: ['Editing', 'Edited'], write_to_file: ['Writing', 'Wrote'],
-    run_command: ['Running', 'Ran'], Bash: ['Running', 'Ran'], web_search: ['Searching web', 'Searched web'], fetch_url: ['Fetching', 'Fetched'],
-    delete_path: ['Deleting', 'Deleted'], move_path: ['Moving', 'Moved'], copy_path: ['Copying', 'Copied'], make_dir: ['Creating', 'Created'],
-    remember: ['Saving memory', 'Saved memory'], recall: ['Recalling', 'Recalled'], update_plan: ['Planning', 'Updated plan'], check_syntax: ['Checking', 'Checked'],
-    spawn_subagent: ['Delegating', 'Delegated'], ToolSearch: ['Loading tools', 'Loaded tools']
-  };
-  /* MCP tools arrive as mcp__server__tool */
-  const toolName = n => String(n || 'tool').replace(/^mcp__.+?__/, '');
-  const EXPLORE = new Set(['read_file', 'view_file', 'Read', 'list_dir', 'glob_files', 'search', 'grep_search', 'web_search', 'fetch_url', 'recall']);
-  const EDITS = new Set(['edit_file', 'write_file', 'replace_file_content', 'write_to_file']);
-  const RUNS = new Set(['run_command', 'Bash']);
-
-  function parseArgs(a) {
-    if (typeof a !== 'string') return a || {};
-    try { return JSON.parse(a) || {}; } catch { return { input: a }; }
-  }
-  const pick = (a, ...keys) => { for (const k of keys) if (typeof a[k] === 'string' && a[k]) return a[k]; return ''; };
-  const filePath = a => pick(a, 'path', 'file_path', 'Path', 'TargetFile', 'AbsolutePath', 'filename');
-  const lineCount = s => (s ? String(s).split('\n').length : 0);
-
-  function stepTarget(name, a) {
-    if (RUNS.has(name)) return pick(a, 'label', 'command', 'CommandLine');
-    return filePath(a) || pick(a, 'pattern', 'query', 'url', 'command', 'key', 'source', 'name', 'task');
-  }
-
-  function stepEl(rawName, args, status, output, ok) {
-    const name = toolName(rawName);
-    const a = parseArgs(args);
-    const v = VERBS[name];
-    const running = status === 'running';
-    const verb = v ? v[running ? 0 : 1] : name;
-    const file = filePath(a);
-    const target = stepTarget(name, a);
-    let delta = '';
-    if (EDITS.has(name) && !running) {
-      const add = lineCount(pick(a, 'new_text', 'content', 'Content', 'ReplacementContent'));
-      const del = lineCount(pick(a, 'old_text', 'TargetContent'));
-      delta = `${add ? `<span class="add">+${add}</span>` : ''} ${del ? `<span class="del">-${del}</span>` : ''}`;
-    }
-    const targetHtml = file && (EDITS.has(name) || EXPLORE.has(name))
-      ? `<a class="target" data-open-file="${esc(file)}" title="${esc(file)}">${esc(file.split(/[\\/]/).pop())}</a>`
-      : `<span class="target" title="${esc(target)}">${esc(target.split('\n')[0])}</span>`;
-    const el = h(`<details class="step ${running ? 'running' : ''} ${ok === false ? 'failed' : ''}"><summary><span class="verb">${esc(verb)}</span>${targetHtml}${delta}<i data-icon="chevRight"></i></summary><div class="step-detail"></div></details>`);
-    el.stepData = { name: rawName, args: a };
-    el.addEventListener('toggle', () => {
-      const d = $('.step-detail', el);
-      if (!el.open || d.firstChild) return;
-      d.innerHTML = `<div class="step-label">Tool arguments</div>${codeBlock(JSON.stringify(a, null, 2), 'json')}` +
-        (output ? `<div class="step-label">Tool output</div>${codeBlock(String(output), 'output')}` : '');
-    });
-    return el;
-  }
-
-  /* ---------- a turn = one agent reply: collapsible process blocks, prose, cards ---------- */
-  class Turn {
-    constructor(parent, historic) {
-      this.historic = historic;
-      this.el = h(`<div class="turn${historic ? ' past' : ''}"></div>`);
-      parent.appendChild(this.el);
-      this.work = null; this.text = null; this.raw = ''; this.thought = null;
-      this.steps = new Map(); this.allText = [];
-    }
-    workBody(label) {
-      if (!this.work) {
-        this.text = null;
-        this.work = h('<details class="work live" open><summary><span class="lbl"></span><i data-icon="chevRight"></i></summary><div class="work-body"></div></details>');
-        this.work.t0 = Date.now();
-        this.work.label = label || 'Working';
-        this.el.appendChild(this.work);
-        const body = $('.work-body', this.work);
-        body.addEventListener('scroll', () => body.classList.toggle('scrolled', body.scrollTop > 4));
-      }
-      if (label) this.work.label = label;
-      this.tick();
-      return $('.work-body', this.work);
-    }
-    tick() {
-      if (!this.work) return;
-      const secs = Math.round((Date.now() - this.work.t0) / 1000);
-      $('.lbl', this.work).textContent = `${this.work.label}${secs ? '  ' + secs + 's' : ''}`;
-    }
-    scrollWork() {
-      if (!this.work) return;
-      const b = $('.work-body', this.work);
-      b.scrollTop = b.scrollHeight;
-    }
-    /* seconds: known duration, or null for history where it was not stored */
-    closeWork(seconds) {
-      const w = this.work;
-      if (!w) return;
-      const secs = seconds === undefined ? Math.max(1, Math.round((Date.now() - w.t0) / 1000)) : seconds;
-      const n = $$('.step', w).length;
-      $('.lbl', w).textContent = secs ? `Worked for ${fmtSecs(secs)}` : n ? `Worked through ${n} step${n === 1 ? '' : 's'}` : 'Thought';
-      w.classList.remove('live');
-      w.open = false;
-      this.work = null; this.thought = null;
-    }
-    think(chunk) {
-      const body = this.workBody('Thinking');
-      if (!this.thought) { this.thought = h('<div class="thought"></div>'); body.appendChild(this.thought); }
-      this.thought.textContent += chunk;
-      this.scrollWork();
-    }
-    tool(id, rawName, args, status, output, ok) {
-      const name = toolName(rawName);
-      const label = EXPLORE.has(name) ? 'Exploring' : EDITS.has(name) ? 'Editing' : RUNS.has(name) ? 'Running' : 'Working';
-      this.thought = null;
-      /* a call is announced first without arguments, then again with them: one row per id */
-      const old = this.steps.get(id);
-      if (old) {
-        const a = parseArgs(args);
-        const el = stepEl(rawName, Object.keys(a).length ? a : old.stepData.args, status, output, ok);
-        el.open = old.open;
-        old.replaceWith(el);
-        this.steps.set(id, el);
-        return;
-      }
-      const body = this.workBody(label);
-      const el = stepEl(rawName, args, status, output, ok);
-      body.appendChild(el);
-      this.steps.set(id, el);
-      this.scrollWork();
-    }
-    toolResult(id, ok, output) {
-      const old = this.steps.get(id);
-      if (!old) return;
-      const el = stepEl(old.stepData.name, old.stepData.args, 'done', output, ok);
-      el.open = old.open;
-      old.replaceWith(el);
-      this.steps.set(id, el);
-    }
-    note(text) { this.workBody().appendChild(h(`<div class="note">${esc(text)}</div>`)); this.thought = null; this.scrollWork(); }
-    delta(chunk) {
-      if (!this.text) {
-        this.closeWork(this.historic ? null : undefined);
-        this.text = h(`<div class="prose${this.historic ? '' : ' live'}"></div>`);
-        this.el.appendChild(this.text);
-        this.raw = '';
-      }
-      this.raw += chunk;
-      this.dirty = true;
-      if (!this.frame) this.frame = requestAnimationFrame(() => this.flush());
-    }
-    flush() {
-      this.frame = 0;
-      if (this.text && this.dirty) { this.text.innerHTML = md(this.raw); this.dirty = false; follow(); }
-    }
-    endText() { if (this.text) { this.flush(); this.text.classList.remove('live'); this.allText.push(this.raw); this.text = null; } }
-    card(el) { this.endText(); this.closeWork(this.historic ? null : undefined); this.el.appendChild(el); }
-    finish(seconds, when) {
-      this.endText();
-      this.closeWork(seconds);
-      $$('.step.running', this.el).forEach(s => s.classList.remove('running'));
-      if (this.allText.length) this.el.appendChild(actionRow(this.allText.join('\n\n'), when));
-    }
-  }
-
-  const fmtSecs = s => s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`;
-
-  function actionRow(text, when) {
-    const row = h(`<div class="actions">
-      <button class="ibtn" data-a="copy" title="Copy" aria-label="Copy response"><i data-icon="copy"></i></button>
-      <button class="ibtn" data-a="fork" title="Fork conversation" aria-label="Fork conversation"><i data-icon="fork"></i></button>
-      <button class="ibtn" data-a="up" title="Good response" aria-label="Good response"><i data-icon="up"></i></button>
-      <button class="ibtn" data-a="down" title="Bad response" aria-label="Bad response"><i data-icon="thumbDown"></i></button>
-      <time>${when ? (N.age(when) === 'now' ? 'just now' : N.age(when) + ' ago') : ''}</time></div>`);
-    row.addEventListener('click', e => {
-      const b = e.target.closest('[data-a]');
-      if (!b) return;
-      if (b.dataset.a === 'copy') N.copy(text);
-      else if (b.dataset.a === 'fork') fork();
-      else {
-        const was = b.classList.contains('on');
-        $$('[data-a="up"],[data-a="down"]', row).forEach(x => x.classList.remove('on'));
-        b.classList.toggle('on', !was);
-      }
-    });
-    return row;
   }
 
   async function fork() {
@@ -214,7 +40,12 @@
   }
 
   function userBubble(text, attachments) {
-    const el = h(`<div class="user-bubble">${esc(text)}</div>`);
+    const el = h(`<div class="user-bubble"><div class="say">${esc(text)}</div></div>`);
+    /* a long message shows its first lines; a click opens it */
+    const say = $('.say', el);
+    N.mentions.decorate(say);
+    requestAnimationFrame(() => el.classList.toggle('long', say.scrollHeight > say.clientHeight + 4));
+    say.onclick = () => { if (el.classList.contains('long') && !String(getSelection())) el.classList.toggle('open'); };
     if (attachments && attachments.length) {
       el.appendChild(h(`<div class="atts">${attachments.map(a => `<span class="chip"><span>${esc(String(a).split(/[\\/]/).pop())}</span></span>`).join('')}</div>`));
     }
@@ -227,20 +58,23 @@
   function renderHistory(messages, updated) {
     const box = thread();
     box.replaceChildren();
-    let turn = null;
-    const endTurn = last => { if (turn) { turn.finish(null, last ? updated : 0); turn = null; } };
+    let turn = null, asked = 0, latest = 0;
+    const endTurn = last => { if (turn) { turn.finish(asked && latest > asked ? Math.max(1, Math.round(latest - asked)) : null, last ? updated : latest); turn = null; } };
     for (const m of messages) {
       if (m.role === 'user') {
         endTurn();
+        asked = m.created || 0;
         const bubble = userBubble(m.content || '');
         bubble.classList.add('past');
         box.appendChild(bubble);
       } else if (m.role === 'assistant') {
         turn = turn || new Turn(box, true);
+        latest = m.created || 0;
         if (m.content) { turn.delta(m.content); turn.flush(); turn.endText(); }
         (m.tool_calls || []).forEach(c => {
           const fn = c.function || c;
-          turn.tool(c.id, fn.name || 'tool', fn.arguments || fn.args, 'done');
+          turn.tool(c.id, fn.name || 'tool', fn.arguments || fn.args, 'done', undefined, undefined, c.parent);
+          if (toolName(fn.name) === 'think_plan') turn.plan(thinkPlan(fn.arguments || fn.args), 'Plan');
         });
       } else if (m.role === 'tool' && turn) {
         turn.toolResult(m.tool_call_id, !/^(error|denied)\b/i.test(m.content || ''), m.content);
@@ -301,7 +135,9 @@
   /* ---------- approvals and questions ---------- */
   function approvalCard(run, d) {
     const a = parseArgs(d.args);
-    const el = h(`<div class="ask"><h4>Allow ${esc(d.name)}${a.BypassSandbox ? ' outside the sandbox' : ''}?</h4>${codeBlock(a.command || a.CommandLine || JSON.stringify(a, null, 2), a.command || a.CommandLine ? 'shell' : 'json')}
+    const ask = N.request(d.name, a);
+    const worker = /^Worker ([^:]{1,60}):/.exec(d.summary || '');
+    const el = h(`<div class="ask">${worker ? `<p class="note">Swarm worker <b>${esc(worker[1])}</b> asks</p>` : ''}<h4>${esc(ask.title)}${a.BypassSandbox ? ' outside the sandbox' : ''}?</h4>${ask.html}
       ${a.ServerName === 'after-effects-bridge' ? '<p class="note">Accepting also allows the other ordinary After Effects steps in this chat. Deleting, new or opened projects and scripts still ask.</p>' : ''}
       <div class="acts"><button class="btn" data-v="0">Reject</button><button class="btn primary" data-v="1">Accept</button></div></div>`);
     el.addEventListener('click', async e => {
@@ -311,7 +147,7 @@
       const ok = b.dataset.v === '1';
       try {
         await api.post('/api/approve', { conversation_id: run.cid, call_id: d.id, approve: ok });
-        el.replaceWith(h(`<div class="note">${ok ? 'Accepted' : 'Rejected'} ${esc(d.name)}</div>`));
+        el.replaceWith(h(`<div class="note">${ok ? 'Accepted' : 'Rejected'}: ${esc(ask.title)}</div>`));
       } catch (err) { toast(err.message); $$('[data-v]', el).forEach(x => (x.disabled = false)); }
     });
     return el;
@@ -352,10 +188,16 @@
     const container = h('<div></div>');
     const run = { cid, container, abort: new AbortController(), seq: 0, finished: false, stopped: false };
     run.turn = new Turn(container);
-    run.working = h('<div class="working">Working</div>');
-    container.appendChild(run.working);
     run.timer = setInterval(() => run.turn.tick(), 1000);
     return run;
+  }
+
+  /* think_plan(goal, steps, done, status): `done` is how many steps are finished */
+  function thinkPlan(args) {
+    const a = parseArgs(args);
+    const steps = Array.isArray(a.steps) ? a.steps : [];
+    const done = a.status === 'completed' ? steps.length : Number(a.done) || 0;
+    return steps.map((title, i) => ({ title: String(title), status: i < done ? 'done' : i === done ? 'in_progress' : 'pending' }));
   }
 
   async function refreshArtifacts(cid) {
@@ -368,6 +210,7 @@
   function handle(run, ev, d) {
     const t = run.turn;
     if (typeof d._seq === 'number') run.seq = Math.max(run.seq, d._seq);
+    emit('run-activity', { run, ev, d });
     switch (ev) {
       case 'start': {
         const isNew = !run.cid;
@@ -380,30 +223,33 @@
         break;
       }
       case 'delta': t.delta(d.text || ''); break;
-      case 'thinking': t.endText(); t.think(d.text || ''); break;
+      case 'replace': t.replace(d.text || ''); break;
+      case 'status': t.status = d.text || ''; t.pulse(); break;
+      case 'task_kind': run.kind = d; emit('run-state'); break;
+      case 'thinking': if (d.text) t.endText(); t.think(d.text || ''); break;
       case 'tool': {
         /* the Antigravity engine reports completion on the same event, with status and output */
         emit('task-tool', String(d.name || '') + ' ' + String(d.args?.ServerName || ''));
-        t.endText(); t.tool(d.id, d.name, d.args, !d.status || d.status === 'running' ? 'running' : 'done', d.output, d.ok);
+        t.endText(); t.tool(d.id, d.name, d.args, !d.status || d.status === 'running' ? 'running' : 'done', d.output, d.ok, d.parent);
         /* the headless Antigravity agent cannot ask for approval, so it refuses: say so */
         if (d.ok === false && String(d.output).includes('headless mode') || String(d.output).includes('user denied permission')) {
-          t.card(h('<div class="note">Command blocked: the Antigravity agent cannot ask for approval here. Switch permissions to Turbo to let it run commands.</div>'));
+          t.card(h('<div class="note">Command blocked: the headless engine cannot ask for approval here. Switch permissions in Security Center or Permissions to run commands.</div>'));
         }
         const plan = d.name === 'update_plan' && parseArgs(d.args).plan;
-        if (plan && visible(run)) renderChecklist(planSteps(plan), 'Plan');
+        if (plan) t.plan(planSteps(plan), 'Plan');
+        if (toolName(d.name) === 'think_plan') t.plan(thinkPlan(d.args), 'Plan');
         break;
       }
       case 'tool_result': t.toolResult(d.id, d.ok, d.output); break;
-      case 'focus': if (d.focus) { t.endText(); t.workBody(String(d.focus)); } break;
-      case 'steps': if (visible(run)) renderChecklist(d.steps || [], d.title); break;
+      case 'focus': if (d.focus) { t.label = String(d.focus); t.tick(); } break;
+      case 'steps': t.plan(d.steps || [], d.title); break;
       case 'approval': t.card(approvalCard(run, d)); break;
       case 'question': t.card(questionCard(run, d)); break;
       case 'auto_approved': t.note(`Auto-approved ${d.name || 'action'}`); break;
       case 'auto_decided': t.note(`Auto-${d.allowed ? 'allowed' : 'rejected'} ${d.name || 'action'}`); break;
       case 'subagent':
         t.endText();
-        if (d.status === 'running') t.tool('sa-' + d.id, 'spawn_subagent', { name: d.name || d.role, task: d.task }, 'running');
-        else t.toolResult('sa-' + d.id, true, d.summary);
+        t.agent('sa-' + d.id, { name: d.name || d.role, task: d.task }, d.status === 'running' ? 'running' : 'done', d.summary, d.status !== 'error');
         break;
       case 'subagent_tool': t.note(`${d.name}${d.target ? ' · ' + d.target : ''}`); break;
       case 'swarm':
@@ -411,7 +257,7 @@
       case 'browser': t.note(`${d.action || 'Browser'} ${d.url || d.title || ''}`); break;
       case 'model_fallback': toast(`Model unavailable — switching to ${d.model}`); break;
       case 'mode': toast(`${d.command}: ${d.label}`); break;
-      case 'artifact': if (run.cid) refreshArtifacts(run.cid); break;
+      case 'artifact': t.artifacts.push(d); if (run.cid) refreshArtifacts(run.cid); break;
       case 'title': emit('conversations-changed'); break;
       case 'error': run.finished = true; t.card(errorBox(d.message || 'Something went wrong', run.retry)); break;
       case 'stopped': run.finished = true; run.stopped = true; break;
@@ -467,7 +313,6 @@
 
   function endRun(run) {
     clearInterval(run.timer);
-    run.working.remove();
     if (run.stopped) run.turn.card(h('<div class="note">Stopped</div>'));
     run.turn.finish(run.seconds, Date.now() / 1000);
     if (state.run === run) state.run = null;
@@ -503,7 +348,7 @@
           await pump(run, res);
         }
       } catch (e) {
-        if (!run.abort.signal.aborted && !run.cid) { run.finished = true; run.turn.card(errorBox('Could not reach Nix Agent: ' + e.message)); }
+        if (!run.abort.signal.aborted && !run.cid) { run.finished = true; run.turn.card(errorBox('Could not reach Axon: ' + e.message)); }
       }
       if (!run.finished && !run.stopped) await followEvents(run);
       if (!run.finished && !run.stopped) run.turn.card(errorBox('The reply ended unexpectedly. Reopen the conversation to check on it.'));

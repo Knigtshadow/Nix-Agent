@@ -1,0 +1,62 @@
+/* video studio: the sidebar folds away, the editor takes the window and the chat docks beside it */
+.shell>.stage{view-transition-name:vs-stage}
+.sidebar{view-transition-name:vs-sidebar}
+.vstudio{view-transition-name:vs-editor}
+::view-transition-group(*){animation-duration:.55s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
+::view-transition-new(vs-editor):only-child{animation:vs-in .55s cubic-bezier(.16,1,.3,1)}
+::view-transition-old(vs-sidebar):only-child{animation:vs-out .35s ease-in forwards}
+@keyframes vs-in{from{opacity:0;transform:scale(.94);filter:blur(8px)}}
+@keyframes vs-out{to{opacity:0;transform:translateX(-60%)}}
+
+body.studio .sidebar,body.studio .panel,body.studio .sash,body.studio .rail{display:none}
+body.studio .shell>.stage{flex:0 0 clamp(300px,26vw,420px)}
+body.studio .body{padding:0 var(--gap) var(--gap) 0}
+.vs-toggle[aria-pressed=true]{color:var(--primary)}
+
+.vstudio{flex:1;min-width:0;min-height:0;display:grid;gap:6px;padding:6px;font-size:12.5px;
+  grid-template:"bar bar bar" 40px "media monitor side" minmax(0,1fr) "time time time" 200px / minmax(150px,200px) minmax(0,1fr) minmax(160px,220px)}
+.vs-bar{grid-area:bar;display:flex;align-items:center;gap:4px;overflow:hidden}
+.vs-bar strong{font-size:13.5px;margin:0 8px}
+.vs-status{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.6}
+.vs-btn{padding:4px 10px;border-radius:6px;background:var(--secondary);white-space:nowrap}
+.vs-btn:hover{background:color-mix(in srgb,var(--primary) 30%,var(--secondary))}
+.vs-media,.vs-monitor,.vs-side,.vs-timeline{background:var(--card);border-radius:10px;min-height:0;animation:vs-rise .5s cubic-bezier(.16,1,.3,1) both}
+.vs-media{grid-area:media;animation-delay:.08s}.vs-monitor{grid-area:monitor;animation-delay:.14s}
+.vs-side{grid-area:side;animation-delay:.2s}.vs-timeline{grid-area:time;animation-delay:.26s}
+@keyframes vs-rise{from{opacity:0;transform:translateY(18px)}}
+.vstudio h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.55;padding:8px 10px 4px}
+.vs-media,.vs-side{display:flex;flex-direction:column}
+.vs-list,.vs-inspect{flex:1;overflow:auto;padding:4px 8px 8px}
+.vs-item{display:flex;align-items:center;gap:6px;width:100%;padding:5px 6px;border-radius:6px;text-align:left}
+.vs-item:hover{background:var(--secondary)}
+.vs-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vs-kind{font-size:10px;text-transform:uppercase;border-radius:4px;padding:0 4px;color:#fff;background:#3b6fd4}
+.vs-kind.audio{background:#2e8b62}.vs-kind.image{background:#9a5cc6}
+.vs-empty{opacity:.55;padding:6px 2px}
+.vs-monitor{grid-area:monitor;display:flex;flex-direction:column;min-width:0}
+.vs-screen{flex:1;min-height:0;padding:8px;display:flex;align-items:center;justify-content:center}
+.vs-canvas{max-width:100%;max-height:100%;background:#000;border-radius:4px}
+.vs-transport{display:flex;align-items:center;gap:10px;padding:6px 10px}
+.vs-time{flex:1;font-variant-numeric:tabular-nums}
+.vs-inspect h4{margin-bottom:8px;overflow-wrap:anywhere}
+.vs-inspect label{display:block;margin-bottom:8px}
+.vs-inspect label>span{display:flex;justify-content:space-between}
+.vs-inspect input[type=range],.vs-inspect textarea{width:100%}
+.vs-inspect textarea{background:var(--secondary);border:0;border-radius:6px;padding:4px 6px;resize:vertical}
+.vs-timeline{display:flex;overflow:hidden}
+.vs-labels{flex:none;width:36px;display:grid;grid-template-rows:22px repeat(3,48px);row-gap:6px;place-items:center;opacity:.6}
+.vs-scroll{flex:1;min-width:0;overflow:auto;position:relative;touch-action:none;user-select:none}
+.vs-ruler{height:22px;position:relative;cursor:ew-resize}
+.vs-ruler span{position:absolute;top:2px;border-left:1px solid color-mix(in srgb,var(--fg) 25%,transparent);padding-left:3px;font-size:10px;opacity:.6}
+.vs-lanes{display:grid;grid-template-rows:repeat(3,48px);row-gap:6px;margin-top:6px}
+.vs-lane{position:relative;background:color-mix(in srgb,var(--fg) 5%,transparent);border-radius:4px}
+.vs-clip{position:absolute;top:2px;bottom:2px;border-radius:6px;background:#2f5fb8;color:#fff;cursor:grab;overflow:hidden;display:flex;align-items:center}
+.vs-clip.titles{background:#8a4fb5}.vs-clip.audio{background:#27795a}
+.vs-clip.on{box-shadow:inset 0 0 0 2px #ffd24a}
+.vs-clip span{padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.vs-grip{position:absolute;top:0;bottom:0;width:7px;cursor:ew-resize;background:rgba(255,255,255,.25)}
+.vs-grip.l{left:0}.vs-grip.r{right:0}
+.vs-head{position:absolute;top:0;bottom:0;width:2px;background:#ff5a5a;pointer-events:none}
+.vs-exporting .vs-media,.vs-exporting .vs-side,.vs-exporting .vs-timeline{opacity:.5;pointer-events:none}
+@media (max-width:1250px){.vstudio{grid-template-columns:150px minmax(0,1fr) 160px}}
+@media (prefers-reduced-motion:reduce){.vs-media,.vs-monitor,.vs-side,.vs-timeline{animation:none}}

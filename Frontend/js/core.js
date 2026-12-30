@@ -13,7 +13,14 @@
     setJson(k, v) { this.set(k, JSON.stringify(v)); }
   };
 
+  /* files are read from the folder of the project in view */
+  const inProject = url => {
+    const name = N.sidebar?.active() || '';
+    return name && /^\/api\/(files?|files\/modified|tree|media\/file|studio\/video)(\?|$)/.test(url) ? url + (url.includes('?') ? '&' : '?') + 'project=' + encodeURIComponent(name) : url;
+  };
+
   async function request(method, url, body) {
+    if (method === 'GET') url = inProject(url);
     const res = await fetch(url, {
       method, credentials: 'same-origin',
       headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
@@ -45,7 +52,7 @@
     models: [], model: store.get('nix.model', ''),
     effort: store.get('nix.effort', 'High'),
     engine: store.get('nix.engine', 'auto'),
-    permMode: 'turbo', permModes: [],
+    permMode: 'default', permModes: [],
     artifacts: [], attachments: [],
     run: null
   };
@@ -88,6 +95,7 @@
         (it.icon ? N.icon(it.icon) : '') +
         `<span class="grow">${esc(it.label)}${it.hint ? `<small>${esc(it.hint)}</small>` : ''}</span>` +
         (it.more ? N.icon('chevRight') : '');
+      if (it.iconEl) b.prepend(it.iconEl());
       b.onmousedown = e => e.preventDefault();
       b.onclick = e => { e.stopPropagation(); if (!it.more) closeMenu(); it.run && it.run(); };
       el.appendChild(b);
@@ -99,6 +107,41 @@
     el.style.top = Math.max(8, up ? a.top - m.height - 6 : a.bottom + 6) + 'px';
     el.style.transformOrigin = up ? 'left bottom' : 'left top';
     openMenu = { el, anchor };
+    return el;
+  }
+  /* A drop-down drawn like every other menu; the browser's own list ignores the theme. */
+  function select(options, value, label, run) {
+    const b = h('<button class="input pick" type="button" aria-haspopup="menu"><span></span></button>');
+    b.insertAdjacentHTML('beforeend', N.icon('chevDown'));
+    const set = v => {
+      b.value = v;
+      b.firstChild.textContent = (options.find(o => o[0] === v) || ['', ''])[1];
+      b.setAttribute('aria-label', `${label}: ${b.firstChild.textContent}`);
+    };
+    set(value);
+    b.onclick = () => {
+      const el = menu(b, options.map(([id, text]) => ({ label: text, checked: id === b.value, run: () => { set(id); run && run(id); } })));
+      if (!el) return;
+      el.classList.add('picklist');
+      el.style.minWidth = b.offsetWidth + 'px';
+      const items = $$('.item', el);
+      items[Math.max(0, options.findIndex(o => o[0] === b.value))]?.focus();
+      el.onkeydown = e => {
+        const i = items.indexOf(document.activeElement);
+        const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
+        if (to !== undefined) { e.preventDefault(); items[(to + items.length) % items.length].focus(); }
+        else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); closeMenu(); b.focus(); }
+      };
+    };
+    return b;
+  }
+  /* Show a ready-made list as the menu, as wide as its anchor and resting on top of it. */
+  function menuAbove(anchor, el) {
+    const again = openMenu && openMenu.anchor === anchor && openMenu.el.className.startsWith(el.className);
+    if (again) { openMenu.el.replaceChildren(...el.childNodes); el = openMenu.el; el.scrollTop = 0; }
+    else { closeMenu(); $('#menuRoot').appendChild(el); openMenu = { el, anchor }; }
+    const a = anchor.getBoundingClientRect();
+    Object.assign(el.style, { left: a.left - 6 + 'px', width: a.width + 12 + 'px', maxHeight: Math.max(120, Math.min(300, a.top - 24)) + 'px', bottom: innerHeight - a.top + 14 + 'px' });
     return el;
   }
   document.addEventListener('pointerdown', e => {
@@ -133,5 +176,5 @@
 
   const copy = text => navigator.clipboard.writeText(text).then(() => toast('Copied'), () => toast('Copy failed'));
 
-  Object.assign(window.N, { $, $$, esc, h, store, api, emit, on, state, toast, menu, closeMenu, dismiss, modal, confirmBox, age, copy });
+  Object.assign(window.N, { $, $$, esc, h, store, api, inProject, emit, on, state, toast, menu, select, menuAbove, closeMenu, dismiss, modal, confirmBox, age, copy });
 })();

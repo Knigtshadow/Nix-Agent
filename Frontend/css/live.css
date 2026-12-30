@@ -1,0 +1,77 @@
+/* Glass glow around the composer, the live voice card, and its record in the chat. */
+#aura{position:absolute;left:50%;bottom:-40px;width:min(100%,900px);height:230px;translate:-50% 0;pointer-events:none;opacity:0;transition:opacity .45s ease;overflow:visible}
+#aura::before,#aura::after{content:"";position:absolute;inset:30px 8% 20px;background:radial-gradient(closest-side,var(--aura,#3d8bff),transparent);filter:blur(38px);border-radius:42% 58% 55% 45%;animation:morph 7s ease-in-out infinite alternate;scale:calc(1 + var(--level,0) * .28);transition:scale .12s linear,background .3s}
+#aura::after{inset:60px 22% 10px;animation-duration:5s;animation-direction:alternate-reverse;opacity:.7}
+#aura[data-who="idle"]{opacity:.28}
+#aura[data-who="user"],#aura[data-who="agent"]{opacity:calc(.55 + var(--level,0) * .4)}
+@keyframes morph{0%{border-radius:42% 58% 55% 45%;transform:translateX(-5%) rotate(-2deg)}50%{border-radius:60% 40% 38% 62%}100%{border-radius:45% 55% 62% 38%;transform:translateX(5%) rotate(2deg)}}
+.dock>.column{position:relative;z-index:1}
+/* the frame around the message box, colours and widths sampled from the reference picture */
+:root{--cbox:rgb(26 25 31/.72);--ctop:rgb(255 255 255/.09);--cline:rgb(255 255 255/.085);--cframe:rgb(255 255 255/.045);--cedge:rgb(255 255 255/.055)}
+html[data-theme="light"]{--cbox:rgb(255 255 255/.8);--ctop:#fff;--cline:rgb(20 20 40/.12);--cframe:rgb(20 20 50/.05);--cedge:rgb(20 20 40/.08)}
+.composer,.composer:focus-within{background:var(--cbox);box-shadow:inset 0 1px 0 var(--ctop),0 0 0 1px var(--cline)}
+body.in-live .composer{box-shadow:inset 0 1px 0 var(--ctop),0 0 0 1px color-mix(in srgb,var(--aura) 45%,var(--cline)),0 0 0 5px color-mix(in srgb,var(--aura) 14%,var(--cframe)),0 0 0 6px color-mix(in srgb,var(--aura) 24%,var(--cedge)),0 8px 34px -6px var(--aura)}
+
+.live{margin:0 28px -10px;padding-bottom:10px;border-radius:20px 20px 0 0;background:color-mix(in srgb,var(--glass) 78%,transparent);backdrop-filter:blur(26px) saturate(1.5);box-shadow:0 0 0 1px var(--glass-border),var(--shadow);animation:live-in .32s var(--ease-out) both;transform-origin:bottom}
+.live.leaving{animation:live-in .2s var(--ease-out) reverse both}
+@keyframes live-in{from{opacity:0;translate:0 40px;scale:.97}}
+.live-head{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--border)}
+.live-head b{font-size:13.5px;font-weight:600}
+.live-head time{font-size:12.5px;color:var(--muted-fg);font-variant-numeric:tabular-nums}
+.live-grow{flex:1}
+.live-dots{display:flex;gap:2px}
+.live-dots i{width:3px;height:9px;border-radius:2px;background:#3d8bff;animation:dot 1s ease-in-out infinite}
+.live-dots i:nth-child(2){animation-delay:.15s}.live-dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{scale:1 .35}}
+.live svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.live-btn{display:flex;align-items:center;justify-content:center;gap:4px;width:30px;height:30px;border-radius:var(--r-pill);background:var(--secondary)}
+.live-btn.wide{width:50px}
+.live-btn.flat{background:none}
+.live-btn:hover{filter:brightness(1.35)}
+.live-btn.off{color:var(--err);position:relative}
+.live-btn.off::after{content:"";position:absolute;width:20px;height:1.7px;background:currentColor;rotate:-45deg}
+.live-swatch{width:11px;height:11px;border-radius:50%}
+.live-end{display:flex;align-items:center;gap:5px;height:30px;padding:0 14px 0 10px;border-radius:var(--r-pill);background:#c93c3c;color:#fff;font-size:13px;font-weight:600}
+.live-end:hover{background:#d94a4a}
+.live-body{height:150px;overflow:auto;padding:14px 18px;transition:height .25s var(--ease-out),padding .25s var(--ease-out),opacity .2s}
+.live.folded .live-body{height:0;padding-block:0;opacity:0}
+.live-you{color:var(--muted-fg);font-size:13px;margin-bottom:8px;unicode-bidi:plaintext}
+.live-say{font-size:15px;line-height:1.6;unicode-bidi:plaintext}
+
+/* round live button in the composer */
+.live-toggle{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--fg);color:var(--background);flex:none;transition:scale .12s,background .2s}
+.live-toggle:active{scale:.94}
+.live-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.live-toggle.on{background:#c93c3c;color:#fff}
+
+.voice-mark{display:flex;align-items:center;gap:14px;margin:14px 0;font-size:12.5px;color:var(--muted-fg)}
+.voice-mark::before,.voice-mark::after{content:"";flex:1;height:1px;background:var(--border)}
+.voice-card{display:grid;grid-template-columns:1fr auto;gap:8px 12px;max-width:520px;margin:6px 0 14px;padding:12px 14px;border-radius:var(--r-lg);background:var(--card);box-shadow:0 0 0 1px var(--glass-border)}
+.voice-card b{display:block;font-size:13px}
+.voice-card small{color:var(--muted-fg);font-size:12px}
+.voice-card p{grid-column:1/-1;border-top:1px solid var(--border);padding-top:8px;unicode-bidi:plaintext}
+.voice-log p{margin-bottom:8px}
+
+@media (prefers-reduced-motion:reduce){#aura::before,#aura::after,.live-dots i{animation:none}}
+
+/* overview card and the side panel's New Tab */
+.sect h5 .count{margin-right:auto;margin-left:6px;min-width:18px;padding:0 6px;border-radius:var(--r-pill);background:var(--secondary);font-weight:500;font-size:11px;text-align:center}
+.sect h5{justify-content:flex-start}
+.see-all{color:var(--muted-fg)}
+.launch-search{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;margin-bottom:10px;border-radius:var(--r-pill);box-shadow:0 0 0 1px var(--glass-border)}
+.launch-search:focus-within{box-shadow:0 0 0 1.5px var(--primary)}
+.launch-search input{flex:1;min-width:0;border:0;outline:0;background:none}
+.launch-search svg.ic{width:15px;height:15px;color:var(--muted-fg)}
+
+/* automations */
+.au-actions{display:flex;gap:8px;margin-left:auto}
+.au-actions .btn{border-radius:var(--r-pill)}
+.au-hero{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:var(--r-lg);background:color-mix(in srgb,var(--primary) 7%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 26%,transparent)}
+.au-hero div{flex:1}
+.au-hero small{display:block;color:var(--muted-fg);margin-top:3px}
+.au-empty{margin-top:64px}
+.au-empty p{color:var(--muted-fg);max-width:46ch;margin-top:6px}
+/* layout fixes: count stays right, sections keep air above, step list never scrolls sideways */
+.sect h5>span+span:not(.count){margin-left:auto;padding-left:10px}
+:not(.ov-card)>:not(.sect)+.sect{margin-top:14px}
+.work.active .work-body{overflow-x:hidden}

@@ -1,6 +1,7 @@
 /* Composer: text, attachments, @ mentions, / commands, model + permission pickers, voice, send. */
 (() => {
-  const { $, esc, h, store, api, state, toast, menu, closeMenu, on } = N;
+  const { $, esc, h, store, api, state, toast, menu, closeMenu, on, emit } = N;
+  state.calls = [];
   const input = () => $('#input');
   let queued = null;
 
@@ -13,7 +14,9 @@
     /* a variant id fixes the level; keep the request in step with the label */
     if (m && N.modelNames.idEffort(m)) state.effort = N.modelNames.idEffort(m);
     const efforts = (m && m.efforts) || [];
-    $('#modelBtn').innerHTML = `<span class="mp-vendor ${/claude/i.test(name) ? 'v-claude' : /gemini/i.test(name) ? 'v-gemini' : /gpt/i.test(name) ? 'v-gpt' : 'v-other'}"></span><span class="name">${esc(name)}</span>${efforts.length ? `<span class="sub">${esc(state.effort)}</span>` : ''}${N.icon('chevDown')}`;
+    const duo = state.model === 'nix-orchestrator' ? N.picker.duoHtml() : '';
+    $('#modelBtn').title = duo ? N.picker.duoText() + ' (Ctrl+/)' : 'Select model (Ctrl+/)';
+    $('#modelBtn').innerHTML = duo ? `<span class="name">${esc(name)}</span>${duo}${N.icon('chevDown')}` : `${N.modelNames.vendor(name, m && m.provider)}<span class="name">${esc(name)}</span>${efforts.length ? `<span class="sub">${esc(state.effort)}</span>` : ''}${N.icon('chevDown')}`;
     const perm = state.permModes.find(p => p.id === state.permMode);
     $('#permBtn').innerHTML = `${N.icon('shield')}<span class="name">${esc(perm ? perm.label : state.permMode)}</span>${N.icon('chevDown')}`;
   }
@@ -26,6 +29,7 @@
       if (!ids.includes(state.model)) state.model = d.default_model || d.default || ids[0] || '';
     } catch { state.models = []; }
     paintPills();
+    N.picker.loadOrchestra();
   }
 
   async function loadPermissions() {
@@ -47,12 +51,55 @@
 
   const permMenu = () => { N.picker.close(); menu($('#permBtn'), state.permModes.map(p => ({ label: p.label, hint: p.description, checked: p.id === state.permMode, run: () => setPermission(p.id) }))); };
 
+  /* ---------- the start screen's row above the box: where the work will run ---------- */
+  function projectMenu(btn) {
+    const names = N.sidebar.projects();
+    const el = menu(btn, [
+      ...names.map(n => ({ label: n, icon: 'folder', checked: n === state.project, run: () => N.sidebar.setProject(n) })),
+      ...(names.length ? ['sep'] : []),
+      { label: 'New Project', icon: 'folderPlus', checked: false, run: N.sidebar.newProject },
+      { label: 'No Project', icon: 'chat', checked: !state.project, run: () => N.sidebar.setProject('') }
+    ]);
+    if (!el || names.length < 4) return;
+    const find = h(`<label class="menu-find">${N.icon('search')}<input placeholder="Search projects" aria-label="Search projects"></label>`);
+    el.prepend(find);
+    const box = $('input', find), rows = [...el.querySelectorAll('.item')].slice(0, names.length);
+    box.oninput = () => rows.forEach((r, i) => (r.hidden = !names[i].toLowerCase().includes(box.value.trim().toLowerCase())));
+    box.focus();
+  }
+  function paintHomebar() {
+    const bar = $('#homebar');
+    bar.innerHTML = `<button class="pill" data-h="computer">${N.icon('laptop')}<span class="name">This Computer</span>${N.icon('chevDown')}</button>` +
+      `<button class="pill" data-h="project">${N.icon('folder')}<span class="name">${esc(state.project || 'No Project')}</span>${N.icon('chevDown')}</button>` +
+      (state.project ? `<button class="pill" data-h="checkout">${N.icon('fork')}<span class="name">Local Checkout</span>${N.icon('chevDown')}</button>` : '');
+    bar.onclick = async e => {
+      const b = e.target.closest('[data-h]');
+      if (!b) return;
+      N.picker.close();
+      if (b.dataset.h === 'project') projectMenu(b);
+      /* these two have one real choice each, and say what it is */
+      else if (b.dataset.h === 'computer') menu(b, [{ label: 'This Computer', hint: 'Tools and commands run on this PC', checked: true }]);
+      else {
+        const d = await api.get('/api/files/modified').catch(() => ({}));
+        menu(b, [{ label: 'Local Checkout', hint: d.branch ? 'On branch ' + d.branch : 'Works directly in your folder', checked: true }]);
+      }
+    };
+  }
+  on('crumbs', paintHomebar);
+
   /* ---------- attachments ---------- */
   function paintChips() {
     const box = $('#attachChips');
     box.replaceChildren(...state.attachments.map((path, i) => {
       const c = h(`<span class="chip"><span title="${esc(path)}">${esc(path.split(/[\\/]/).pop())}</span><button class="row-x" aria-label="Remove" style="display:grid">${N.icon('close')}</button></span>`);
       $('button', c).onclick = () => { state.attachments.splice(i, 1); paintChips(); sync(); };
+      return c;
+    }));
+    box.prepend(...state.calls.map((item, i) => {
+      const known = item.kind === 'plugin' && N.mentions.plugin(item.id);
+      const c = h(`<span class="chip call">${known ? '' : N.icon(item.kind === 'conversation' ? 'chat' : item.kind === 'server' ? 'terminal' : 'doc')}<span>${esc(item.label)}</span><button class="row-x" aria-label="Remove" style="display:grid">${N.icon('close')}</button></span>`);
+      if (known) c.prepend(N.mentions.icon(known));
+      $('button', c).onclick = () => { state.calls.splice(i, 1); paintChips(); sync(); input().focus(); };
       return c;
     }));
   }
@@ -81,8 +128,8 @@
 
   const addMenu = () => menu($('#addBtn'), [
     { label: 'Upload files', icon: 'clip', run: () => $('#fileInput').click() },
-    { label: 'Mention a workspace file', icon: 'at', run: () => insert('@') },
-    { label: 'Actions', icon: 'terminal', run: () => { const t = input(); t.value = '/'; t.focus(); onInput(); } }
+    { label: 'Plugins, files and chats', hint: '@', icon: 'at', run: () => insert('@') },
+    { label: 'Skills and actions', hint: '/', icon: 'terminal', run: () => { const t = input(); t.value = '/'; t.focus(); onInput(); } }
   ]);
 
   function insert(text) {
@@ -93,38 +140,69 @@
   }
 
   /* ---------- @ and / suggestions ---------- */
-  const COMMANDS = [
-    ['/boost', 'Multi-pass attempt, challenge and verify'],
-    ['/plan', 'Plan before changing anything'],
-    ['/learn', 'Save a durable rule for this workspace']
-  ];
-  let files = null, suggest = null;
+  let files = null, suggest = null, scope = '', asked = 0;
+
+  const dropSuggest = () => { if (suggest) closeMenu(); suggest = null; scope = ''; };
+  const highlight = () => suggest.items.forEach((el, i) => {
+    el.classList.toggle('hl', i === suggest.i);
+    if (i === suggest.i) el.scrollIntoView({ block: 'nearest' });
+  });
 
   async function updateSuggestions() {
-    const t = input();
+    const t = input(), turn = ++asked;
     const before = t.value.slice(0, t.selectionStart);
-    let m, list = [];
-    if ((m = before.match(/^\/(\w*)$/))) {
-      list = COMMANDS.filter(c => c[0].startsWith('/' + m[1])).map(c => ({ label: c[0], hint: c[1], run: () => { t.value = c[0] + ' '; t.focus(); sync(); } }));
+    let m, q = '', list = [];
+    if ((m = before.match(/^[\/\\]([\w:.-]*)$/))) {
+      q = m[1].toLowerCase(); scope = '';
+      list = await N.mentions.slash(q, c => {
+        if (c.kind === 'side') { t.value = ''; grow(); sync(); return N.panel.sideQuestion(); }
+        t.value = '/' + c.name + ' ' + t.value.slice(before.length).trimStart();
+        t.focus(); grow(); sync();
+      });
     } else if ((m = before.match(/(?:^|\s)@([^\s@]*)$/))) {
       if (!files) { try { files = (await api.get('/api/files')).files || []; } catch { files = []; } }
-      const q = m[1].toLowerCase(), start = before.length - m[1].length - 1;
-      list = files.filter(f => f.toLowerCase().includes(q)).slice(0, 8).map(f => ({
-        label: f.split('/').pop(), hint: f,
-        run: () => { t.setRangeText('', start, t.selectionStart, 'end'); attach(f); t.focus(); sync(); }
-      }));
+      q = m[1].toLowerCase();
+      const start = before.length - m[1].length - 1;
+      list = await N.mentions.at(q, scope, files, item => {
+        t.setRangeText('', start, before.length, 'end');
+        if (item.kind === 'file') attach(item.id); else call(item);
+        t.focus(); grow(); sync();
+      });
     }
-    if (!list.length) { if (suggest) closeMenu(); suggest = null; return; }
-    const el = menu($('#composer'), list, { replace: true });
-    suggest = el && { el, items: list, i: 0 };
-    el?.firstElementChild.classList.add('hl');
+    if (turn !== asked) return;              // a newer key press is already being answered
+    if (!list.some(x => !x.head)) return dropSuggest();
+    const el = N.menuAbove($('#composer'), N.mentions.draw(list, q));
+    suggest = { el, items: [...el.querySelectorAll('.item')], i: 0 };
+    suggest.items.forEach(b => {
+      b.onmousedown = e => e.preventDefault();
+      b.onclick = e => { e.stopPropagation(); choose(b.item); };
+    });
+    highlight();
+  }
+  function choose(it) {
+    if (it.stay) { scope = it.stay; return updateSuggestions(); }
+    dropSuggest(); it.run();
+  }
+
+  /* a plugin, rule or past chat this message will use */
+  function call(item) {
+    if (!state.calls.some(c => c.kind === item.kind && c.id === item.id)) state.calls.push(item);
+    paintChips(); sync();
+  }
+  /* used by the Plugins page and the side panel: put it in the message box, ready to type */
+  function use(item) {
+    if (item.kind === 'skill') { const t = input(); t.value = '/' + item.label + ' ' + t.value.replace(/^\/\S*\s*/, ''); } else call(item);
+    emit('route', 'chat');
+    input().focus(); grow(); sync();
   }
 
   /* ---------- send ---------- */
   function sync() {
     const running = !!state.run;
-    $('#sendBtn').disabled = !input().value.trim() && !state.attachments.length;
+    $('#sendBtn').disabled = !input().value.trim() && !state.attachments.length && !state.calls.length;
     $('#stopBtn').hidden = !(running && state.run.cid === state.cid);
+    /* while a run is going the stop button stands alone, until there is something to queue */
+    $('#sendBtn').hidden = !$('#stopBtn').hidden && $('#sendBtn').disabled;
     const q = $('#queued');
     q.replaceChildren();
     if (queued) {
@@ -142,34 +220,51 @@
 
   function onInput() { grow(); sync(); updateSuggestions(); }
 
-  function dispatch(text, attachments) {
+  function dispatch(text, attachments, calls = []) {
+    const named = calls.filter(c => c.kind === 'plugin' && !text.toLowerCase().includes('@' + c.label.toLowerCase())).map(c => '@' + c.label);
+    /* a command has to stay in front */
+    const lead = named.length ? named.join(' ') + ' ' : '';
+    text = /^\/\S/.test(text) ? text.replace(/^(\/\S+\s*)/, '$1' + lead) : (lead + text).trim();
     const turbo = state.permMode === 'turbo' || state.permMode === 'auto';
     N.chat.send({
       conversation_id: state.cid, message: text,
       model: state.model, engine: state.engine, effort: state.effort, profile: 'pro',
       preset: turbo ? 'turbo' : 'review', perm_mode: state.permMode, auto_approve: turbo,
-      context_files: attachments
+      context_files: attachments, project: N.sidebar.active(), mentions: calls.map(({ kind, id }) => ({ kind, id })),
+      orchestra: N.picker.orchestra()
     }, attachments);
+    if (calls.some(c => c.id === 'swarm')) N.panel.show('swarm');
   }
 
   function submit() {
     const t = input();
     const attachments = [...state.attachments];
-    const text = t.value.trim() || (attachments.length ? 'Look at the attached files.' : '');
-    if (!text) return;
+    const calls = [...state.calls];
+    const text = t.value.trim().replace(/^\\(?=[\w:.-])/, '/') || (attachments.length ? 'Look at the attached files.' : '');
+    if (!text) return calls.length ? toast('Say what ' + calls[0].label + ' should do') : undefined;
+    if (/^\/btw\b/i.test(text)) { t.value = ''; dropSuggest(); grow(); sync(); return N.panel.sideQuestion(text.slice(4).trim()); }
     if (state.run) {
       if (state.run.cid !== state.cid) return toast('Another conversation is still running');
-      queued = { text, attachments, cid: state.cid };
-    } else dispatch(text, attachments);
-    t.value = ''; state.attachments = [];
-    closeMenu(); suggest = null; paintChips(); grow(); sync();
+      queued = { text, attachments, calls, cid: state.cid };
+      if (store.get('nix.queueMode', 'queue') === 'now') N.chat.stop(); // the queued message goes as soon as this run ends
+    } else dispatch(text, attachments, calls);
+    t.value = ''; state.attachments = []; state.calls = [];
+    dropSuggest(); closeMenu(); paintChips(); grow(); sync();
+  }
+
+  /* A task asked for by voice: sent or queued without touching what is typed. */
+  function say(text) {
+    if (!state.run) return dispatch(text, []);
+    if (state.run.cid !== state.cid) return toast('Another conversation is still running');
+    queued = { text, attachments: [], calls: [], cid: state.cid };
+    sync();
   }
 
   on('run-ended', cid => {
     if (!queued) return sync();
     const next = queued;
     queued = null;
-    if (next.cid === state.cid || next.cid === null) dispatch(next.text, next.attachments);
+    if (next.cid === state.cid || next.cid === null) dispatch(next.text, next.attachments, next.calls);
     else { input().value = next.text; grow(); }
     sync();
   });
@@ -213,13 +308,14 @@
           e.preventDefault();
           const n = suggest.items.length;
           suggest.i = (suggest.i + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
-          [...suggest.el.children].forEach((c, i) => c.classList.toggle('hl', i === suggest.i));
+          highlight();
           return;
         }
-        if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); const it = suggest.items[suggest.i]; closeMenu(); suggest = null; it.run(); return; }
-        if (e.key === 'Escape') { e.preventDefault(); closeMenu(); suggest = null; return; }
+        if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey) { e.preventDefault(); return choose(suggest.items[suggest.i].item); }
+        if (e.key === 'Escape') { e.preventDefault(); if (scope) { scope = ''; return updateSuggestions(); } return dropSuggest(); }
       }
-      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }
+      const needsMod = store.get('nix.sendKey', 'enter') === 'mod';
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && (!needsMod || e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); }
     });
     t.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); upload(f); } });
     box.addEventListener('dragover', e => { e.preventDefault(); box.classList.add('drag'); });
@@ -235,5 +331,5 @@
     paintPills(); sync();
   }
 
-  N.composer = { init, loadModels, loadPermissions, setPermission, paintPills };
+  N.composer = { init, use, loadModels, loadPermissions, setPermission, paintPills, say };
 })();

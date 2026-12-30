@@ -47,7 +47,15 @@ def _atomic_write_json(path: Path, data: Any) -> None:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(payload)
             fh.flush()
-        os.replace(str(tmp_path), str(path))
+        # Windows refuses the swap while anything else has the file open.
+        for attempt in range(20):
+            try:
+                os.replace(str(tmp_path), str(path))
+                break
+            except PermissionError:
+                if attempt == 19:
+                    raise
+                time.sleep(0.05)
     except Exception:
         try:
             tmp_path.unlink(missing_ok=True)
@@ -161,6 +169,7 @@ class _SwarmRecord:
         self.cond = threading.Condition(self.lock)
         self.subscribers: list[queue.Queue[dict[str, Any]]] = []
         self.threads: dict[str, threading.Thread] = {}
+        self.owners: dict[str, str] = {}  # file -> the worker that wrote it first
 
         self.state: dict[str, Any] = {}
         self.board: list[dict[str, Any]] = []
@@ -285,6 +294,8 @@ class SwarmEngine:
             "last_read_seq": int(m.get("last_read_seq", 0)),
             "last_post_seq": int(m.get("last_post_seq", 0)),
             "last_post_time": m.get("last_post_time", ""),
+            "step": m.get("step", ""),
+            "outcome": m.get("outcome", ""),
         }
 
     # ------------------------------------------------------------------
@@ -389,6 +400,70 @@ class SwarmEngine:
     # ------------------------------------------------------------------
     # Worker management
     # ------------------------------------------------------------------
+    @staticmethod
+    def plan_workers(workers: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """The workers with clean names, dependencies first. ValueError says what is wrong."""
+        plan: dict[str, dict[str, Any]] = {}
+        for number, worker in enumerate(workers, start=1):
+            name = _sanitize_id(worker.get("name") or f"worker-{number}").lower()[:24]
+            if name in plan or name == "coordinator":
+                raise ValueError(f"worker name '{name}' is already taken; give every worker its own short name")
+            after = worker.get("after") or []
+            after = [after] if isinstance(after, str) else after
+            plan[name] = {**worker, "name": name,
+                          "after": list(dict.fromkeys(_sanitize_id(a).lower()[:24] for a in after))}
+        for name, worker in plan.items():
+            unknown = [a for a in worker["after"] if a not in plan]
+            if unknown:
+                raise ValueError(f"worker '{name}' waits for unknown worker '{unknown[0]}'; known: {', '.join(plan)}")
+        ordered: dict[str, dict[str, Any]] = {}
+        while len(ordered) < len(plan):
+            ready = [n for n, w in plan.items() if n not in ordered and all(a in ordered for a in w["after"])]
+            if not ready:
+                raise ValueError("these workers wait for each other in a circle: "
+                                 + ", ".join(n for n in plan if n not in ordered))
+            ordered.update((n, plan[n]) for n in ready)
+        return list(ordered.values())
+
+    def set_step(self, swarm_id: str, name: str, step: str) -> None:
+        """What a worker is doing now. Kept in memory: it changes too often to save each time."""
+        rec = self._get_record(swarm_id)
+        with rec.lock:
+            member = rec.state.get("members", {}).get(name)
+            if member is not None and member.get("step", "") != step[:160]:
+                member["step"] = step[:160]
+                rec.emit("status", self.get_status(swarm_id))
+
+    def claim_file(self, swarm_id: str, name: str, path: str | Path, take: bool = True) -> str:
+        """Give `path` to the first worker that writes it; returns the owner's name. take=False only looks."""
+        rec = self._get_record(swarm_id)
+        key = os.path.normcase(str(path))
+        with rec.lock:
+            return rec.owners.setdefault(key, name) if take else rec.owners.get(key, name)
+
+    @staticmethod
+    def _report_of(rec: _SwarmRecord, name: str) -> str:
+        return next((str(m["text"]) for m in reversed(rec.board) if m.get("agent") == name), "")
+
+    def _wait_for_workers(self, rec: _SwarmRecord, name: str, after: list[str]) -> str | None:
+        """Block until the workers in `after` ended. Their reports, or None when `name` was killed."""
+        members = rec.state["members"]
+        with rec.lock:
+            while any(not members[a].get("outcome") and not members[a].get("killed") for a in after):
+                if members[name].get("killed"):
+                    return None
+                rec.cond.wait(timeout=1.0)
+            if members[name].get("killed"):
+                return None
+            members[name].update(state="working", step="")
+            parts = []
+            for a in after:
+                report = self._report_of(rec, a)[:4000] or "(no report)"
+                failed = "" if members[a].get("outcome") == "done" else " FAILED: do not assume its work exists"
+                parts.append(f"[{a}{failed}]\n{report}")
+            rec.emit("status", self.get_status(rec.id))
+        return "Reports from the workers you waited for:\n" + "\n\n".join(parts)
+
     def add_worker(
         self,
         swarm_id: str,
@@ -400,8 +475,14 @@ class SwarmEngine:
         tasks: list[str] | None = None,
         fork: str | None = None,
         runner: Callable[[dict[str, Any]], Any] | None = None,
+        can_write: bool = False,
+        after: list[str] | None = None,
     ) -> dict[str, Any]:
         rec = self._get_record(swarm_id)
+        after = list(after or [])
+        for dep in after:
+            if dep not in rec.state.get("members", {}):
+                raise ValueError(f"worker '{name}' waits for unknown worker '{dep}'")
         base_name = _sanitize_id(name).lower()[:24]
         ws_mode = workspace if workspace in ("inherit", "share", "branch") else "inherit"
 
@@ -438,7 +519,9 @@ class SwarmEngine:
                     "name": wname,
                     "role": "worker",
                     "model": str(model or ""),
-                    "state": "working" if runner is not None else "waiting",
+                    "state": "working" if runner is not None and not after else "waiting",
+                    "step": f"Waiting for {', '.join(after)}" if after else "",
+                    "outcome": "",
                     "killed": False,
                     "task": wbrief,
                     "fork": fork or "",
@@ -459,6 +542,7 @@ class SwarmEngine:
                         "workspace_mode": actual_mode,
                         "workspace_path": actual_path,
                         "fork": fork or "",
+                        "can_write": bool(can_write),
                     }
                 )
 
@@ -478,18 +562,27 @@ class SwarmEngine:
 
                 def _worker_entry(worker_job: dict[str, Any] = job) -> None:
                     try:
+                        if after:
+                            reports = self._wait_for_workers(rec, worker_job["name"], after)
+                            if reports is None:
+                                return
+                            worker_job = {**worker_job, "brief": f"{worker_job['brief']}\n\n{reports}"}
                         runner(worker_job)
                     except Exception as exc:
                         self.post_message(
                             swarm_id,
                             worker_job["name"],
-                            f"@coordinator Worker error: {exc}",
+                            f"@coordinator [failed] Worker error: {exc}",
                         )
                     finally:
                         with rec.lock:
                             m = rec.state.get("members", {}).get(worker_job["name"])
                             if m and not m.get("killed"):
+                                said = self._report_of(rec, worker_job["name"]).removeprefix("@coordinator ")
+                                m["outcome"] = "failed" if not said or said.startswith("[failed]") else "done"
                                 m["state"] = "waiting"
+                                m["step"] = ""
+                                rec.cond.notify_all()
                                 rec.save_state()
                                 rec.emit("status", self.get_status(swarm_id))
 

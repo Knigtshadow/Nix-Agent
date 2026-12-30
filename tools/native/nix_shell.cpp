@@ -145,7 +145,7 @@ L"<stop offset='66%' stop-color='#8B5CF6'/><stop offset='100%' stop-color='#22D3
 L"</linearGradient></defs>"
 L"<path d='M 310 740 L 310 320 C 310 252 347.5 250 378 300 L 622 700 C 652.5 750 690 748 690 680 L 690 260' "
 L"fill='none' stroke='url(#g)' stroke-width='62' stroke-linecap='round' stroke-linejoin='round'/></svg>"
-L"<div class='t'>Nix Agent</div>"
+L"<div class='t'>Axon</div>"
 L"<div class='s'><span class='d'><i></i><i></i><i></i></span>Starting the agent backend&hellip;</div>"
 L"</body></html>";
 
@@ -199,7 +199,7 @@ static void PostWeb(const std::wstring& json) {
 }
 
 static void Fatal(const wchar_t* msg) {
-  MessageBoxW(g_hwnd, msg, L"Nix Agent", MB_OK | MB_ICONERROR);
+  MessageBoxW(g_hwnd, msg, L"Axon", MB_OK | MB_ICONERROR);
   PostQuitMessage(1);
 }
 
@@ -270,7 +270,7 @@ static void TrayAdd() {
   g_nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
   g_nid.uCallbackMessage = WM_APP_TRAY;
   g_nid.hIcon = g_icon;
-  lstrcpynW(g_nid.szTip, L"Nix Agent — agent running", 128);
+  lstrcpynW(g_nid.szTip, L"Axon — agent running", 128);
   Shell_NotifyIconW(NIM_ADD, &g_nid);
   g_trayAdded = true;
 }
@@ -438,7 +438,7 @@ static HRESULT OnWebMessage(ICoreWebView2*, ICoreWebView2WebMessageReceivedEvent
     if (!title.empty()) SetWindowTextW(g_hwnd, title.c_str());
   } else if (type == L"turn-done") {
     FlashTaskbar();
-    if (g_hidden || IsIconic(g_hwnd)) TrayBalloon(L"Nix Agent", L"Turn complete — the agent finished its work.");
+    if (g_hidden || IsIconic(g_hwnd)) TrayBalloon(L"Axon", L"Turn complete — the agent finished its work.");
   } else if (type == L"flash") {
     FlashTaskbar();
   } else if (type == L"open-external") {
@@ -671,7 +671,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
         Log(L"app navigate hr=0x%08X", (unsigned)hrN);
         if (SUCCEEDED(hrN)) g_pendingUrl.clear();
       }
-      if (g_hidden) TrayBalloon(L"Nix Agent", L"Agent backend is ready.");
+      if (g_hidden) TrayBalloon(L"Axon", L"Agent backend is ready.");
       return 0;
     }
 
@@ -686,7 +686,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
         POINT pt;
         GetCursorPos(&pt);
         HMENU menu = CreatePopupMenu();
-        AppendMenuW(menu, MF_STRING, 1, L"Open Nix Agent");
+        AppendMenuW(menu, MF_STRING, 1, L"Open Axon");
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
         AppendMenuW(menu, MF_STRING, 2, L"Quit");
         SetForegroundWindow(hwnd);
@@ -707,7 +707,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
       g_hidden = true;
       ShowWindow(hwnd, SW_HIDE);
       TrayAdd();
-      TrayBalloon(L"Nix Agent", L"Still running in the tray — scheduled tasks stay active. Right-click the tray icon to quit.");
+      TrayBalloon(L"Axon", L"Still running in the tray — scheduled tasks stay active. Right-click the tray icon to quit.");
       return 0;
 
     case WM_QUERYENDSESSION:
@@ -784,7 +784,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int nCmdShow) {
     rc.bottom = rc.top + h;
   }
 
-  g_hwnd = CreateWindowExW(0, kClass, L"Nix Agent",
+  g_hwnd = CreateWindowExW(0, kClass, L"Axon",
                            WS_POPUP | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX,
                            rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top,
                            nullptr, nullptr, hInst, nullptr);

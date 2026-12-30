@@ -6,6 +6,11 @@ import os
 import re
 from pathlib import Path
 
+try:
+    import project_folder
+except ImportError:  # imported as tools.studios
+    from tools import project_folder
+
 SKILLS = Path(__file__).resolve().parent.parent / ".nix" / "skills"
 
 _WORDS = {
@@ -40,9 +45,22 @@ def after_effects_folder() -> Path | None:
     return max(found, key=lambda p: p.parent.name, default=None)
 
 
+_VIDEO = re.compile(r"\b(video|videos|reels?|clips?|footage|timeline|trim|subtitles?|captions?|montage|movie|film)\b|فيديو|ريلز?|فيلم", re.IGNORECASE)
+
+EDITOR = """## Video studio
+The user has a video editor beside this chat. It shows the file video/timeline.json in your working folder and reloads when you change it, so edit the video by reading and writing that file (keep fields you are not changing).
+Format: {"version":1,"width":1920,"height":1080,"fps":30,"tracks":{"video":[clip],"titles":[title],"audio":[sound]}}
+clip: {"id","src","start","in","out","speed","volume","brightness","contrast","saturation","fadeIn","fadeOut"}
+title: {"id","text","start","duration","x","y","size","color"}   sound: {"id","src","start","in","out","volume"}
+Times are seconds. "start" is the place on the timeline; "in"/"out" trim the source (for an image, in=0 and out=seconds shown). "src" is a media file path relative to the working folder. x and y are 0-1, color is #rrggbb, brightness/contrast/saturation/speed/volume use 1 as unchanged.
+The user exports with the editor's Export button; you cannot render."""
+
+
 def brief(message: str) -> str:
     names = wanted(message)
     parts = [read(name) for name in names]
+    if _VIDEO.search(message or "") or (project_folder.current(Path(".")) / "video" / "timeline.json").is_file():
+        parts.append(EDITOR)
     if "reel_studio" in names:
         import ae_knowledge  # saved lessons and the installed tool list
 

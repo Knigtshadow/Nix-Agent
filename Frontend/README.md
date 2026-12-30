@@ -18,9 +18,14 @@ The previous frontend is kept locally in `archive/NABackup1/` (gitignored).
 | `js/icons.js` | Icon set. |
 | `js/core.js` | DOM helpers, API client, state, menus and dialogs. |
 | `js/markdown.js` | Escape-first markdown renderer and code highlighter. |
-| `js/sidebar.js` | Projects and conversations. |
-| `js/modelpicker.js` | Model rows, thinking-level flyout and usage. |
-| `js/chat.js` | Conversation view, SSE streaming, tool steps, approvals and questions. |
+| `js/sidebar.js` | Projects (Create Project: choose a folder or open a recent one) and conversations. |
+| `js/mentions.js` | `@` plugins, files, rules and chats; `/` commands and skills. |
+| `js/beam.js` | The light on the message box: colour, speed and ripples follow the running activity and the pointer. |
+| `js/modelpicker.js` | Model rows, thinking-level flyout, the Orchestrator's Lead and Partner, and usage. |
+| `js/localmodels.js`, `css/local.css` | Settings > Local Models: runtime, installed models, Hugging Face search and downloads. |
+| `js/videostudio.js`, `css/videostudio.css` | Video studio: the window turns into an editor for video requests (or the film button). Timeline in `video/timeline.json`, shared with the agent; export records in the browser. |
+| `js/turn.js` | One agent reply: thoughts, step groups, task list, subagents, answer, closing cards. |
+| `js/chat.js` | Conversation view, SSE streaming, approvals and questions. |
 | `js/composer.js` | Permission menu, attachments, `@` and `/` suggestions, voice. |
 | `js/panel.js` | Overview, review, files, terminal and browser panel. |
 | `js/pages.js` | Automations, plugins, settings, search and sign-in. |

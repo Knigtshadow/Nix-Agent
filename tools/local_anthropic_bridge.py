@@ -15,6 +15,9 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "agent"))
+import gemini_model_auth  # noqa: E402  (model-only Google sign-in)
+
 LOG_PATH = os.environ.get("BRIDGE_LOG", r"C:/Users/amr22/bridge.log")
 
 
@@ -28,6 +31,7 @@ def log(msg: str) -> None:
 UPSTREAM = os.environ.get("BRIDGE_UPSTREAM", "http://127.0.0.1:8645").rstrip("/")
 PORT = int(os.environ.get("BRIDGE_PORT", "8646"))
 OPENAI_KEY = os.environ.get("BRIDGE_OPENAI_KEY", "")
+LOCAL_PREFIX = "local:"  # a model that llama.cpp runs on this computer
 
 import time as _time
 
@@ -151,6 +155,28 @@ def _to_openai_messages(messages) -> list[dict]:
     return out
 
 
+def _request_messages(req: dict) -> list[dict]:
+    """Anthropic puts the system prompt beside the messages; OpenAI wants it first."""
+    system = _text_content(req.get("system")) if req.get("system") else ""
+    head = [{"role": "system", "content": system}] if system else []
+    return head + _to_openai_messages(req.get("messages"))
+
+
+def _clean_schema(node):
+    """Providers reject tuple-style "items" (a list), which some MCP tools declare."""
+    if isinstance(node, list):
+        return [_clean_schema(part) for part in node]
+    if not isinstance(node, dict):
+        return node
+    out = {key: _clean_schema(value) for key, value in node.items()}
+    items = out.get("items")
+    if isinstance(items, list):
+        kinds = [part for number, part in enumerate(items) if part not in items[:number]]
+        out["items"] = kinds[0] if len(kinds) == 1 else ({"anyOf": kinds} if kinds else {})
+        out.pop("additionalItems", None)
+    return out
+
+
 def _to_openai_tools(tools) -> list[dict] | None:
     if not tools:
         return None
@@ -171,6 +197,8 @@ def _to_openai_tools(tools) -> list[dict] | None:
                 "description": t.get("description", ""),
                 "parameters": t.get("input_schema") or {"type": "object", "properties": {}},
             }})
+    for tool in out:
+        tool["function"]["parameters"] = _clean_schema(tool["function"]["parameters"])
     return out or None
 
 
@@ -186,6 +214,8 @@ def _anthropic_response(req: dict, openai_json: dict) -> dict:
             if isinstance(b, dict) and b.get("type") == "text":
                 content.append({"type": "text", "text": b.get("text", "")})
     for tc in msg.get("tool_calls") or []:
+        tc.setdefault("id", f"call_{uuid.uuid4().hex[:8]}")
+        remember_signature(tc["id"], tc.get("extra_content"))
         fn = tc.get("function") or {}
         try:
             args = json.loads(fn.get("arguments") or "{}")
@@ -225,21 +255,96 @@ def _refresh_login() -> None:
         log(f"AUTH REFRESH ERR {exc}")
 
 
+_signatures: dict[str, dict] = {}  # tool call id -> Gemini's thought signature
+
+
+def remember_signature(call_id: str, extra: dict | None) -> None:
+    if call_id and extra:
+        _signatures[call_id] = extra
+        while len(_signatures) > 1000:
+            _signatures.pop(next(iter(_signatures)))
+
+
+def attach_signatures(messages: list[dict]) -> None:
+    """Gemini refuses a tool turn whose first call lost its thought signature."""
+    for message in messages:
+        for number, call in enumerate(message.get("tool_calls") or []):
+            extra = _signatures.get(call.get("id"))
+            if not extra and number == 0:  # made by another model, or before a restart
+                extra = {"google": {"thought_signature": "skip_thought_signature_validator"}}
+            if extra:
+                call["extra_content"] = extra
+
+
+def slot_for(slots: dict, call: dict) -> int:
+    """Which streamed tool call a delta belongs to; Gemini may leave out the index."""
+    if call.get("index") is not None:
+        return call["index"]
+    for number, slot in slots.items():
+        if call.get("id") and slot["id"] == call["id"]:
+            return number
+    if not slots:
+        return 0
+    starts_new = bool(call.get("id") or (call.get("function") or {}).get("name"))
+    return max(slots) + 1 if starts_new else max(slots)
+
+
+def local_url() -> str:
+    """Where Nix keeps llama-server. Loopback only: a local model's text stays on this computer."""
+    port = os.environ.get("NIX_LLAMA_PORT", "")
+    if not port:
+        from llamacpp_engine import DEFAULT_PORT
+        port = str(DEFAULT_PORT)
+    return f"http://127.0.0.1:{int(port)}"
+
+
+def _one_system(messages: list[dict]) -> list[dict]:
+    """Many local chat templates accept one system message, at the start, and nothing else."""
+    head = [m for i, m in enumerate(messages) if m.get("role") == "system" and i == 0]
+    return head + [{**m, "role": "user"} if m.get("role") == "system" else m for m in messages[len(head):]]
+
+
+def route(payload: dict) -> tuple[str, dict, dict]:
+    """(url, headers, body) for one completion: Google for Gemini API models, llama.cpp for local
+    ones, else the local proxy."""
+    headers = {"Content-Type": "application/json", "Accept": "application/json"}
+    if str(payload.get("model", "")).startswith(gemini_model_auth.PREFIX):
+        name, effort = gemini_model_auth.split_model(payload["model"])
+        body = {**payload, "model": name}
+        if effort:
+            body["reasoning_effort"] = effort
+        attach_signatures(body["messages"])
+        headers.update(gemini_model_auth.auth_headers())
+        return f"{gemini_model_auth.BASE}/chat/completions", headers, body
+    if str(payload.get("model", "")).startswith(LOCAL_PREFIX):
+        return f"{local_url()}/v1/chat/completions", headers, {**payload, "messages": _one_system(payload["messages"])}
+    if OPENAI_KEY:
+        headers["Authorization"] = f"Bearer {OPENAI_KEY}"
+    return f"{UPSTREAM}/v1/chat/completions", headers, payload
+
+
 def _open_upstream(payload: dict, sleep=None):
     """POST the completion once; retry only when the attempt produced nothing."""
     sleep = sleep or _time.sleep
-    headers = {"Content-Type": "application/json", "Accept": "application/json"}
-    if OPENAI_KEY:
-        headers["Authorization"] = f"Bearer {OPENAI_KEY}"
     for attempt in range(4):
-        req_up = Request(f"{UPSTREAM}/v1/chat/completions", data=json.dumps(payload).encode(), headers=headers, method="POST")
+        url, headers, body = route(payload)
+        req_up = Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
         try:
             return urlopen(req_up, timeout=int(os.environ.get("BRIDGE_TIMEOUT", "300")))
         except HTTPError as e:
             if attempt == 3 or e.code not in (401, 404, 429, 500, 502, 503, 504):
                 raise
+            if str(payload.get("model", "")).startswith(LOCAL_PREFIX) and e.code != 503:
+                raise  # 503 means it is still loading; anything else will not change, and never swap the model
             log(f"UP HTTP {e.code}, retry {attempt + 1}")
-            if e.code == 401:
+            if url.startswith(gemini_model_auth.BASE):
+                if e.code == 401 and gemini_model_auth.source() == "oauth":
+                    gemini_model_auth.access_token(force=True)
+                elif e.code in (401, 404):
+                    raise  # never swap a Gemini request onto another model
+                else:
+                    sleep(2 ** attempt)
+            elif e.code == 401:
                 _refresh_login()
             elif e.code == 404:  # the free model was withdrawn: pick the current one
                 payload["model"] = _discover_free_model(force=True)
@@ -265,7 +370,7 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0].rstrip("/")
         if path == "/v1/models" or path.startswith("/v1/models/"):
             model = path.split("/")[-1] or "claude-sonnet-5"
-            self._send_json(200, {"id": model, "object": "model", "created": 1767225600, "owned_by": "anthropic"})
+            self._send_json(200, {"id": model, "object": "model", "created": 1767225600, "owned_by": "anthropic", "runs_local_models": True})
             return
         self._send_json(404, {"error": "not found"})
 
@@ -293,7 +398,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(400, {"error": "invalid json"})
             return
 
-        oa_messages = _to_openai_messages(req.get("messages"))
+        oa_messages = _request_messages(req)
         oa_tools = _to_openai_tools(req.get("tools"))
         payload = {
             "model": _map_model(req.get("model") or ""),
@@ -359,6 +464,18 @@ class Handler(BaseHTTPRequestHandler):
         def text_index() -> int:
             return next(b["index"] for b in blocks if b["type"] == "text")
 
+        thought = -1  # the open block of reasoning text
+
+        def think(text: str) -> None:
+            nonlocal thought
+            if thought < 0:
+                if blocks:
+                    return  # reasoning after the answer began has no place in this format
+                thought = 0
+                blocks.append({"type": "thinking", "index": 0})
+                event("content_block_start", {"type": "content_block_start", "index": 0, "content_block": {"type": "thinking", "thinking": "", "signature": ""}})
+            event("content_block_delta", {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": text}})
+
         def flush_tool(idx: int) -> None:
             if idx in tool_started:
                 return
@@ -405,12 +522,14 @@ class Handler(BaseHTTPRequestHandler):
                         output_tokens = data["usage"].get("completion_tokens") or data["usage"].get("output_tokens") or output_tokens
                     for choice in data.get("choices") or []:
                         delta = choice.get("delta") or {}
+                        if model.startswith(LOCAL_PREFIX) and delta.get("reasoning_content"):
+                            think(delta["reasoning_content"])
                         content = delta.get("content")
                         if content:
                             start_text()
                             event("content_block_delta", {"type": "content_block_delta", "index": text_index(), "delta": {"type": "text_delta", "text": content}})
                         for tc in delta.get("tool_calls") or []:
-                            tidx = tc.get("index", 0)
+                            tidx = slot_for(tool_pending, tc)
                             pending = tool_pending.setdefault(tidx, {"id": tc.get("id") or f"call_{uuid.uuid4().hex[:8]}", "name": "", "args": ""})
                             if tc.get("id"):
                                 pending["id"] = tc["id"]
@@ -419,6 +538,7 @@ class Handler(BaseHTTPRequestHandler):
                                 pending["name"] = fn["name"]
                             if fn.get("arguments"):
                                 pending["args"] += fn["arguments"]
+                            remember_signature(pending["id"], tc.get("extra_content"))
                             flush_tool(tidx)
                             if tidx in tool_started:
                                 block = next((b for b in blocks if b["type"] == "tool_use" and b["id"] == pending["id"]), None)

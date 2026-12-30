@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<title>Nix Agent</title>
+<title>Axon</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="assets/nix-logo.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,12 +14,17 @@
 <link rel="stylesheet" href="css/holiday-frost.css">
 <link rel="stylesheet" href="css/picker.css">
 <link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/parity.css">
+<link rel="stylesheet" href="css/taskcard.css">
+<link rel="stylesheet" href="css/live.css">
+<link rel="stylesheet" href="css/local.css">
+<link rel="stylesheet" href="css/videostudio.css">
 </head>
 <body>
 <div id="app" class="shell">
   <aside class="sidebar" id="sidebar">
     <div class="titlebar side-head">
-      <button class="appmenu" id="appMenuBtn" aria-label="Application Menu"><img src="assets/nix-logo-mark.svg" alt="Nix Agent"><i data-icon="chevDown"></i></button>
+      <button class="appmenu" id="appMenuBtn" aria-label="Application Menu"><img src="assets/nix-logo-mark.svg" alt="Axon"><i data-icon="chevDown"></i></button>
       <button class="ibtn" data-act="toggleSidebar" aria-label="Toggle Sidebar" title="Toggle Sidebar (Ctrl+B)"><i data-icon="sidebar"></i></button>
       <button class="ibtn" data-act="back" aria-label="Go Back"><i data-icon="back"></i></button>
       <button class="ibtn" data-act="forward" aria-label="Go Forward"><i data-icon="forward"></i></button>
@@ -27,8 +32,6 @@
     </div>
     <nav class="side-nav">
       <button class="row nav-new" data-act="newConversation"><i data-icon="plus"></i><span>New Conversation</span></button>
-      <button class="row" data-route="tasks"><i data-icon="review"></i><span>Tasks</span></button>
-      <button class="row" data-route="desktop"><i data-icon="clock"></i><span>Desktop chats</span></button>
       <button class="row" data-route="automations"><i data-icon="clock"></i><span>Automations</span></button>
       <button class="row" data-route="plugins"><i data-icon="plugins"></i><span>Plugins</span></button>
     </nav>
@@ -54,16 +57,19 @@
     <div class="body">
       <main class="card main" id="main">
         <section class="view view-chat on" id="viewChat">
+          <nav class="rail" id="rail" aria-label="Messages"></nav>
           <div class="scroll" id="chatScroll"><div class="column" id="thread"></div></div>
           <div class="home" id="home">
             <img class="home-mark" src="assets/nix-logo-mark.svg" alt="">
             <h1 id="greeting">What should we build today?</h1>
           </div>
           <div class="dock">
+            <div id="aura" data-who="off" aria-hidden="true"></div>
             <div class="column">
               <button class="to-bottom" id="toBottom" aria-label="Scroll to bottom" hidden><i data-icon="down"></i></button>
               <div id="checklist"></div>
               <div id="queued"></div>
+              <div class="homebar" id="homebar"></div>
               <div class="composer" id="composer">
                 <div class="chips" id="attachChips"></div>
                 <textarea id="input" rows="1" placeholder="Ask anything, @ to mention, / for actions" aria-label="Message input"></textarea>
@@ -75,7 +81,8 @@
                   <div class="foot-right">
                     <button class="pill muted" id="permBtn" aria-label="Agent permissions"></button>
                     <button class="ibtn round" id="micBtn" aria-label="Voice input"><i data-icon="mic"></i></button>
-                    <button class="send" id="sendBtn" aria-label="Send" disabled><i data-icon="send"></i></button>
+                    <button class="live-toggle" id="liveBtn" aria-label="Start live voice session" title="Live voice session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4M9 7v10M13 9v6M17 11v2M18 4v4M16 6h4"/></svg></button>
+                    <button class="send" id="sendBtn" aria-label="Send" disabled><i data-icon="forward"></i></button>
                     <button class="stop" id="stopBtn" aria-label="Stop" hidden><span></span></button>
                   </div>
                 </div>
@@ -95,6 +102,7 @@
   </div>
 </div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.1"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 14 -5.5"/></filter></svg>
 <div id="menuRoot"></div>
 <div id="modalRoot"></div>
 <div class="toast" id="toast" role="status"></div>
@@ -104,14 +112,22 @@
 <script src="js/core.js"></script>
 <script src="js/markdown.js"></script>
 <script src="js/sidebar.js"></script>
+<script src="js/turn.js"></script>
+<script src="js/mentions.js"></script>
 <script src="js/chat.js"></script>
 <script src="js/composer.js"></script>
 <script src="js/modelpicker.js"></script>
 <script src="js/panel.js"></script>
 <script src="js/pages.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/localmodels.js"></script>
+<script src="js/beam.js"></script>
+<script src="js/taskcard.js"></script>
+<script src="js/live.js"></script>
 <script src="js/main.js"></script>
 <script src="js/recommend.js"></script>
 <script src="js/adapt.js"></script>
+<script src="js/videostudio.js"></script>
 <script src="js/holiday-frost.js"></script>
 <script src="js/starfield.js"></script>
 </body>

@@ -1,4 +1,4 @@
-/* Full pages (Automations, Plugins, Settings), conversation search and the sign-in gate. */
+/* Full pages (Tasks, Desktop chats, Automations, Plugins), conversation search and the sign-in gate. */
 (() => {
   const { $, $$, esc, h, store, api, state, toast, on, emit } = N;
 
@@ -27,7 +27,7 @@
     const seq = ++renderSeq;
     page().replaceChildren(h('<div class="empty-note">Loading…</div>'));
     const frag = document.createElement('div');
-    try { await ({ tasks, desktop, automations, plugins, settings })[route](frag); }
+    try { await ({ tasks, desktop, automations, plugins })[route](frag); }
     catch (e) { frag.appendChild(h(`<div class="error-box"><span>${esc(e.message)}</span></div>`)); }
     if (seq === renderSeq) page().replaceChildren(...frag.childNodes);
   }
@@ -153,134 +153,157 @@
   }
 
   /* ---------- automations ---------- */
+  /* describe an automation to the agent instead of filling the form */
+  function automateInChat() {
+    N.chat.reset();
+    const t = $('#input');
+    t.value = 'Set up an automation: ';
+    t.dispatchEvent(new Event('input'));
+    t.focus();
+  }
   async function automations(box) {
     const d = await api.get('/api/tasks/triggers');
     const list = d.triggers || [];
-    const header = head('Automations', 'New automation');
-    $('button', header).onclick = newAutomation;
+    const header = head('Automations', 'New');
+    const actions = h('<span class="au-actions"></span>');
+    actions.append(button('Create with Prompt', automateInChat), $('button', header));
+    actions.lastElementChild.onclick = newAutomation;
+    actions.lastElementChild.classList.remove('primary');
+    header.appendChild(actions);
     box.appendChild(header);
-    box.appendChild(card(list.length ? list.map(t => {
+    const hero = h('<div class="au-hero"><div><b>Set up or change an automation in chat</b><small>Describe what should run and when. The agent asks follow-up questions and sets the schedule. It runs while Nix is open.</small></div></div>');
+    hero.appendChild(button('Set up in chat', automateInChat, 'primary'));
+    box.appendChild(hero);
+    if (!list.length) return box.appendChild(h('<div class="au-empty"><h3>No automations yet</h3><p>Run a prompt on a schedule, like a morning summary of yesterday\'s changes. Runs show up here.</p></div>'));
+    box.appendChild(card(list.map(t => {
       const id = t.id || t.trigger_id;
       return row(t.display_name || t.title || id, `${t.schedule || ''} ${t.time_zone || ''} — ${t.goal || ''}`,
         button('Delete', () => N.confirmBox('Delete automation?', t.display_name || id, 'Delete', async () => {
           try { await api.del('/api/tasks/triggers/' + encodeURIComponent(id)); show('automations'); } catch (e) { toast(e.message); }
         }), 'danger'));
-    }) : [empty('No automations yet. Create one to run a prompt on a schedule.')]));
+    })));
   }
 
   function newAutomation() {
     const m = N.modal(`<h3>New automation</h3>
       <label class="field">Name<input id="auName" autocomplete="off" placeholder="Daily codebase summary"></label>
       <label class="field">Prompt<textarea id="auGoal" rows="4" placeholder="Summarize recent changes and flag anything risky."></textarea></label>
-      <label class="field">Schedule<select id="auCron"><option value="0 * * * *">Hourly</option><option value="0 9 * * *" selected>Daily at 09:00</option><option value="0 9 * * 1-5">Weekdays at 09:00</option><option value="0 9 * * 1">Mondays at 09:00</option></select></label>
+      <div class="field" data-cron>Schedule</div>
       <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" data-no>Cancel</button><button class="btn primary" data-yes>Create</button></div>`);
+    const cron = N.select([['0 * * * *', 'Hourly'], ['0 9 * * *', 'Daily at 09:00'], ['0 9 * * 1-5', 'Weekdays at 09:00'], ['0 9 * * 1', 'Mondays at 09:00']], '0 9 * * *', 'Schedule');
+    $('[data-cron]', m.el).appendChild(cron);
     $('[data-no]', m.el).onclick = m.close;
     $('[data-yes]', m.el).onclick = async () => {
       const display_name = $('#auName', m.el).value.trim(), goal = $('#auGoal', m.el).value.trim();
       if (!display_name || !goal) return toast('Name and prompt are required');
       try {
-        await api.post('/api/tasks/triggers', { display_name, goal, schedule: $('#auCron', m.el).value, time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+        await api.post('/api/tasks/triggers', { display_name, goal, schedule: cron.value, time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone });
         m.close(); show('automations');
       } catch (e) { toast(e.message); }
     };
   }
 
-  /* ---------- plugins ---------- */
-  let pluginTab = 'plugins';
+  /* ---------- plugins: marketplace and installed, as two-column cards ---------- */
+  let pluginTab = store.get('nix.pluginTab', 'installed');
+  let pluginKind = '';   // '' shows every kind
+  const KINDS = [['plugins', 'Plugins'], ['skills', 'Skills'], ['mcp_servers', 'MCP Servers'], ['rules', 'Rules'], ['hooks', 'Hooks']];
+  /* A lettered tile in a colour derived from the name: our own icons, not vendor artwork. */
+  const tile = name => {
+    const label = String(name).replace(/^[^a-z0-9]+/i, '');
+    const hue = [...label].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 7);
+    return h(`<span class="tile" style="--hue:${hue}" aria-hidden="true">${esc((label[0] || '?').toUpperCase())}</span>`);
+  };
+  const useButton = item => {
+    const b = h(`<button class="ibtn use" title="Use in chat" aria-label="Use ${esc(item.label)} in chat">${N.icon('at')}</button>`);
+    b.onclick = () => N.composer.use(item);
+    return b;
+  };
+  const pcard = (name, desc, control, pic, use) => {
+    const c = h(`<div class="pcard"><div class="grow"><b>${esc(name)}</b><small title="${esc(desc)}">${esc(desc)}</small></div></div>`);
+    c.prepend(pic || tile(name));
+    if (use) c.appendChild(use);
+    if (control) c.appendChild(control);
+    return c;
+  };
+  const section = (title, sub, cards) => {
+    const s = h(`<section class="psect"><h4>${esc(title)}</h4>${sub ? `<p>${esc(sub)}</p>` : ''}<div class="pgrid"></div></section>`);
+    $('.pgrid', s).append(...cards);
+    return s;
+  };
+
   async function plugins(box) {
-    const d = await api.get('/api/plugins');
-    box.appendChild(head('Plugins'));
-    const tabs = h('<div class="tabs"></div>');
-    const names = { plugins: 'Plugins', skills: 'Skills', mcp_servers: 'MCP Servers', rules: 'Rules', hooks: 'Hooks' };
+    const [d] = await Promise.all([api.get('/api/plugins'), N.mentions.load(true)]);
+    let market = null;
+    const header = h('<div class="page-head"><h2>Plugins</h2><div class="seg" role="radiogroup"></div></div>');
+    const search = h('<label class="psearch"><i data-icon="search"></i><input type="search" placeholder="Search plugins..." aria-label="Search plugins"></label>');
+    N.paintIcons(search);
     const list = h('<div></div>');
-    const filter = h('<input class="input" placeholder="Filter" aria-label="Filter" style="width:100%;margin-bottom:12px">');
-    const paint = () => {
-      const q = filter.value.toLowerCase();
-      const items = (d[pluginTab] || []).filter(p => `${p.name || p.id} ${p.description || ''}`.toLowerCase().includes(q));
-      list.replaceChildren(card(items.length ? items.map(p => row(p.name || p.id, p.description || p.preview || p.command || p.path || '',
-        ...(typeof p.enabled === 'boolean' ? [toggle(p.enabled, p.name || p.id, async v => {
-          await api.post('/api/plugins/toggle', { id: p.id, kind: p.kind || pluginTab, enabled: v });
-          p.enabled = v;
-        })] : []))) : [empty('Nothing here')]));
-      $$('.btn', tabs).forEach(b => b.classList.toggle('primary', b.dataset.k === pluginTab));
-    };
-    Object.entries(names).forEach(([k, label]) => {
-      const b = button(`${label} ${(d[k] || []).length}`, () => { pluginTab = k; paint(); });
-      b.dataset.k = k;
-      tabs.appendChild(b);
+    const input = $('input', search);
+    const has = (p, q) => `${p.name || p.id} ${p.description || ''}`.toLowerCase().includes(q);
+
+    async function paint() {
+      const q = input.value.trim().toLowerCase();
+      $$('.seg button', header).forEach(b => b.setAttribute('aria-checked', b.dataset.k === pluginTab));
+      const out = [];
+      if (pluginTab === 'market') {
+        if (!market) {
+          list.replaceChildren(h('<div class="empty-note">Loading…</div>'));
+          market = await api.get('/api/plugins/marketplace?limit=50').catch(e => ({ items: [], error: e.message }));
+          if (pluginTab !== 'market') return;
+        }
+        const byCat = new Map();
+        (market.items || []).filter(p => has(p, q)).forEach(p => {
+          const k = p.category || 'More';
+          if (!byCat.has(k)) byCat.set(k, []);
+          byCat.get(k).push(p);
+        });
+        byCat.forEach((items, cat) => out.push(section(cat, '', items.map(p => pcard(p.name, p.description || '',
+          p.installed ? h('<span class="padded">Added</span>') : button('Add', async () => {
+            try { await api.post('/api/plugins/install', { id: p.id }); p.installed = true; paint(); toast(p.name + ' added'); }
+            catch (e) { toast(e.message); }
+          }, 'primary'))))));
+        if (!out.length) out.push(h(`<div class="empty-note">${esc(market.error || 'Nothing matches')}</div>`));
+      } else {
+        const chips = h('<div class="pkinds" role="group" aria-label="Show"></div>');
+        [['', 'All'], ...KINDS.filter(([key]) => (d[key] || []).length)].forEach(([key, label]) => {
+          const chip = h(`<button aria-pressed="${pluginKind === key}">${label}</button>`);
+          chip.onclick = () => { pluginKind = key; paint(); };
+          chips.appendChild(chip);
+        });
+        out.push(chips);
+        KINDS.filter(([key]) => !pluginKind || key === pluginKind).forEach(([key, label]) => {
+          const items = (d[key] || []).filter(p => has(p, q));
+          if (!items.length) return;
+          out.push(section(`${label} · ${items.length}`, key === 'skills' ? 'The agent opens a skill when a task matches it.' : '',
+            items.map(p => pcard((key === 'plugins' && (N.mentions.plugin(p.slug) || {}).name) || p.name || p.id, p.description || p.preview || p.command || p.path || '',
+              typeof p.enabled === 'boolean' ? toggle(p.enabled, p.name || p.id, async v => {
+                await api.post('/api/plugins/toggle', { id: p.id, kind: p.kind || key, enabled: v });
+                p.enabled = v;
+                N.mentions.load(true);
+              }) : null,
+              key === 'plugins' ? N.mentions.icon(N.mentions.plugin(p.slug) || p, true) : null,
+              key === 'plugins' && N.mentions.plugin(p.slug) ? useButton({ kind: 'plugin', id: p.slug, label: N.mentions.plugin(p.slug).name })
+                : key === 'skills' ? useButton({ kind: 'skill', id: p.id, label: p.name || p.id }) : null))));
+        });
+        if (out.length === 1) out.push(h('<div class="empty-note">Nothing matches</div>'));
+      }
+      list.replaceChildren(...out);
+    }
+
+    [['market', 'Marketplace'], ['installed', 'Installed']].forEach(([k, label]) => {
+      const b = h(`<button role="radio" data-k="${k}">${label}</button>`);
+      b.onclick = () => { pluginTab = k; store.set('nix.pluginTab', k); paint(); };
+      $('.seg', header).appendChild(b);
     });
-    filter.oninput = paint;
-    box.append(tabs, filter, list);
-    paint();
+    input.oninput = paint;
+    box.append(header, search, list);
+    await paint();
   }
 
-  /* ---------- settings ---------- */
+  /* ---------- theme ---------- */
   function applyTheme(t) {
     document.documentElement.dataset.theme = t;
     store.set('nix.theme', t);
-  }
-
-  async function settings(box) {
-    const [s, auth, prov, mem, upd] = await Promise.allSettled([
-      api.get('/api/settings'), api.get('/api/auth/status'), api.get('/api/providers'), api.get('/api/memories'), api.get('/api/update/state')
-    ]).then(r => r.map(x => x.status === 'fulfilled' ? x.value : {}));
-    box.appendChild(head('Settings'));
-    const title = t => box.appendChild(h(`<div class="section-title">${esc(t)}</div>`));
-    const save = patch => api.post('/api/settings', patch);
-
-    title('General');
-    const theme = document.documentElement.dataset.theme;
-    box.appendChild(card([
-      row('Theme', 'Dark or light appearance', button(theme === 'dark' ? 'Dark' : 'Light', () => { applyTheme(theme === 'dark' ? 'light' : 'dark'); show('settings'); })),
-      row('Agent permissions', (state.permModes.find(p => p.id === state.permMode) || {}).description || '', (() => {
-        const sel = h(`<select class="input" aria-label="Agent permissions">${state.permModes.map(p => `<option value="${esc(p.id)}"${p.id === state.permMode ? ' selected' : ''} style="background:var(--card)">${esc(p.label)}</option>`).join('')}</select>`);
-        sel.onchange = async () => { await N.composer.setPermission(sel.value); show('settings'); };
-        return sel;
-      })()),
-      row('Sandbox', 'Isolate commands the agent runs', toggle(s.sandbox_enabled, 'Sandbox', v => save({ sandbox_enabled: v }))),
-      row('Starfield', 'Moving stars behind the chat (dark theme)', toggle(window.NixStarfield?.isEnabled() !== false, 'Starfield', v => window.NixStarfield?.setEnabled(v))),
-      row('Seasonal touches','Snow and frost on the composer', toggle(store.get('nix.seasonalTouches.enabled', 'true') !== 'false', 'Seasonal touches', async v => {
-        if (window.NixHolidayFrost?.setEnabled) window.NixHolidayFrost.setEnabled(v);
-        else { store.set('nix.seasonalTouches.enabled', v); store.set('jetski.seasonalTouches.enabled', v); location.reload(); }
-        save({ seasonal_touches: v });
-      }))
-    ]));
-
-    title('Account');
-    const user = auth.user || {};
-    box.appendChild(card([row(user.name || 'Not signed in', user.email || '',
-      auth.authenticated ? button('Sign out', () => N.confirmBox('Sign out?', 'You will need to sign in again to chat.', 'Sign out', async () => {
-        try { await api.post('/api/auth/signout', { clear_cli_token: false }); location.reload(); } catch (e) { toast(e.message); }
-      })) : button('Sign in', () => gate(true), 'primary'))]));
-
-    title('Model providers');
-    const providers = prov.providers || [];
-    box.appendChild(card(providers.length ? providers.map(p => row(p.name, p.detail || '',
-      button(p.connected ? 'Sign out' : 'Sign in', async () => {
-        try {
-          if (p.connected) await api.post('/api/providers/signout', { provider: p.id });
-          else {
-            const r = await api.post('/api/providers/signin', { provider: p.id });
-            const link = r.url || r.auth_url || r.signin_url;
-            if (link && /^https?:/i.test(link)) window.open(link, '_blank', 'noopener');
-            toast(r.message || r.error || 'Follow the sign-in steps, then refresh');
-          }
-          await N.composer.loadModels(); show('settings');
-        } catch (e) { toast(e.message); }
-      }, p.connected ? '' : 'primary'))) : [empty('No providers reported')]));
-
-    title('Memory');
-    const memories = mem.memories || [];
-    box.appendChild(card(memories.length ? memories.map(m => row(m.key, m.content, button('Delete', async () => {
-      try { await api.del('/api/memories/' + m.id); show('settings'); } catch (e) { toast(e.message); }
-    }, 'danger'))) : [empty('Nothing saved yet')]));
-
-    title('About');
-    box.appendChild(card([row('Nix Agent', upd.version || upd.current_version || window.__APP_CONFIG__?.appVersion || '',
-      button('Check for updates', async () => {
-        try { const r = await api.post('/api/update/check'); toast(r.message || (r.update_available ? 'An update is available' : 'Up to date')); }
-        catch (e) { toast(e.message); }
-      }))]));
   }
 
   /* ---------- search ---------- */
@@ -314,7 +337,7 @@
   let gateEl = null, gatePoll = 0;
   function gate(force) {
     if (gateEl) return;
-    gateEl = h(`<div class="auth"><div><img src="assets/nix-logo-mark.svg" alt=""><h2>Sign in to Nix Agent</h2>
+    gateEl = h(`<div class="auth"><div><img src="assets/nix-logo-mark.svg" alt=""><h2>Sign in to Axon</h2>
       <p class="note">Sign in with your Google account. Your session stays signed in across restarts.</p>
       <button class="btn primary">Sign in with Google</button>${force ? '<button class="btn" data-x>Cancel</button>' : ''}<p class="note" aria-live="polite"></p></div></div>`);
     document.body.appendChild(gateEl);

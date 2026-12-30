@@ -24,6 +24,8 @@ from urllib.parse import quote
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import server  # noqa: E402
 
+# the gate asks every API call for this start's token
+TOKEN = {"X-Nix-Token": server.SECURITY_KERNEL.session_token} if server.SECURITY_KERNEL else {}
 SECRET = b"TOP-SECRET"
 MEDIA = b"0123456789"
 
@@ -104,7 +106,7 @@ class FileRouteTests(unittest.TestCase):
     def get(self, route: str, path: str, headers: dict | None = None) -> tuple[int, bytes]:
         conn = http.client.HTTPConnection("127.0.0.1", self.httpd.server_address[1], timeout=10)
         try:
-            conn.request("GET", f"{route}?path={quote(path, safe='')}", headers=headers or {})
+            conn.request("GET", f"{route}?path={quote(path, safe='')}", headers={**TOKEN, **(headers or {})})
             res = conn.getresponse()
             return res.status, res.read()
         finally:
@@ -129,6 +131,10 @@ class FileRouteTests(unittest.TestCase):
     def test_media_range_requests_work(self) -> None:
         got = self.get(MEDIA_ROUTE, ".nix_uploads/clip.mp4", {"Range": "bytes=2-5"})
         self.assertEqual(got, (206, b"2345"))
+        for spec, want in (("bytes=-3", (206, b"789")), ("bytes=7-", (206, b"789")),
+                           ("bytes=50-", (416, b"")), ("bytes=abc", (200, MEDIA))):
+            with self.subTest(range=spec):
+                self.assertEqual(self.get(MEDIA_ROUTE, ".nix_uploads/clip.mp4", {"Range": spec}), want)
 
     def test_artifacts_load_from_output_folders(self) -> None:
         for route in OUTPUT_ROUTES:

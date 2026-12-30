@@ -41,11 +41,22 @@
     return row.efforts.includes(state.effort) ? state.effort : row.efforts[row.efforts.length - 1];
   }
 
-  /* Neutral vendor glyphs, deliberately not any vendor's logo. */
-  const VENDORS = [
-    [/claude/i, 'v-claude'], [/gemini/i, 'v-gemini'], [/gpt/i, 'v-gpt'], [/./, 'v-other']
+  /* Each model carries its maker's mark (assets/models/<slug>.svg). Until the file
+     loads, or for a maker we have no mark for, a neutral dot stands in. */
+  const MAKERS = [
+    [/claude|anthropic/i, 'claude-color'], [/gemini|gemma/i, 'gemini-color'], [/solar|upstage/i, 'upstage-color'],
+    [/qwen/i, 'qwen-color'], [/deepseek/i, 'deepseek-color'], [/llama|meta/i, 'meta-color'],
+    [/mistral|mixtral|devstral/i, 'mistral-color'], [/nemotron|nvidia/i, 'nvidia-color'], [/gpt|openai/i, 'openai'],
+    [/glm|z\.ai|zhipu/i, 'zhipu-color'], [/kimi|moonshot/i, 'moonshot'], [/minimax/i, 'minimax-color'],
+    [/hermes|nous/i, 'nousresearch']
   ];
-  const vendor = name => `<span class="mp-vendor ${VENDORS.find(v => v[0].test(name))[1]}" aria-hidden="true"></span>`;
+  const SHAPES = [[/claude/i, 'v-claude'], [/gemini/i, 'v-gemini'], [/gpt/i, 'v-gpt'], [/./, 'v-other']];
+  function vendor(name, provider = '') {
+    const maker = MAKERS.find(x => x[0].test(name)) || MAKERS.find(x => x[0].test(provider));
+    const mono = maker && !maker[1].endsWith('-color') ? ' class="mono"' : '';
+    const img = maker ? `<img${mono} src="/assets/models/${maker[1]}.svg" alt="" onload="this.parentNode.className='mp-vendor has'" onerror="this.remove()">` : '';
+    return `<span class="mp-vendor ${SHAPES.find(x => x[0].test(name))[1]}" aria-hidden="true">${img}</span>`;
+  }
   function badge(row) {
     const m = row.model;
     if (/:free\b|\(free\)/i.test(m.id + ' ' + m.name)) return 'Free';
@@ -103,7 +114,7 @@
     el.style.top = Math.max(8, Math.min(o.top - 6, innerHeight - f.height - 8)) + 'px';
     el.style.transformOrigin = right ? 'left top' : 'right top';
     el.addEventListener('keydown', e => {
-      if (e.key === 'ArrowLeft' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeFly(); owner.focus(); }
+      if (e.key === 'ArrowLeft' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); const back = fly?.owner || owner; closeFly(); back.focus(); }
       else arrows(e, el);
     });
     owner.classList.add('open');
@@ -128,30 +139,166 @@
     });
   }
 
-  function meter(label, pct, reset) {
-    const v = Math.max(0, Math.min(100, Math.round(pct)));
-    return `<div class="mp-meter"><span>${label}</span><span>${v}% left${reset ? ' · resets in ' + esc(reset) : ''}</span><i><b style="width:${v}%"></b></i></div>`;
+  /* ---------- Orchestrator: a Lead that plans and checks, a Partner that does the parts ---------- */
+  const ORCH = 'nix-orchestrator';
+  const ROLES = [['lead', 'Lead', 'Plans and checks'], ['partner', 'Partner', 'Does the parts']];
+  /* what the server offers; false when it has no such route, null until it has answered */
+  let orch = null;
+  const savedDuo = () => { const d = store.json('nix.orchestra', {}); return { lead: String(d.lead || ''), partner: String(d.partner || '') }; };
+
+  async function loadOrchestra() {
+    const before = JSON.stringify([orch, savedDuo()]);
+    try {
+      const res = await fetch('/api/orchestra/models', { credentials: 'same-origin' });
+      if (res.status === 404 || res.status === 405) orch = false;
+      const d = res.ok ? await res.json() : null;
+      if (d && d.ok !== false && Array.isArray(d.lead) && Array.isArray(d.partner)) orch = { lead: d.lead, partner: d.partner };
+    } catch { /* not reachable now: keep what is known */ }
+    if (orch) {
+      /* a model that is gone falls back to Automatic */
+      const duo = savedDuo(), kept = { ...duo };
+      ROLES.forEach(([k]) => { if (!orch[k].some(m => m.id === duo[k])) kept[k] = ''; });
+      if (kept.lead !== duo.lead || kept.partner !== duo.partner) store.setJson('nix.orchestra', kept);
+    }
+    if (JSON.stringify([orch, savedDuo()]) === before) return;
+    N.composer.paintPills();
+    if (pop) paint(true);
   }
+  /* the request's `orchestra` field, or undefined when it does not apply */
+  const orchestra = () => state.model === ORCH && orch !== false ? savedDuo() : undefined;
+
+  const mark = (m, name) => m && m.id ? vendor(name, m.group) : `<span class="mp-auto" aria-hidden="true">${N.icon('spark')}</span>`;
+  const shortName = m => m && m.id ? baseName(m).replace(/\s*\(free\)/i, '') : 'Automatic';
+  /* "Solar Mini + Gemini Neon" with both makers' marks; '' when the server has no such choice */
+  function duoHtml() {
+    if (!orch) return '';
+    const duo = savedDuo();
+    return '<span class="mp-duo">' + ROLES.map(([k]) => {
+      const m = orch[k].find(x => x.id === duo[k]), name = shortName(m);
+      return `${mark(m, name)}<span>${esc(name)}</span>`;
+    }).join('<i>+</i>') + '</span>';
+  }
+  function duoText() {
+    if (!orch) return '';
+    const duo = savedDuo();
+    return ROLES.map(([k, label]) => `${label}: ${shortName(orch[k].find(x => x.id === duo[k]))}`).join(', ');
+  }
+
+  function pickDuo(role, id) {
+    store.setJson('nix.orchestra', { ...savedDuo(), [role]: id });
+    state.model = ORCH;
+    store.set('nix.model', ORCH);
+    N.composer.paintPills();
+    paint(true);
+  }
+
+  function fillDuo(el) {
+    const held = el.contains(document.activeElement) ? document.activeElement.dataset : null;
+    const tops = $$('.mp-duo-list', el).map(x => x.scrollTop);
+    const duo = savedDuo();
+    el.replaceChildren();
+    ROLES.forEach(([role, label, does], i) => {
+      const box = document.createElement('div');
+      box.className = 'mp-role';
+      box.setAttribute('role', 'group');
+      box.setAttribute('aria-label', `${label}: ${does}`);
+      box.innerHTML = `<div class="mp-head"><span><b>${label}</b>${does}</span></div><div class="mp-duo-list"></div>`;
+      const list = box.lastElementChild;
+      let group = '';
+      /* one heading per group, in the order the server first names them */
+      const order = [...new Set(orch[role].map(m => m.group || ''))];
+      [...orch[role]].sort((a, b) => !!a.id - !!b.id || order.indexOf(a.group || '') - order.indexOf(b.group || '')).forEach(m => {
+        if (m.id && m.group && m.group !== group) list.insertAdjacentHTML('beforeend', `<div class="mp-duo-group">${esc(group = m.group)}</div>`);
+        const on = m.id === duo[role], name = m.name || 'Automatic';
+        const b = document.createElement('button');
+        b.className = 'mp-row' + (on ? ' on' : '');
+        b.setAttribute('role', 'menuitemradio');
+        b.setAttribute('aria-checked', String(on));
+        Object.assign(b.dataset, { role, id: m.id });
+        b.title = name + (m.note ? ' · ' + m.note : '');
+        b.innerHTML = `${mark(m, name)}<span class="mp-name">${esc(name)}</span>${m.note ? `<small>${esc(m.note)}</small>` : ''}<span class="mp-end">${on ? N.icon('check') : ''}</span>`;
+        b.onclick = () => pickDuo(role, m.id);
+        list.appendChild(b);
+      });
+      el.appendChild(box);
+      if (tops.length) list.scrollTop = tops[i];
+    });
+    if (held) $$('.mp-row', el).find(b => b.dataset.role === held.role && b.dataset.id === held.id)?.focus({ preventScroll: true });
+  }
+
+  function orchFly(owner) {
+    if (fly && fly.owner === owner) return fly.el;
+    const el = openFly(owner, box => { box.classList.add('mp-orch'); box.setAttribute('aria-label', 'Orchestrator models'); fillDuo(box); });
+    fly.fill = fillDuo;
+    /* no room on either side: rest on the right edge, so the row's name stays in view */
+    const p = pop.getBoundingClientRect();
+    if (el.offsetLeft < p.right && el.offsetLeft + el.offsetWidth > p.left) el.style.left = Math.max(8, innerWidth - el.offsetWidth - 8) + 'px';
+    $$('.mp-duo-list', el).forEach(list => {
+      const on = $('.on', list);
+      if (on) list.scrollTop = on.offsetTop - list.offsetTop - (list.clientHeight - on.offsetHeight) / 2;
+    });
+    return el;
+  }
+
+  /* ---------- collapsible model sections; open until the user folds one ---------- */
+  const openSections = () => store.json('nix.sections', {});
+  function section(key, title, note, openByDefault) {
+    const open = openSections()[key] ?? openByDefault;
+    const el = document.createElement('div');
+    el.className = 'mp-sec' + (open ? ' open' : '');
+    el.innerHTML = `<button class="mp-sec-head" aria-expanded="${open}">${N.icon('chevRight')}<span>${esc(title)}</span><small>${esc(note)}</small></button><div class="mp-fold"><div></div></div>`;
+    const head = el.firstElementChild, body = el.lastElementChild;
+    body.inert = !open;
+    head.onclick = () => {
+      const now = el.classList.toggle('open');
+      head.setAttribute('aria-expanded', String(now));
+      body.inert = !now;
+      store.setJson('nix.sections', { ...openSections(), [key]: now });
+      if (!now) closeFly();
+    };
+    return { el, body: body.firstElementChild };
+  }
+
+  /* ---------- usage: a ring per limit, red and glowing at 30% left ---------- */
+  const LOW = 30;
+  function limit(label, pct, reset) {
+    const v = Math.max(0, Math.min(100, Math.round(pct)));
+    return `<div class="mp-limit${v <= LOW ? ' low' : ''}"><div><span>${label}</span><small>${reset ? 'Resets in ' + esc(reset) : ''}</small></div><b>${v}% left</b><i class="ring" style="--pct:${v}"></i></div>`;
+  }
+  /* the server lists some providers under several ids; show each label once */
+  const providers = d => [...new Map(Object.values(d.providers || {}).map(p => [p.label || p.id, p])).values()];
+  const lowest = p => Math.min(p.five_h_pct_left ?? 100, p.weekly_pct_left ?? 100);
+  const watchLow = () => api.get('/api/usage').then(d => {
+    const b = pop && $('[data-usage]', pop);
+    if (b) b.classList.toggle('low', providers(d).some(p => lowest(p) <= LOW));
+    $('#modelBtn').classList.toggle('low', providers(d).some(p => lowest(p) <= LOW));
+  }).catch(() => {});
 
   function usageFly(owner) {
     const el = openFly(owner, box => { box.innerHTML = '<div class="mp-head"><span>Usage</span></div><div class="mp-usage"><div class="mp-note">Loading…</div></div>'; });
-    api.get('/api/usage').then(d => {
-      if (!el.isConnected) return;
-      /* the server lists some providers under several ids; show each label once */
-      const list = [...new Map(Object.values(d.providers || {}).map(p => [p.label || p.id, p])).values()];
-      $('.mp-usage', el).innerHTML = list.map(p => `<div class="mp-prov"><b>${esc(p.label || p.id)}</b>` +
-        (typeof p.five_h_pct_left === 'number' ? meter('5 hour', p.five_h_pct_left, p.five_h_reset_in) : '') +
-        (typeof p.weekly_pct_left === 'number' ? meter('Weekly', p.weekly_pct_left, p.weekly_reset_in) : '') +
-        '</div>').join('') || '<div class="mp-note">No usage reported</div>';
-      const over = el.getBoundingClientRect().bottom - (innerHeight - 8);
+    const place = () => {
+      const over = el.offsetTop + el.offsetHeight - (innerHeight - 8);
       if (over > 0) el.style.top = Math.max(8, parseFloat(el.style.top) - over) + 'px';
+    };
+    Promise.all([api.get('/api/usage'), api.get('/api/saver?conversation=' + encodeURIComponent(state.cid || '')).catch(() => ({}))]).then(([d, saver]) => {
+      if (!el.isConnected) return;
+      const box = $('.mp-usage', el);
+      box.replaceChildren();
+      providers(d).forEach(p => {
+        const low = lowest(p);
+        box.insertAdjacentHTML('beforeend', `<div class="mp-group${low <= LOW ? ' low' : ''}"><b>${esc(p.label || p.id)}</b>` +
+          (typeof p.weekly_pct_left === 'number' ? limit('Weekly limit', p.weekly_pct_left, p.weekly_reset_in) : '') +
+          (typeof p.five_h_pct_left === 'number' ? limit('5h limit', p.five_h_pct_left, p.five_h_reset_in) : '') + '</div>');
+      });
+      box.insertAdjacentHTML('beforeend', `<div class="mp-note">${saver.saved_tokens ? `Token saver: ~${saver.saved_tokens.toLocaleString()} tokens kept out of this chat.<br>` : ''}Estimated by Nix from its own token counts, not your provider's meter.</div>`);
+      place();
     }).catch(e => { if (el.isConnected) $('.mp-usage', el).innerHTML = `<div class="mp-note">${esc(e.message)}</div>`; });
   }
 
   function arrows(e, box) {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     e.preventDefault();
-    const items = $$('.mp-row', box);
+    const items = $$('.mp-row, .mp-sec-head', box).filter(x => !x.closest('[inert]'));
     const i = items.indexOf(document.activeElement);
     const n = items.length;
     items[((i < 0 ? 0 : i + (e.key === 'ArrowDown' ? 1 : -1)) + n) % n]?.focus();
@@ -164,42 +311,58 @@
       state.models = d.models || state.models;
       N.composer.paintPills();
       if (pop) paint();
+      loadOrchestra();
     } catch (e) { toast('Could not refresh models: ' + e.message); btn.classList.remove('spin'); }
   }
 
-  function paint() {
-    closeFly();
-    const list = $('.mp-list', pop);
+  /* keep: redraw under an open Orchestrator flyout without closing it */
+  function paint(keep) {
+    const kept = keep && fly?.fill ? fly : null;
+    if (!kept && !(keep && fly)) closeFly();
+    const list = $('.mp-list', pop), top = list.scrollTop, held = keep && list.contains(document.activeElement) ? $$('button', list).indexOf(document.activeElement) : -1;
     list.replaceChildren();
-    let last = null;
-    rows().forEach(row => {
-      const group = row.model.provider_group || row.model.provider || '';
-      if (last !== null && group !== last) list.insertAdjacentHTML('beforeend', '<div class="mp-sep"></div>');
-      last = group;
+    const family = row => row.model.id === 'nix-orchestrator' ? 'Orchestrator' : /claude/i.test(row.name) ? 'Claude' : /^gemini-(cli|desktop)\//.test(row.model.id) ? 'Gemini app and CLI' : /gemini|gemma/i.test(row.name) ? 'Gemini' : /free|local/i.test(row.model.id + ' ' + row.model.name) ? 'Free and local' : 'Other';
+    const groups = new Map(['Gemini', 'Orchestrator', 'Claude', 'Gemini app and CLI', 'Free and local', 'Other'].map(k => [k, []]));
+    rows().forEach(row => groups.get(family(row)).push(row));
+    groups.forEach((members, title) => {
+      if (!members.length) return;
+      /* Orchestrator is a single row of its own, between the model families */
+      const solo = title === 'Orchestrator';
+      const sec = solo ? { body: list } : section('models:' + title, title, String(members.length), true);
+      if (!solo) list.appendChild(sec.el);
+      members.forEach(row => {
       const b = document.createElement('button');
       b.className = 'mp-row' + (row.selected ? ' on' : '');
       b.setAttribute('role', 'menuitem');
-      const tag = badge(row), effort = effortFor(row), locked = row.model.usable === false;
+      const duo = row.model.id === ORCH ? duoHtml() : '';
+      const levels = duo ? orchFly : row.efforts.length ? effortFly : null;
+      const tag = badge(row), effort = duo ? '' : effortFor(row), locked = row.model.usable === false;
       b.title = row.model.role || (locked ? 'Sign in or add a key to use' : '');
       const title = tag ? row.name.replace(/\s*\(free\)/i, '') : row.name;
-      b.innerHTML = `${vendor(row.name)}<span class="mp-name">${esc(title)}</span>` +
+      if (duo) { b.classList.add('mp-orow'); b.title = duoText(); }
+      b.innerHTML = `${vendor(row.name, row.model.provider)}<span class="mp-name">${esc(title)}${duo}</span>` +
         (effort ? `<span class="mp-effort">${esc(effort)}</span>` : '') +
         (tag ? `<span class="mp-badge">${tag}</span>` : '') +
+        (row.model.id === ORCH && !duo ? '<span class="mp-badge">New</span>' : '') +
         (locked ? '<span class="mp-badge">Sign in</span>' : '') +
-        `<span class="mp-end">${row.selected ? N.icon('check') : row.efforts.length ? N.icon('chevRight') : ''}</span>`;
-      if (row.efforts.length) b.setAttribute('aria-haspopup', 'menu');
+        `<span class="mp-end">${row.selected ? N.icon('check') : levels ? N.icon('chevRight') : ''}</span>`;
+      if (levels) b.setAttribute('aria-haspopup', 'menu');
       b.onclick = e => {
         /* the chevron (or the tick) opens the levels; the rest of the row picks the model */
-        if (row.efforts.length && e.target.closest('.mp-end')) effortFly(b, row);
+        if (levels && e.target.closest('.mp-end')) levels(b, row);
         else choose(row);
       };
-      b.onpointerenter = () => row.efforts.length ? effortFly(b, row) : closeFly();
+      b.onpointerenter = () => levels ? levels(b, row) : closeFly();
       b.onkeydown = e => {
-        if (e.key === 'ArrowRight' && row.efforts.length) { e.preventDefault(); $('.mp-row', effortFly(b, row))?.focus(); }
+        if (e.key === 'ArrowRight' && levels) { e.preventDefault(); $('.mp-row', levels(b, row))?.focus(); }
       };
-      list.appendChild(b);
+      sec.body.appendChild(b);
+      if (kept && duo) { kept.owner = b; b.classList.add('open'); b.setAttribute('aria-expanded', 'true'); kept.fill(kept.el); }
+      });
     });
     if (!list.children.length) list.innerHTML = '<div class="mp-note">No models available</div>';
+    list.scrollTop = top;
+    if (held >= 0) $$('button', list)[held]?.focus({ preventScroll: true });
   }
 
   function open() {
@@ -232,7 +395,9 @@
       else if (e.key === 'Tab') close();
       else arrows(e, pop);
     });
-    ($('.mp-row.on', pop) || $('.mp-row', pop))?.focus({ preventScroll: true });
+    ($('.mp-row.on', pop) || $('.mp-sec-head', pop))?.focus({ preventScroll: true });
+    watchLow();
+    if (orch !== false) loadOrchestra();
   }
 
   document.addEventListener('pointerdown', e => {
@@ -240,6 +405,9 @@
   });
   addEventListener('resize', close);
 
-  N.picker = { open, close, rows, effortFor, isOpen: () => !!pop };
-  N.modelNames = { rows, variant, baseName, idEffort };
+  N.on('run-ended', watchLow);
+  setTimeout(watchLow, 1500);
+
+  N.picker = { open, close, rows, effortFor, isOpen: () => !!pop, loadOrchestra, orchestra, duoHtml, duoText };
+  N.modelNames = { rows, variant, baseName, idEffort, vendor };
 })();
