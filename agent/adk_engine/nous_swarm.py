@@ -1,4 +1,4 @@
-"""Nix-native swarm runner that fans work out across every free Nous model.
+"""Orion-native swarm runner that fans work out across every free Nous model.
 
 Strategies
 ----------

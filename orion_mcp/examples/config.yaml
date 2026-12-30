@@ -1,0 +1,10 @@
+# Default configuration for orion-mcp
+orion_mcp:
+  default_model: gemini-4-hydrogen-high
+  credential_path: ~/.orion-mcp/auth.json
+  cli_command: null
+  timeout: 180.0
+  models_cache_ttl: 120.0
+  proxy:
+    host: 127.0.0.1
+    port: 8765

@@ -11,7 +11,7 @@ from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-# Recommended Antigravity / Nix model routing matrix from ADK.md
+# Recommended Antigravity / Orion model routing matrix from ADK.md
 MODEL_ROUTING: Dict[str, Dict[str, str]] = {
     "orchestrator": {
         "model": "gemini-4-carbon",
@@ -48,7 +48,7 @@ MODEL_ROUTING: Dict[str, Dict[str, str]] = {
 
 @dataclass
 class AgentEvent:
-    """Unified JSON-RPC / SSE event emitted to Nix Agent 2 & Nix Studio."""
+    """Unified JSON-RPC / SSE event emitted to Orion & Orion Studio."""
 
     kind: str  # plan | step | thought | tool | artifact | diff | verify | done | error
     agent: str
@@ -502,7 +502,7 @@ class AgentContext:
 
 
 class BaseAgent:
-    """Base class for all LLM and Workflow agents in Nix ADK."""
+    """Base class for all LLM and Workflow agents in Orion ADK."""
 
     name: str = "BaseAgent"
     model_tier: str = "generalist"

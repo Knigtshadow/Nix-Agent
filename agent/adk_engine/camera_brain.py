@@ -1,4 +1,4 @@
-"""Cinematography, Camera Angles, Movements, Optics & Generative Scene-Prompt Brain for Nix-Agent-2."""
+"""Cinematography, Camera Angles, Movements, Optics & Generative Scene-Prompt Brain for Orion."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# Nix-Agent-2 .gitignore
+# Orion .gitignore
 node_modules/
 __pycache__/
 *.py[cod]
@@ -7,7 +7,7 @@ __pycache__/
 *.apk
 *.log
 server.log
-nix.pid
+orion.pid
 data/auth/
 data/uploads/
 data/adk/outputs/
@@ -43,7 +43,7 @@ data/cli_models_cache.json
 data/pc_bridge.log
 data/_*.py
 data/_*.cpp
-.nix_uploads/
+.orion_uploads/
 electron-runtime/
 dist/
 build/
@@ -59,3 +59,12 @@ data/models/
 # local model files and the llama.cpp runtime
 /models/
 /runtime/
+
+# names used before the Orion rename
+data/nix.db*
+data/nix_brain.db*
+.nix_uploads
+nix.pid
+Orion.exe
+Orion.lnk
+desktop.ini

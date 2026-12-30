@@ -1,4 +1,4 @@
-"""Drive-Safe Media Compressor Engine with Live Nix Agent Telemetry.
+"""Drive-Safe Media Compressor Engine with Live Orion Telemetry.
 
 Ensures any video exceeding the 10 MB Google Drive / MCP transfer ceiling is
 automatically compressed below limit before transfer or agent processing, with:
@@ -97,7 +97,7 @@ def _safe_int(val: Any, default: int = 0) -> int:
 
 
 class MediaCompressorEngine:
-    """Thread-safe, event-streaming video compressor for Nix Agent & Drive Bus."""
+    """Thread-safe, event-streaming video compressor for Orion & Drive Bus."""
 
     def __init__(
         self,
@@ -296,7 +296,7 @@ class MediaCompressorEngine:
         on_event: Optional[Callable[[str, Dict[str, Any]], None]] = None,
         is_cancelled: Optional[Callable[[], bool]] = None,
     ) -> CompressionResult:
-        """Guarantee output video is <= policy.max_bytes, streaming live progress to Nix Agent."""
+        """Guarantee output video is <= policy.max_bytes, streaming live progress to Orion."""
         t0 = time.monotonic()
         pol = policy or CompressionPolicy()
 

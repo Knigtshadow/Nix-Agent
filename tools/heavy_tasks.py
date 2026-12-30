@@ -1,13 +1,13 @@
-"""Nix Agent Heavy-Task Execution Backend (stdlib only, SQLite-backed, single-port).
+"""Orion Heavy-Task Execution Backend (stdlib only, SQLite-backed, single-port).
 
 Runs long-horizon, compute-intensive engineering tasks asynchronously on the
-same Nix Agent server build without opening extra ports:
+same Orion server build without opening extra ports:
   * Persistent SQLite `heavy_tasks` table (status, stage, progress, logs,
     artifacts, model, engine, workspace_dir, result, error).
   * Multi-worker ThreadPoolExecutor so heavy builds, full-app scaffolding,
     large codebase refactors, and asset creation never block the UI.
   * Full Gemini & Universal Model compatibility: automatically selects the best
-    available model (Gemini 4 via Nix CLI, Gemini Direct API, Nous Portal Free,
+    available model (Gemini 4 via Orion CLI, Gemini Direct API, Nous Portal Free,
     or Custom OpenAI) or respects any explicit model choice.
   * Real cancellation support + clean status recovery across server restarts.
 """
@@ -70,7 +70,7 @@ class HeavyTaskManager:
         self.db_fn = db_fn
         self.db_lock = db_lock
         self.run_job_fn = run_job_fn
-        self._pool = ThreadPoolExecutor(max_workers=max(1, int(max_workers)), thread_name_prefix="nix-heavy")
+        self._pool = ThreadPoolExecutor(max_workers=max(1, int(max_workers)), thread_name_prefix="orion-heavy")
         self._cancel_flags: dict[str, bool] = {}
         self._lock = threading.Lock()
 
@@ -303,7 +303,7 @@ HEAVY_TASK_TOOL_SPECS: list[dict] = [
         "type": "function",
         "function": {
             "name": "submit_heavy_task",
-            "description": "Queue a persistent, autonomous heavy engineering task (building full apps, large refactors, asset packs, multi-file migrations) on the Nix Heavy-Task Backend. Runs asynchronously with Extra High effort and full storage/build tools on the same single-port server.",
+            "description": "Queue a persistent, autonomous heavy engineering task (building full apps, large refactors, asset packs, multi-file migrations) on the Orion Heavy-Task Backend. Runs asynchronously with Extra High effort and full storage/build tools on the same single-port server.",
             "parameters": {
                 "type": "object",
                 "properties": {

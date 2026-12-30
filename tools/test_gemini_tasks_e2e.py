@@ -1,6 +1,6 @@
 """Automated Verification & Acceptance Suite for Gemini Tasks Button + ADK Integration.
 
-Verifies all 6 Blueprint Phase 6 acceptance contracts plus Nix-Agent-2 ADK integration:
+Verifies all 6 Blueprint Phase 6 acceptance contracts plus Orion ADK integration:
   1. API Version (v1beta) & Gemini 4 Guard Test
   2. AG-UI 1.0 Stream Contract & /task/* STATE_DELTA Invariant Test
   3. Security Hook (policy_gate.py) & Chunked <=450-Token Sanitizer Test
@@ -18,10 +18,11 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+from unittest import mock
 
 
 
-# Allow running both inside Nix-Agent-2 repo (agent/adk_engine) and standalone work dir
+# Allow running both inside Orion repo (agent/adk_engine) and standalone work dir
 _THIS_DIR = Path(__file__).resolve().parent
 _AGENT_DIR = _THIS_DIR.parent / "agent"
 if _AGENT_DIR.is_dir() and str(_AGENT_DIR) not in sys.path:
@@ -214,7 +215,10 @@ def test_5_stateless_replay_signature_preservation():
 def test_6_durable_approval_and_restart_recovery():
     """Verify plan_first task parks on awaiting_approval, persists immutable approver_id across store
     re-instantiation (restart simulation), and resumes cleanly."""
-    with tempfile.TemporaryDirectory() as td:
+    # The approved task asks a model; answer it here so the test spends no quota and does not wait on one.
+    offline = lambda *a, **k: (True, "ok", {})
+    with mock.patch("orion_cli_engine.orion_cli_complete", offline), \
+            tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         ws = Path(td)
         gw = GeminiTasksGateway(ws)
 
@@ -274,7 +278,7 @@ def test_6_durable_approval_and_restart_recovery():
 
 
 def test_7_zero_paid_api_and_instant_tasks_agent_init():
-    """Verify pressing Tasks initializes local NixTasksAgent + ADK immediately with zero paid API usage."""
+    """Verify pressing Tasks initializes local OrionTasksAgent + ADK immediately with zero paid API usage."""
     with tempfile.TemporaryDirectory() as td:
         ws = Path(td)
         gw = GeminiTasksGateway(ws)

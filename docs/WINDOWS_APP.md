@@ -1,15 +1,15 @@
-# Nix Agent — Windows Desktop App
+# Orion — Windows Desktop App
 
-The agentic Nix workbench packaged as a **native Windows application** built from
+The agentic Orion workbench packaged as a **native Windows application** built from
 five languages, each doing what it is best at:
 
 | Layer | Language | Artifact | Role |
 | :--- | :--- | :--- | :--- |
-| Shell | **C++17** (Win32 + WebView2) | `NixAgent.exe` (~1 MB) | borderless dark window, rounded corners, tray residency, single instance, job-object process lifetime, native bridge |
-| Supervisor | **Go** | `nix-supervisor.exe` (~6 MB) | free-port allocation, hidden Python launch, health gating, watchdog restarts, graceful shutdown |
+| Shell | **C++17** (Win32 + WebView2) | `OrionAgent.exe` (~1 MB) | borderless dark window, rounded corners, tray residency, single instance, job-object process lifetime, native bridge |
+| Supervisor | **Go** | `orion-supervisor.exe` (~6 MB) | free-port allocation, hidden Python launch, health gating, watchdog restarts, graceful shutdown |
 | Agent backend | **Python** (stdlib only) | `app/tools/server.py` | ReAct + Plan-Build-Verify agent loop, SSE streaming, tools, approvals, subagents, scheduler, SQLite |
 | Desktop bridge | **TypeScript** | `native.ts` → `native.js` | native titlebar (drag region + window controls), title sync, turn-done notifications; no-op in plain browsers |
-| Workbench UI | **JavaScript** (Three.js) | `nix_ui.html` | animated particle-ribbon hero mark, phase-reactive ambient background, dotted-wave dock, animated step rows |
+| Workbench UI | **JavaScript** (Three.js) | `orion_ui.html` | animated particle-ribbon hero mark, phase-reactive ambient background, dotted-wave dock, animated step rows |
 
 ## Build
 
@@ -21,28 +21,28 @@ The script is self-bootstrapping: it fetches the Go toolchain (local, no admin)
 and the WebView2 SDK NuGet package if missing, compiles the TypeScript bridge
 (`npx tsc`), renders the UI (`make_app.py` injects `native.js`), builds the Go
 supervisor and the C++ shell (LLVM-MinGW `g++` + `windres` for the icon/manifest),
-and packages everything into `dist\NixAgent\`:
+and packages everything into `dist\OrionAgent\`:
 
 ```
-dist\NixAgent\
-  NixAgent.exe            C++ shell
-  nix-supervisor.exe      Go supervisor
+dist\OrionAgent\
+  OrionAgent.exe            C++ shell
+  orion-supervisor.exe      Go supervisor
   WebView2Loader.dll      Microsoft loader (x64)
   workspace.txt           agent working directory (one line; edit to redirect)
   README.txt              end-user notes
   app\
-    nix_ui.html   rendered workbench (with native bridge)
+    orion_ui.html   rendered workbench (with native bridge)
     assets\               logo, fonts, three.min.js
     tools\server.py       agent backend
 ```
 
 Requirements: Windows 10/11 with the **Edge WebView2 Runtime** (preinstalled),
-**Python 3.10+** on PATH (or `NIX_PYTHON`), and the Hermes model proxy on
+**Python 3.10+** on PATH (or `ORION_PYTHON`), and the Hermes model proxy on
 `127.0.0.1:8645` for model calls. Build-time only: LLVM-MinGW `g++`, Node (npx).
 
 ## Run
 
-Double-click `dist\NixAgent\NixAgent.exe`, or `start_nix_desktop.cmd` from the
+Double-click `dist\OrionAgent\OrionAgent.exe`, or `start_orion_desktop.cmd` from the
 project root. The web version still works unchanged: `python tools/server.py`.
 
 ## Runtime behavior
@@ -58,7 +58,7 @@ project root. The web version still works unchanged: `python tools/server.py`.
   on the same port and re-reports `READY`; the shell re-navigates automatically.
 - **Window:** borderless with 8px resize borders, work-area-correct maximize,
   PerMonitorV2 DPI, Win11 rounded corners + dark frame, bounds persisted in
-  `%LOCALAPPDATA%\NixAgent\window.txt`. Titlebar drag/maximize/restore use
+  `%LOCALAPPDATA%\OrionAgent\window.txt`. Titlebar drag/maximize/restore use
   Chromium draggable regions (`-webkit-app-region`) driven by `native.ts`.
 - **Native bridge:** `window.chrome.webview.postMessage` ↔ C++ handles window
   commands, taskbar title, taskbar flash + tray balloon on finished turns while
@@ -66,14 +66,14 @@ project root. The web version still works unchanged: `python tools/server.py`.
 - **Keys:** F5 / Ctrl+R reload, F12 DevTools. A loopback CDP channel on port 9222
   is enabled for diagnostics (`tools/native/verify_desktop.mjs`,
   `verify_turn.mjs`, `verify_tray.mjs`).
-- **Desktop-only API:** `POST /api/shutdown` (guarded by `NIX_DESKTOP=1`) lets the
-  supervisor stop the backend gracefully; `NIX_WORKSPACE` redirects the agent's
+- **Desktop-only API:** `POST /api/shutdown` (guarded by `ORION_DESKTOP=1`) lets the
+  supervisor stop the backend gracefully; `ORION_WORKSPACE` redirects the agent's
   sandbox while static UI serving stays rooted at the app directory.
 
 ## Maintainer notes (WebView2 + MinGW)
 
 Two toolchain/hosting traps cost real debugging time; both are fixed in
-`nix_shell.cpp` and must be preserved:
+`orion_shell.cpp` and must be preserved:
 
 1. **IIDs:** MinGW's `MIDL_INTERFACE` drops GUIDs and `__uuidof` is macro-emulated
    via `__mingw_uuidof<T>()`. Every interface used in `QueryInterface` needs an

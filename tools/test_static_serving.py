@@ -28,14 +28,14 @@ ALLOWED_FILES = {
     "Frontend/js/core.js": "core",
     "Frontend/swarm_board/index.html": "swarm",
     "Frontend/assets/only-in-frontend.svg": "fe-asset",
-    "assets/nix-logo.png": "logo",
+    "assets/orion-logo.png": "logo",
     "assets/icons/icon.svg": "icon",
 }
 
 PRIVATE_FILES = (
     "data/auth/antigravity.json",
     "logs/bridge_audit.jsonl",
-    ".nix/rules/rule.md",
+    ".orion/rules/rule.md",
     ".env",
     ".gitignore",
     "tools/server.py",
@@ -102,7 +102,7 @@ class StaticServingTests(unittest.TestCase):
             "/js/core.js": b"core",
             "/Frontend/css/app.css": b"css",
             "/swarm_board/index.html?swarm=1": b"swarm",
-            "/assets/nix-logo.png": b"logo",
+            "/assets/orion-logo.png": b"logo",
             "/assets/icons/icon.svg": b"icon",
             "/assets/only-in-frontend.svg": b"fe-asset",
         }
@@ -118,7 +118,7 @@ class StaticServingTests(unittest.TestCase):
             "/DATA/auth/antigravity.json",
             "/Data/Auth/Antigravity.JSON",
             "/LOGS/bridge_audit.jsonl",
-            "/.NIX/rules/rule.md",
+            "/.ORION/rules/rule.md",
             "/Tools/Server.py",
             "/FRONTEND/.ENV",
         ))
@@ -147,7 +147,7 @@ class StaticServingTests(unittest.TestCase):
             "/Frontend/.env::$DATA",
             "/Frontend/.env.",
             "/\\\\127.0.0.1\\nope\\file",
-            "/assets/nix-logo.png%00.txt",
+            "/assets/orion-logo.png%00.txt",
         ))
 
 

@@ -1,5 +1,5 @@
 {
-  "title": "Nix ident",
+  "title": "Orion ident",
   "resolution": [1920, 1080],
   "fps": 24,
   "background": "#0b0d12",
@@ -11,7 +11,7 @@
       "camera": { "from": [0, -13, 1.5], "to": [0, -10.5, 0.8], "target": [0, 0, 0.3], "lens": 50 },
       "ground": "#14161d",
       "objects": [
-        { "type": "text", "name": "headline", "text": "NIX STUDIO", "size": 1.0, "color": "#ffffff", "emission": 0.6, "location": [0, 0, 0.5], "enter": { "preset": "rise", "length": 0.9 } },
+        { "type": "text", "name": "headline", "text": "ORION STUDIO", "size": 1.0, "color": "#ffffff", "emission": 0.6, "location": [0, 0, 0.5], "enter": { "preset": "rise", "length": 0.9 } },
         { "type": "text", "name": "sub", "text": "motion that ships", "size": 0.5, "color": "#7aa7ff", "emission": 1.2, "location": [0, 0, -0.55], "enter": { "preset": "slide_left", "at": 0.5 } }
       ]
     },

@@ -1,4 +1,4 @@
-"""Accurate Scene Autofill & Generative Outpainting Engine for Nix-Agent-2 (Camera Step-Back & Step-Forth Rescue)."""
+"""Accurate Scene Autofill & Generative Outpainting Engine for Orion (Camera Step-Back & Step-Forth Rescue)."""
 
 from __future__ import annotations
 

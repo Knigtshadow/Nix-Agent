@@ -1,4 +1,4 @@
-"""Custom provider registry + lightweight backend research for Nix-Agent-2.
+"""Custom provider registry + lightweight backend research for Orion.
 
 The plus button in Settings → Providers opens a two-step flow:
   1. choose connection mode (API key or OAuth/device login)
@@ -86,7 +86,7 @@ def research(name: str, mode: str = "api_key") -> dict:
     # Probe a known endpoint when we have one, so the UI reports real evidence.
     if models:
         try:
-            req = urllib.request.Request(models, headers={"User-Agent": "nix-agent-2"})
+            req = urllib.request.Request(models, headers={"User-Agent": "orion"})
             with urllib.request.urlopen(req, timeout=8) as r:
                 data = json.loads(r.read().decode("utf-8", "replace"))
             ids = [m.get("id") for m in (data.get("data") or []) if m.get("id")]
@@ -137,7 +137,7 @@ def custom_models() -> list[dict]:
         if not p.get("enabled") or not url:
             continue
         try:
-            headers = {"User-Agent": "nix-agent-2"}
+            headers = {"User-Agent": "orion"}
             if p.get("api_key_ref"):
                 headers["Authorization"] = "Bearer " + p["api_key_ref"]
             with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=10) as r:
@@ -149,7 +149,7 @@ def custom_models() -> list[dict]:
                         "name": m.get("name") or m["id"],
                         "provider": p["id"],
                         "provider_group": p["id"],
-                        "engine": "nix_native",
+                        "engine": "orion_native",
                         "usable": True,
                     })
         except Exception:

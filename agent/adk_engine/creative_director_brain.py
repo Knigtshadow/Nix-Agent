@@ -1,6 +1,6 @@
-"""Deep Viral/Cinema Knowledge Base & Algorithmic Creativity Brain for Nix-Agent-2.
+"""Deep Viral/Cinema Knowledge Base & Algorithmic Creativity Brain for Orion.
 
-Teaches Nix-Agent-2's core brain:
+Teaches Orion's core brain:
   1. Elite Cinema, Motion Design & Viral Editing Principles (Walter Murch's Rule of Six,
      Eye-Trace Continuity, Slow-Zoom Narrative Gravity, Minimalist Negative Space,
      Compositional Dividers, Seamless Loop Engineering, and Numbers-to-Narratives).
@@ -10,7 +10,7 @@ Teaches Nix-Agent-2's core brain:
      - `compute_retention_energy_curve()`: non-linear viral energy wave replacing flat pacing.
      - `generate_creative_treatments()`: SCAMPER + Constraint-Mutation divergent/convergent ideation
        scored by Murch's Rule of Six, Eye-Trace Continuity, Novelty, and Strict Subject Preservation.
-  4. Persistent Knowledge Seeding into `TemporalFactStore` (`memory_fts.py`) & `.nix/rules/learned.md`.
+  4. Persistent Knowledge Seeding into `TemporalFactStore` (`memory_fts.py`) & `.orion/rules/learned.md`.
 """
 
 from __future__ import annotations
@@ -278,7 +278,7 @@ def generate_creative_treatments(
     """
     metaphors = extract_visual_metaphors(transcript)
     energy_curve = compute_retention_energy_curve(duration_sec, beat_count)
-    rng_seed = seed if seed is not None else int(hashlib.sha256((transcript or "nix").encode("utf-8")).hexdigest()[:8], 16)
+    rng_seed = seed if seed is not None else int(hashlib.sha256((transcript or "orion").encode("utf-8")).hexdigest()[:8], 16)
     rng = random.Random(rng_seed)
 
     style_keys = list(VIRAL_STYLE_ARCHETYPES.keys())
@@ -358,7 +358,7 @@ def seed_creative_knowledge_to_memory(workspace: str | Path) -> Dict[str, Any]:
     except Exception:
         pass
 
-    rules_file = ws / ".nix" / "rules" / "learned.md"
+    rules_file = ws / ".orion" / "rules" / "learned.md"
     rules_file.parent.mkdir(parents=True, exist_ok=True)
     marker = "## Algorithmic Creativity & Elite Cinema Brain"
     existing = rules_file.read_text(encoding="utf-8") if rules_file.exists() else ""

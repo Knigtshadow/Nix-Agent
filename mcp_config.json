@@ -4,7 +4,7 @@
       "command": "python",
       "args": [
         "-m",
-        "nix_mcp",
+        "orion_mcp",
         "run"
       ],
       "env": {
@@ -12,7 +12,7 @@
       },
       "description": "Antigravity provider (Neon / Hydrogen / Carbon / Orchestrator)"
     },
-    "nix_local_workers": {
+    "orion_local_workers": {
       "command": "python",
       "args": [
         "tools/local_workers.py"

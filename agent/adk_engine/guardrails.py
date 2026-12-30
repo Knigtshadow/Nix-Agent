@@ -1,4 +1,4 @@
-"""Defense-in-Depth Security Fabric for Nix-Agent-2 (Gemini Tasks / ADK 2.0 Pillar 4).
+"""Defense-in-Depth Security Fabric for Orion (Gemini Tasks / ADK 2.0 Pillar 4).
 
 Layers four independent controls:
   1. Indirect Prompt Injection (IPI) Filter & Safe-URL Screening
@@ -190,7 +190,7 @@ class PolicyGuardian:
             self.audit_log.append(v.to_dict())
             return v
 
-        # Protect immutable user-preserved directories (e.g. Nix-Agent-2/frontend/)
+        # Protect immutable user-preserved directories (e.g. Orion/frontend/)
         for pdir in protected_dirs:
             if pdir in resolved.parts:
                 v = SecurityVerdict(

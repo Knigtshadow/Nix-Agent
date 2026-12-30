@@ -1,4 +1,4 @@
-// Verify the running Nix Agent desktop shell over the loopback CDP channel.
+// Verify the running Orion desktop shell over the loopback CDP channel.
 // Usage: node tools/native/verify_desktop.mjs <screenshot-out.png>
 const list = await (await fetch('http://127.0.0.1:9222/json/list')).json();
 const page = list.find((t) => t.type === 'page' && t.url.includes('desktop=1')) ||
@@ -35,7 +35,7 @@ const expr = `(async () => {
   return JSON.stringify({
     url: location.href,
     ready: document.querySelector('#app')?.classList.contains('ready'),
-    nativeBridge: !!window.nixNative,
+    nativeBridge: !!window.orionNative,
     titlebar: !!document.querySelector('.native-titlebar'),
     heroGl: document.querySelector('#heroWrap')?.classList.contains('has-gl'),
     crumbGone: !document.querySelector('.crumb'),
@@ -54,7 +54,7 @@ console.log('ERRORS', JSON.stringify(errors));
 
 const shot = await send('Page.captureScreenshot', { format: 'png' });
 const fs = await import('node:fs');
-fs.writeFileSync(process.argv[2] || 'nix-desktop.png', Buffer.from(shot.data, 'base64'));
-console.log('SHOT saved to', process.argv[2] || 'nix-desktop.png');
+fs.writeFileSync(process.argv[2] || 'orion-desktop.png', Buffer.from(shot.data, 'base64'));
+console.log('SHOT saved to', process.argv[2] || 'orion-desktop.png');
 ws.close();
 process.exit(0);

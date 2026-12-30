@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Continue"
-$Root = "D:\AI projects\Nix-Agent-2"
+$Root = "D:\AI projects\Orion"
 $BridgePy = Join-Path $Root "scripts\pc_drive_bridge.py"
 $PolicyFile = Join-Path $Root "data\drive_bridge\bridge_policy.json"
 

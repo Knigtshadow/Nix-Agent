@@ -16,12 +16,12 @@ from ..llm_bridge import call_adk_llm
 from .critic import rank_relevant_files
 
 _CODER_SYSTEM = (
-    "You are Nix CoderSubagent. Emit complete, runnable, production-ready source files "
-    'wrapped in <nix_file path="relative/path.ext">...</nix_file> tags. Never emit dummy stubs.'
+    "You are Orion CoderSubagent. Emit complete, runnable, production-ready source files "
+    'wrapped in <orion_file path="relative/path.ext">...</orion_file> tags. Never emit dummy stubs.'
 )
 
 _FILE_TAG_RE = re.compile(
-    r"""<nix_file\s+(?:[^>]*?\s)?path\s*=\s*(?P<q>["'])(?P<p>[^"'\r\n]+)(?P=q)[^>]*>[ \t]*\r?\n?(?P<body>.*?)\r?\n?</nix_file>""",
+    r"""<orion_file\s+(?:[^>]*?\s)?path\s*=\s*(?P<q>["'])(?P<p>[^"'\r\n]+)(?P=q)[^>]*>[ \t]*\r?\n?(?P<body>.*?)\r?\n?</orion_file>""",
     re.S | re.I,
 )
 _FENCED_FILE_RE = re.compile(
@@ -75,7 +75,7 @@ class CoderSubagent(BaseAgent):
 
         ranked = rank_relevant_files(ctx.workspace, ctx.goal, top_k=8)
         model_name = self.resolve_model(ctx)
-        offline = bool(ctx.state.get("offline_mode")) or os.environ.get("NIX_ADK_LIVE_LLM", "1") == "0"
+        offline = bool(ctx.state.get("offline_mode")) or os.environ.get("ORION_ADK_LIVE_LLM", "1") == "0"
         live_enabled = not offline
 
         llm_output = ""
@@ -85,7 +85,7 @@ class CoderSubagent(BaseAgent):
                     f"Goal: {ctx.goal}\n"
                     f"Workspace: {ctx.workspace}\n"
                     f"Relevant existing files: {json.dumps(ranked)}\n"
-                    "Emit complete, production-ready files using <nix_file path=\"...\">...</nix_file>."
+                    "Emit complete, production-ready files using <orion_file path=\"...\">...</orion_file>."
                 ),
                 model=model_name,
                 system_instruction=_CODER_SYSTEM,

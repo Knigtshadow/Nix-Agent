@@ -32,7 +32,7 @@
     "phase_5_reflection_and_memory_update",
     "phase_6_synthesis_and_checklist_close"
   ],
-  "workspace_root": "D:\\AI projects\\Nix-Agent-2",
+  "workspace_root": "D:\\AI projects\\Orion",
   "data_dir": "data",
   "db_filename": "task_agent_pro.db",
   "max_parallel_workers": 8,

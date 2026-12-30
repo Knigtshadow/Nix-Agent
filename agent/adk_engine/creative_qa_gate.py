@@ -1,6 +1,6 @@
-"""Deterministic Creative QA Gate & Auto-Fix Loop for Nix-Agent-2.
+"""Deterministic Creative QA Gate & Auto-Fix Loop for Orion.
 
-Ported from Nix Agent 3 and extended with Ektifa Academy / Viral Reels
+Ported from Orion 3 and extended with Ektifa Academy / Viral Reels
 General Instructions presets (180ms max silence pause, top-left 122x122 logo
 exclusion box, and Zero Green Policy hex validation).
 """

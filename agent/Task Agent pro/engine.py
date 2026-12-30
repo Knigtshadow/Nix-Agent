@@ -725,10 +725,10 @@ class TaskAgentPro:
                         f"Goal: {goal}\n"
                         f"Verification failed on generated file(s) with issues: {issues_str}\n"
                         f"Files: {list(dict.fromkeys(written_files))}\n"
-                        'Emit the COMPLETE fixed file(s) using <nix_file path="...">...</nix_file>.'
+                        'Emit the COMPLETE fixed file(s) using <orion_file path="...">...</orion_file>.'
                     )
-                    resp = self.models.generate(repair_prompt, system="You are Task Agent pro Healer. Fix the exact syntax/verification error and return complete <nix_file> blocks.", timeout=30.0)
-                    if not resp.ok or "<nix_file" not in (resp.text or ""):
+                    resp = self.models.generate(repair_prompt, system="You are Task Agent pro Healer. Fix the exact syntax/verification error and return complete <orion_file> blocks.", timeout=30.0)
+                    if not resp.ok or "<orion_file" not in (resp.text or ""):
                         break
                     ap_res = self.tools.execute(task_id, "blueprint_apply", {"blueprint": resp.text})
                     for wf in ap_res.get("written_files") or []:

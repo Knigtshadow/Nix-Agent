@@ -1,7 +1,7 @@
-"""Gemini-Style Asynchronous Tasks Gateway & Dual-Engine Router for Nix-Agent-2.
+"""Gemini-Style Asynchronous Tasks Gateway & Dual-Engine Router for Orion.
 
 Implements the Gemini Tasks Button Integration architecture natively alongside
-Nix-Agent-2's ADK Multi-Agent Engine (`OrchestratorAgent` / `MultiEngineRouter`):
+Orion's ADK Multi-Agent Engine (`OrchestratorAgent` / `MultiEngineRouter`):
 
   - Path A: Gemini Interactions API (`v1beta`) + Managed Agents (`antigravity-preview-09-2026`)
     with Gemini 4 routing (`gemini-4-hydrogen` default worker, `gemini-4-neon` coordinator,
@@ -11,7 +11,7 @@ Nix-Agent-2's ADK Multi-Agent Engine (`OrchestratorAgent` / `MultiEngineRouter`)
     detection, immediate `require_confirmation`/`blocked` halt) + E2B Desktop / Browserbase
     live human takeover (`view_only=True` watch-only <-> `view_only=False` manual takeover
     with screenshot suppression and `beta_pause()` during HITL waits).
-  - Local ADK Engine: Full integration with Nix-Agent-2's `OrchestratorAgent`
+  - Local ADK Engine: Full integration with Orion's `OrchestratorAgent`
     (`SequentialAgent` -> `ParallelAgent` -> `LoopAgent`) so Tasks work seamlessly both
     online with Gemini Interactions API and locally via ADK.
   - Defense-in-Depth Security: Chunked <=450-token Model Armor / local IPI sanitizer,
@@ -1110,8 +1110,8 @@ class GeminiTasksGateway:
     def init_tasks_agent(self, user_id: str = "local") -> Dict[str, Any]:
         """Instantiate & arm the local Gemini-style Tasks Agent immediately when the Tasks button is pressed.
 
-        Runs 100% locally alongside Nix-Agent-2's ADK OrchestratorAgent using signed-in
-        Nix CLI / Antigravity / Nous Portal free models — ZERO paid Gemini API calls or token billing.
+        Runs 100% locally alongside Orion's ADK OrchestratorAgent using signed-in
+        Orion CLI / Antigravity / Nous Portal free models — ZERO paid Gemini API calls or token billing.
         """
         brain_info: Dict[str, Any] = {"backend": "local_adk", "available_models": []}
         try:
@@ -1369,7 +1369,7 @@ class GeminiTasksGateway:
         max_iterations: int = 2,
         permission_mode: str = "turbo",
     ) -> Iterator[bytes]:
-        """Execute a Gemini-style Task alongside Nix-Agent-2's ADK Agent and stream AG-UI 1.0 SSE."""
+        """Execute a Gemini-style Task alongside Orion's ADK Agent and stream AG-UI 1.0 SSE."""
         from .ag_ui_adapter import AgUiStreamAdapter
 
         task_id = f"task_{uuid.uuid4().hex[:10]}"
@@ -1491,13 +1491,13 @@ class GeminiTasksGateway:
                     yield emit(delta)
 
             # Decide execution path: Gemini Managed Agent (Path A) if explicitly requested & configured,
-            # otherwise run Nix-Agent-2's ADK OrchestratorAgent (with optional Gemini 4 synthesis).
+            # otherwise run Orion's ADK OrchestratorAgent (with optional Gemini 4 synthesis).
             written_files: List[str] = []
             domains: List[str] = []
             summary_text = ""
             ok = True
 
-            if engine == "gemini_managed" and os.environ.get("NIX_ALLOW_PAID_GEMINI_API", "0") == "1" and self.client.is_configured():
+            if engine == "gemini_managed" and os.environ.get("ORION_ALLOW_PAID_GEMINI_API", "0") == "1" and self.client.is_configured():
                 yield emit(adapter.step_started("gemini_managed_agent", agent=MANAGED_AGENT_ID))
                 call_id, start_f = adapter.tool_call_start("antigravity_managed_agent", args={"model": route_cfg["model"], "goal": safe_goal[:140]})
                 yield emit(start_f)
@@ -1551,7 +1551,7 @@ class GeminiTasksGateway:
                     engine = "adk"
 
             if engine != "gemini_managed" or not summary_text:
-                # Run Nix-Agent-2's real ADK OrchestratorAgent (SequentialAgent -> ParallelAgent -> LoopAgent)
+                # Run Orion's real ADK OrchestratorAgent (SequentialAgent -> ParallelAgent -> LoopAgent)
                 yield emit(adapter.step_started("adk_orchestrator", agent="OrchestratorAgent"))
                 ev_q: "queue.Queue[Optional[Any]]" = queue.Queue()
                 adk_holder: Dict[str, Any] = {}
@@ -1659,7 +1659,7 @@ class GeminiTasksGateway:
                         initial_task_state["steps"] = list(ctx.steps)
                     summary_text = str(
                         res_dict.get("summary")
-                        or f"Task completed via Nix ADK Orchestrator ({', '.join(domains) or 'general'})."
+                        or f"Task completed via Orion ADK Orchestrator ({', '.join(domains) or 'general'})."
                     )
                 yield emit(adapter.step_finished("adk_orchestrator", agent="OrchestratorAgent", meta={"status": "done" if ok else "failed"}))
 

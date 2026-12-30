@@ -1,4 +1,4 @@
-"""2026 AI Media Platforms Brain for Nix-Agent-2: Adobe Firefly Video, Google Flow (Veo 3.1 / Imagen 4 / Scenebuilder) & Google Lyria."""
+"""2026 AI Media Platforms Brain for Orion: Adobe Firefly Video, Google Flow (Veo 3.1 / Imagen 4 / Scenebuilder) & Google Lyria."""
 
 from __future__ import annotations
 
@@ -178,7 +178,7 @@ def compile_lyria_video_score_prompt(
 
 def brainstorm_creative_from_simple_idea(simple_idea: str, duration_sec: int = 30) -> Dict[str, Any]:
     """
-    Demonstrates Nix-Agent-2's Creative Director intelligence: transforms ONE simple idea into a
+    Demonstrates Orion's Creative Director intelligence: transforms ONE simple idea into a
     cohesive multi-platform production plan across Google Flow (Veo 3.1 + Imagen 4), Adobe Firefly, and Google Lyria.
     """
     idea = simple_idea.strip() or "smart gold risk management"

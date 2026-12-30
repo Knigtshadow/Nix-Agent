@@ -1,10 +1,10 @@
-"""Local Front-Edge Prompt Interpreter, Reviewer & Enhancer for Nix-Agent-2.
+"""Local Front-Edge Prompt Interpreter, Reviewer & Enhancer for Orion.
 
 Runs directly on the tablet (Termux) or PC before dispatching jobs over the
 Google Drive Bus or local ADK engine:
   - Interprets raw user goals (including voice-to-text / multilingual prompts)
   - Decomposes complex requests into grouped Tasks & Subtasks with acceptance criteria
-  - Enhances prompts with workspace context, Nix-Agent-2 rules, and zero-paid-API defaults
+  - Enhances prompts with workspace context, Orion rules, and zero-paid-API defaults
   - Works 100% locally with zero paid token billing
 """
 

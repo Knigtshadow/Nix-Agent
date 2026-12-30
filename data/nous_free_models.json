@@ -1,5 +1,5 @@
 {
-  "checked_at": 1798626486.8072727,
+  "checked_at": 1798664525.8347409,
   "proxy": "running",
   "credential": "valid",
   "models": [
@@ -10,5 +10,5 @@
     }
   ],
   "error": "",
-  "expires_in": 3226.985898256302
+  "expires_in": 3167.066369533539
 }

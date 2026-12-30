@@ -1,11 +1,11 @@
 """Daily 2-Hour Autonomous Learning Scheduler, Executable Skill Synthesizer, Live Progress Feed & `/learn-memory` Command.
 
-Zero-destruction backend module for Nix-Agent-2 (Windows & Android Termux native, pure Python/OpenCV/SQLite/PIL):
+Zero-destruction backend module for Orion (Windows & Android Termux native, pure Python/OpenCV/SQLite/PIL):
   1. DailyLearningScheduler: Runs a 2-hour/day scheduled autonomous web-learning window across top
      creative, cinema, motion-design, and registered Pinterest feeds with polite pacing & SQLite persistence.
   2. ExecutableSkillSynthesizer: Converts ingested Visual Genomes into concrete executable video parameters
      (`target_shot_len_sec`, `zoom_easing`, `preferred_archetype`, `safe_zones`, `sfx_cadence`, `subject_preserved=True`)
-     that directly drive Nix-Agent-2's montage, camera, typography, and SFX engines on any video.
+     that directly drive Orion's montage, camera, typography, and SFX engines on any video.
   3. Live Progress Feed: Emits real-time SSE frames (`LEARN_SESSION_STARTED`, `SOURCE_POLLED`,
      `GENOME_EXTRACTED`, `RULE_SYNTHESIZED`, `LEARN_PROGRESS`, `LEARN_SESSION_FINISHED`).
   4. `/learn-memory` Recall Engine: Returns a structured summary of what has been learned, clickable sample
@@ -119,7 +119,7 @@ class DailyLearningEngine:
     def compile_executable_video_recipe(self) -> Dict[str, Any]:
         """
         Translate all learned Visual Genomes into concrete, executable video-editing parameters
-        consumed directly by Nix-Agent-2's montage, camera, typography, and SFX engines.
+        consumed directly by Orion's montage, camera, typography, and SFX engines.
         """
         weights = self.visual_feeder.get_learned_creative_weights()
         bonuses = weights.get("style_bonuses") or {}
@@ -315,7 +315,7 @@ class DailyLearningEngine:
                 else:
                     self._stop_ev.wait(1800.0)
 
-        self._thread = threading.Thread(target=_daily_loop, name="nix-daily-2h-learner", daemon=True)
+        self._thread = threading.Thread(target=_daily_loop, name="orion-daily-2h-learner", daemon=True)
         self._thread.start()
         return True
 
@@ -381,7 +381,7 @@ class DailyLearningEngine:
         font_body = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 17)
 
         # Header
-        d.text((40, 28), "Nix-Agent-2  |  /learn-memory Visual Intelligence Board", font=font_h1, fill=(255, 212, 72))
+        d.text((40, 28), "Orion  |  /learn-memory Visual Intelligence Board", font=font_h1, fill=(255, 212, 72))
         d.text((40, 74), f"Trained Visual Genomes: {samples}   |   Daily Budget: {self.daily_budget_hours:.1f}h/day   |   Top Style: {recipe['preferred_archetype']} ({recipe['archetype_confidence']*100:.1f}%)", font=font_body, fill=(190, 205, 225))
         d.line([(40, 110), (W - 40, 110)], fill=(55, 65, 85), width=2)
 

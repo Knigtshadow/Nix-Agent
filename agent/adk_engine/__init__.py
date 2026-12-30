@@ -1,6 +1,6 @@
-"""Nix Agent 2 — ADK-Inspired Multi-Agent Engine.
+"""Orion — ADK-Inspired Multi-Agent Engine.
 
-Provides Google ADK architectural primitives tailored to Nix Agent 2 and Nix Studio:
+Provides Google ADK architectural primitives tailored to Orion and Orion Studio:
 - BaseAgent, AgentContext, AgentEvent, AgentResult, ToolRegistry
 - Deterministic Workflow Agents: SequentialAgent, ParallelAgent, LoopAgent
 - Central OrchestratorAgent with Gemini 4 Carbon / Neon / Hydrogen / Argon routing
@@ -201,7 +201,7 @@ except ImportError:
 
 # --- ADK 2.0 Statistical & Multi-Provider Engines (Google Persistent Agent + Nous Portal + OTel + Evals) ---
 from .telemetry_otel import (
-    NixTelemetryExporter,
+    OrionTelemetryExporter,
     OTelSpanRecord,
     estimate_span_cost_usd,
     get_telemetry_exporter,
@@ -276,21 +276,21 @@ except Exception:
     scan_lesson_policy = None  # type: ignore
 
 try:
-    from .nix_runtimes import (
+    from .orion_runtimes import (
         BUILDER_ROLES,
         CREATIVE_ROLE_SPECS,
         ENGINEER_ROLE_SPECS,
         FINAL_AUDIT_ROLES,
         AdkRuntimeAdapter,
         ArtifactRecord,
-        BaseNixRuntime,
+        BaseOrionRuntime,
         BudgetExceededError,
         HandoffValidationError,
         IterationBudget,
-        NixCreativeRuntime,
-        NixEngineerRuntime,
-        NixRuntimeError,
-        NixRuntimeRouter,
+        OrionCreativeRuntime,
+        OrionEngineerRuntime,
+        OrionRuntimeError,
+        OrionRuntimeRouter,
         PolicyMutationBlockedError,
         RecruitedRole,
         RoleExecutionRequest,
@@ -313,7 +313,7 @@ except Exception:
     pass
 
 for _sym in (
-    "NixTelemetryExporter",
+    "OrionTelemetryExporter",
     "OTelSpanRecord",
     "estimate_span_cost_usd",
     "get_telemetry_exporter",
@@ -341,7 +341,7 @@ for _sym in (
     "evaluate_human_craft",
     "critique_comparison_with_vision_model",
     "scan_lesson_policy",
-    "NixRuntimeError",
+    "OrionRuntimeError",
     "SeparationOfDutiesError",
     "PolicyMutationBlockedError",
     "BudgetExceededError",
@@ -365,10 +365,10 @@ for _sym in (
     "RuntimeExecutionReport",
     "SecurityPolicyBoundary",
     "enforce_separation_of_duties",
-    "BaseNixRuntime",
-    "NixCreativeRuntime",
-    "NixEngineerRuntime",
-    "NixRuntimeRouter",
+    "BaseOrionRuntime",
+    "OrionCreativeRuntime",
+    "OrionEngineerRuntime",
+    "OrionRuntimeRouter",
     "AdkRuntimeAdapter",
     "create_dual_runtime_suite",
     "get_runtime_router",

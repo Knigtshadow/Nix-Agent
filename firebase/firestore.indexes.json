@@ -1,14 +1,14 @@
 {
   "indexes": [
     {
-      "collectionGroup": "nix_conversations",
+      "collectionGroup": "orion_conversations",
       "queryScope": "COLLECTION",
       "fields": [
         { "fieldPath": "updated", "order": "DESCENDING" }
       ]
     },
     {
-      "collectionGroup": "nix_tasks",
+      "collectionGroup": "orion_tasks",
       "queryScope": "COLLECTION",
       "fields": [
         { "fieldPath": "status", "order": "ASCENDING" },

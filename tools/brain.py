@@ -1,7 +1,7 @@
 """The agent's brain folder: craft notes it reads for each kind of work, and lessons it saves.
 
-    .nix/brain/*.md           notes written by people
-    .nix/brain/lessons/*.md   what the agent learned, one file per kind of work
+    .orion/brain/*.md           notes written by people
+    .orion/brain/lessons/*.md   what the agent learned, one file per kind of work
 
 A missing or unreadable brain never stops a chat: every read just returns less.
 """
@@ -12,7 +12,7 @@ import os
 import re
 from pathlib import Path
 
-_DEFAULT = Path(__file__).resolve().parent.parent / ".nix" / "brain"
+_DEFAULT = Path(__file__).resolve().parent.parent / ".orion" / "brain"
 CORE = "reading-a-request"
 NOTES = {
     "code": ("web-and-code",),
@@ -32,7 +32,7 @@ _SECRET = re.compile(r"(password|passwd|api[_ -]?key|secret|token)\s*[:=]|\b(sk|
 
 
 def folder() -> Path:
-    return Path(os.environ.get("NIX_BRAIN_DIR") or _DEFAULT)
+    return Path(os.environ.get("ORION_BRAIN_DIR") or _DEFAULT)
 
 
 def _read(path: Path) -> str:
@@ -45,7 +45,7 @@ def _read(path: Path) -> str:
 def note_files(kind: str) -> list[str]:
     """Paths (relative to the project) a helper with the folder open should read."""
     names = NOTES.get(kind, ())
-    return [f".nix/brain/{name}.md" for name in names if (folder() / f"{name}.md").is_file()]
+    return [f".orion/brain/{name}.md" for name in names if (folder() / f"{name}.md").is_file()]
 
 
 def for_kind(kind: str, limit: int = 4000) -> str:

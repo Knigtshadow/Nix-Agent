@@ -1,6 +1,6 @@
-"""Thread-safe Parallel DAG Runner with Active-Model & Hardware Context for Nix-Agent-2.
+"""Thread-safe Parallel DAG Runner with Active-Model & Hardware Context for Orion.
 
-Fixes all concurrency, leak, and model-transparency issues identified in Nix Agent 3:
+Fixes all concurrency, leak, and model-transparency issues identified in Orion 3:
 - RLock-guarded ThreadSafeRunContext (no parallel race on results/artifacts/llm_calls)
 - Explicit active_model / provider / hardware_profile metadata emitted on every step
 - Deterministic vs transient retry classification

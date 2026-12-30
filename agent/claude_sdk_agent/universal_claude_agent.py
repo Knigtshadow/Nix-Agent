@@ -1,4 +1,4 @@
-"""Official Claude Agent SDK Universal Agent for Nix Agent 2 (reusable across Nix & Blender)."""
+"""Official Claude Agent SDK Universal Agent for Orion (reusable across Orion & Blender)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import os
 import subprocess
 from typing import Any, Dict, List
 
-from .gateway import NixUniversalGateway
+from .gateway import OrionUniversalGateway
 
 
 def get_sdk_python() -> str:
@@ -34,8 +34,8 @@ def is_sdk_installed() -> bool:
         return False
 
 
-class NixClaudeSDKAgent:
-    """Drop-in Official Claude Agent SDK runner for Nix Agent 2 with multi-provider gateway."""
+class OrionClaudeSDKAgent:
+    """Drop-in Official Claude Agent SDK runner for Orion with multi-provider gateway."""
 
     def __init__(
         self,
@@ -46,7 +46,7 @@ class NixClaudeSDKAgent:
         self.provider = provider
         self.model = model
         self.blender_bridge_url = blender_bridge_url
-        self.gateway = NixUniversalGateway(provider=provider, model=model)
+        self.gateway = OrionUniversalGateway(provider=provider, model=model)
 
     def run_sync(self, prompt: str, system_prompt: str = "", max_turns: int = 10) -> Dict[str, Any]:
         py = get_sdk_python()

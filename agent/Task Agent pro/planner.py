@@ -3,7 +3,7 @@
 - Always works 100% offline deterministically when no model is wired/reachable.
 - When Google Gemini or Nous Portal / Hermes is connected AND `use_llm=True`,
   asks the live model to decompose complex open-ended goals into validated
-  tool DAGs or `<nix_file>`/`<nix_edit>`/`<nix_cmd>` blueprints, falling back
+  tool DAGs or `<orion_file>`/`<orion_edit>`/`<orion_cmd>` blueprints, falling back
   cleanly to the deterministic planner if offline or invalid JSON.
 """
 
@@ -70,12 +70,12 @@ class OfflinePlanner:
             }
 
         goal_str = str(goal or "").strip()
-        if blueprint or "<nix_file" in goal_str or "<nix_edit" in goal_str or "<nix_cmd" in goal_str:
+        if blueprint or "<orion_file" in goal_str or "<orion_edit" in goal_str or "<orion_cmd" in goal_str:
             raw_bp = blueprint or goal_str
             bp_steps: List[Dict[str, Any]] = [
                 {"step_id": "s1", "name": "Apply offline blueprint", "tool": "blueprint_apply", "args": {"blueprint": raw_bp}, "depends_on": []},
             ]
-            if re.search(r"<nix_(?:file|edit)\b", raw_bp, re.I):
+            if re.search(r"<orion_(?:file|edit)\b", raw_bp, re.I):
                 bp_steps.append(
                     {"step_id": "s2", "name": "Verify created/edited files", "tool": "python_verify", "args": {"files": []}, "depends_on": ["s1"]}
                 )
@@ -116,7 +116,7 @@ class OfflinePlanner:
                 "model_used": "none (offline)",
                 "blocked_reason": (
                     "Open-ended file/code generation requires either a live connected model "
-                    "(Google Gemini CLI/API or Nous Portal :8645) or an explicit <nix_file> blueprint. "
+                    "(Google Gemini CLI/API or Nous Portal :8645) or an explicit <orion_file> blueprint. "
                     "Refusing to run an unrelated audit or write fake stub files."
                 ),
                 "steps": [],
@@ -255,12 +255,12 @@ class OfflinePlanner:
     def _try_llm_blueprint(self, goal: str) -> Optional[Dict[str, Any]]:
         sys_prompt = (
             "You are Task Agent pro's Code Generator. Emit COMPLETE, runnable files wrapped in exact tags:\n"
-            "<nix_file path=\"relative/file.py\">\nfull code here\n</nix_file>\n"
+            "<orion_file path=\"relative/file.py\">\nfull code here\n</orion_file>\n"
             "NEVER emit stubs, placeholders, or dummy functions."
         )
         resp = self.models.generate(f"Workspace: {self.workspace}\nGoal: {goal}", system=sys_prompt, timeout=35.0)
         if not resp.ok or not resp.text or not re.search(
-            r'<nix_file\s+[^>]*path\s*=\s*["\']([^"\']+)["\'][^>]*>.*?</nix_file>', resp.text, re.S | re.I
+            r'<orion_file\s+[^>]*path\s*=\s*["\']([^"\']+)["\'][^>]*>.*?</orion_file>', resp.text, re.S | re.I
         ):
             return None
         return {

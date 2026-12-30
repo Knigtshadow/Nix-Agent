@@ -19,7 +19,7 @@
   };
   const FIT = { gpu: 'Runs on graphics card', split: 'Fits, but slower', cpu: 'Runs on processor', no: 'Too large for this PC' };
   const moving = d => !!d && ['downloading', 'checking'].includes(d.status);
-  const SOURCES = { nix: "Nix's own", lmstudio: "LM Studio's", system: "this computer's" };
+  const SOURCES = { orion: "Orion's own", lmstudio: "LM Studio's", system: "this computer's" };
 
   /* ---------- pieces ---------- */
   /* `key` lets a repaint put the keyboard focus back on the same button */
@@ -153,12 +153,12 @@
       await act('runtime', async () => { info = await api.get(API + 'runtime'); });
       if (!info || errors.runtime) return;
       const size = info.size ? bytes(info.size) : 'unknown size';
-      ask(box, 'runtime', 'Install the runtime?', `This downloads llama.cpp ${info.version || ''} (${size}) from ${info.source || 'github.com/ggml-org/llama.cpp'}. Nix uses it to run models on this computer.`,
+      ask(box, 'runtime', 'Install the runtime?', `This downloads llama.cpp ${info.version || ''} (${size}) from ${info.source || 'github.com/ggml-org/llama.cpp'}. Orion uses it to run models on this computer.`,
         'Install', () => act('runtime', () => api.post(API + 'runtime/install', {})));
     }
     function paintPc() {
       if (!st) return paint('pc', stError ? 'e' + stError : 'skeleton', () => stError ? [problem(stError, () => { stError = ''; paintAll(); refresh(); }, 'retry-status')] : skeleton(2));
-      const run = st.runtime_install || {}, going = runtimeBusy(), own = st.runtime_source === 'nix';
+      const run = st.runtime_install || {}, going = runtimeBusy(), own = st.runtime_source === 'orion';
       const fault = errors.runtime || (run.status === 'error' && run.error) || '';
       paint('pc', JSON.stringify([st.gpu, st.vram_total_mib, st.ram_gb, st.free_disk_gb, st.installed, st.runtime_source, st.version, run.status, fault, st.last_error, busy.has('runtime')]), () => {
         const card = st.gpu && st.gpu !== 'CPU';
@@ -168,7 +168,7 @@
         const row = h(`<div class="item-row"><div class="grow"><b>Runtime</b><small>${esc(about)}</small></div></div>`);
         if (going) $('.grow', row).append(meter('runtime', 'Installing the runtime'));
         if (fault) $('.grow', row).append(failure(fault));
-        if (!going && !(st.installed && own)) row.append(button('runtime', busy.has('runtime') ? 'Please wait…' : fault ? 'Try again' : st.installed ? "Get Nix's own copy" : 'Install runtime', installRuntime, { cls: st.installed ? 'lm-quiet' : 'primary', off: busy.has('runtime') }));
+        if (!going && !(st.installed && own)) row.append(button('runtime', busy.has('runtime') ? 'Please wait…' : fault ? 'Try again' : st.installed ? "Get Orion's own copy" : 'Install runtime', installRuntime, { cls: st.installed ? 'lm-quiet' : 'primary', off: busy.has('runtime') }));
         const out = [h(`<dl class="lm-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd title="${esc(v)}">${esc(v)}</dd></div>`).join('')}</dl>`), row];
         if (st.last_error) out.push(h(`<div class="item-row"><div class="grow"><b>Last problem</b><small class="lm-err">${esc(st.last_error)}</small></div></div>`));
         return out;
@@ -181,7 +181,7 @@
     async function useInChat(id) {
       if (!state.models.some(m => m.id === id)) await N.composer.loadModels();
       state.model = id;
-      store.set('nix.model', id);
+      store.set('orion.model', id);
       N.composer.paintPills();
       toast('New messages will use this model');
       $('.set-close', box.closest('.scrim') || document)?.click();

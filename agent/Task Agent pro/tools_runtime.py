@@ -5,7 +5,7 @@ Executes real actions locally with zero cloud dependency and zero CMD popups:
 - Shell: shell_exec (PowerShell / CMD / bash with CREATE_NO_WINDOW & policy checks)
 - Verification: python_verify (py_compile + JSON + unittest), media_probe (ffprobe)
 - Hardware: system_diagnostics (CPU cores, RAM, disk, NVIDIA GPU / NVENC)
-- Blueprint: blueprint_apply (<nix_file>, <nix_edit>, <nix_cmd> offline executor)
+- Blueprint: blueprint_apply (<orion_file>, <orion_edit>, <orion_cmd> offline executor)
 - Memory: memory_save, memory_search (SQLite FTS5)
 - Workspace Audit: workspace_audit (full repo map & language summary)
 """
@@ -36,12 +36,12 @@ _SKIP_DIRS = frozenset({
     ".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build", ".mypy_cache", ".pytest_cache"
 })
 
-_FILE_TAG_RE = re.compile(r"""<nix_file\s+[^>]*path\s*=\s*["']([^"']+)["'][^>]*>\s*\n?(.*?)\n?</nix_file>""", re.S | re.I)
+_FILE_TAG_RE = re.compile(r"""<orion_file\s+[^>]*path\s*=\s*["']([^"']+)["'][^>]*>\s*\n?(.*?)\n?</orion_file>""", re.S | re.I)
 _EDIT_TAG_RE = re.compile(
-    r"""<nix_edit\s+[^>]*path\s*=\s*["']([^"']+)["'][^>]*>\s*<old>\n?(.*?)\n?</old>\s*<new>\n?(.*?)\n?</new>\s*</nix_edit>""",
+    r"""<orion_edit\s+[^>]*path\s*=\s*["']([^"']+)["'][^>]*>\s*<old>\n?(.*?)\n?</old>\s*<new>\n?(.*?)\n?</new>\s*</orion_edit>""",
     re.S | re.I,
 )
-_CMD_TAG_RE = re.compile(r"""<nix_cmd(?:\s+[^>]*cwd\s*=\s*["']([^"']*)["'][^>]*)?>\s*(.*?)\s*</nix_cmd>""", re.S | re.I)
+_CMD_TAG_RE = re.compile(r"""<orion_cmd(?:\s+[^>]*cwd\s*=\s*["']([^"']*)["'][^>]*)?>\s*(.*?)\s*</orion_cmd>""", re.S | re.I)
 
 
 def _atomic_write_bytes(path: Path, data: bytes) -> None:
@@ -722,7 +722,7 @@ class ToolRuntime:
         return {"ok": True, "count": len(hits), "matches": hits}
 
     def _tool_blueprint_apply(self, task_id: str, args: Dict[str, Any]) -> Dict[str, Any]:
-        """Parse and apply <nix_file>, <nix_edit>, and <nix_cmd> blocks offline."""
+        """Parse and apply <orion_file>, <orion_edit>, and <orion_cmd> blocks offline."""
         raw = str(args.get("blueprint") or "")
         written: List[str] = []
         cmds: List[Dict[str, Any]] = []
@@ -732,7 +732,7 @@ class ToolRuntime:
         edit_matches = list(_EDIT_TAG_RE.finditer(raw))
         cmd_matches = list(_CMD_TAG_RE.finditer(raw))
 
-        for tag, matches in (("nix_file", file_matches), ("nix_edit", edit_matches), ("nix_cmd", cmd_matches)):
+        for tag, matches in (("orion_file", file_matches), ("orion_edit", edit_matches), ("orion_cmd", cmd_matches)):
             opens = len(re.findall(rf"<{tag}\b", raw, re.I))
             closes = len(re.findall(rf"</{tag}\s*>", raw, re.I))
             if opens != closes or opens != len(matches):

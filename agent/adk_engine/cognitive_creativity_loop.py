@@ -1,4 +1,4 @@
-"""Cognitive Intelligence, Analytical/Logical/Creative Thinking & Continuous Visual-Feeding Engine for Nix-Agent-2.
+"""Cognitive Intelligence, Analytical/Logical/Creative Thinking & Continuous Visual-Feeding Engine for Orion.
 
 Directly connects visual learning to the creative algorithm (Windows & Termux native, pure OpenCV/NumPy/SQLite):
   1. VisualFeederEngine: Ingests reference viral reels, cinema clips, or stills via OpenCV computer vision,
@@ -233,7 +233,7 @@ def extract_visual_genome(media_path: str | Path, label: str, *, tags: Optional[
 
 
 class VisualFeederEngine:
-    """SQLite-backed Continuous Visual-Feeding Store that dynamically updates Nix-Agent-2's creative weights."""
+    """SQLite-backed Continuous Visual-Feeding Store that dynamically updates Orion's creative weights."""
 
     def __init__(self, workspace: str | Path) -> None:
         self.workspace = Path(workspace).resolve()

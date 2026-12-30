@@ -1,15 +1,15 @@
 """Gemini-to-Internal-Storage Agentic Task Bridge (stdlib only).
 
 Executes agentic Tasks in three tightly coupled stages on the same single-port
-Nix Agent backend:
+Orion backend:
 
   Stage 1 — Gemini Subscription Process (Backend Gemini Engine + Smart Context):
     Inspects the target storage directory, injects relevant existing file contents
     for ground-truth context, and runs the user's directly signed-in Gemini
-    subscription account to produce a concrete execution blueprint (<nix_file>,
-    <nix_edit>, <nix_asset>, <nix_cmd>).
+    subscription account to produce a concrete execution blueprint (<orion_file>,
+    <orion_edit>, <orion_asset>, <orion_cmd>).
 
-  Stage 2 — Internal Nix Agent Grip & Real Storage Execution:
+  Stage 2 — Internal Orion Grip & Real Storage Execution:
     Parses ("grips") every structured file write, surgical file edit, image/icon
     asset, and build command from Gemini's output and applies them INTERNALLY on
     real system storage (`write_file`, `edit_file`, `create_image`, `create_asset`).
@@ -17,7 +17,7 @@ Nix Agent backend:
   Stage 3 — Self-Healing Verification:
     Syntax-checks every modified/created file (`check_syntax`) and runs build/test
     commands (`run_command`) in the target storage directory, automatically
-    invoking Nix Agent's internal builder if any check needs repair.
+    invoking Orion's internal builder if any check needs repair.
 """
 from __future__ import annotations
 
@@ -27,51 +27,51 @@ from pathlib import Path
 from typing import Any, Callable
 
 
-BLUEPRINT_SYSTEM_PROMPT = """You are the Gemini Architecture & Generation Engine inside Nix Agent's Agentic Tasks pipeline.
-Your output is GRIPPED and EXECUTED INTERNALLY on real system storage by Nix Agent's local builder.
+BLUEPRINT_SYSTEM_PROMPT = """You are the Gemini Architecture & Generation Engine inside Orion's Agentic Tasks pipeline.
+Your output is GRIPPED and EXECUTED INTERNALLY on real system storage by Orion's local builder.
 
 Emit concrete execution blocks using these exact tags:
 
 1. Create or overwrite a file (relative to target storage directory):
-<nix_file path="relative/path/to/file.ext">
+<orion_file path="relative/path/to/file.ext">
 full file contents here
-</nix_file>
+</orion_file>
 
 2. Surgically edit an existing file on storage (exact search-and-replace):
-<nix_edit path="relative/path/to/existing.ext">
+<orion_edit path="relative/path/to/existing.ext">
 <old>
 exact existing lines
 </old>
 <new>
 replacement lines
 </new>
-</nix_edit>
+</orion_edit>
 
 3. Generate real PNG/ICO/SVG images or a full app icon pack on storage:
-<nix_asset path="assets/icon.png" style="icon" width="512" height="512" text="APP" colors="#2563eb,#7c3aed,#38bdf8" prompt="optional visual prompt" />
+<orion_asset path="assets/icon.png" style="icon" width="512" height="512" text="APP" colors="#2563eb,#7c3aed,#38bdf8" prompt="optional visual prompt" />
 (For a complete icon bundle use kind="app_icon_pack" with path="assets/icons".)
 
 4. Run a shell build, compile, or verification command inside the target storage directory:
-<nix_cmd>python3 -m py_compile main.py</nix_cmd>
+<orion_cmd>python3 -m py_compile main.py</orion_cmd>
 
 Rules:
-- Prefer <nix_edit> for targeted changes to existing files shown in context; use <nix_file> for new files or full rewrites.
+- Prefer <orion_edit> for targeted changes to existing files shown in context; use <orion_file> for new files or full rewrites.
 - Emit COMPLETE, production-ready code (no placeholders or ellipses).
 - Keep paths relative to the target directory (no leading '/' or '..').
-- Always include at least one verification <nix_cmd> when building or editing code."""
+- Always include at least one verification <orion_cmd> when building or editing code."""
 
 
 _FILE_TAG_RE = re.compile(
-    r"""<nix_file\s+[^>]*path\s*=\s*["']([^"']+)["'][^>]*>\s*\n?(.*?)\n?</nix_file>""",
+    r"""<orion_file\s+[^>]*path\s*=\s*["']([^"']+)["'][^>]*>\s*\n?(.*?)\n?</orion_file>""",
     re.S | re.I,
 )
 _EDIT_TAG_RE = re.compile(
-    r"""<nix_edit\s+[^>]*path\s*=\s*["']([^"']+)["'][^>]*>\s*<old>\n?(.*?)\n?</old>\s*<new>\n?(.*?)\n?</new>\s*</nix_edit>""",
+    r"""<orion_edit\s+[^>]*path\s*=\s*["']([^"']+)["'][^>]*>\s*<old>\n?(.*?)\n?</old>\s*<new>\n?(.*?)\n?</new>\s*</orion_edit>""",
     re.S | re.I,
 )
-_ASSET_TAG_RE = re.compile(r"""<nix_asset\s+([^>]+?)/?>""", re.S | re.I)
+_ASSET_TAG_RE = re.compile(r"""<orion_asset\s+([^>]+?)/?>""", re.S | re.I)
 _CMD_TAG_RE = re.compile(
-    r"""<nix_cmd(?:\s+[^>]*cwd\s*=\s*["']([^"']*)["'][^>]*)?>\s*(.*?)\s*</nix_cmd>""",
+    r"""<orion_cmd(?:\s+[^>]*cwd\s*=\s*["']([^"']*)["'][^>]*)?>\s*(.*?)\s*</orion_cmd>""",
     re.S | re.I,
 )
 _ATTR_RE = re.compile(r"""([a-zA-Z_][a-zA-Z0-9_-]*)\s*=\s*["']([^"']*)["']""")
@@ -201,7 +201,7 @@ def _collect_target_context(target_dir: Path, goal: str, max_total_chars: int = 
     """List existing files in target_dir and read contents of relevant files for ground-truth context."""
     existing_files: list[str] = []
     candidate_paths: list[Path] = []
-    skip = {"__pycache__", "node_modules", "updates", "data", ".git", ".nix", "backups"}
+    skip = {"__pycache__", "node_modules", "updates", "data", ".git", ".orion", "backups"}
     try:
         base = target_dir.resolve()
         for p in sorted(target_dir.rglob("*")):
@@ -335,7 +335,7 @@ def execute_gemini_bridged_task(
 
     if n_files == 0 and n_edits == 0 and n_assets == 0 and n_cmds == 0:
         if fallback_agent_fn is not None:
-            on_event("phase", {"phase": "internal_build", "tool": "nix_internal_builder"})
+            on_event("phase", {"phase": "internal_build", "tool": "orion_internal_builder"})
             return fallback_agent_fn(
                 f"Build and apply the following Gemini-designed plan internally inside `{target_dir}` using your real filesystem, asset, and command tools, then verify every file:\n\n"
                 f"## Original Goal\n{goal}\n\n## Gripped Gemini Plan\n{gem_text[:12000]}"

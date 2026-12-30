@@ -1,6 +1,6 @@
-"""Claude Agent SDK engine for Nix Agent 2 (Primary & Sole Background Agent).
+"""Claude Agent SDK engine for Orion (Primary & Sole Background Agent).
 
-Runs the official Claude Agent SDK (``claude-agent-sdk``) inside the Nix Agent
+Runs the official Claude Agent SDK (``claude-agent-sdk``) inside the Orion
 backend.  The SDK drives the Claude Code CLI, which provides the full agent
 loop, built-in tool permissions, sessions, hooks, subagents and MCP support.
 
@@ -11,17 +11,19 @@ Enhancements:
 - **Brain & Intelligence**: ``think_plan`` (persistent per-session plan & hypotheses),
   ``reflect_trace`` (episodic/procedural learning), and ``verify_change``
   (deterministic syntax & JSON validation).
-- **Enhanced Tool Calling & Safety**: Workspace-scoped Nix tools with structured
+- **Enhanced Tool Calling & Safety**: Workspace-scoped Orion tools with structured
   error recovery hints, secret-scrubbed CLI environment, real ISO audit timestamps,
   and specialized subagents (``researcher``, ``coder``, ``verifier``, ``architect``).
 
-Built-in file/shell tools remain denied so every action goes through Nix policy.
+Built-in file/shell tools remain denied so every action goes through Orion policy.
 """
 
 from __future__ import annotations
 
 import asyncio
+import base64
 import contextvars
+import shutil
 import tempfile
 import contextlib
 import datetime
@@ -42,7 +44,7 @@ class _RunDeps(MutableMapping):
     the same time never use each other's folder or permissions."""
 
     def __init__(self) -> None:
-        self._run: contextvars.ContextVar[dict | None] = contextvars.ContextVar("nix_run_deps", default=None)
+        self._run: contextvars.ContextVar[dict | None] = contextvars.ContextVar("orion_run_deps", default=None)
         self._last: dict[str, Any] = {}  # for code outside any run
 
     def start(self, deps: dict[str, Any]) -> None:
@@ -101,29 +103,34 @@ async def _stoppable(cid: str, emit, run) -> None:
     task.result()
 
 
-def _cli_path() -> str:
-    return os.environ.get("NIX_CLAUDE_CLI", r"C:\Users\amr22\.local\bin\claude")
+def _cli_path() -> str | None:
+    """ORION_CLAUDE_CLI, else the installed Claude Code; None lets the SDK use its bundled copy."""
+    named = os.environ.get("ORION_CLAUDE_CLI") or shutil.which("claude")
+    if named:
+        return named
+    local = Path.home() / ".local" / "bin" / ("claude.exe" if os.name == "nt" else "claude")
+    return str(local) if local.is_file() else None
 
 
-_run_model: contextvars.ContextVar[str] = contextvars.ContextVar("nix_run_model", default="")
+_run_model: contextvars.ContextVar[str] = contextvars.ContextVar("orion_run_model", default="")
 
 
 def _cli_model() -> str:
     """The model this run asks the bridge for."""
-    return _run_model.get() or os.environ.get("NIX_CLAUDE_CLI_MODEL", "claude-sonnet-5")
+    return _run_model.get() or os.environ.get("ORION_CLAUDE_CLI_MODEL", "claude-sonnet-5")
 
 
 # The Partner picked for the Orchestrator: "" is the automatic free model, None is no pick at all.
-_partner_model: contextvars.ContextVar[str | None] = contextvars.ContextVar("nix_partner_model", default=None)
+_partner_model: contextvars.ContextVar[str | None] = contextvars.ContextVar("orion_partner_model", default=None)
 
 
 def _subagent_model() -> str:
     partner = _partner_model.get()
-    return _cli_model() if partner is None else partner or os.environ.get("NIX_CLAUDE_CLI_MODEL", "claude-sonnet-5")
+    return _cli_model() if partner is None else partner or os.environ.get("ORION_CLAUDE_CLI_MODEL", "claude-sonnet-5")
 
 
 def _settings_path() -> str:
-    return os.path.join(os.path.expanduser("~"), ".claude", "nix-agent-settings.json")
+    return os.path.join(os.path.expanduser("~"), ".claude", "orion-settings.json")
 
 
 def _get_memory():
@@ -159,9 +166,9 @@ def _build_safe_env() -> dict[str, str]:
 
     env.update(
         {
-            "ANTHROPIC_BASE_URL": os.environ.get("NIX_ANTHROPIC_BASE_URL", "http://127.0.0.1:8646"),
-            "ANTHROPIC_API_KEY": "nix-agent",
-            "ANTHROPIC_AUTH_TOKEN": "nix-agent",
+            "ANTHROPIC_BASE_URL": os.environ.get("ORION_ANTHROPIC_BASE_URL", "http://127.0.0.1:8646"),
+            "ANTHROPIC_API_KEY": "orion",
+            "ANTHROPIC_AUTH_TOKEN": "orion",
             "ANTHROPIC_MODEL": _cli_model(),
             "ANTHROPIC_DEFAULT_SONNET_MODEL": _cli_model(),
             "ANTHROPIC_DEFAULT_OPUS_MODEL": _cli_model(),
@@ -189,9 +196,9 @@ def _ensure_settings() -> str | None:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         payload = {
             "env": {
-                "ANTHROPIC_BASE_URL": os.environ.get("NIX_ANTHROPIC_BASE_URL", "http://127.0.0.1:8646"),
-                "ANTHROPIC_API_KEY": "nix-agent",
-                "ANTHROPIC_AUTH_TOKEN": "nix-agent",
+                "ANTHROPIC_BASE_URL": os.environ.get("ORION_ANTHROPIC_BASE_URL", "http://127.0.0.1:8646"),
+                "ANTHROPIC_API_KEY": "orion",
+                "ANTHROPIC_AUTH_TOKEN": "orion",
                 "ANTHROPIC_MODEL": _cli_model(),
                 "ANTHROPIC_DEFAULT_SONNET_MODEL": _cli_model(),
                 "ANTHROPIC_DEFAULT_OPUS_MODEL": _cli_model(),
@@ -270,6 +277,20 @@ def _local_tool(name: str, description: str, schema: dict, handler):
             # off the event loop: renders and helper calls can take minutes
             out = await asyncio.to_thread(handler, args or {})
             return _json_result(out)
+        except Exception as exc:  # noqa: BLE001
+            return {"content": [{"type": "text", "text": _format_tool_error(name, exc)}]}
+
+    return _run
+
+
+def _picture_tool(name: str, description: str, schema: dict, handler):
+    """Like _local_tool, for handlers that build their own text and picture content."""
+    from claude_agent_sdk import tool
+
+    @tool(name, description, schema)
+    async def _run(args: dict):
+        try:
+            return await asyncio.to_thread(handler, args or {})
         except Exception as exc:  # noqa: BLE001
             return {"content": [{"type": "text", "text": _format_tool_error(name, exc)}]}
 
@@ -518,7 +539,7 @@ def _build_memory_and_brain_tools(cid: str) -> list:
         ),
         _local_tool(
             "memory_context",
-            "Compile the 3-layer cache-stable memory prefix (static invariants + path-scoped .nix/rules/*.md + dynamic recalls) for the given active file paths.",
+            "Compile the 3-layer cache-stable memory prefix (static invariants + path-scoped .orion/rules/*.md + dynamic recalls) for the given active file paths.",
             {
                 "type": "object",
                 "properties": {
@@ -648,7 +669,7 @@ def _build_tools(cid: str) -> list:
             cid,
         ),
     ]
-    return (workspace_tools + _build_memory_and_brain_tools(cid) + _build_studio_tools()
+    return (workspace_tools + _build_memory_and_brain_tools(cid) + _build_studio_tools() + _build_video_tools()
             + _build_helper_tools(cid) + _build_skill_tools() + _build_brain_tools() + _build_swarm_tools(cid))
 
 
@@ -800,7 +821,7 @@ def _build_swarm_tools(cid: str) -> list:
 
 
 def _build_brain_tools() -> list:
-    """Craft notes and lessons in .nix/brain."""
+    """Craft notes and lessons in .orion/brain."""
     import brain
 
     return [
@@ -873,6 +894,63 @@ def _inside_workspace(value: str) -> Path:
     return path
 
 
+def _build_video_tools() -> list:
+    """Measure and look at a reference video, and check a rebuild against it."""
+    tools_dir = str(Path(__file__).resolve().parent)
+    if tools_dir not in sys.path:
+        sys.path.append(tools_dir)
+
+    def _with_pictures(report: dict, sheets: list[str]) -> dict:
+        content = [{"type": "text", "text": json.dumps(report, ensure_ascii=False)}]
+        for sheet in sheets[:4]:
+            content.append({"type": "image", "mimeType": "image/jpeg",
+                            "data": base64.b64encode(Path(sheet).read_bytes()).decode("ascii")})
+        return {"content": content}
+
+    def _paths(args: dict):
+        video = _inside_workspace(args.get("path") or "")
+        if not video.is_file():
+            raise ValueError(f"file not found: {args.get('path')}")
+        return video, _inside_workspace("video_breakdown") / video.stem
+
+    def analyse(args: dict):
+        import video_breakdown
+
+        video, out = _paths(args)
+        report, sheets = video_breakdown.breakdown(video, out, transcript=args.get("transcript", True) is not False)
+        return _with_pictures(report, sheets)
+
+    def look(args: dict):
+        import video_breakdown
+
+        video, out = _paths(args)
+        compare = _inside_workspace(args["compare"]) if args.get("compare") else None
+        info, sheet = video_breakdown.frames(video, out, float(args.get("start") or 0), float(args.get("end") or 0),
+                                             int(args.get("count") or 9), compare)
+        return _with_pictures(info, [sheet])
+
+    return [
+        _picture_tool(
+            "video_breakdown",
+            "Reverse engineer a video in the workspace: cuts, shot motion and colours, beat, speech, and contact "
+            "sheets you can see. Use it before describing or rebuilding any video.",
+            {"type": "object", "properties": {"path": {"type": "string"}, "transcript": {"type": "boolean"}},
+             "required": ["path"]},
+            analyse,
+        ),
+        _picture_tool(
+            "video_frames",
+            "See frames between two times of a video. With compare (your rebuild), shows both and scores the "
+            "difference per frame.",
+            {"type": "object", "properties": {"path": {"type": "string"}, "start": {"type": "number"},
+                                             "end": {"type": "number"}, "count": {"type": "integer"},
+                                             "compare": {"type": "string"}},
+             "required": ["path"]},
+            look,
+        ),
+    ]
+
+
 def _build_studio_tools() -> list:
     tools_dir = str(Path(__file__).resolve().parent)
     if tools_dir not in sys.path:
@@ -928,76 +1006,80 @@ def _build_agents() -> dict:
     from claude_agent_sdk import AgentDefinition
 
     read_tools = [
-        "mcp__nix__read_file",
-        "mcp__nix__glob_files",
-        "mcp__nix__search",
-        "mcp__nix__list_dir",
-        "mcp__nix__memory_recall",
-        "mcp__nix__memory_context",
-        "mcp__nix__find_skill",
-        "mcp__nix__use_skill",
-        "mcp__nix__web_search",
-        "mcp__nix__fetch_url",
+        "mcp__orion__read_file",
+        "mcp__orion__glob_files",
+        "mcp__orion__search",
+        "mcp__orion__list_dir",
+        "mcp__orion__memory_recall",
+        "mcp__orion__memory_context",
+        "mcp__orion__find_skill",
+        "mcp__orion__use_skill",
+        "mcp__orion__web_search",
+        "mcp__orion__fetch_url",
+        "mcp__orion__video_breakdown",
+        "mcp__orion__video_frames",
     ]
-    verify_tools = read_tools + ["mcp__nix__verify_change", "mcp__nix__reflect_trace"]
-    architect_tools = read_tools + ["mcp__nix__think_plan", "mcp__nix__memory_store", "Task"]
+    verify_tools = read_tools + ["mcp__orion__verify_change", "mcp__orion__reflect_trace"]
+    architect_tools = read_tools + ["mcp__orion__think_plan", "mcp__orion__memory_store", "Task"]
     coder_tools = [
-        "mcp__nix__read_file",
-        "mcp__nix__glob_files",
-        "mcp__nix__search",
-        "mcp__nix__list_dir",
-        "mcp__nix__edit_file",
-        "mcp__nix__write_file",
-        "mcp__nix__run_command",
-        "mcp__nix__verify_change",
-        "mcp__nix__memory_recall",
-        "mcp__nix__memory_store",
-        "mcp__nix__reflect_trace",
-        "mcp__nix__find_skill",
-        "mcp__nix__use_skill",
-        "mcp__nix__web_search",
-        "mcp__nix__fetch_url",
-        "mcp__nix__manage_task",
+        "mcp__orion__read_file",
+        "mcp__orion__glob_files",
+        "mcp__orion__search",
+        "mcp__orion__list_dir",
+        "mcp__orion__edit_file",
+        "mcp__orion__write_file",
+        "mcp__orion__run_command",
+        "mcp__orion__verify_change",
+        "mcp__orion__memory_recall",
+        "mcp__orion__memory_store",
+        "mcp__orion__reflect_trace",
+        "mcp__orion__find_skill",
+        "mcp__orion__use_skill",
+        "mcp__orion__web_search",
+        "mcp__orion__fetch_url",
+        "mcp__orion__video_breakdown",
+        "mcp__orion__video_frames",
+        "mcp__orion__manage_task",
         "Task",
     ]
     agents = {
         "motion_director": AgentDefinition(
             description="Specialist for motion graphics, Blender 3D scenes and animated films.",
             prompt=studios.read("motion_studio") or "You are a motion graphics and Blender specialist.",
-            tools=coder_tools + ["mcp__nix__blender_film", "mcp__nix__blender_script"],
-            mcpServers=["nix"],
+            tools=coder_tools + ["mcp__orion__blender_film", "mcp__orion__blender_script"],
+            mcpServers=["orion"],
             model=_subagent_model(),
             permissionMode="default",
         ),
         "reel_director": AgentDefinition(
             description="Specialist for vertical social reels built in After Effects.",
             prompt=studios.read("reel_studio") or "You are an After Effects reel specialist.",
-            tools=None,  # needs the After Effects server's tools as well as the Nix ones
-            mcpServers=["nix", "after-effects"] if studios.after_effects_server() else ["nix"],
+            tools=None,  # needs the After Effects server's tools as well as the Orion ones
+            mcpServers=["orion", "after-effects"] if studios.after_effects_server() else ["orion"],
             model=_subagent_model(),
             permissionMode="default",
         ),
         "researcher": AgentDefinition(
             description="Read-only research & memory recall subagent.",
             prompt=(
-                "You are a read-only research subagent. Start by checking mcp__nix__memory_recall "
-                "for prior context, then verify directly with mcp__nix__read_file, glob_files, and search. "
+                "You are a read-only research subagent. Start by checking mcp__orion__memory_recall "
+                "for prior context, then verify directly with mcp__orion__read_file, glob_files, and search. "
                 "Do not modify files or run commands. Return a concise, evidence-based summary."
             ),
             tools=read_tools + ["Task"],
-            mcpServers=["nix"],
+            mcpServers=["orion"],
             model=_subagent_model(),
             permissionMode="plan",
         ),
         "architect": AgentDefinition(
             description="Planning, system design, and memory-bank synthesis subagent.",
             prompt=(
-                "You are the architecture subagent. Use mcp__nix__memory_context and read-only tools "
-                "to map dependencies and risks, then call mcp__nix__think_plan with a crisp step-by-step plan. "
-                "Store durable architectural decisions with mcp__nix__memory_store."
+                "You are the architecture subagent. Use mcp__orion__memory_context and read-only tools "
+                "to map dependencies and risks, then call mcp__orion__think_plan with a crisp step-by-step plan. "
+                "Store durable architectural decisions with mcp__orion__memory_store."
             ),
             tools=architect_tools,
-            mcpServers=["nix"],
+            mcpServers=["orion"],
             model=_subagent_model(),
             permissionMode="plan",
         ),
@@ -1005,11 +1087,11 @@ def _build_agents() -> dict:
             description="Surgical implementation subagent with automatic syntax verification.",
             prompt=(
                 "You are an implementation subagent. Read target files first, apply minimal surgical edits "
-                "with mcp__nix__edit_file/write_file, then ALWAYS run mcp__nix__verify_change on every edited file. "
-                "Record key lessons with mcp__nix__reflect_trace when solving non-trivial bugs."
+                "with mcp__orion__edit_file/write_file, then ALWAYS run mcp__orion__verify_change on every edited file. "
+                "Record key lessons with mcp__orion__reflect_trace when solving non-trivial bugs."
             ),
             tools=coder_tools,
-            mcpServers=["nix"],
+            mcpServers=["orion"],
             model=_subagent_model(),
             permissionMode="default",
         ),
@@ -1017,11 +1099,11 @@ def _build_agents() -> dict:
             description="Read-only QA and syntax verification subagent.",
             prompt=(
                 "You are a QA verification subagent. Inspect changed files with read_file/search and "
-                "run mcp__nix__verify_change. Report concrete defects or confirm verification passed, "
-                "then call mcp__nix__reflect_trace to record the outcome."
+                "run mcp__orion__verify_change. Report concrete defects or confirm verification passed, "
+                "then call mcp__orion__reflect_trace to record the outcome."
             ),
             tools=verify_tools,
-            mcpServers=["nix"],
+            mcpServers=["orion"],
             model=_subagent_model(),
             permissionMode="plan",
         ),
@@ -1045,7 +1127,7 @@ async def _can_use_tool(tool_name: str, tool_input: dict, context):
     cid = str(_DEPS.get("cid") or "")
 
     # Subagent/delegation stays available; file/shell built-ins are denied so
-    # every action goes through the Nix MCP tools and policy.
+    # every action goes through the Orion MCP tools and policy.
     if tool_name in ("Task", "Agent", "SendMessage"):
         from claude_agent_sdk import PermissionResultAllow
 
@@ -1058,18 +1140,19 @@ async def _can_use_tool(tool_name: str, tool_input: dict, context):
         from claude_agent_sdk import PermissionResultDeny
 
         return PermissionResultDeny(
-            message=f"Built-in tool '{tool_name}' is disabled in Nix Agent. Use the equivalent mcp__nix__ tool instead.",
+            message=f"Built-in tool '{tool_name}' is disabled in Orion. Use the equivalent mcp__orion__ tool instead.",
             interrupt=True,
         )
 
-    if not tool_name.startswith("mcp__nix__"):
+    if not tool_name.startswith("mcp__orion__"):
         from claude_agent_sdk import PermissionResultDeny
 
-        return PermissionResultDeny(message=f"'{tool_name}' is not a Nix tool. Use the mcp__nix__ tools.")
+        return PermissionResultDeny(message=f"'{tool_name}' is not an Orion tool. Use the mcp__orion__ tools.")
 
     base = tool_name.split("__")[-1]
     # Memory read, planning, reflection, and syntax verification are non-destructive brain primitives.
-    if base in ("memory_recall", "memory_context", "think_plan", "verify_change", "find_skill", "use_skill"):
+    if base in ("memory_recall", "memory_context", "think_plan", "verify_change", "find_skill", "use_skill",
+                "video_breakdown", "video_frames"):  # workspace videos in, sheets under video_breakdown/ out
         from claude_agent_sdk import PermissionResultAllow
 
         return PermissionResultAllow()
@@ -1145,7 +1228,7 @@ async def _after_effects_permission(tool_name: str, tool_input: dict, context):
 
 async def _audit_hook(input_data: dict, tool_use_id: str | None, context):
     try:
-        path = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "nix_agent_claude_events.jsonl")
+        path = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "orion_agent_claude_events.jsonl")
         with open(path, "a", encoding="utf-8") as fh:
             fh.write(
                 json.dumps(
@@ -1193,7 +1276,7 @@ def _permission_mode(perm_mode: str, read_only: bool) -> str:
     if perm_mode == "turbo":
         return "bypassPermissions"
     # Not the SDK's own "auto": its safety check only runs for Anthropic models, so every
-    # tool was refused. "default" sends each call to _can_use_tool, which applies Nix's
+    # tool was refused. "default" sends each call to _can_use_tool, which applies Orion's
     # own policy for the mode the user picked.
     return "default"
 
@@ -1240,8 +1323,8 @@ def _compile_memory_prefix(cid: str, message: str, context_files: list[str] | No
         return ""
 
 
-def _mcp_servers(nix_server, prompt: str) -> dict:
-    servers = {"nix": nix_server}
+def _mcp_servers(orion_server, prompt: str) -> dict:
+    servers = {"orion": orion_server}
     after_effects = studios.after_effects_server() if "reel_studio" in studios.wanted(prompt) else None
     if after_effects:
         servers["after-effects"] = after_effects
@@ -1271,15 +1354,15 @@ async def _run_async(
     tool_count = 0
     final_text = ""
 
-    servers = _mcp_servers(create_sdk_mcp_server("nix", "2.0.0", _build_tools(cid)), prompt)
+    servers = _mcp_servers(create_sdk_mcp_server("orion", "2.0.0", _build_tools(cid)), prompt)
     env = _build_safe_env()
     if "after-effects" not in servers:
-        # small models rarely look up deferred tools, so give them the Nix ones directly
+        # small models rarely look up deferred tools, so give them the Orion ones directly
         env["ENABLE_TOOL_SEARCH"] = "false"
 
     # Passed as a file: with the studio briefs it outgrows Windows' 32,767-character command
     # line, and the SDK then reports that as "Claude Code not found".
-    handle, prompt_file = tempfile.mkstemp(prefix="nix-prompt-", suffix=".md")
+    handle, prompt_file = tempfile.mkstemp(prefix="orion-prompt-", suffix=".md")
     with os.fdopen(handle, "w", encoding="utf-8", newline="") as f:
         f.write(system_prompt)
 
@@ -1291,8 +1374,8 @@ async def _run_async(
         permission_mode=_permission_mode(str(_DEPS.get("perm_mode") or "default"), read_only),
         system_prompt={"type": "file", "path": prompt_file},
         mcp_servers=servers,
-        # only what Nix offers: the user's own Claude servers and the unused built-ins cost
-        # 50k tokens on every request, and could act on the PC outside Nix's approval rules
+        # only what Orion offers: the user's own Claude servers and the unused built-ins cost
+        # 50k tokens on every request, and could act on the PC outside Orion's approval rules
         strict_mcp_config=True,
         tools=["Task"],
         can_use_tool=_can_use_tool,
@@ -1300,7 +1383,7 @@ async def _run_async(
         agents=_build_agents(),
         # an orchestrator delegates to its own subagents, not to the outside helpers
         disallowed_tools=sorted(_BUILTIN_DENY) + (
-            ["mcp__nix__ask_antigravity", "mcp__nix__ask_gemini"] if _DEPS.get("orchestrate") else []),
+            ["mcp__orion__ask_antigravity", "mcp__orion__ask_gemini"] if _DEPS.get("orchestrate") else []),
         max_turns=max_turns,
         effort=_effort_value(effort),
         cwd=_d("workspace"),
@@ -1496,13 +1579,14 @@ def run_claude_agent_sdk_agent(
         system_prompt += "\n\n[CoALA Memory Bank Context]\n" + memory_prefix
 
     system_prompt += (
-        "\n\nYou are Nix Agent's sole background agent, running on the Claude Agent SDK. "
-        "Built-in Read/Write/Edit/Bash tools are disabled by policy—use the mcp__nix__* tools:\n"
+        "\n\nYou are Orion's sole background agent, running on the Claude Agent SDK. "
+        "Built-in Read/Write/Edit/Bash tools are disabled by policy—use the mcp__orion__* tools:\n"
         "- Workspace: list_dir, glob_files, read_file, search, edit_file, write_file, run_command, manage_task\n"
         "- Web: web_search, fetch_url\n"
         "- Memory Bank: memory_recall, memory_store, memory_invalidate, memory_context\n"
         "- Brain & QA: think_plan (multi-step planning), verify_change (syntax/JSON check), reflect_trace (episodic learning)\n"
         "- Motion & 3D: blender_film, blender_script (headless Blender)\n"
+        "- Video analysis: video_breakdown, video_frames (reverse engineer a video, compare a rebuild)\n"
         "- Skills: find_skill, use_skill (written procedures from installed skills and plugins)\n"
         "- Swarm: swarm_start, swarm_board (2 to 8 parallel workers on independent parts, shown in the Swarm pane)\n"
         "- Brain: brain_search (craft notes and past lessons), brain_learn (keep what worked or failed)\n"

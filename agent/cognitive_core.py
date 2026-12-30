@@ -1,4 +1,4 @@
-"""Nix Agent Cognitive Core — Research-Backed Agentic Architecture (stdlib only).
+"""Orion Cognitive Core — Research-Backed Agentic Architecture (stdlib only).
 
 Implements state-of-the-art 2026 agentic systems principles:
   1. CoALA Four-Tier Memory Stack (Working, Episodic, Semantic with Temporal
@@ -75,14 +75,14 @@ AUTONOMY_LEVELS: dict[str, dict] = {
 }
 
 _autonomy_lock = threading.Lock()
-_current_autonomy = os.environ.get("NIX_AUTONOMY_LEVEL", "L4").upper()
+_current_autonomy = os.environ.get("ORION_AUTONOMY_LEVEL", "L4").upper()
 if _current_autonomy not in AUTONOMY_LEVELS:
     _current_autonomy = "L4"
 
-# Explicit opt-in lock so Nix Agent NEVER takes control of the tablet screen
+# Explicit opt-in lock so Orion NEVER takes control of the tablet screen
 # (taps, swipes, app launches) unless the user explicitly enables Device Control.
 _device_control_unlocked = False
-_harness_transport = os.environ.get("NIX_HARNESS_TRANSPORT", "vm").lower()
+_harness_transport = os.environ.get("ORION_HARNESS_TRANSPORT", "vm").lower()
 HARNESS_TRANSPORTS: dict[str, dict] = {
     "cloud": {"id": "cloud", "name": "Mode A: Cloud Managed Sandbox", "protocol": "HTTPS/SSE Interactions API + seq_id replay"},
     "remote": {"id": "remote", "name": "Mode B: Remote Control / SSH Relay", "protocol": "SSH / Tailscale / WebSocket Relay"},
@@ -484,7 +484,7 @@ def get_cognitive_summary(db_fn: Callable[[], sqlite3.Connection], workspace: Pa
     step_reliability = round(ok_tools / total_tools, 3) if total_tools else 1.0
     # Lusser's Law projected 10-step reliability (p^10)
     projected_10step = round(step_reliability ** 10, 3) if total_tools else 1.0
-    skills_dir = workspace / ".nix" / "skills"
+    skills_dir = workspace / ".orion" / "skills"
     proc_skills = len(list(skills_dir.glob("*/SKILL.md"))) if skills_dir.is_dir() else 0
     return {
         "autonomy": get_autonomy_level(),
@@ -532,9 +532,9 @@ def compile_procedural_skill(
     """Three-Gate Self-Learning Compiler (hardened):
     Gate 1: Experience-derived skill definition.
     Gate 2: Policy Reference Monitor check + deterministic acceptance gate (verify_command exit 0).
-            Unverified skills without verify_command are quarantined under `.nix/skills/_quarantine/`
-            (or rejected if allow_quarantine_draft=False) and never promoted to active `.nix/skills/`.
-    Gate 3: Persistent write-back into `.nix/skills/<slug>/SKILL.md`.
+            Unverified skills without verify_command are quarantined under `.orion/skills/_quarantine/`
+            (or rejected if allow_quarantine_draft=False) and never promoted to active `.orion/skills/`.
+    Gate 3: Persistent write-back into `.orion/skills/<slug>/SKILL.md`.
     """
     ws = Path(workspace)
     slug = re.sub(r"[^a-z0-9_-]+", "-", (name or "").strip().lower()).strip("-")
@@ -552,7 +552,7 @@ def compile_procedural_skill(
     if not vcmd:
         if not allow_quarantine_draft:
             return "compile_skill REJECTED: verify_command is required for procedural skill compilation."
-        q_dir = ws / ".nix" / "skills" / "_quarantine" / slug
+        q_dir = ws / ".orion" / "skills" / "_quarantine" / slug
         q_dir.mkdir(parents=True, exist_ok=True)
         q_path = q_dir / "SKILL.md"
         content = (
@@ -569,7 +569,7 @@ def compile_procedural_skill(
         rel = q_path.relative_to(ws).as_posix()
         return (
             f"Quarantined unverified draft skill `{slug}` at `{rel}` "
-            "(verify_command is required to promote into active .nix/skills/)."
+            "(verify_command is required to promote into active .orion/skills/)."
         )
 
     # Gate 2a: Route verify_command through Policy Reference Monitor before execution
@@ -591,7 +591,7 @@ def compile_procedural_skill(
         return f"compile_skill REJECTED by Acceptance Gate error: {e}"
 
     # Gate 3: Persistent Write-Back (active skills directory)
-    skill_dir = ws / ".nix" / "skills" / slug
+    skill_dir = ws / ".orion" / "skills" / slug
     skill_dir.mkdir(parents=True, exist_ok=True)
     skill_path = skill_dir / "SKILL.md"
     content = (
@@ -661,8 +661,8 @@ def evaluate_policy_gate(
     if tool_name == "android_ui_action" and not get_device_control_unlocked():
         return (
             "deny",
-            "Tablet Control Guard: Device Control is locked so Nix Agent will not take over your tablet. "
-            "Enable 'Tablet Control' in the Nix Core drawer if you want the agent to control the screen.",
+            "Tablet Control Guard: Device Control is locked so Orion will not take over your tablet. "
+            "Enable 'Tablet Control' in the Orion Core drawer if you want the agent to control the screen.",
         )
 
     # Hard deny catastrophic / reward-hacking commands
@@ -689,11 +689,11 @@ def evaluate_policy_gate(
         if re.search(r"(\bcat\s+[^\n]*\.env\b|\bprintenv\b|\.ssh/id_)", cmd, re.I):
             return "deny", "Policy Reference Monitor (ASI02/ASI03): Direct shell access to .env, printenv, or SSH private keys blocked."
 
-    # Read-Only .agents/ & .nix/ Defense in Tainted Sessions (ASI04/ASI06)
+    # Read-Only .agents/ & .orion/ Defense in Tainted Sessions (ASI04/ASI06)
     if is_session_tainted(cid) and tool_name in ("write_file", "edit_file"):
         p_norm = str(args.get("path") or "").replace("\\", "/").lower()
-        if ".agents/" in p_norm or ".nix/rules/" in p_norm or ".nix/hooks" in p_norm:
-            return "deny", "Policy Reference Monitor (ASI04/ASI06): Config dirs (.agents/, .nix/rules, .nix/hooks) are read-only while external web content is in context."
+        if ".agents/" in p_norm or ".orion/rules/" in p_norm or ".orion/hooks" in p_norm:
+            return "deny", "Policy Reference Monitor (ASI04/ASI06): Config dirs (.agents/, .orion/rules, .orion/hooks) are read-only while external web content is in context."
 
     # Secret isolation (ASI03): prevent agent from reading local provider_keys.json directly
     if tool_name in ("read_file", "edit_file", "write_file"):
@@ -814,7 +814,7 @@ _sig_lock = threading.Lock()
 
 
 def route_gemini_tier(model: str, role: str) -> str:
-    """Nix Orchestrator pattern: route routine subagent execution to Gemini 4 Hydrogen
+    """Orion Orchestrator pattern: route routine subagent execution to Gemini 4 Hydrogen
     while keeping planning/auditing (architect, auditor, main coordinator) on the frontier tier.
     """
     m = (model or "").strip()
@@ -879,7 +879,7 @@ def _query_openai_models_endpoint(base: str, api_key: str = "", timeout: float =
     url = base.rstrip("/") + ("/models" if base.rstrip("/").endswith("/v1") else "/v1/models")
     headers = {
         "Accept": "application/json",
-        "User-Agent": "NixAgent/2.9",
+        "User-Agent": "OrionAgent/2.9",
     }
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
@@ -931,7 +931,7 @@ def fetch_custom_openai_models(data_dir: Path, timeout: float = 6.0) -> list[dic
             "id": f"custom-openai/{mid}",
             "name": f"{mid} (Custom OpenAI)",
             "provider": "custom-openai",
-            "engine": "nix_native",
+            "engine": "orion_native",
             "via": base_url,
             "usable": True,
             "efforts": ["Low", "Medium", "High", "Extra High"],
@@ -944,10 +944,10 @@ def fetch_gemini_direct_models(data_dir: Path, timeout: float = 8.0) -> list[dic
     api_key = get_gemini_api_key(data_dir)
     if not api_key:
         return []
-    out: list[dict] = [dict(m, engine="nix_native", usable=True) for m in GEMINI_DIRECT_MODELS]
+    out: list[dict] = [dict(m, engine="orion_native", usable=True) for m in GEMINI_DIRECT_MODELS]
     seen = {m["id"] for m in out}
     url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
-    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "NixAgent/2.6"})
+    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "OrionAgent/2.6"})
     payload = None
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -978,7 +978,7 @@ def fetch_gemini_direct_models(data_dir: Path, timeout: float = 8.0) -> list[dic
                 "id": full_id,
                 "name": f"{disp} (Direct API)",
                 "provider": "gemini-direct",
-                "engine": "nix_native",
+                "engine": "orion_native",
                 "usable": True,
                 "efforts": ["Low", "Medium", "High", "Extra High"],
             })
@@ -1268,7 +1268,7 @@ def tool_android_device_info(_args: dict) -> str:
 
 def tool_android_notify(args: dict) -> str:
     """Send a native Android notification or toast via Termux:API."""
-    title = str(args.get("title") or "Nix Agent")[:80]
+    title = str(args.get("title") or "Orion")[:80]
     content = str(args.get("content") or "")[:300]
     if not content:
         return "android_notify error: content is required"
@@ -1310,7 +1310,7 @@ def tool_android_ui_action(args: dict) -> str:
             return f"android_ui_action error: {e}"
 
     if action == "inspect_ui":
-        res = _run("uiautomator dump /sdcard/.nix_ui.xml && cat /sdcard/.nix_ui.xml")
+        res = _run("uiautomator dump /sdcard/.orion_ui.xml && cat /sdcard/.orion_ui.xml")
         # Condense XML into interactive ARIA-like node list (hybrid perception)
         nodes = re.findall(
             r'text="([^"]*)"[^>]*content-desc="([^"]*)"[^>]*clickable="(true|false)"[^>]*bounds="(\[[0-9,\[\]]+\])"',
@@ -1350,7 +1350,7 @@ COGNITIVE_TOOL_SPECS: list[dict] = [
         "type": "function",
         "function": {
             "name": "compile_skill",
-            "description": "Compile a verified, reusable procedural skill into .nix/skills/<name>/SKILL.md (Three-Gate Self-Learning: must pass verify_command acceptance gate).",
+            "description": "Compile a verified, reusable procedural skill into .orion/skills/<name>/SKILL.md (Three-Gate Self-Learning: must pass verify_command acceptance gate).",
             "parameters": {
                 "type": "object",
                 "properties": {

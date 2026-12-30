@@ -1,7 +1,7 @@
-"""Automated Security Attack-Simulation Test Suite for Nix-Agent-2.
+"""Automated Security Attack-Simulation Test Suite for Orion.
 
 Tests all 6 defense layers of agent/security_kernel.py and tools/server.py:
-  1. Zero-Trust Local Gateway (remote IP, LAN IP, DNS rebinding, CSRF Origin, X-Nix-Token)
+  1. Zero-Trust Local Gateway (remote IP, LAN IP, DNS rebinding, CSRF Origin, X-Orion-Token)
   2. Internet Permission Gate, Offline/Air-Gap Mode, SSRF, and Outbound DLP
   3. Indirect Prompt Injection (IPI) quarantine & per-conversation taint escalation
   4. Non-bypassable destructive/obfuscated command denylist (even in turbo mode)
@@ -26,7 +26,7 @@ from agent.security_kernel import SecurityKernel
 
 
 def _make_kernel() -> SecurityKernel:
-    tmp = tempfile.mkdtemp(prefix="nix_sec_test_")
+    tmp = tempfile.mkdtemp(prefix="orion_sec_test_")
     return SecurityKernel(tmp, port=8082)
 
 
@@ -35,21 +35,21 @@ def test_zero_trust_http_gateway() -> None:
     tok = k.session_token
 
     # 1. Remote IP blocked
-    ok, code, _ = k.validate_http_request({"Host": "127.0.0.1:8082", "X-Nix-Token": tok}, "203.0.113.5", "/api/settings", "POST")
+    ok, code, _ = k.validate_http_request({"Host": "127.0.0.1:8082", "X-Orion-Token": tok}, "203.0.113.5", "/api/settings", "POST")
     assert not ok and code == 403, f"expected 403 for remote IP, got {(ok, code)}"
 
     # 2. LAN RFC-1918 IP blocked in local_only mode
-    ok, code, _ = k.validate_http_request({"Host": "127.0.0.1:8082", "X-Nix-Token": tok}, "192.168.1.42", "/api/chat", "POST")
+    ok, code, _ = k.validate_http_request({"Host": "127.0.0.1:8082", "X-Orion-Token": tok}, "192.168.1.42", "/api/chat", "POST")
     assert not ok and code == 403, f"expected 403 for LAN IP, got {(ok, code)}"
 
     # 3. DNS Rebinding blocked
-    ok, code, _ = k.validate_http_request({"Host": "evil.com:8082", "X-Nix-Token": tok}, "127.0.0.1", "/api/chat", "POST")
+    ok, code, _ = k.validate_http_request({"Host": "evil.com:8082", "X-Orion-Token": tok}, "127.0.0.1", "/api/chat", "POST")
     assert not ok and code == 403, f"expected 403 for DNS rebinding, got {(ok, code)}"
 
     # 4. Cross-site Origin & Origin: null blocked
     for bad_origin in ("https://evil.com", "http://192.168.1.99:8080", "null"):
         ok, code, _ = k.validate_http_request(
-            {"Host": "127.0.0.1:8082", "Origin": bad_origin, "X-Nix-Token": tok},
+            {"Host": "127.0.0.1:8082", "Origin": bad_origin, "X-Orion-Token": tok},
             "127.0.0.1", "/api/chat", "POST",
         )
         assert not ok and code == 403, f"expected 403 for Origin={bad_origin}, got {(ok, code)}"
@@ -59,9 +59,9 @@ def test_zero_trust_http_gateway() -> None:
     ok, code, _ = k.validate_http_request({"Host": "127.0.0.1:8082"}, "127.0.0.1", "/api/settings", "POST")
     assert not ok and code == 401, f"expected 401 without token, got {(ok, code)}"
 
-    # 6. Valid X-Nix-Token header -> 200
+    # 6. Valid X-Orion-Token header -> 200
     ok, code, _ = k.validate_http_request(
-        {"Host": "127.0.0.1:8082", "Origin": "http://127.0.0.1:8082", "X-Nix-Token": tok},
+        {"Host": "127.0.0.1:8082", "Origin": "http://127.0.0.1:8082", "X-Orion-Token": tok},
         "127.0.0.1", "/api/settings", "POST",
     )
     assert ok and code == 200, f"expected 200 with valid header token, got {(ok, code)}"
@@ -69,7 +69,7 @@ def test_zero_trust_http_gateway() -> None:
 
     # 7. Valid HttpOnly cookie -> 200
     ok, code, _ = k.validate_http_request(
-        {"Host": "localhost:8082", "Cookie": f"foo=1; nix_sec_token={tok}"},
+        {"Host": "localhost:8082", "Cookie": f"foo=1; orion_sec_token={tok}"},
         "::1", "/api/terminal", "POST",
     )
     assert ok and code == 200, f"expected 200 with valid cookie token, got {(ok, code)}"
@@ -134,14 +134,14 @@ def test_hard_denylist_sensitive_paths_and_clean_env() -> None:
         "reg add HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run /v x /d y",
         "schtasks /create /tn evil /tr calc.exe /sc onlogon",
         "rm -rf /",
-        "type .nix\\security_policy.json",
+        "type .orion\\security_policy.json",
     ]
     for cmd in bad_cmds:
         dec = k.evaluate_tool_call("run_command", {"command": cmd}, mode="turbo", cid="c_cmd")
         assert dec.decision == "deny", f"Expected hard deny for: {cmd}, got {dec}"
 
     # Sensitive host paths blocked
-    for p in (r"C:\Users\me\.ssh\id_rsa", r"C:\Users\me\.aws\credentials", r".nix\security_policy.json"):
+    for p in (r"C:\Users\me\.ssh\id_rsa", r"C:\Users\me\.aws\credentials", r".orion\security_policy.json"):
         dec = k.evaluate_tool_call("read_file", {"path": p}, mode="default", cid="c_path")
         assert dec.decision == "deny" and dec.rule_id == "sensitive_path", (p, dec)
 
@@ -150,11 +150,11 @@ def test_hard_denylist_sensitive_paths_and_clean_env() -> None:
         "PATH": r"C:\Windows\System32",
         "GEMINI_API_KEY": "AIzaSecret",
         "OPENAI_API_KEY": "sk-secret",
-        "NIX_SECURITY_TOKEN": "tok",
+        "ORION_SECURITY_TOKEN": "tok",
         "AWS_SECRET_ACCESS_KEY": "aws",
     })
-    assert "PATH" in clean and clean["NIX_SANDBOX_CLEAN_ENV"] == "1"
-    for leaked in ("GEMINI_API_KEY", "OPENAI_API_KEY", "NIX_SECURITY_TOKEN", "AWS_SECRET_ACCESS_KEY"):
+    assert "PATH" in clean and clean["ORION_SANDBOX_CLEAN_ENV"] == "1"
+    for leaked in ("GEMINI_API_KEY", "OPENAI_API_KEY", "ORION_SECURITY_TOKEN", "AWS_SECRET_ACCESS_KEY"):
         assert leaked not in clean, f"{leaked} leaked into child env!"
 
 

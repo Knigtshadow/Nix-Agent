@@ -53,7 +53,7 @@
     const title = state.route !== 'chat' ? TITLES[state.route] : conv ? conv.title : state.cid ? 'Conversation' : 'New Conversation';
     $('#crumbs').innerHTML = (state.route === 'chat' && project ? `<span class="proj">${esc(project)}</span><span class="sep">/</span>` : '') + `<span class="title">${esc(title)}</span>`;
     $('#moreBtn').hidden = !(state.route === 'chat' && state.cid);
-    document.title = state.route === 'chat' && conv ? `${conv.title} — Axon` : 'Axon';
+    document.title = state.route === 'chat' && conv ? `${conv.title} — Orion` : 'Orion';
     record();
   }
 
@@ -61,7 +61,7 @@
 
   function toggleSidebar() {
     const closed = app.classList.toggle('side-closed');
-    if (innerWidth > 700) store.set('nix.sideClosed', closed ? '1' : '0');
+    if (innerWidth > 700) store.set('orion.sideClosed', closed ? '1' : '0');
   }
 
   const ACTIONS = {
@@ -127,12 +127,12 @@
   on('crumbs', crumbs);
 
   (async function boot() {
-    N.pages.applyTheme(store.get('nix.theme', 'dark'));
+    N.pages.applyTheme(store.get('orion.theme', 'dark'));
     N.paintIcons();
-    if (innerWidth <= 700 || store.get('nix.sideClosed', '0') === '1') app.classList.add('side-closed');
+    if (innerWidth <= 700 || store.get('orion.sideClosed', '0') === '1') app.classList.add('side-closed');
     // a window made narrow later closes the sidebar too; widening restores the saved choice
     matchMedia('(max-width:700px)').addEventListener('change', e =>
-      app.classList.toggle('side-closed', e.matches || store.get('nix.sideClosed', '0') === '1'));
+      app.classList.toggle('side-closed', e.matches || store.get('orion.sideClosed', '0') === '1'));
     N.chat.initScroll();
     N.composer.init();
     N.panel.init();
@@ -143,7 +143,7 @@
       const first = String(auth.user?.name || '').split(' ')[0];
       if (first) $('#greeting').textContent = `Hey ${first}, what should we build today?`;
       if (auth.auth_required && !auth.authenticated) return N.pages.gate(false);
-    } catch { toast('Cannot reach the Axon backend'); }
+    } catch { toast('Cannot reach the Orion backend'); }
     await Promise.allSettled([N.sidebar.refresh(), N.composer.loadModels(), N.composer.loadPermissions()]);
     $('#input').focus();
   })();

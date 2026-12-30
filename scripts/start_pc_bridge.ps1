@@ -16,7 +16,7 @@ Start-Sleep -Seconds 2
 
 if ($InstallStartup) {
     $StartupDir = [Environment]::GetFolderPath("Startup")
-    $BatPath = Join-Path $StartupDir "NixAgent2-DriveBridge.bat"
+    $BatPath = Join-Path $StartupDir "OrionAgent2-DriveBridge.bat"
     $BatContent = "@echo off`r`nstart `"`" /min pythonw `"$BridgePy`"`r`n"
     Set-Content -Path $BatPath -Value $BatContent -Encoding ASCII
 }

@@ -5,9 +5,9 @@ import local_anthropic_bridge as bridge
 
 class SystemPromptTest(unittest.TestCase):
     def test_top_level_system_reaches_the_model(self):
-        for system in ("You are Nix.", [{"type": "text", "text": "You are Nix."}]):
+        for system in ("You are Orion.", [{"type": "text", "text": "You are Orion."}]):
             out = bridge._request_messages({"system": system, "messages": [{"role": "user", "content": "hi"}]})
-            self.assertEqual(out[0], {"role": "system", "content": "You are Nix."})
+            self.assertEqual(out[0], {"role": "system", "content": "You are Orion."})
             self.assertEqual(out[1], {"role": "user", "content": "hi"})
 
     def test_no_system_adds_nothing(self):

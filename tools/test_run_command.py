@@ -10,7 +10,7 @@ import server
 
 class RunCommand(unittest.TestCase):
     def setUp(self):
-        self.dir = pathlib.Path(tempfile.mkdtemp(prefix="nix-run-"))
+        self.dir = pathlib.Path(tempfile.mkdtemp(prefix="orion-run-"))
         # the sandbox keeps commands inside the workspace, so the test folder is the workspace
         patch = mock.patch.object(server, "WORKSPACE", self.dir)
         patch.start()
@@ -81,7 +81,7 @@ class EngineTools(unittest.TestCase):
         names = set(self.tools())
         self.assertLessEqual({"web_search", "fetch_url", "manage_task"}, names)
         agents = engine._build_agents()
-        self.assertIn("mcp__nix__web_search", agents["researcher"].tools)
+        self.assertIn("mcp__orion__web_search", agents["researcher"].tools)
 
     def test_two_tool_calls_run_at_the_same_time(self):
         def slow(name, args, cid):

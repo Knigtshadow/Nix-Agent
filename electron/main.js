@@ -1,6 +1,6 @@
 /**
- * Nix Agent — Clean Official Electron Desktop Runtime (Zero Antigravity)
- * Attaches to live Nix Agent server (8081 or 8082) or launches tools/server.py silently (windowsHide: true).
+ * Orion — Clean Official Electron Desktop Runtime (Zero Antigravity)
+ * Attaches to live Orion server (8081 or 8082) or launches tools/server.py silently (windowsHide: true).
  */
 const { app, BrowserWindow, session, shell } = require('electron');
 const { spawn } = require('child_process');
@@ -10,7 +10,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const CANDIDATE_PORTS = [8081, 8082];
-const PERSIST_PARTITION = 'persist:nix-agent';
+const PERSIST_PARTITION = 'persist:orion';
 let serverProc = null;
 let mainWin = null;
 
@@ -42,7 +42,7 @@ async function ensureBackendRunning() {
   const py = process.platform === 'win32' ? 'pythonw' : 'python3';
   serverProc = spawn(py, [path.join(ROOT, 'tools', 'server.py')], {
     cwd: ROOT,
-    env: { ...process.env, NIX_HOST: '127.0.0.1', NIX_PORT: '8081', PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' },
+    env: { ...process.env, ORION_HOST: '127.0.0.1', ORION_PORT: '8081', PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' },
     windowsHide: true,
     stdio: 'ignore',
     detached: false,
@@ -73,15 +73,15 @@ async function createWindow() {
     }
   }
 
-  const icoPath = path.join(ROOT, 'assets', 'nix-logo.ico');
-  const pngPath = path.join(ROOT, 'assets', 'nix-logo.png');
+  const icoPath = path.join(ROOT, 'assets', 'orion-logo.ico');
+  const pngPath = path.join(ROOT, 'assets', 'orion-logo.png');
   const appIcon = fs.existsSync(icoPath) ? icoPath : pngPath;
   mainWin = new BrowserWindow({
     width: 1380,
     height: 880,
     minWidth: 960,
     minHeight: 640,
-    title: 'Nix Agent',
+    title: 'Orion',
     backgroundColor: '#0b0f19',
     icon: appIcon,
     autoHideMenuBar: true,

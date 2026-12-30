@@ -106,6 +106,30 @@ def _text_content(content) -> str:
     return ""
 
 
+def _image_part(block: dict) -> dict | None:
+    source = block.get("source") or {}
+    if source.get("type") == "base64" and source.get("data"):
+        url = f"data:{source.get('media_type') or 'image/png'};base64,{source['data']}"
+    else:
+        url = source.get("url")
+    return {"type": "image_url", "image_url": {"url": url}} if url else None
+
+
+def _without_images(messages: list[dict]) -> list[dict] | None:
+    """The same conversation with a note in place of each picture; None when there were none."""
+    out, found = [], False
+    for m in messages:
+        content = m.get("content")
+        if isinstance(content, list):
+            text = "\n".join(p.get("text", "") for p in content if p.get("type") == "text")
+            if any(p.get("type") == "image_url" for p in content):
+                found = True
+                text += "\n[A picture was left out: this model cannot see images. Use the measured data instead, and say so.]"
+            m = {**m, "content": text}
+        out.append(m)
+    return out if found else None
+
+
 def _to_openai_messages(messages) -> list[dict]:
     out: list[dict] = []
     for m in messages or []:
@@ -121,12 +145,15 @@ def _to_openai_messages(messages) -> list[dict]:
             text_parts = []
             tool_calls = []
             tool_results = []
+            images = []
             for b in content:
                 if not isinstance(b, dict):
                     continue
                 t = b.get("type")
                 if t == "text":
                     text_parts.append(b.get("text", ""))
+                elif t == "image":
+                    images.append(_image_part(b))
                 elif t == "tool_use":
                     tool_calls.append({
                         "id": b.get("id") or f"call_{uuid.uuid4().hex[:8]}",
@@ -137,6 +164,9 @@ def _to_openai_messages(messages) -> list[dict]:
                         },
                     })
                 elif t == "tool_result":
+                    if isinstance(b.get("content"), list):
+                        images += [_image_part(x) for x in b["content"]
+                                   if isinstance(x, dict) and x.get("type") == "image"]
                     tool_results.append({
                         "role": "tool",
                         "tool_call_id": b.get("tool_use_id") or "",
@@ -149,7 +179,12 @@ def _to_openai_messages(messages) -> list[dict]:
                 # OpenAI requires tool results immediately after the tool_calls turn;
                 # any text sent alongside them (reminders, notes) goes afterwards.
                 out.extend(tool_results)
-                if text_parts:
+                images = [p for p in images if p]
+                if images:
+                    # a tool message cannot carry pictures, so they follow as a user message
+                    text = "".join(text_parts) or "Pictures returned by the tool call above."
+                    out.append({"role": "user", "content": [{"type": "text", "text": text}, *images]})
+                elif text_parts:
                     out.append({"role": role, "content": "".join(text_parts)})
     # Merge consecutive tool messages is unnecessary for OpenAI; keep order.
     return out
@@ -177,6 +212,15 @@ def _clean_schema(node):
     return out
 
 
+# Claude Code's own helper-tool text is 7-9k characters of advice written for large models.
+AGENT_TOOL_BRIEF = (
+    "Run a helper agent on one self-contained task and get its final report back. Set subagent_type "
+    "to one of the agent types listed in the system reminder, and put everything the helper needs "
+    "(goal, file paths, what done looks like) in prompt: it sees none of this conversation. "
+    "The user cannot see its report, so summarise it. Check its changes before reporting them as done."
+)
+
+
 def _to_openai_tools(tools) -> list[dict] | None:
     if not tools:
         return None
@@ -198,6 +242,9 @@ def _to_openai_tools(tools) -> list[dict] | None:
                 "parameters": t.get("input_schema") or {"type": "object", "properties": {}},
             }})
     for tool in out:
+        fn = tool["function"]
+        if fn["name"] in ("Agent", "Task") and len(fn["description"]) > len(AGENT_TOOL_BRIEF):
+            fn["description"] = AGENT_TOOL_BRIEF
         tool["function"]["parameters"] = _clean_schema(tool["function"]["parameters"])
     return out or None
 
@@ -290,8 +337,8 @@ def slot_for(slots: dict, call: dict) -> int:
 
 
 def local_url() -> str:
-    """Where Nix keeps llama-server. Loopback only: a local model's text stays on this computer."""
-    port = os.environ.get("NIX_LLAMA_PORT", "")
+    """Where Orion keeps llama-server. Loopback only: a local model's text stays on this computer."""
+    port = os.environ.get("ORION_LLAMA_PORT", "")
     if not port:
         from llamacpp_engine import DEFAULT_PORT
         port = str(DEFAULT_PORT)
@@ -332,6 +379,11 @@ def _open_upstream(payload: dict, sleep=None):
         try:
             return urlopen(req_up, timeout=int(os.environ.get("BRIDGE_TIMEOUT", "300")))
         except HTTPError as e:
+            plain = _without_images(payload["messages"]) if e.code in (400, 404, 415, 422, 500) else None
+            if plain is not None:
+                log(f"UP HTTP {e.code} with pictures, retry without them")
+                payload = {**payload, "messages": plain}
+                continue
             if attempt == 3 or e.code not in (401, 404, 429, 500, 502, 503, 504):
                 raise
             if str(payload.get("model", "")).startswith(LOCAL_PREFIX) and e.code != 503:

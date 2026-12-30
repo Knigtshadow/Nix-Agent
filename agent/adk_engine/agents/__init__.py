@@ -1,4 +1,4 @@
-"""Domain specialist subagents for Nix Agent 2 ADK Engine."""
+"""Domain specialist subagents for Orion ADK Engine."""
 
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ def default_verifier(ctx: AgentContext, res: AgentResult) -> list[str]:
 
 
 def build_default_orchestrator(max_iterations: int = 2) -> OrchestratorAgent:
-    """Create the default Nix Agent 2 ADK Orchestrator wired with all 4 specialist subagents."""
+    """Create the default Orion ADK Orchestrator wired with all 4 specialist subagents."""
     orch = OrchestratorAgent(
         subagents={
             "code": CoderSubagent(),

@@ -1,4 +1,4 @@
-"""CoALA 4-Tier Memory & Reusable Skill Bridge for Nix ADK Engine."""
+"""CoALA 4-Tier Memory & Reusable Skill Bridge for Orion ADK Engine."""
 
 from __future__ import annotations
 

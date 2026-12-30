@@ -1,4 +1,4 @@
-"""All-Language (99+) Word-Level Speech-to-Text & Caption Engine for Nix-Agent-2 (Faster-Whisper Large-v3-Turbo / Large-v3)."""
+"""All-Language (99+) Word-Level Speech-to-Text & Caption Engine for Orion (Faster-Whisper Large-v3-Turbo / Large-v3)."""
 
 from __future__ import annotations
 

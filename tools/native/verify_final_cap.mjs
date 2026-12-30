@@ -15,6 +15,6 @@ for (const p of ['settings','home']) {
   const st = await ev(`(() => JSON.stringify({ page: document.body.dataset.page, op: getComputedStyle(document.querySelector('#page-${p}')).opacity, h: document.querySelector('#page-${p}')?.getBoundingClientRect().height }))()`);
   console.log(p, st);
   const shot = await send('Page.captureScreenshot', { format: 'png' });
-  fs.writeFileSync(dir + 'nix4-' + p + '.png', Buffer.from(shot.data, 'base64'));
+  fs.writeFileSync(dir + 'orion4-' + p + '.png', Buffer.from(shot.data, 'base64'));
 }
 ws.close(); process.exit(0);

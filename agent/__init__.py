@@ -1,4 +1,4 @@
-"""Nix Agent 2 — Unified Root Agent Package.
+"""Orion — Unified Root Agent Package.
 
 Houses all agentic brains, ADK orchestration, memory/policy layers, and
 provider/MCP bridges in a single top-level package cleanly separated from
@@ -40,8 +40,8 @@ _LAZY_SUBMODULES = {
     "mcp_pool": ".mcp_pool",
     "worktree_runner": ".worktree_runner",
     "brain_router": ".adk_engine.brain_router",
-    "nix_sdk": ".nix_sdk",
-    "nix_core": ".nix_core",
+    "orion_sdk": ".orion_sdk",
+    "orion_core": ".orion_core",
     "swarm_monitor": ".swarm_monitor",
     "nous_portal_oauth": ".adk_engine.nous_portal_oauth",
     "nous_free_models": ".adk_engine.nous_free_models",

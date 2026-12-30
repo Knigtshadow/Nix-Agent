@@ -1,6 +1,6 @@
 """
 media_chat_memory.py — Persistent SQLite FTS5 Memory for Chats, Generated Media, and Overview Issues.
-Stored at D:\\AI projects\\Nix-Agent-2\\data\\na2_memory.db.
+Stored at D:\\AI projects\\Orion\\data\\na2_memory.db.
 """
 
 from __future__ import annotations

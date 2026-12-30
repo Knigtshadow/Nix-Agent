@@ -10,7 +10,7 @@
     "[agent_delegation] Apply insights from 'Autonomous Parameter Surgery: How LLMs Implant Selective Backdoors into Language Models'.",
     "[tool_precision] Apply insights from 'On the non-uniqueness of solutions of the axi-symmetric swirl-free Navier-Stokes equations, II'.",
     "[tool_precision] Apply insights from 'Quantum Many-Body Scars from Operator Size'.",
-    "Keep Nix Agent running cleanly on one single port (8080) without spawning unnecessary background processes.",
+    "Keep Orion running cleanly on one single port (8080) without spawning unnecessary background processes.",
     "Verify code syntax before packaging or applying updates and explain every update simply."
   ],
   "updates": [
@@ -19,11 +19,11 @@
       "topic": "agent_delegation",
       "title": "Smarter Task Planning & Teamwork",
       "built_at": "2026-11-23T19:16:28Z",
-      "simple_explanation": "Nix Agent ran an automatic development research cycle focused on Smarter Task Planning & Teamwork. Makes Nix Agent better at breaking big requests into clear steps and coordinating helper agents. Everything was checked and packaged safely so you can install it with one click.",
+      "simple_explanation": "Orion ran an automatic development research cycle focused on Smarter Task Planning & Teamwork. Makes Orion better at breaking big requests into clear steps and coordinating helper agents. Everything was checked and packaged safely so you can install it with one click.",
       "highlights": [
-        "Makes Nix Agent better at breaking big requests into clear steps and coordinating helper agents.",
-        "Studied 3 latest AI research paper(s) on smarter task planning & teamwork and added their best practices to Nix Agent.",
-        "Checked Nix Agent's health (42.9% task accuracy across 10 modules) and tuned guidance for smoother runs."
+        "Makes Orion better at breaking big requests into clear steps and coordinating helper agents.",
+        "Studied 3 latest AI research paper(s) on smarter task planning & teamwork and added their best practices to Orion.",
+        "Checked Orion's health (42.9% task accuracy across 10 modules) and tuned guidance for smoother runs."
       ],
       "papers_reviewed": [
         "MemOnce: A Scalable Memory Architecture for Large Language Models",
@@ -37,11 +37,11 @@
       "topic": "tool_precision",
       "title": "More Accurate Tools & Fewer Errors",
       "built_at": "2026-11-23T18:55:04Z",
-      "simple_explanation": "Nix Agent ran an automatic development research cycle focused on More Accurate Tools & Fewer Errors. Helps Nix Agent double-check its work and avoid mistakes when reading files or running commands. Everything was checked and packaged safely so you can install it with one click.",
+      "simple_explanation": "Orion ran an automatic development research cycle focused on More Accurate Tools & Fewer Errors. Helps Orion double-check its work and avoid mistakes when reading files or running commands. Everything was checked and packaged safely so you can install it with one click.",
       "highlights": [
-        "Helps Nix Agent double-check its work and avoid mistakes when reading files or running commands.",
-        "Studied 3 latest AI research paper(s) on more accurate tools & fewer errors and added their best practices to Nix Agent.",
-        "Checked Nix Agent's health (42.9% task accuracy across 10 modules) and tuned guidance for smoother runs."
+        "Helps Orion double-check its work and avoid mistakes when reading files or running commands.",
+        "Studied 3 latest AI research paper(s) on more accurate tools & fewer errors and added their best practices to Orion.",
+        "Checked Orion's health (42.9% task accuracy across 10 modules) and tuned guidance for smoother runs."
       ],
       "papers_reviewed": [
         "On the non-uniqueness of solutions of the axi-symmetric swirl-free Navier-Stokes equations, II",
@@ -55,11 +55,11 @@
       "topic": "tool_precision",
       "title": "More Accurate Tools & Fewer Errors",
       "built_at": "2026-11-23T18:20:54Z",
-      "simple_explanation": "Nix Agent ran an automatic development research cycle focused on More Accurate Tools & Fewer Errors. Helps Nix Agent double-check its work and avoid mistakes when reading files or running commands. Everything was checked and packaged safely so you can install it with one click.",
+      "simple_explanation": "Orion ran an automatic development research cycle focused on More Accurate Tools & Fewer Errors. Helps Orion double-check its work and avoid mistakes when reading files or running commands. Everything was checked and packaged safely so you can install it with one click.",
       "highlights": [
-        "Helps Nix Agent double-check its work and avoid mistakes when reading files or running commands.",
-        "Studied 3 latest AI research paper(s) on more accurate tools & fewer errors and added their best practices to Nix Agent.",
-        "Checked Nix Agent's health (42.9% task accuracy across 10 modules) and tuned guidance for smoother runs."
+        "Helps Orion double-check its work and avoid mistakes when reading files or running commands.",
+        "Studied 3 latest AI research paper(s) on more accurate tools & fewer errors and added their best practices to Orion.",
+        "Checked Orion's health (42.9% task accuracy across 10 modules) and tuned guidance for smoother runs."
       ],
       "papers_reviewed": [
         "On the non-uniqueness of solutions of the axi-symmetric swirl-free Navier-Stokes equations, II",

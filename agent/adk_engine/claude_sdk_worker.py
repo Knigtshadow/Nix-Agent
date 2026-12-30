@@ -1,9 +1,9 @@
-"""Pluggable Claude Agent SDK / Anthropic Coding Sidecar Worker for Nix-Agent-2.
+"""Pluggable Claude Agent SDK / Anthropic Coding Sidecar Worker for Orion.
 
 Sits cleanly behind the AG-UI + Harness multi-engine router (`engine="claude_sdk"`):
 - Uses `claude_agent_sdk` / `anthropic` SDK when installed and API key is configured,
   with real multi-turn conversation history and PolicyGuardian-gated workspace file/tool context injection.
-- Gracefully falls back to Nix-Agent-2's native ADK `call_adk_llm_structured` when offline or unconfigured,
+- Gracefully falls back to Orion's native ADK `call_adk_llm_structured` when offline or unconfigured,
   forwarding the full sanitized multi-turn history and injected workspace file context.
 - Enforces PolicyGuardian checks on every workspace file read, proposed edit, and proposed command
   (strictly blocking workspace escapes, secret/credential files, and autonomous `frontend/` edits).
@@ -359,7 +359,7 @@ class ClaudeSdkWorker:
         return [
             {
                 "name": "read_workspace_file",
-                "description": "Safely read a text file inside the Nix-Agent-2 workspace (PolicyGuardian-enforced).",
+                "description": "Safely read a text file inside the Orion workspace (PolicyGuardian-enforced).",
                 "input_schema": {
                     "type": "object",
                     "properties": {
@@ -438,7 +438,7 @@ class ClaudeSdkWorker:
         status = self.runtime_status()
         sys_prompt = (
             system_instruction
-            or "You are a senior Nix-Agent-2 engineering worker. Never modify frontend/."
+            or "You are a senior Orion engineering worker. Never modify frontend/."
         )
         tool_trace: List[Dict[str, Any]] = []
 
@@ -532,7 +532,7 @@ class ClaudeSdkWorker:
                 "latency_ms": round((time.time() - t0) * 1000.0, 1),
             }
 
-        # 3. Native Nix-Agent-2 ADK bridge fallback (with full multi-turn + PolicyGuardian file context)
+        # 3. Native Orion ADK bridge fallback (with full multi-turn + PolicyGuardian file context)
         resp = call_adk_llm_structured(
             prompt=assembled["flattened_prompt"],
             model=self.model,

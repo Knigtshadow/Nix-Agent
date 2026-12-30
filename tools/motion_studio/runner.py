@@ -7,12 +7,12 @@ import re
 import subprocess
 from pathlib import Path
 
-LIBRARY = Path(__file__).resolve().parent / "nixfilm.py"
+LIBRARY = Path(__file__).resolve().parent / "orionfilm.py"
 TIMEOUTS = {"check": 180, "preview": 900, "final": 3600, "script": 1800}
 
 
 def find_blender() -> str:
-    override = os.environ.get("NIX_BLENDER")
+    override = os.environ.get("ORION_BLENDER")
     if override and Path(override).is_file():
         return override
     # Program Files first: a per-user unpacked copy can be incomplete.
@@ -23,7 +23,7 @@ def find_blender() -> str:
         found = list(Path(base).glob(pattern)) if base and Path(base).is_dir() else []
         if found:
             return str(max(found, key=lambda p: [int(n) for n in re.findall(r"\d+", p.parent.name)]))
-    raise RuntimeError("Blender was not found. Set NIX_BLENDER to blender.exe.")
+    raise RuntimeError("Blender was not found. Set ORION_BLENDER to blender.exe.")
 
 
 def _run(args: list[str], cwd: Path, timeout: int, env: dict | None) -> tuple[int, str]:
@@ -52,8 +52,8 @@ def render_film(spec: Path, out_dir: Path, mode: str = "check", env: dict | None
     code, output = _run(["--python", str(LIBRARY), "--", str(spec), str(out_dir), mode],
                         spec.parent, TIMEOUTS[mode], env)
     for line in reversed(output.splitlines()):
-        if line.startswith("NIXFILM "):
-            return json.loads(line[8:])
+        if line.startswith("ORIONFILM "):
+            return json.loads(line.removeprefix("ORIONFILM "))
     return {"ok": False, "error": _tail(output) or f"Blender exited with {code}"}
 
 

@@ -1,7 +1,7 @@
 
 "use strict";
 /**
- * Nix Agent — desktop bridge (TypeScript).
+ * Orion — desktop bridge (TypeScript).
  *
  * Compiled to tools/native/native.js and injected into the app by make_app.py.
  * Activates only inside the C++/WebView2 Windows shell (window.chrome.webview):
@@ -14,7 +14,7 @@
     const w = window;
     const bridge = w.chrome && w.chrome.webview;
     /* Tauri also exposes chrome.webview, but it has its own window frame. */
-    if (!bridge || w.__NIX_SHELL__ === "tauri")
+    if (!bridge || w.__ORION_SHELL__ === "tauri")
         return;
     const post = (msg) => {
         try {
@@ -52,8 +52,8 @@ html[data-theme="light"] .native-titlebar{background:rgb(243 244 246/.94);border
     const bar = document.createElement("div");
     bar.className = "native-titlebar";
     bar.innerHTML =
-        '<div class="ntb-left"><img src="assets/nix-logo.png" alt="" />' +
-            '<span class="ntb-name">Axon</span><span class="ntb-tag">Desktop</span></div>' +
+        '<div class="ntb-left"><img src="assets/orion-logo.png" alt="" />' +
+            '<span class="ntb-name">Orion</span><span class="ntb-tag">Desktop</span></div>' +
             '<div class="ntb-actions">' +
             '<button class="ntb-btn" data-win="minimize" title="Minimize">' + ICONS.minimize + "</button>" +
             '<button class="ntb-btn" data-win="maximize" title="Maximize">' + ICONS.maximize + "</button>" +
@@ -77,7 +77,7 @@ html[data-theme="light"] .native-titlebar{background:rgb(243 244 246/.94);border
     });
     /* ---------------- page -> host ---------------- */
     // Keep the native taskbar/title in sync with the conversation title.
-    const syncTitle = () => post({ type: "set-title", title: document.title || "Axon" });
+    const syncTitle = () => post({ type: "set-title", title: document.title || "Orion" });
     new MutationObserver(syncTitle).observe(document.querySelector("title") || document.head, {
         childList: true, subtree: true, characterData: true,
     });
@@ -87,7 +87,7 @@ html[data-theme="light"] .native-titlebar{background:rgb(243 244 246/.94);border
         if (document.hidden)
             post({ type: "turn-done" });
     };
-    w.nixNative = { isNative: true, turnDone, post };
+    w.orionNative = { isNative: true, turnDone, post };
     post({ type: "ready" });
 })();
 

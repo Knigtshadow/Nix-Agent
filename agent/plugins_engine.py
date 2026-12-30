@@ -1,7 +1,7 @@
 """Antigravity Plugins, Skills, Rules, Hooks, MCP & Marketplace Engine.
 
 Discovers workspace & Antigravity plugins, SKILL.md skills, rules (AGENTS.md and
-``.nix/rules/*.md``), hooks (``hooks.json``), and MCP servers (``mcp_config.json``),
+``.orion/rules/*.md``), hooks (``hooks.json``), and MCP servers (``mcp_config.json``),
 persists enable/disable state in ``data/plugins_state.json``, and provides a
 curated Antigravity marketplace catalog with install/uninstall support.
 """
@@ -21,8 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 STATE_FILE = DATA_DIR / "plugins_state.json"
 WORKSPACE_PLUGINS_DIR = ROOT / "plugins"
-WORKSPACE_RULES_DIR = ROOT / ".nix" / "rules"
-WORKSPACE_SKILLS_DIR = ROOT / ".nix" / "skills"
+WORKSPACE_RULES_DIR = ROOT / ".orion" / "rules"
+WORKSPACE_SKILLS_DIR = ROOT / ".orion" / "skills"
 
 HOME = Path.home()
 GEMINI_CONFIG_DIR = HOME / ".gemini" / "config"
@@ -342,7 +342,7 @@ class PluginsEngine:
     def _discover_skills(self) -> list[dict[str, Any]]:
         found: dict[str, dict[str, Any]] = {}
         search_roots = [
-            ("workspace", self._root / ".nix" / "skills"),
+            ("workspace", self._root / ".orion" / "skills"),
             ("workspace", self._root / ".agents" / "skills"),
             ("workspace", self._root / "skills"),
             ("builtin", GEMINI_BUILTIN_SKILLS_DIR),
@@ -376,7 +376,7 @@ class PluginsEngine:
                     "source": scope,
                     "path": str(skill_md),
                     "enabled": self._is_enabled("skill", sid),
-                    "removable": scope == "workspace" and str(base) == str(self._root / ".nix" / "skills"),
+                    "removable": scope == "workspace" and str(base) == str(self._root / ".orion" / "skills"),
                 }
         return list(found.values())
 
@@ -384,7 +384,7 @@ class PluginsEngine:
         hooks: list[dict[str, Any]] = []
         candidates = [
             ("workspace", self._root / "hooks.json"),
-            ("workspace", self._root / ".nix" / "hooks.json"),
+            ("workspace", self._root / ".orion" / "hooks.json"),
             ("user", GEMINI_CONFIG_DIR / "hooks.json"),
         ]
         for scope, path in candidates:
@@ -478,7 +478,7 @@ class PluginsEngine:
                 }
             )
 
-        rules_dir = self._root / ".nix" / "rules"
+        rules_dir = self._root / ".orion" / "rules"
         if rules_dir.is_dir():
             for md in sorted(rules_dir.glob("*.md")):
                 try:
@@ -509,7 +509,7 @@ class PluginsEngine:
             rid = "AGENTS.md"
         else:
             stem = _safe_slug(clean_name[:-3] if clean_name.lower().endswith(".md") else clean_name)
-            rules_dir = self._root / ".nix" / "rules"
+            rules_dir = self._root / ".orion" / "rules"
             rules_dir.mkdir(parents=True, exist_ok=True)
             target = rules_dir / f"{stem}.md"
             rid = f"rule:{stem}"
@@ -671,7 +671,7 @@ class PluginsEngine:
         kind = entry.get("kind", "plugin")
 
         if kind == "skill":
-            skill_dir = self._root / ".nix" / "skills" / slug
+            skill_dir = self._root / ".orion" / "skills" / slug
             skill_dir.mkdir(parents=True, exist_ok=True)
             skill_file = skill_dir / "SKILL.md"
             skill_file.write_text(
@@ -736,8 +736,8 @@ class PluginsEngine:
             self.toggle(target, "plugin", True)
             return {"ok": True, "id": target, "removed": str(plugin_dir)}
 
-        # Check workspace .nix/skills/<slug>
-        skill_dir = self._root / ".nix" / "skills" / slug
+        # Check workspace .orion/skills/<slug>
+        skill_dir = self._root / ".orion" / "skills" / slug
         if skill_dir.is_dir():
             shutil.rmtree(skill_dir, ignore_errors=True)
             self.toggle(slug, "skill", True)

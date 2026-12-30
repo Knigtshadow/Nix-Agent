@@ -2,7 +2,7 @@
 
 Separate from the app's own login (agent/google_auth.py): its own OAuth client, which the
 user creates in their Google Cloud project, and its own token file under data/auth/.
-Without it, calls fall back to the Gemini API key already saved in Nix.
+Without it, calls fall back to the Gemini API key already saved in Orion.
 """
 from __future__ import annotations
 
@@ -225,6 +225,6 @@ def catalog() -> list[dict]:
                 "name": label + (f" ({effort.title()})" if effort else ""),
                 "provider": "gemini-direct", "provider_group": "gemini", "engine": "claude_agent_sdk",
                 "auth_source": source(), "requires_api_key": False, "usable": True,
-                "role": "Google API · runs the Nix agent",
+                "role": "Google API · runs the Orion agent",
             })
     return rows

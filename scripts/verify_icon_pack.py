@@ -1,4 +1,4 @@
-"""Verify the Nix Agent icon pack and hero banner under assets/."""
+"""Verify the Orion icon pack and hero banner under assets/."""
 
 from __future__ import annotations
 

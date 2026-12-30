@@ -5,9 +5,9 @@ import { readFileSync } from 'node:fs';
 const { ACTS, activityOf, rim, move } = globalThis.beamParts;
 
 const tool = (name, args) => activityOf('tool', { name, args });
-assert.equal(tool('mcp__nix__read_file', { path: 'a.py' }), 'explore');
+assert.equal(tool('mcp__orion__read_file', { path: 'a.py' }), 'explore');
 assert.equal(tool('write_file', { path: 'test_a.py' }), 'write');
-assert.equal(tool('mcp__nix__run_command', { command: 'npm run build' }), 'run');
+assert.equal(tool('mcp__orion__run_command', { command: 'npm run build' }), 'run');
 assert.equal(tool('run_command', '{"command":"python test_server.py"}'), 'test');
 assert.equal(tool('web_search', { query: 'x' }), 'web');
 assert.equal(tool('Task', {}), 'agents');

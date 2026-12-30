@@ -19,7 +19,7 @@ class RoutingTests(unittest.TestCase):
         if not exact.discover_binary():
             self.skipTest("Antigravity CLI not installed")
         self.assertTrue(server._is_antigravity_choice("gemini-4-neon-medium"))
-        self.assertTrue(server.nix_cli.find_nix_cli_binary())
+        self.assertTrue(server.orion_cli.find_orion_cli_binary())
 
     def test_gemini_picks_go_to_gemini(self):
         self.assertEqual(server._chat_engine("auto", "gemini-desktop/gemini-app"), "gemini_desktop")

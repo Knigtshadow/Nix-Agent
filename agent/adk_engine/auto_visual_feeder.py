@@ -1,6 +1,6 @@
-"""Automated Scheduled Visual-Feeding & 2026 Viral Reel Intelligence Engine for Nix-Agent-2.
+"""Automated Scheduled Visual-Feeding & 2026 Viral Reel Intelligence Engine for Orion.
 
-Continuously keeps Nix-Agent-2's creative algorithm fresh (Windows & Termux native, zero external servers):
+Continuously keeps Orion's creative algorithm fresh (Windows & Termux native, zero external servers):
   1. Polls public RSS/Atom feeds from top motion design, cinema & graphic design hubs
      (Motionographer, Vimeo Staff Picks, Abduzeedo, Inspiration Grid, Creative Boom, No Film School, Art of the Title).
   2. Indexes the full 18-platform Creative & Graphic Asset Catalog (Pinterest, Dribbble, Behance,
@@ -9,7 +9,7 @@ Continuously keeps Nix-Agent-2's creative algorithm fresh (Windows & Termux nati
      quantitative Visual Genome via `VisualFeederEngine.feed_media()` (OpenCV), and updates live
      creative style weights + `TemporalFactStore` automatically.
   4. Embeds `VIRAL_REEL_ANATOMY_2026` (3s Hold Rate >60%, DM Sends/Reach 3-5x multiplier, Watch Time / Loop,
-     Originality & Niche Clarity) directly into Nix-Agent-2's brain.
+     Originality & Niche Clarity) directly into Orion's brain.
 """
 
 from __future__ import annotations
@@ -191,7 +191,7 @@ def _extract_rss_items(xml_bytes: bytes, source_name: str, limit: int = 3) -> Li
 
 
 class AutomatedVisualFeeder:
-    """Scheduled visual-feeding daemon that polls top creative hubs and updates Nix-Agent-2's creative weights."""
+    """Scheduled visual-feeding daemon that polls top creative hubs and updates Orion's creative weights."""
 
     def __init__(self, workspace: str | Path) -> None:
         self.workspace = Path(workspace).resolve()
@@ -356,7 +356,7 @@ class AutomatedVisualFeeder:
                     pass
                 self._stop_ev.wait(interval_sec)
 
-        self._thread = threading.Thread(target=_loop, name="nix-visual-feeder", daemon=True)
+        self._thread = threading.Thread(target=_loop, name="orion-visual-feeder", daemon=True)
         self._thread.start()
         return True
 

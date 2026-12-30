@@ -12,20 +12,32 @@ KINDS = {
     "image": {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"},
     "audio": {".mp3", ".wav", ".m4a", ".ogg", ".flac"},
 }
-_SKIP = {"node_modules", "data", "__pycache__", "vendor", "archive", "backups", "updates", "setup", "dist", "target", "models"}
+_SKIP = {"previews", "node_modules", "data", "__pycache__", "vendor", "archive", "backups", "updates", "setup", "dist", "target", "models"}
 # clip field -> (default, lowest, highest)
 _NUMBERS = {
     "video": {"start": (0, 0, 36000), "in": (0, 0, 36000), "out": (5, 0, 36000), "speed": (1, 0.25, 4),
               "volume": (1, 0, 1), "brightness": (1, 0, 2), "contrast": (1, 0, 2), "saturation": (1, 0, 2),
-              "fadeIn": (0, 0, 10), "fadeOut": (0, 0, 10)},
+              "fadeIn": (0, 0, 10), "fadeOut": (0, 0, 10),
+              "transDur": (0.5, 0.1, 2), "vignette": (0, 0, 1), "grain": (0, 0, 1)},
     "audio": {"start": (0, 0, 36000), "in": (0, 0, 36000), "out": (5, 0, 36000), "volume": (1, 0, 1)},
     "titles": {"start": (0, 0, 36000), "duration": (3, 0.1, 36000), "x": (0.5, 0, 1), "y": (0.85, 0, 1),
                "size": (64, 8, 400)},
+    "elements": {"start": (0, 0, 36000), "duration": (3, 0.1, 36000), "x": (0.5, 0, 1), "y": (0.5, 0, 1),
+                 "width": (0.3, 0.02, 1), "shadow": (0, 0, 1)},
+}
+
+# clip field -> allowed values; the first is the default
+CHOICES = {
+    "video": {"look": ("none", "cinematic", "warm", "cool", "vivid", "mono", "vintage"),
+              "motion": ("none", "zoom-in", "zoom-out", "pan-left", "pan-right"),
+              "transition": ("none", "fade", "slide-left", "slide-up", "zoom", "slide-right", "flash")},
+    "titles": {"anim": ("none", "fade", "rise", "pop", "typewriter", "bounce", "shake", "boxed")},
+    "elements": {"anim": ("pop", "none", "fade", "rise", "slide-left", "float")},
 }
 
 
 def empty() -> dict:
-    return {"version": 1, "width": 1920, "height": 1080, "fps": 30, "tracks": {"video": [], "titles": [], "audio": []}}
+    return {"version": 1, "width": 1920, "height": 1080, "fps": 30, "tracks": {"video": [], "elements": [], "titles": [], "audio": []}}
 
 
 def _number(value, default, low, high):
@@ -52,6 +64,8 @@ def clean(data) -> dict:
             item = {"id": str(clip.get("id") or f"{track}-{i}")[:64]}
             for key, (default, low, high) in fields.items():
                 item[key] = _number(clip.get(key), default, low, high)
+            for key, allowed in CHOICES.get(track, {}).items():
+                item[key] = clip.get(key) if clip.get(key) in allowed else allowed[0]
             if track == "titles":
                 item["text"] = str(clip.get("text") or "")[:500]
                 color = str(clip.get("color") or "")
@@ -60,7 +74,8 @@ def clean(data) -> dict:
                 item["src"] = str(clip.get("src") or "")[:1000]
                 if not item["src"]:
                     continue
-                item["out"] = max(item["out"], item["in"] + 0.1)
+                if "out" in fields:
+                    item["out"] = max(item["out"], item["in"] + 0.1)
             out["tracks"][track].append(item)
     return out
 
@@ -89,7 +104,10 @@ def save(folder: Path, data) -> dict:
 
 
 def media(folder: Path, uploads: Path, limit: int = 200) -> list[dict]:
-    """Clips the editor can use: the project folder's media (relative) and imported files (absolute)."""
+    """Clips the editor can use: the project folder's media (relative) and files imported in a studio (absolute).
+
+    The uploads folder also holds every chat attachment (screenshots and the like), so only studio imports count.
+    """
     found: list[dict] = []
 
     def add(file: Path, src: str) -> None:
@@ -102,7 +120,7 @@ def media(folder: Path, uploads: Path, limit: int = 200) -> list[dict]:
 
     if uploads.is_dir():
         for file in sorted(uploads.iterdir(), key=lambda f: f.name):
-            if file.is_file() and not file.name.startswith("."):
+            if file.is_file() and "studio-" in file.name:
                 add(file, str(file))
     for base, dirs, files in os.walk(folder):
         depth = len(Path(base).relative_to(folder).parts)

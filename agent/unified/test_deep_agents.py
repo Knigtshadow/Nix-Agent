@@ -1,5 +1,5 @@
 """
-test_deep_agents.py — Deep verification suite for Nix Agent 2 Unified Engine.
+test_deep_agents.py — Deep verification suite for Orion Unified Engine.
 
 Verifies:
 1. Prompt understanding & accurate Orchestrator routing across 5 distinct intents.

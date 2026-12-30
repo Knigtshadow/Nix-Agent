@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Safe, Non-Destructive Project Folder Organizer for Nix-Agent-2 on Windows PC.
+"""Safe, Non-Destructive Project Folder Organizer for Orion on Windows PC.
 
 Cleans root-level clutter into structured directories without ever touching
-frontend/, agent/, tools/, electron/, data/, nix_mcp/, or node_modules/.
+frontend/, agent/, tools/, electron/, data/, orion_mcp/, or node_modules/.
 """
 
 from __future__ import annotations
@@ -21,11 +21,11 @@ KEEP_IN_ROOT = {
     "README.md",
     "AGENTS.md",
     "icon.png",
-    "nix.pid",
-    "Open_Nix_Agent_2_Frontend.bat",
+    "orion.pid",
+    "Open_Orion_Agent_2_Frontend.bat",
     "start_app.sh",
     "deploy_app.sh",
-    "Nix-Agent-Auto-Installer.sh",
+    "Orion-Auto-Installer.sh",
     ".gitignore",
     ".env",
 }

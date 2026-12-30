@@ -33,7 +33,7 @@ const obs = await ev(`(async () => {
     const l = document.querySelector('#waveLabel');
     if (l && document.querySelector('#waveDock').classList.contains('on')) labels.add(l.textContent);
     steps = Math.max(steps, document.querySelectorAll('.step').length);
-    if (!window.nixState.working && i > 10) break;
+    if (!window.orionState.working && i > 10) break;
     await sleep(400);
   }
   return JSON.stringify({
@@ -46,7 +46,7 @@ const obs = await ev(`(async () => {
 })()`);
 const shot = await send('Page.captureScreenshot', { format: 'png' });
 const fs = await import('node:fs');
-fs.writeFileSync('C:/Users/amr22/AppData/Local/Temp/opencode/nix-desktop-turn.png', Buffer.from(shot.data, 'base64'));
+fs.writeFileSync('C:/Users/amr22/AppData/Local/Temp/opencode/orion-desktop-turn.png', Buffer.from(shot.data, 'base64'));
 console.log('MAXIMIZED', maxed);
 console.log('RESTORED', restored);
 console.log('TURN', obs);

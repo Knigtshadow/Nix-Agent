@@ -58,7 +58,7 @@ def _make_sample_ui(path: Path, accent_shift: bool = False) -> None:
     draw = ImageDraw.Draw(img)
     # Header
     draw.rectangle([0, 0, 960, 64], fill=(30, 41, 59))
-    draw.text((24, 24), "Nix Workspace Header", fill=(248, 250, 252))
+    draw.text((24, 24), "Orion Workspace Header", fill=(248, 250, 252))
     # Sidebar
     draw.rectangle([0, 64, 210, 540], fill=(22, 33, 54))
     draw.text((20, 96), "Navigation", fill=(148, 163, 184))
@@ -123,7 +123,7 @@ def run_tests() -> None:
         # 4. File write + protected frontend guard
         r4 = engine.execute_command({"cmd_id": "t4", "action": "fs_write", "args": {"path": str(tmp_path / "hello.txt"), "content": "fast"}}, "meta.nix1@gmail.com")
         assert r4["ok"] and (tmp_path / "hello.txt").read_text() == "fast"
-        r4_guard = engine.execute_command({"cmd_id": "t4g", "action": "fs_write", "args": {"path": str(tmp_path / "Nix-Agent-2/frontend/app.js"), "content": "nope"}})
+        r4_guard = engine.execute_command({"cmd_id": "t4g", "action": "fs_write", "args": {"path": str(tmp_path / "Orion/frontend/app.js"), "content": "nope"}})
         assert not r4_guard["ok"] and "protected" in r4_guard["error"].lower()
 
         # 5. Visual UI Engine: analyze + annotate + before/after diff

@@ -1,4 +1,4 @@
-"""Lifecycle hooks for Nix Agent (Claude Code Hooks parity, stdlib only).
+"""Lifecycle hooks for Orion (Claude Code Hooks parity, stdlib only).
 
 Hooks run custom commands at precise points in the agent execution loop:
 
@@ -19,7 +19,7 @@ Hooks run custom commands at precise points in the agent execution loop:
 Configuration is merged across:
     1. Global:    ``~/.gemini/config/hooks.json`` (highest authority, never overwritten)
     2. Workspace: ``.agents/hooks.json``
-    3. Local:     ``.nix/hooks.local.json``
+    3. Local:     ``.orion/hooks.local.json``
 
 Decision precedence (strict, non-downgradable):
     deny (5) > force_ask (4) > ask / deny_unless_prior_grant (3) > allow / auto_approve (1)
@@ -97,7 +97,7 @@ def discover_hooks(workspace: Path, home_dir: Path | None = None) -> dict:
     """Merge global -> workspace -> local hooks without letting workspace/local overwrite global.
 
     Global hooks keep their canonical names and cannot be replaced or disabled by
-    workspace (`.agents/hooks.json`) or local (`.nix/hooks.local.json`) configs.
+    workspace (`.agents/hooks.json`) or local (`.orion/hooks.local.json`) configs.
     Colliding workspace/local hook names are namespaced (`workspace:<name>`, `local:<name>`)
     so both tiers execute and strict decision precedence (`deny` wins) always holds.
     """
@@ -106,7 +106,7 @@ def discover_hooks(workspace: Path, home_dir: Path | None = None) -> dict:
     tiers = (
         ("global", home / ".gemini" / "config" / "hooks.json"),
         ("workspace", ws / ".agents" / "hooks.json"),
-        ("local", ws / ".nix" / "hooks.local.json"),
+        ("local", ws / ".orion" / "hooks.local.json"),
     )
 
     merged: dict[str, dict] = {}
@@ -351,7 +351,7 @@ def run_event(event: str, hooks: dict, payload: dict, workspace: Path) -> dict:
         results = [_run_handler(tasks[0], dict(payload), workspace, event=event)]
     else:
         max_workers = min(8, len(tasks))
-        with ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="nix-hook") as pool:
+        with ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="orion-hook") as pool:
             futures = [
                 pool.submit(_run_handler, h, dict(payload), workspace, event)
                 for h in tasks

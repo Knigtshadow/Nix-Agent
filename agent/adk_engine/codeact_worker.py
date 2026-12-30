@@ -1,4 +1,4 @@
-"""Sandboxed CodeAct (Code-as-Action) Worker for Nix-Agent-2 (smolagents-style Execution).
+"""Sandboxed CodeAct (Code-as-Action) Worker for Orion (smolagents-style Execution).
 
 Collapses 8-12 slow sequential JSON tool turns into 1-2 fast Python execution turns for batch file ops,
 FFmpeg/video pipelines, and data parsing — protected by:

@@ -3,19 +3,19 @@
   const { $, esc, h, store, api, state, toast, age, emit, on } = N;
 
   /* Projects come from the server plus names kept locally; a conversation's project is tagged locally. */
-  const localProjects = () => store.json('nix.projects', []).filter(x => typeof x === 'string' && x);
-  const tags = () => store.json('nix.convProjects', {});
+  const localProjects = () => store.json('orion.projects', []).filter(x => typeof x === 'string' && x);
+  const tags = () => store.json('orion.convProjects', {});
   const projects = () => [...new Set([...state.serverProjects.map(p => p.name), ...localProjects()])];
-  const closed = new Set(store.json('nix.closedProjects', []));
+  const closed = new Set(store.json('orion.closedProjects', []));
 
   function tag(cid, name) {
     if (!cid || !name) return;
-    const t = tags(); t[cid] = name; store.setJson('nix.convProjects', t);
+    const t = tags(); t[cid] = name; store.setJson('orion.convProjects', t);
   }
 
   function setProject(name) {
     state.project = name || '';
-    store.set('nix.project', state.project);
+    store.set('orion.project', state.project);
     render(); emit('crumbs');
   }
 
@@ -56,10 +56,10 @@
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(start ? { start } : {})
       });
-    } catch { throw new Error('Axon did not answer. Check that it is running, then try again.'); }
+    } catch { throw new Error('Orion did not answer. Check that it is running, then try again.'); }
     if (res.status === 401) emit('unauthorized');
     /* a server from before this feature has no such route */
-    if (res.status === 404 || res.status === 405) throw new Error('Restart Axon to choose folders.');
+    if (res.status === 404 || res.status === 405) throw new Error('Restart Orion to choose folders.');
     const d = await res.json().catch(() => ({}));
     if (!res.ok || d.ok === false) throw new Error(d.error || `Could not open the folder window (HTTP ${res.status}).`);
     return d.path || '';
@@ -68,13 +68,13 @@
   const baseOf = path => path.split(/[\\/]/).filter(Boolean).pop() || path;
   const samePath = (a, b) => a.replace(/[\\/]+$/, '').toLowerCase() === b.replace(/[\\/]+$/, '').toLowerCase();
 
-  /* Create Project: choose a folder in the computer's own window, or open one Nix already knows */
+  /* Create Project: choose a folder in the computer's own window, or open one Orion already knows */
   function newProject(e) {
     const fromSidebar = !!e?.currentTarget;
     let folder = '', bare = false, typed = false, waiting = false, busy = false, error = '';
     const m = N.modal(`<div class="modal-head"><h3 id="npTitle">Create Project</h3><button class="ibtn" data-no title="Close" aria-label="Close">${N.icon('close')}</button></div>
       <div class="np-where" role="tablist" aria-label="Where the project is"><button role="tab" aria-selected="true" data-w="here">${N.icon('monitor')}This Computer</button><button role="tab" aria-selected="false" tabindex="-1" data-w="remote">${N.icon('cloud')}Remote</button></div>
-      <div class="np-remote" hidden>Axon works on this computer only. Remote machines are not supported yet.</div>
+      <div class="np-remote" hidden>Orion works on this computer only. Remote machines are not supported yet.</div>
       <div class="np-here"><div data-folder></div>
       <p class="np-error" role="alert"></p>
       <label class="field" hidden>Project name<input id="npName" autocomplete="off" maxlength="80"></label>
@@ -90,7 +90,7 @@
 
     function open(project) {
       m.close();
-      closed.delete(project); store.setJson('nix.closedProjects', [...closed]);
+      closed.delete(project); store.setJson('orion.closedProjects', [...closed]);
       setProject(project); emit('new-conversation');
     }
 
@@ -98,7 +98,7 @@
       const held = slot.contains(document.activeElement);
       slot.replaceChildren(folder && !waiting
         ? h(`<div class="np-folder">${N.icon('folder')}<span title="${esc(folder)}"><b>${esc(baseOf(folder))}</b><small>${esc(folder)}</small></span><button class="btn" data-pick>Change</button></div>`)
-        : h(`<button class="np-pick${waiting ? ' waiting' : ''}" data-pick aria-disabled="${waiting}">${waiting ? '<i class="np-spin"></i>' : N.icon('folderPlus')}<span role="status"><b>${waiting ? 'Waiting for you to choose…' : 'Choose a folder'}</b><small>${waiting ? 'The folder window may be behind this one. Check your taskbar.' : 'Nix starts and saves its work there.'}</small></span></button>`));
+        : h(`<button class="np-pick${waiting ? ' waiting' : ''}" data-pick aria-disabled="${waiting}">${waiting ? '<i class="np-spin"></i>' : N.icon('folderPlus')}<span role="status"><b>${waiting ? 'Waiting for you to choose…' : 'Choose a folder'}</b><small>${waiting ? 'The folder window may be behind this one. Check your taskbar.' : 'Orion starts and saves its work there.'}</small></span></button>`));
       const pick = $('[data-pick]', slot), same = known();
       pick.onclick = choose;
       if (held) pick.focus();
@@ -210,7 +210,7 @@
       row.onclick = () => {
         if (state.project === name) closed.has(name) ? closed.delete(name) : closed.add(name);
         else closed.delete(name);
-        store.setJson('nix.closedProjects', [...closed]);
+        store.setJson('orion.closedProjects', [...closed]);
         setProject(name);
       };
       frag.appendChild(row);
@@ -230,7 +230,7 @@
     if (c.status === 'fulfilled') state.conversations = c.value.conversations || [];
     if (p.status === 'fulfilled') state.serverProjects = p.value.projects || [];
     /* an explicit "No Project" is kept; only a first visit picks one */
-    if (!state.project && store.get('nix.project', null) === null) state.project = projects()[0] || '';
+    if (!state.project && store.get('orion.project', null) === null) state.project = projects()[0] || '';
     render(); emit('crumbs');
   }
 

@@ -41,7 +41,7 @@ def run_self_test(*, include_live_models: bool = False) -> int:
     with tempfile.TemporaryDirectory(prefix="task_agent_pro_v3_", ignore_cleanup_errors=True) as tmp:
         ws = Path(tmp)
         (ws / "AGENTS.md").write_text("# Workspace Rules\nAlways verify offline builds.\n", encoding="utf-8")
-        sk = ws / ".nix" / "skills" / "offline-auditor"
+        sk = ws / ".orion" / "skills" / "offline-auditor"
         sk.mkdir(parents=True, exist_ok=True)
         (sk / "SKILL.md").write_text(
             "---\nname: offline-auditor\ndescription: Audits workspace layout and hardware diagnostics offline.\n---\n# Instructions\nRun workspace_audit and system_diagnostics.\n",
@@ -56,13 +56,13 @@ def run_self_test(*, include_live_models: bool = False) -> int:
 
         # 1. Blueprint build + 6-phase loop + live task.md checklist
         bp = (
-            '<nix_file path="hello_offline.py">\n'
+            '<orion_file path="hello_offline.py">\n'
             'def greet(name: str) -> str:\n'
             '    return f"Hello offline, {name}!"\n'
-            '</nix_file>\n'
-            '<nix_file path="meta.json">\n'
+            '</orion_file>\n'
+            '<orion_file path="meta.json">\n'
             '{"agent": "Task Agent pro", "version": "3.0.0", "offline": true}\n'
-            '</nix_file>\n'
+            '</orion_file>\n'
         )
         r1 = agent.run_task("Build offline sample module", blueprint=bp)
         assert r1["ok"] is True and len(r1["phase_trace"]) == 6
@@ -70,7 +70,7 @@ def run_self_test(*, include_live_models: bool = False) -> int:
         assert "- [x] **Milestone 3:" in Path(r1["checklist_path"]).read_text(encoding="utf-8")
 
         # 2. Automatic rollback + failure reflection memory
-        bad_bp = '<nix_file path="broken.py">\ndef oops(:\n    pass\n</nix_file>\n'
+        bad_bp = '<orion_file path="broken.py">\ndef oops(:\n    pass\n</orion_file>\n'
         r2 = agent.run_task("Test rollback on broken python", blueprint=bad_bp)
         assert r2["ok"] is False and r2["status"] == "rolled_back"
         assert not (ws / "broken.py").exists()
@@ -127,8 +127,8 @@ def run_self_test(*, include_live_models: bool = False) -> int:
             def generate(self, prompt, *, system="", model=None, timeout=30.0):
                 self.n += 1
                 if self.n == 1:
-                    return ModelResponse(ok=True, text='<nix_file path="healed.py">\ndef ok()\n    return 1\n</nix_file>', provider=self.name, model="mock")
-                return ModelResponse(ok=True, text='<nix_file path="healed.py">\ndef ok():\n    return 1\n</nix_file>', provider=self.name, model="mock")
+                    return ModelResponse(ok=True, text='<orion_file path="healed.py">\ndef ok()\n    return 1\n</orion_file>', provider=self.name, model="mock")
+                return ModelResponse(ok=True, text='<orion_file path="healed.py">\ndef ok():\n    return 1\n</orion_file>', provider=self.name, model="mock")
         h_agent = TaskAgentPro(agent_dir=_DIR, workspace=ws, db_path=ws / "heal.db", model_adapter=_HealMock())
         r_heal = h_agent.run_task("Create healed.py returning 1")
         assert r_heal["ok"] is True and (ws / "healed.py").is_file()
@@ -246,7 +246,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_run = sub.add_parser("run", help="Run an autonomous task")
     p_run.add_argument("goal", help="Natural language goal or task description")
     p_run.add_argument("--llm", action="store_true", help="Enable live LLM planning if a model is connected")
-    p_run.add_argument("--blueprint", default=None, help="Optional explicit <nix_file>/<nix_edit>/<nix_cmd> blueprint")
+    p_run.add_argument("--blueprint", default=None, help="Optional explicit <orion_file>/<orion_edit>/<orion_cmd> blueprint")
 
     sub.add_parser("list", help="List recent tasks")
     sub.add_parser("approvals", help="List pending HITL approvals")
