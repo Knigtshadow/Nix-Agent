@@ -154,3 +154,10 @@ A 100 from the storyboard checks means the plan is complete, not that the video 
 - Scenes need something happening after the entrance: a second beat, not a hold.
 - Read every card and label on a mid-shot frame: nothing clipped, overlapped or half-assembled, and the logo is whole.
 - Small labels and body lines still have to read on a phone.
+
+## Real After Effects (installed on this PC)
+You can build and render with After Effects itself, without opening its window:
+- `python {ORION}/tools/ae_engine.py find glow` searches its effects; `describe "ADBE Glo2"` lists an effect's settings. Never guess a match name or setting: look it up.
+- `python {ORION}/tools/ae_engine.py render scene.json video/exports/name.mp4` builds the scene and renders it. Run `python {ORION}/tools/ae_engine.py` alone for the scene format. Read the "skipped" list in the result.
+- In video/timeline.json a video, element or title clip may carry "ae":[{"match":..., "set":{...}}]; the studio's "Render with After Effects" button uses it.
+After rendering, extract frames with FFmpeg and look at them. AE must be closed while you script it.

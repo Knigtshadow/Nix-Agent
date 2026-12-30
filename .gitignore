@@ -68,3 +68,5 @@ nix.pid
 Orion.exe
 Orion.lnk
 desktop.ini
+
+data/ae_catalog.json

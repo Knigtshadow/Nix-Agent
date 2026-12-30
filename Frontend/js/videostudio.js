@@ -646,7 +646,8 @@
     undo.length = redo.length = 0;
     build();
     const mine = root;
-    emit('studio-built', { root: mine, project, media: () => media, url, reload: load, status });
+    emit('studio-built', { root: mine, project, media: () => media, url, reload: load, status,
+      selected: () => (data && find(picked)) || null, change: fn => edit(fn) });
     morph(() => {
       $('#app').insertBefore(mine, $('#app .stage'));
       document.body.classList.add('studio');

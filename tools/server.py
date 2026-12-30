@@ -2409,8 +2409,6 @@ def _chat_engine(engine: str, model: str) -> str:
     if engine in ("auto", "orion_cli"):
         if model.startswith("gemini-desktop/"):
             return "gemini_desktop"
-        if model.startswith("gemini-cli/"):
-            return "gemini_cli"
     # An Antigravity model picked by the user runs on Antigravity's own agent;
     # every other choice stays on the single local agent.
     if model.startswith("local:"):
@@ -2498,14 +2496,6 @@ def _gemini_desktop_chat(message: str, cid: str, model: str, effort: str, send,
     return True, reply, "", {"provider": "gemini_desktop", "model": model,
                              "input_tokens": max(1, len(message) // 4), "output_tokens": max(1, len(reply) // 4),
                              "cached_tokens": 0, "estimated_tokens": True}
-
-
-def _gemini_cli_blocker() -> str:
-    """Why a Gemini CLI chat cannot start, or "". Unsigned, the CLI waits forever."""
-    if gcli_brain.gemini_cli_status().get("oauth_authenticated"):
-        return ""
-    return ("The Gemini command-line tool is not signed in. Sign it in first, "
-            "or pick the Gemini Desktop App instead.")
 
 
 _board: "task_board.TaskBoard | None" = None
@@ -5036,29 +5026,6 @@ def list_models(force_refresh: bool = False) -> list[dict]:
     except Exception:  # noqa: BLE001
         pass
 
-    # 1a. Google Gemini (Account OAuth via Gemini CLI — separate higher quota tier, no API key)
-    GEMINI_ACCOUNT_MODELS = [
-        {"id": "gemini-cli/gemini-2.5-pro", "name": "Gemini 2.5 Pro", "efforts": ["Low", "Medium", "High"], "role": "Google Account · High Quota Pro"},
-        {"id": "gemini-cli/gemini-2.5-flash", "name": "Gemini 2.5 Flash", "efforts": ["Low", "Medium", "High"], "role": "Google Account · High Quota Fast"},
-        {"id": "gemini-cli/gemini-3.1-pro", "name": "Gemini 3.1 Pro", "efforts": ["Low", "Medium", "High", "Extra High"], "role": "Google Account · Flagship Reasoning"},
-    ]
-    for gm in GEMINI_ACCOUNT_MODELS:
-        mid = gm["id"]
-        if mid not in seen:
-            seen.add(mid)
-            cli_models_list.append({
-                "id": mid,
-                "name": gm["name"],
-                "provider": "gemini_account",
-                "provider_group": "gemini",
-                "engine": "gemini_cli",
-                "auth_source": "google_gemini_oauth",
-                "requires_api_key": False,
-                "efforts": gm["efforts"],
-                "role": gm["role"],
-                "usable": True,
-            })
-
     for gdesk_id, gdesk_mode in GEMINI_APP_MODELS.items():
         if gdesk_id in seen:
             continue
@@ -5638,7 +5605,7 @@ def _compute_live_usage_snapshot(epochs: dict | None = None, depleted_overrides:
 
     gcli_st = gcli_brain.gemini_cli_status()
     gdesk_st = gdesk_bridge.gemini_desktop_status()
-    ga_p = _build_provider("gemini_account", "Gemini CLI (Google OAuth)", "geminicli.com · Headless OAuth", "gemini_cli")
+    ga_p = _build_provider("gemini_account", "Gemini (other)", "Gemini models outside the desktop app", "gemini_desktop")
     gd_p = _build_provider("gemini_desktop", "Gemini Desktop App", "Gemini.exe Quota Bridge", "gemini_desktop")
     cg_p = _build_provider("claude_gpt", "Claude & ChatGPT", "Provider Quota", "auto")
     ot_p = _build_provider("other", "Nous / Local", "Nous Free / Local", "auto")
@@ -9280,8 +9247,6 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             if act == "record_reflection":
                 return self._json(mb.record_reflection(str(body.get("domain") or "general"), str(body.get("pattern") or ""), str(body.get("fix_recipe") or "")))
             return self._json(mb.set_fact(str(body.get("namespace") or "global"), str(body.get("key") or ""), str(body.get("value") or "")))
-        if path == "/api/agent/gemini-cli/signin":
-            return self._json(gcli_brain.launch_gemini_cli_signin(fresh_account=bool(body.get("fresh_account", False))))
         if path == "/api/agent/gemini-cli/signout":
             return self._json(gcli_brain.signout_gemini_cli())
         if path == "/api/agent/gemini-cli/verify":
@@ -10691,47 +10656,6 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 reason = err_d or "Gemini Desktop App bridge failed"
                 add_message(cid, "assistant", f"[failed] {reason}")  # still there after a reload
                 self._sse("error", {"message": reason})
-            self._sse("close", {})
-            run_end(cid)
-            return
-
-        if model.startswith("gemini-cli/") or engine == "gemini_cli":
-            self._sse_cid = cid
-            self._sse_detached = False
-            run_begin(cid)
-            self._sse_begin()
-            self._sse("start", {"conversation_id": cid, "model": model, "preset": preset, "effort": effort, "profile": profile, "engine": "gemini_cli"})
-            def _on_gcli_ev(ev):
-                t = ev.get("type")
-                if t == "delta" and ev.get("text"):
-                    self._sse("delta", {"text": ev["text"]})
-                elif t == "tool_use":
-                    self._sse("tool", ev.get("data") or {})
-                elif t == "tool_result":
-                    self._sse("tool_result", ev.get("data") or {})
-                elif t == "error":
-                    self._sse("error", {"message": ev.get("error") or "Gemini CLI error"})
-            blocker = _gemini_cli_blocker()
-            if blocker:
-                add_message(cid, "assistant", f"[failed] {blocker}")
-                self._sse("error", {"message": blocker})
-                self._sse("close", {})
-                run_end(cid)
-                return
-            asked_mode = str(body.get("perm_mode") or "").strip().lower()
-            ok_c, txt_c, err_c, st_c = gcli_brain.stream_with_gemini_cli(
-                called_message, model=model, workspace=run_folder(), on_event=_on_gcli_ev,
-                approve_all=asked_mode in ("turbo", "auto") and not read_only_req)
-            if ok_c:
-                in_t = int(st_c.get("input_tokens") or 0)
-                out_t = int(st_c.get("output_tokens") or 0)
-                c_t = int(st_c.get("cached_tokens") or 0)
-                add_message(cid, "assistant", txt_c, prompt_tokens=in_t, completion_tokens=out_t)
-                _record_usage_event("gemini_cli", model, in_t, out_t, cached_tokens=c_t, source="chat_gemini_cli", session_id=str(st_c.get("session_id") or ""))
-                self._sse("usage", st_c)
-                self._sse("done", {"conversation_id": cid, "model": model, "engine": "gemini_cli"})
-            else:
-                self._sse("error", {"message": err_c or "Gemini CLI failed"})
             self._sse("close", {})
             run_end(cid)
             return

@@ -23,25 +23,14 @@ class RoutingTests(unittest.TestCase):
 
     def test_gemini_picks_go_to_gemini(self):
         self.assertEqual(server._chat_engine("auto", "gemini-desktop/gemini-app"), "gemini_desktop")
-        self.assertEqual(server._chat_engine("auto", "gemini-cli/gemini-2.5-pro"), "gemini_cli")
 
     def test_other_picks_stay_on_the_local_agent(self):
         for model in ("upstage/solar-mini-4-5:free", "claude-agent-sdk-local"):
             self.assertEqual(server._chat_engine("auto", model), "claude_agent_sdk", model)
 
-    def test_gemini_cli_only_auto_approves_tools_when_asked(self):
-        gcli = server.gcli_brain
-        for approve in (True, False):
-            with mock.patch.object(gcli, "find_gemini_cli", return_value=["gemini"]), \
-                    mock.patch.object(gcli.subprocess, "Popen", side_effect=OSError("stop")) as popen:
-                gcli.stream_with_gemini_cli("hi", model="gemini-cli/gemini-2.5-pro", approve_all=approve)
-            self.assertEqual("--yolo" in popen.call_args[0][0], approve)
-
-    def test_gemini_cli_that_is_not_signed_in_is_reported_not_started(self):
-        with mock.patch.object(server.gcli_brain, "gemini_cli_status", return_value={"oauth_authenticated": False}):
-            self.assertIn("sign", server._gemini_cli_blocker().lower())
-        with mock.patch.object(server.gcli_brain, "gemini_cli_status", return_value={"oauth_authenticated": True}):
-            self.assertEqual(server._gemini_cli_blocker(), "")
+    def test_gemini_cli_is_retired(self):
+        self.assertIsNone(server.gcli_brain.find_gemini_cli())
+        self.assertFalse(server.gcli_brain.gemini_cli_status()["installed"])
 
     def _desktop(self, events):
         sent = []

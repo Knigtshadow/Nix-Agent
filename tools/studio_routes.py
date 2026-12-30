@@ -26,6 +26,13 @@ def _source(ctx, src) -> Path:
 
 
 def get(path: str, ctx):
+    if path == "/api/studio/ae":
+        import ae_engine
+
+        try:
+            return {"effects": ae_engine.catalog()}, 200
+        except (ValueError, OSError) as exc:
+            return {"effects": [], "error": str(exc)[:600]}, 200
     if path == "/api/studio/video":
         folder = ctx.run_folder()
         return {**video_studio.load(folder), "media": video_studio.media(folder, ctx.uploads)}, 200
@@ -58,6 +65,20 @@ def post(path: str, body: dict, ctx):
             folder = ctx.run_folder()
             data = body.get("timeline") or video_studio.load(folder)["timeline"]
             return studio_vision.review(folder, data, lambda src: _source(ctx, src)), 200
+        if path == "/api/studio/ae/render":
+            import time
+
+            import ae_engine
+
+            folder = ctx.run_folder()
+            data = video_studio.clean(body.get("timeline") or video_studio.load(folder)["timeline"])
+            scene, lost = ae_engine.from_timeline(data)
+            for layer in scene["layers"]:
+                if layer.get("src"):
+                    layer["src"] = str(_source(ctx, layer["src"]))
+            name = f"video/exports/orion-ae-{time.strftime('%Y-%m-%d-%H-%M-%S')}.mp4"
+            made = ae_engine.render(scene, Path(name), folder)
+            return {"path": name, "skipped": made["skipped"], "lost": lost}, 200
         if path == "/api/studio/render":
             import video_render
 

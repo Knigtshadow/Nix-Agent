@@ -76,6 +76,9 @@ def clean(data) -> dict:
                     continue
                 if "out" in fields:
                     item["out"] = max(item["out"], item["in"] + 0.1)
+            if track != "audio" and isinstance(clip.get("ae"), list):   # After Effects effects on this clip
+                item["ae"] = [{"match": str(e["match"])[:120], "set": e["set"] if isinstance(e.get("set"), dict) else {}}
+                              for e in clip["ae"][:12] if isinstance(e, dict) and e.get("match")]
             out["tracks"][track].append(item)
     return out
 
