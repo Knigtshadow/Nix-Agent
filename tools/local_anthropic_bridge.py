@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -140,9 +142,11 @@ def _to_openai_messages(messages) -> list[dict]:
                 msg = {"role": "assistant", "content": "".join(text_parts) or None, "tool_calls": tool_calls}
                 out.append(msg)
             else:
+                # OpenAI requires tool results immediately after the tool_calls turn;
+                # any text sent alongside them (reminders, notes) goes afterwards.
+                out.extend(tool_results)
                 if text_parts:
                     out.append({"role": role, "content": "".join(text_parts)})
-                out.extend(tool_results)
     # Merge consecutive tool messages is unnecessary for OpenAI; keep order.
     return out
 
@@ -210,6 +214,39 @@ def _anthropic_response(req: dict, openai_json: dict) -> dict:
     }
 
 
+def _refresh_login() -> None:
+    """Renew the Nous token after a 401; the proxy re-reads it from disk."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+        from plugins.nous_keepalive import refresh_credential
+
+        log(f"AUTH REFRESH {refresh_credential()}")
+    except Exception as exc:
+        log(f"AUTH REFRESH ERR {exc}")
+
+
+def _open_upstream(payload: dict, sleep=None):
+    """POST the completion once; retry only when the attempt produced nothing."""
+    sleep = sleep or _time.sleep
+    headers = {"Content-Type": "application/json", "Accept": "application/json"}
+    if OPENAI_KEY:
+        headers["Authorization"] = f"Bearer {OPENAI_KEY}"
+    for attempt in range(4):
+        req_up = Request(f"{UPSTREAM}/v1/chat/completions", data=json.dumps(payload).encode(), headers=headers, method="POST")
+        try:
+            return urlopen(req_up, timeout=int(os.environ.get("BRIDGE_TIMEOUT", "300")))
+        except HTTPError as e:
+            if attempt == 3 or e.code not in (401, 404, 429, 500, 502, 503, 504):
+                raise
+            log(f"UP HTTP {e.code}, retry {attempt + 1}")
+            if e.code == 401:
+                _refresh_login()
+            elif e.code == 404:  # the free model was withdrawn: pick the current one
+                payload["model"] = _discover_free_model(force=True)
+            else:
+                sleep(2 ** attempt)
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -268,20 +305,12 @@ class Handler(BaseHTTPRequestHandler):
             payload["tools"] = oa_tools
             payload["tool_choice"] = "auto"
 
-        body = json.dumps(payload).encode()
-        headers = {"Content-Type": "application/json", "Accept": "application/json"}
-        if OPENAI_KEY:
-            headers["Authorization"] = f"Bearer {OPENAI_KEY}"
-        req_up = Request(f"{UPSTREAM}/v1/chat/completions", data=body, headers=headers, method="POST")
-
         try:
-            with urlopen(req_up, timeout=int(os.environ.get("BRIDGE_TIMEOUT", "300"))) as r:
-                upstream = r.read()
-            log(f"UP {r.status} {len(upstream)} {upstream[:300]!r}")
+            upstream_resp = _open_upstream(payload)
         except HTTPError as e:
-            body = e.read()[:2000]
-            log(f"UP HTTP {e.code} {body!r}")
-            self._send_json(502, {"error": body.decode("utf-8", errors="ignore")})
+            detail = e.read()[:2000]
+            log(f"UP HTTP {e.code} {detail!r}")
+            self._send_json(502, {"error": detail.decode("utf-8", errors="ignore")})
             return
         except Exception as exc:
             log(f"UP ERR {exc}")
@@ -290,7 +319,8 @@ class Handler(BaseHTTPRequestHandler):
 
         if not payload["stream"]:
             try:
-                data = json.loads(upstream)
+                with upstream_resp as r:
+                    data = json.loads(r.read())
             except Exception:
                 self._send_json(502, {"error": "upstream returned invalid JSON"})
                 return
@@ -304,7 +334,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Connection", "close")
         self.end_headers()
 
-        model = _map_model(req.get("model") or "upstage/solar-mini4:free")
+        model = payload["model"]
         blocks: list[dict] = []
         text_started = False
         tool_pending: dict[int, dict] = {}
@@ -323,8 +353,11 @@ class Handler(BaseHTTPRequestHandler):
                 return
             text_started = True
             idx = len(blocks)
-            blocks.append({"type": "text", "text": ""})
+            blocks.append({"type": "text", "text": "", "index": idx})
             event("content_block_start", {"type": "content_block_start", "index": idx, "content_block": {"type": "text", "text": ""}})
+
+        def text_index() -> int:
+            return next(b["index"] for b in blocks if b["type"] == "text")
 
         def flush_tool(idx: int) -> None:
             if idx in tool_started:
@@ -355,7 +388,7 @@ class Handler(BaseHTTPRequestHandler):
         })
 
         try:
-            with urlopen(req_up, timeout=int(os.environ.get("BRIDGE_TIMEOUT", "300"))) as resp:
+            with upstream_resp as resp:
                 for raw_line in resp:
                     line = raw_line.decode("utf-8", errors="ignore").strip()
                     if not line.startswith("data:"):
@@ -375,7 +408,7 @@ class Handler(BaseHTTPRequestHandler):
                         content = delta.get("content")
                         if content:
                             start_text()
-                            event("content_block_delta", {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": content}})
+                            event("content_block_delta", {"type": "content_block_delta", "index": text_index(), "delta": {"type": "text_delta", "text": content}})
                         for tc in delta.get("tool_calls") or []:
                             tidx = tc.get("index", 0)
                             pending = tool_pending.setdefault(tidx, {"id": tc.get("id") or f"call_{uuid.uuid4().hex[:8]}", "name": "", "args": ""})

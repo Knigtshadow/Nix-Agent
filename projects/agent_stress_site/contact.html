@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact — Ember &amp; Oak</title>
+  <meta name="description" content="Get in touch with the Ember &amp; Oak roastery: wholesale, wholesale samples, or just a question about a bag.">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/contact.js" defer></script>
+</head>
+<body>
+  <a class="visually-hidden" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header"></header>
+
+  <main id="main">
+    <section class="section">
+      <div class="container">
+        <p class="hero-eyebrow">Contact</p>
+        <h1>Write to the roastery</h1>
+        <p class="muted" style="max-width: 42rem;">
+          Questions about a bag, a wholesale trial, or a pickup at the mill house? Send a
+          note and a person — usually Ana or Theo — will reply within a day.
+        </p>
+
+        <div class="contact-layout" style="margin-top: 1.5rem;">
+          <div>
+            <div class="contact-success" id="contact-success" hidden tabindex="-1">
+              <h2>Thanks — your note is on its way.</h2>
+              <p>
+                We've got your message and will reply within one business day. If it's urgent,
+                call the mill house during roast mornings.
+              </p>
+              <button type="button" class="btn btn-secondary" id="send-another">Send another note</button>
+            </div>
+
+            <form class="form-grid" id="contact-form" novalidate>
+              <div class="field">
+                <label for="field-name">Name</label>
+                <input type="text" id="field-name" name="name" autocomplete="name" maxlength="80" required aria-describedby="error-name">
+                <span class="field-error" id="error-name" aria-live="polite"></span>
+              </div>
+
+              <div class="field">
+                <label for="field-email">Email</label>
+                <input type="email" id="field-email" name="email" autocomplete="email" maxlength="120" required aria-describedby="error-email">
+                <span class="field-error" id="error-email" aria-live="polite"></span>
+              </div>
+
+              <div class="field">
+                <label for="field-topic">What's it about?</label>
+                <select id="field-topic" name="topic" required aria-describedby="error-topic">
+                  <option value="" selected disabled>Choose a topic…</option>
+                  <option value="order">Order or delivery question</option>
+                  <option value="wholesale">Wholesale / cafe trial</option>
+                  <option value="brew">Brewing help</option>
+                  <option value="other">Something else</option>
+                </select>
+                <span class="field-error" id="error-topic" aria-live="polite"></span>
+              </div>
+
+              <div class="field">
+                <label for="field-message">Message</label>
+                <textarea id="field-message" name="message" maxlength="1200" required aria-describedby="error-message hint-message" placeholder="A sentence or two is plenty."></textarea>
+                <span class="hint" id="hint-message">At least 10 characters, up to 1200.</span>
+                <span class="field-error" id="error-message" aria-live="polite"></span>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn" type="submit">Send message</button>
+                <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+          </div>
+
+          <aside class="info-card">
+            <h3>Find us</h3>
+            <p>
+              The old mill house<br>
+              41 Ridge Road<br>
+              Harlow, Vermont
+            </p>
+            <h3>Roast mornings</h3>
+            <p>
+              Tuesday &amp; Thursday<br>
+              8:00 AM – 12:00 PM<br>
+              Pickup by appointment.
+            </p>
+            <h3>Elsewhere</h3>
+            <p>
+              <a href="mailto:hello@emberandoak.example">hello@emberandoak.example</a><br>
+              <a href="shop.html">Shop the coffees</a>
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+</body>
+</html>

@@ -15,6 +15,7 @@ import json
 import os
 import shutil
 import subprocess
+import threading
 import tempfile
 import time
 from pathlib import Path
@@ -502,7 +503,18 @@ def complete_with_gemini_cli_detailed(prompt: str, *, model: str = "", workspace
     return False, "", raw_err or "Gemini CLI returned empty output", {}
 
 
-def stream_with_gemini_cli(prompt: str, *, model: str = "", workspace: str | Path | None = None, resume_session_id: str = "", timeout: float = 180.0, on_event: Callable[[dict[str, Any]], None] | None = None) -> tuple[bool, str, str, dict[str, Any]]:
+def _kill_tree(proc: subprocess.Popen) -> None:
+    """Stop a CLI run and its children (npx starts several on Windows)."""
+    if proc.poll() is not None:
+        return
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True,
+                       creationflags=0x08000000, check=False)
+    else:
+        proc.kill()
+
+
+def stream_with_gemini_cli(prompt: str, *, model: str = "", workspace: str | Path | None = None, resume_session_id: str = "", timeout: float = 180.0, on_event: Callable[[dict[str, Any]], None] | None = None, approve_all: bool = True) -> tuple[bool, str, str, dict[str, Any]]:
     """Stream headless Gemini CLI via --output-format stream-json (JSONL events per geminicli.com)."""
     cmd = find_gemini_cli()
     if not cmd:
@@ -516,10 +528,10 @@ def stream_with_gemini_cli(prompt: str, *, model: str = "", workspace: str | Pat
     if resume_session_id:
         full_cmd.extend(["--resume", str(resume_session_id)])
     use_stdin = len(prompt.encode("utf-8", errors="replace")) > _PROMPT_ARG_MAX_BYTES
-    if use_stdin:
-        full_cmd.extend(["--yolo", "-p", "Follow the prompt provided on standard input.", "--output-format", "stream-json"])
-    else:
-        full_cmd.extend(["--yolo", "-p", prompt, "--output-format", "stream-json"])
+    if approve_all:
+        full_cmd.append("--yolo")  # otherwise headless runs refuse tools that need approval
+    prompt_arg = "Follow the prompt provided on standard input." if use_stdin else prompt
+    full_cmd.extend(["-p", prompt_arg, "--output-format", "stream-json"])
     env = dict(os.environ)
     env.pop("GEMINI_API_KEY", None)
     env.pop("GOOGLE_API_KEY", None)
@@ -535,6 +547,9 @@ def stream_with_gemini_cli(prompt: str, *, model: str = "", workspace: str | Pat
     stats: dict[str, Any] = {"input_tokens": 0, "output_tokens": 0, "cached_tokens": 0, "total_tokens": 0, "model": clean_model or "gemini-2.5-pro", "session_id": ""}
     try:
         proc = subprocess.Popen(full_cmd, **kw)
+        watchdog = threading.Timer(timeout, _kill_tree, args=(proc,))
+        watchdog.daemon = True
+        watchdog.start()
         if use_stdin and proc.stdin:
             proc.stdin.write(prompt)
             proc.stdin.close()

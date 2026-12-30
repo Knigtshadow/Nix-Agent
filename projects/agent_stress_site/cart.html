@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cart — Ember &amp; Oak</title>
+  <meta name="description" content="Your Ember &amp; Oak coffee order. Adjust quantities, remove bags, and see your subtotal and shipping.">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/cart.js" defer></script>
+</head>
+<body>
+  <a class="visually-hidden" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header"></header>
+
+  <main id="main">
+    <section class="section">
+      <div class="container">
+        <p class="hero-eyebrow">Your order</p>
+        <h1>Cart</h1>
+        <p class="muted">Free shipping on orders over $40. Otherwise flat $5.</p>
+
+        <div class="cart-layout" style="margin-top: 1.5rem;">
+          <div>
+            <div id="cart-empty" class="cart-empty" hidden>
+              <h2>Your cart is empty</h2>
+              <p class="muted">When something smells good, add it here.</p>
+              <a class="btn" href="shop.html">Browse the coffee</a>
+            </div>
+
+            <div id="cart-summary" class="cart-summary" hidden>
+              <h2>Order summary</h2>
+              <p class="summary-row"><span>Subtotal</span><span id="cart-subtotal">$0.00</span></p>
+              <p class="summary-row"><span>Shipping</span><span id="cart-shipping">$0.00</span></p>
+              <p class="summary-row total"><span>Total</span><span id="cart-total">$0.00</span></p>
+              <p class="shipping-note" id="shipping-note">Your cart is empty.</p>
+              <a class="btn btn-secondary btn-sm" href="shop.html">Keep shopping</a>
+            </div>
+          </div>
+
+          <div class="cart-table-wrap">
+            <table class="cart-table">
+              <caption class="visually-hidden">Shopping cart contents</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Coffee</th>
+                  <th scope="col">Price</th>
+                  <th scope="col">Qty</th>
+                  <th scope="col">Total</th>
+                  <th scope="col"><span class="visually-hidden">Action</span></th>
+                </tr>
+              </thead>
+              <tbody id="cart-lines"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+</body>
+</html>

@@ -1,6 +1,6 @@
-# Nix-Agent-2 (Cosmic Nix)
+# Nix Agent
 
-**Nix-Agent-2** is the PC port of the tablet build of **Nix Agent**, an autonomous,
+**Nix Agent** is the PC port of the tablet build, an autonomous,
 dual-engine AI agent workbench running entirely from a single self-contained project
 directory. The source was pulled over ADB from the tablet and adapted for Windows.
 

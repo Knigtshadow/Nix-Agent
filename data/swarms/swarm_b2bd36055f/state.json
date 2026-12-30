@@ -1,0 +1,39 @@
+{
+  "id": "swarm_b2bd36055f",
+  "title": "QA Verification Swarm",
+  "cid": "",
+  "workspace": "D:\\AI projects\\Nix-Agent-2",
+  "head": 3,
+  "created_at": "2026-12-08 19:24:13",
+  "updated_at": "2026-12-08 19:24:14",
+  "screenshots": [],
+  "members": {
+    "coordinator": {
+      "name": "coordinator",
+      "role": "coordinator",
+      "model": "",
+      "state": "working",
+      "killed": false,
+      "task": "Swarm coordinator",
+      "workspace_mode": "inherit",
+      "workspace_path": "D:\\AI projects\\Nix-Agent-2",
+      "last_read_seq": 3,
+      "last_post_seq": 3,
+      "last_post_time": "2026-12-08 19:24:14"
+    },
+    "qa-worker": {
+      "name": "qa-worker",
+      "role": "worker",
+      "model": "",
+      "state": "waiting",
+      "killed": false,
+      "task": "Verify swarm board",
+      "fork": "",
+      "workspace_mode": "inherit",
+      "workspace_path": "D:\\AI projects\\Nix-Agent-2",
+      "last_read_seq": 2,
+      "last_post_seq": 2,
+      "last_post_time": "2026-12-08 19:24:13"
+    }
+  }
+}

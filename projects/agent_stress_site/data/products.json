@@ -1,0 +1,60 @@
+{
+  "products": [
+    {
+      "id": "oak-ember",
+      "name": "Ember Emberhouse",
+      "roast": "dark",
+      "price": 18,
+      "notes": "Dark chocolate, blackberry, molasses"
+    },
+    {
+      "id": "oak-harbor",
+      "name": "Harbor Morning",
+      "roast": "light",
+      "price": 16,
+      "notes": "Orange blossom, lemon zest, honey"
+    },
+    {
+      "id": "oak-summit",
+      "name": "Summit Ridge",
+      "roast": "medium",
+      "price": 19,
+      "notes": "Cocoa nib, toasted almond, brown sugar"
+    },
+    {
+      "id": "oak-basil",
+      "name": "Basil & Bloom",
+      "roast": "light",
+      "price": 17,
+      "notes": "Bergamot, white peach, jasmine"
+    },
+    {
+      "id": "oak-sage",
+      "name": "Sage & Smoke",
+      "roast": "dark",
+      "price": 21,
+      "notes": "Smoked cedar, black cherry, clove"
+    },
+    {
+      "id": "oak-pasture",
+      "name": "Pasture Day",
+      "roast": "medium",
+      "price": 18.5,
+      "notes": "Milk chocolate, hazelnut, caramel"
+    },
+    {
+      "id": "oak-cinder",
+      "name": "Cinder Block",
+      "roast": "dark",
+      "price": 22,
+      "notes": "Bitter cocoa, burnt sugar, raisin"
+    },
+    {
+      "id": "oak-petal",
+      "name": "Petal & Rose",
+      "roast": "light",
+      "price": 20,
+      "notes": "Rose petal, lychee, white grape"
+    }
+  ]
+}

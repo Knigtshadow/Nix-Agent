@@ -1,0 +1,30 @@
+{
+  "title": "Nix ident",
+  "resolution": [1920, 1080],
+  "fps": 24,
+  "background": "#0b0d12",
+  "crossfade": 0.4,
+  "shots": [
+    {
+      "name": "title",
+      "duration": 2.5,
+      "camera": { "from": [0, -13, 1.5], "to": [0, -10.5, 0.8], "target": [0, 0, 0.3], "lens": 50 },
+      "ground": "#14161d",
+      "objects": [
+        { "type": "text", "name": "headline", "text": "NIX STUDIO", "size": 1.0, "color": "#ffffff", "emission": 0.6, "location": [0, 0, 0.5], "enter": { "preset": "rise", "length": 0.9 } },
+        { "type": "text", "name": "sub", "text": "motion that ships", "size": 0.5, "color": "#7aa7ff", "emission": 1.2, "location": [0, 0, -0.55], "enter": { "preset": "slide_left", "at": 0.5 } }
+      ]
+    },
+    {
+      "name": "product",
+      "duration": 2.5,
+      "camera": { "from": [-4, -13, 3.2], "to": [4, -13, 2.6], "target": [0, 0, 0], "lens": 55, "focus_blur": 1.4 },
+      "ground": "#14161d",
+      "objects": [
+        { "type": "torus", "name": "ring", "color": "#e8975f", "metallic": 1, "roughness": 0.18, "scale": 1.4, "location": [0, 0, 0.2], "rotation": [70, 0, 0], "enter": { "preset": "pop", "at": 0.1 },
+          "animate": [ { "property": "rotation", "keys": [[0.8, [70, 0, 0]], [2.5, [70, 0, 35]]], "ease": "linear" } ] },
+        { "type": "sphere", "name": "core", "color": "#b58cff", "emission": 2.5, "scale": 0.7, "location": [0, 0, 0.2], "enter": { "preset": "pop", "at": 0.6 } }
+      ]
+    }
+  ]
+}

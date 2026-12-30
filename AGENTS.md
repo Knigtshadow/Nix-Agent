@@ -10,7 +10,7 @@ Follow these rules in every session.
 
 ## Architecture
 - Everything lives and runs directly from this single project directory:
-  - `frontend/index.html` — active interactive workbench UI (standalone front end served at `/`), with Three.js AI animation. Source files: `styles.css`, `bootstrap.js`, `app.js`, `extras.js`, `theme.js`, `components.js` in the same folder.
+  - `Frontend/index.html` — active interactive workbench UI (standalone front end served at `/`). Sources: `css/`, `js/` and `bootstrap.js` in the same folder (see `Frontend/README.md`).
   - `nix_ui.html` — previous single-file workbench UI, kept as a fallback/source reference.
   - `tools/server.py` — dual-engine backend server (HTTP/SSE/MCP/A2A).
   - `agent/nix_cli_engine.py` — primary Nix CLI streaming agent backend.

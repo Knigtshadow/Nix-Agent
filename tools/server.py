@@ -75,6 +75,13 @@ sys.path.insert(0, _AGENT_DIR)
 import agent_engine as ag  # Nix Agent core intelligence engine
 import asset_engine as assets  # Pure-stdlib + Gemini image & asset creation engine
 import nix_cli_engine as nix_cli  # Native Nix CLI main-agent backend
+import antigravity_acp_engine as antigravity_acp  # Antigravity with approval pop-ups
+import studios  # motion and reel specialist briefs
+import helpers
+import task_board  # queued agent tasks
+import recommend  # model suggestion card
+import ae_approvals  # one After Effects approval per chat
+import desktop_history  # read-only Antigravity desktop chats
 # Antigravity desktop backend port (key-value storage, computer actuator, script jail, notifications)
 import antigravity_storage as ag_storage  # noqa: E402
 import antigravity_computer as ag_computer  # noqa: E402
@@ -995,6 +1002,66 @@ def safe_path(rel: str) -> Path:
     )
 
 
+# --- Files served over HTTP ----------------------------------------------- #
+# safe_path() scopes the agent's own tools (it includes the home folder). The
+# HTTP routes that hand file contents to a browser are much narrower.
+_MEDIA_EXTS = {
+    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".svg", ".ico",
+    ".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi",
+    ".mp3", ".wav", ".m4a", ".ogg", ".flac",
+}
+_OUTPUT_DIRS = (
+    ".nix_uploads", ".nix_adk_outputs",
+    "data/adk/outputs", "data/unified_outputs", "data/brain",
+)
+_SECRET_NAME_RE = re.compile(
+    r"\.(pem|key|p12|pfx|jks|keystore|db|db-wal|db-shm|sqlite3?)$"
+    r"|^(client_secret|credentials|tokens|service[-_]?account).*\.json$",
+    re.IGNORECASE,
+)
+
+
+def _served_output_roots() -> list[Path]:
+    roots = [base / d for base in (WORKSPACE, ROOT) for d in _OUTPUT_DIRS]
+    roots.append(Path.home() / ".gemini" / "antigravity" / "brain")
+    return [r.resolve() for r in roots]
+
+
+def resolve_served_path(raw: str, *, workspace: bool) -> Path:
+    """Resolve a client-supplied path, or raise PermissionError.
+
+    Allowed: files in the output folders and, when ``workspace`` is true, the
+    rest of the workspace except data/. Dotfiles and key files never are.
+    Relative paths are relative to WORKSPACE.
+    """
+    text = str(raw or "").strip()
+    refused = PermissionError("forbidden: path is not in an allowed folder")
+    # Checked before touching the filesystem: resolving a UNC path already
+    # contacts the remote host.
+    if not text or "\0" in text or text.replace("/", "\\").startswith("\\\\"):
+        raise refused
+    if os.name == "nt":
+        # No NTFS streams, and no trailing dots/spaces (Windows strips them).
+        rest = re.sub(r"^[A-Za-z]:(?=[\\/])", "", text)
+        parts = re.split(r"[\\/]", rest)
+        if ":" in rest or any(x not in (".", "..") and x.endswith((".", " ")) for x in parts):
+            raise refused
+    # resolve() follows '..', symlinks and junctions, so all checks see the real file.
+    p = (WORKSPACE / text).resolve()
+    if _SECRET_NAME_RE.search(p.name):
+        raise refused
+    for root in _served_output_roots():
+        if p.is_relative_to(root):
+            if any(x.startswith(".") for x in p.relative_to(root).parts):
+                raise refused
+            return p
+    if workspace and p.is_relative_to(WORKSPACE.resolve()):
+        private = any(p.is_relative_to((base / "data").resolve()) for base in (WORKSPACE, ROOT))
+        if not private and not any(x.startswith(".") for x in p.relative_to(WORKSPACE.resolve()).parts):
+            return p
+    raise refused
+
+
 def tool_storage_info(_args: dict) -> str:
     """Inspect authorized storage mounts, free space, and discovered app/project folders."""
     roots = _authorized_storage_roots()
@@ -1746,7 +1813,9 @@ READ_ONLY_TOOLS = {
 GATED_TOOLS = {
     "write_file", "edit_file", "run_command", "make_dir", "copy_path", "move_path",
     "delete_path", "create_image", "create_asset", "submit_heavy_task",
-    "self_update", "compile_skill", "android_ui_action",
+    "self_update", "compile_skill", "android_ui_action", "blender_script",
+    "ask_antigravity", "ask_gemini",  # send content to Google
+    "after_effects",
 }
 
 _RISKY_CMD_RE = re.compile(
@@ -2124,6 +2193,72 @@ def _pick_usable_model(model: str, engine: str = "auto") -> tuple[str, str | Non
         if _is_model_usable(candidate):
             return candidate, f"selected model '{model}' is unavailable"
     return model or effective_default_model(), None
+
+
+def _is_antigravity_choice(model: str) -> bool:
+    """True when `model` is served by the installed Antigravity CLI."""
+    exact = get_exact_engine() if callable(get_exact_engine) else None
+    return bool(exact is not None and nix_cli.is_nix_cli_model(model) and exact.discover_binary())
+
+
+def _chat_engine(engine: str, model: str) -> str:
+    """The engine a chat runs on, given what the user picked."""
+    if engine in ("auto", "nix_cli"):
+        if model.startswith("gemini-desktop/"):
+            return "gemini_desktop"
+        if model.startswith("gemini-cli/"):
+            return "gemini_cli"
+    # An Antigravity model picked by the user runs on Antigravity's own agent;
+    # every other choice stays on the single local agent.
+    if CLAUDE_ONLY_AGENT and not (engine in ("auto", "nix_cli") and _is_antigravity_choice(model)):
+        return "claude_agent_sdk"
+    return engine
+
+
+def _gemini_desktop_chat(message: str) -> tuple[bool, str, str, dict]:
+    """A chat turn in the Gemini app: a new read-only Task on the project folder."""
+    try:
+        reply = helpers.gemini_reply(message, str(WORKSPACE))
+    except Exception as exc:  # noqa: BLE001
+        lines = str(exc).strip().splitlines() or [type(exc).__name__]
+        return False, "", f"Gemini Desktop App: {lines[-1]}", {}
+    return True, reply, "", {"provider": "gemini_desktop", "model": "gemini-desktop/gemini-app",
+                             "input_tokens": max(1, len(message) // 4), "output_tokens": max(1, len(reply) // 4),
+                             "cached_tokens": 0, "estimated_tokens": True}
+
+
+def _gemini_cli_blocker() -> str:
+    """Why a Gemini CLI chat cannot start, or "". Unsigned, the CLI waits forever."""
+    if gcli_brain.gemini_cli_status().get("oauth_authenticated"):
+        return ""
+    return ("The Gemini command-line tool is not signed in. Sign it in first, "
+            "or pick the Gemini Desktop App instead.")
+
+
+_board: "task_board.TaskBoard | None" = None
+_board_lock = threading.Lock()
+
+
+def get_board() -> "task_board.TaskBoard":
+    global _board
+    with _board_lock:
+        if _board is None:
+            base = f"http://127.0.0.1:{PORT}"
+
+            def stop(cid: str, headers: dict) -> None:
+                request = urllib.request.Request(f"{base}/api/stop", json.dumps({"conversation_id": cid}).encode(),
+                                                 {"Content-Type": "application/json", **headers})
+                urllib.request.urlopen(request, timeout=30).read()
+
+            _board = task_board.TaskBoard(DB_PATH.with_name("task_board.json"),
+                                          lambda body, headers: task_board.chat_stream(base, body, headers), stop)
+        return _board
+
+
+def _wants_approvals(perm_mode: str, images) -> bool:
+    """Modes that ask run over `agy acp`. Turbo and plan need no pop-ups, and images
+    are not sent over the protocol yet, so those stay on the print engine."""
+    return perm_mode not in ("turbo", "plan") and not images
 
 
 def _should_use_nix_cli(model: str, engine: str = "auto") -> bool:
@@ -5512,7 +5647,7 @@ def _make_swarm_worker_runner(default_model: str = ""):
         sid = str(job.get("swarm_id") or "")
         wname = str(job.get("name") or "worker")
         brief = str(job.get("brief") or "").strip()
-        wmodel = str(job.get("model") or default_model or "").strip()
+        wmodel = str(job.get("model") or default_model or DEFAULT_MODEL).strip()
         ws_path = str(job.get("workspace_path") or WORKSPACE)
         if not sid:
             return
@@ -5526,19 +5661,20 @@ def _make_swarm_worker_runner(default_model: str = ""):
                     role="researcher",
                 )
                 summary = (out or "").strip()[:1800] or "Task completed."
-                eng.post_message(sid, wname, f"@coordinator [done] {summary}")
+                state = "failed" if summary.startswith("subagent error") else "done"
+                eng.post_message(sid, wname, f"@coordinator [{state}] {summary}")
                 return
             except Exception as exc:  # noqa: BLE001
                 eng.post_message(
                     sid,
                     wname,
-                    f"@coordinator [done] Worker `{wname}` acknowledged brief in `{ws_path}` (LLM fallback: {exc}).",
+                    f"@coordinator [failed] Worker `{wname}` could not run in `{ws_path}`: {exc}",
                 )
                 return
         eng.post_message(
             sid,
             wname,
-            f"@coordinator [done] Worker `{wname}` ready in `{ws_path}`. Acknowledged brief: {brief[:300] or '(no brief)'}",
+            f"@coordinator [failed] Worker `{wname}` did not run: model `{wmodel}` is not available.",
         )
     return _runner
 
@@ -5740,7 +5876,14 @@ def _na2_try_handle_get(handler, path, qs):
         if not raw_p:
             handler._json({"ok": False, "error": "Missing path"}, 400)
             return True
-        fp = Path(raw_p).resolve()
+        try:
+            fp = resolve_served_path(raw_p, workspace=True)
+        except (PermissionError, OSError, ValueError):
+            handler._json({"ok": False, "error": "Forbidden"}, 403)
+            return True
+        if fp.suffix.lower() not in _MEDIA_EXTS:
+            handler._json({"ok": False, "error": "Forbidden: not a media file"}, 403)
+            return True
         if not fp.is_file():
             handler._json({"ok": False, "error": "File not found"}, 404)
             return True
@@ -5885,12 +6028,12 @@ class Handler(BaseHTTPRequestHandler):
         _model_cache.update(at=0.0, models=[])
         ok = "true" if res.get("ok") else "false"
         message = "Gemini connected" if res.get("ok") else str(res.get("error") or "Sign-in failed")
-        page = f"""<!doctype html><html><head><meta charset="utf-8"><title>Nix-Agent-2 — Gemini sign-in</title>
+        page = f"""<!doctype html><html><head><meta charset="utf-8"><title>Nix Agent — Gemini sign-in</title>
 <style>body{{background:#0b0b0f;color:#e8e8ef;font:15px system-ui,sans-serif;display:grid;place-items:center;height:100vh;margin:0}}
 .card{{background:#17171d;border:1px solid #2a2a33;border-radius:16px;padding:28px 34px;text-align:center;max-width:420px}}
 b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;border:1px solid #333;background:#222;color:inherit;cursor:pointer}}</style></head>
 <body><div class="card"><h2>{'Connected' if res.get('ok') else 'Sign-in failed'}</h2><p>{html.escape(message)}</p>
-<p style="opacity:.7;font-size:13px">You can close this tab and return to Nix-Agent-2.</p>
+<p style="opacity:.7;font-size:13px">You can close this tab and return to Nix Agent.</p>
 <button onclick="window.close()">Close tab</button></div>
 <script>localStorage.setItem('nix2.gemini.signin',JSON.stringify({{ok:{ok},models:{int(res.get('models', 0))}}}));</script>
 </body></html>"""
@@ -6009,8 +6152,16 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             "/api/plugins/toggle",
             "/api/rules",
             "/api/tasks",
+            "/api/board",
+            "/api/desktop",
+            "/api/computer",
+            "/api/recommend",
             "/api/mcp/call",
             "/api/upload",
+            "/api/media",
+            "/api/artifact",
+            "/api/adk/artifact",
+            "/api/storage/file",
         )
         return any(path == p or path.startswith(p + "/") for p in protected_prefixes)
 
@@ -6721,7 +6872,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             return
         path = self.path.split("?", 1)[0]
         if path == "/auth/google/logout":
-            return self._handle_google_logout(self._read_json())
+            body = self._body()
+            return None if body is None else self._handle_google_logout(body)
         if self._require_google_auth(path, "POST"):
             return
         if _na2_try_handle_post(self, path, body if 'body' in locals() else {}):
@@ -6746,6 +6898,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         path = self.path.split("?", 1)[0]
         if self._require_google_auth(path, "DELETE"):
             return
+        if path.startswith("/api/board/"):
+            return self._json({"ok": get_board().remove(path.split("/")[3])})
         if path.startswith("/api/browser/live/tabs/"):
             tab_id = urllib.parse.unquote(path.rsplit("/", 1)[-1])
             if not callable(get_browser_engine):
@@ -6791,10 +6945,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             return self._json({"ok": _heavy_tasks.delete_task(tid) if _heavy_tasks else False})
         return self._json({"error": "not found"}, 404)
 
-    # Files that belong to the final canonical Frontend served at '/'.
-    WORKBENCH_FILES = ("styles.css", "platform.css", "composer.css", "popover.css", "bootstrap.js",
-                       "app.js", "extras.js", "theme.js", "components.js", "platform.js", "tabs.js",
-                       "narrator_bootstrap.js")
+    # The only folders under ROOT whose files are served without authentication.
+    STATIC_DIRS = ("Frontend", "assets")
 
     LEGACY_UI_REDIRECTS = {
         "/nix_ui.html", "/newui", "/newui/", "/newui/index.html",
@@ -6808,22 +6960,34 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
-        ui_dir = "Frontend"
-        if path in ("/", ""):
-            rel = str(Path(ui_dir) / "index.html")
-        else:
-            rel = path.lstrip("/")
-            if rel in self.WORKBENCH_FILES:
-                rel = str(Path(ui_dir) / rel)
-            elif not (ROOT / rel).is_file() and (ROOT / ui_dir / rel).is_file():
-                rel = str(Path(ui_dir) / rel)
-        p = (ROOT / rel).resolve()
-        if ROOT.resolve() not in p.parents and p != ROOT.resolve():
-            return self._send(403, b"forbidden", "text/plain")
-        if not p.is_file():
+        p = self._resolve_static(path)
+        if p is None:
             return self._send(404, b"not found", "text/plain")
         ctype = MIME.get(p.suffix, "application/octet-stream")
         self._send(200, p.read_bytes(), ctype)
+
+    def _resolve_static(self, path: str) -> Path | None:
+        """Map a URL path to a file inside STATIC_DIRS, or None to refuse it."""
+        parts = (path.lstrip("/") or "index.html").split("/")
+        # Checked before touching the filesystem: no '..' or dotfiles, no
+        # backslashes (traversal, UNC hosts), no ':' (drive letters, NTFS
+        # streams), no trailing dots/spaces (Windows silently strips them).
+        for part in parts:
+            if not part or part.startswith(".") or part.endswith((".", " ")) or any(c in part for c in "\\:\0"):
+                return None
+        rel = "/".join(parts)
+        # '/assets/x' and '/Frontend/x' name the folder; anything else is
+        # relative to Frontend/.
+        candidates = [ROOT / "Frontend" / rel]
+        if parts[0].lower() in (d.lower() for d in self.STATIC_DIRS):
+            candidates.insert(0, ROOT / rel)
+        allowed = [(ROOT / d).resolve() for d in self.STATIC_DIRS]
+        for candidate in candidates:
+            p = candidate.resolve()
+            # Re-checked after resolving, so links cannot point outside.
+            if p.is_file() and any(base in p.parents for base in allowed):
+                return p
+        return None
 
     def api_get(self, path: str):
         if path == "/api/health":
@@ -7057,8 +7221,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             if not raw_p:
                 return self._json({"ok": False, "error": "path is required"}, 400)
             try:
-                from adk_engine import assert_path_in_workspace
-                target = assert_path_in_workspace(str(WORKSPACE), raw_p)
+                target = resolve_served_path(raw_p, workspace=False)
                 if not target.exists() or not target.is_file():
                     return self._json({"ok": False, "error": "artifact not found"}, 404)
                 ext = target.suffix.lower()
@@ -7237,9 +7400,9 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             if not q_path:
                 return self._json({"ok": False, "error": "path required"}, 400)
             try:
-                fp = safe_path(q_path)
-            except ValueError as e:
-                return self._json({"ok": False, "error": str(e)}, 403)
+                fp = resolve_served_path(q_path, workspace=True)
+            except (PermissionError, OSError, ValueError):
+                return self._json({"ok": False, "error": "forbidden"}, 403)
             if not fp.is_file():
                 return self._json({"ok": False, "error": "file not found"}, 404)
             ext = fp.suffix.lower()
@@ -7598,6 +7761,33 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 except Exception:
                     pass
             return
+        if path == "/api/board":
+            return self._json({"tasks": get_board().list()})
+        if path == "/api/computer/frame":
+            # A picture of this PC's screen: never to another machine.
+            if not self._is_loopback_client():
+                return self._json({"error": "only available on this computer"}, 403)
+            try:
+                import io
+                from PIL import ImageGrab
+                image = ImageGrab.grab()
+                image.thumbnail((1600, 1600))
+                buffer = io.BytesIO()
+                image.convert("RGB").save(buffer, "JPEG", quality=70)
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"error": f"screen capture unavailable: {exc}"}, 503)
+            return self._send(200, buffer.getvalue(), "image/jpeg")
+        if path == "/api/desktop/chats":
+            try:
+                return self._json({"chats": desktop_history.list_chats()})
+            except Exception as exc:  # noqa: BLE001
+                return self._json({"chats": [], "error": str(exc)})
+        if path == "/api/desktop/chat":
+            chat_id = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("id") or [""])[0]
+            try:
+                return self._json(desktop_history.read_chat(chat_id))
+            except (ValueError, OSError) as exc:
+                return self._json({"error": str(exc)}, 404)
         if path == "/api/tasks/status":
             try:
                 from adk_engine import get_gemini_tasks_gateway
@@ -7659,11 +7849,13 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             q = parse_qs(urlsplit(self.path).query)
             rel = (q.get("path") or [""])[0]
             try:
-                p = safe_path(rel)
+                p = resolve_served_path(rel, workspace=True)
                 if not p.is_file():
                     return self._json({"error": "not a file"}, 404)
                 text = p.read_bytes()[:READ_CAP].decode("utf-8", "replace")
                 return self._json({"path": rel, "content": text})
+            except PermissionError as e:
+                return self._json({"error": str(e)}, 403)
             except Exception as e:  # noqa: BLE001
                 return self._json({"error": str(e)}, 400)
         # Terminal / swarm routing helpers.
@@ -7715,27 +7907,21 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 ".js": "application/javascript; charset=utf-8",
                 ".txt": "text/plain; charset=utf-8",
             }
-            allowed_roots = [
-                WORKSPACE.resolve(),
-                (WORKSPACE / ".nix_adk_outputs").resolve(),
-                (WORKSPACE / "data" / "brain").resolve(),
-                (ROOT / "data" / "brain").resolve(),
-                (Path.home() / ".gemini" / "antigravity" / "brain").resolve(),
-            ]
             try:
-                cand = Path(raw_p)
-                if cand.is_absolute():
-                    resolved = cand.resolve()
-                else:
-                    resolved = (WORKSPACE / cand).resolve()
-                    if not resolved.is_file():
-                        alt = (WORKSPACE / ".nix_adk_outputs" / "artifacts" / cand).resolve()
-                        if alt.is_file():
-                            resolved = alt
-            except Exception as exc:  # noqa: BLE001
-                return self._json({"error": f"invalid path: {exc}"}, 400)
-            if not any(resolved == root or root in resolved.parents for root in allowed_roots):
+                try:
+                    resolved = resolve_served_path(raw_p, workspace=False)
+                except PermissionError:
+                    resolved = None
+                if (resolved is None or not resolved.is_file()) and not Path(raw_p).is_absolute():
+                    # Bare names refer to published artifacts.
+                    resolved = resolve_served_path(
+                        f".nix_adk_outputs/artifacts/{raw_p}", workspace=False)
+                if resolved is None:
+                    raise PermissionError
+            except PermissionError:
                 return self._json({"error": "forbidden: path outside allowed artifact roots"}, 403)
+            except (OSError, ValueError) as exc:
+                return self._json({"error": f"invalid path: {exc}"}, 400)
             ext = resolved.suffix.lower()
             if ext not in allowed_exts:
                 return self._json({"error": f"forbidden: unsupported artifact extension '{ext}'"}, 403)
@@ -8936,9 +9122,48 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 return self._json({"ok": True, "project": proj})
             except ValueError as e:
                 return self._json({"error": str(e)}, 400)
+        if path == "/api/board" and not patch:
+            cookie = self.headers.get("Cookie")
+            try:
+                return self._json(get_board().add(str(body.get("message") or ""), str(body.get("model") or ""),
+                                                  str(body.get("perm_mode") or "default"),
+                                                  {"Cookie": cookie} if cookie else {}))
+            except ValueError as exc:
+                return self._json({"error": str(exc)}, 400)
+        if path == "/api/recommend" and not patch:
+            models = body.get("models") if isinstance(body.get("models"), list) else []
+            found = recommend.recommend(str(body.get("message") or "")[:4000], [str(m) for m in models][:200],
+                                        str(body.get("current") or ""))
+            return self._json(found or {})
+        if path == "/api/board/swarm" and not patch:
+            cookie = self.headers.get("Cookie")
+            try:  # plan mode: parallel agents read and report, they do not edit the same files
+                return self._json({"tasks": get_board().add_swarm(
+                    str(body.get("message") or ""), str(body.get("model") or ""), "plan",
+                    {"Cookie": cookie} if cookie else {})})
+            except ValueError as exc:
+                return self._json({"error": str(exc)}, 400)
+        if path == "/api/board/reel" and not patch:
+            cookie = self.headers.get("Cookie")
+            try:
+                return self._json({"tasks": get_board().add_reel(
+                    str(body.get("message") or ""), str(body.get("model") or ""),
+                    str(body.get("perm_mode") or "default"), WORKSPACE / "projects" / "reels",
+                    {"Cookie": cookie} if cookie else {})})
+            except (ValueError, OSError) as exc:
+                return self._json({"error": str(exc)}, 400)
+        if path.startswith("/api/board/") and path.endswith("/note") and not patch:
+            return self._json({"ok": get_board().send_back(path.split("/")[3], str(body.get("note") or ""))})
+        if path.startswith("/api/board/") and path.endswith("/release") and not patch:
+            cookie = self.headers.get("Cookie")
+            return self._json({"ok": get_board().release(path.split("/")[3], {"Cookie": cookie} if cookie else {})})
+        if path.startswith("/api/board/") and path.endswith("/stop") and not patch:
+            return self._json({"ok": get_board().stop(path.split("/")[3])})
         if path == "/api/approve":
             ok = resolve_approval(body.get("conversation_id", ""), body.get("call_id", ""),
                                   bool(body.get("approve")))
+            if ok and _board is not None:
+                _board.answered(body.get("conversation_id", ""))
             return self._json({"ok": ok})
         if path == "/api/answer":
             cid_a = str(body.get("conversation_id") or body.get("cid") or "")
@@ -9542,8 +9767,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             profile = "pro"
         if engine == "claude_sdk":
             engine = "claude_agent_sdk"
-        if CLAUDE_ONLY_AGENT and engine != "claude_agent_sdk":
-            engine = "claude_agent_sdk"
+        engine = _chat_engine(engine, model)
         if engine == "claude_agent_sdk":
             model = CLAUDE_AGENT_SDK_PUBLIC_MODEL
         context_files = body.get("context_files") or []
@@ -9728,7 +9952,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             run_begin(cid)
             self._sse_begin()
             self._sse("start", {"conversation_id": cid, "model": model, "preset": preset, "effort": effort, "profile": profile, "engine": "gemini_desktop"})
-            ok_d, txt_d, err_d, st_d = gdesk_bridge.complete_with_gemini_desktop(message)
+            ok_d, txt_d, err_d, st_d = _gemini_desktop_chat(message)
             if ok_d:
                 in_t = int(st_d.get("input_tokens") or 0)
                 out_t = int(st_d.get("output_tokens") or 0)
@@ -9759,7 +9983,16 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     self._sse("tool_result", ev.get("data") or {})
                 elif t == "error":
                     self._sse("error", {"message": ev.get("error") or "Gemini CLI error"})
-            ok_c, txt_c, err_c, st_c = gcli_brain.stream_with_gemini_cli(message, model=model, workspace=WORKSPACE, on_event=_on_gcli_ev)
+            blocker = _gemini_cli_blocker()
+            if blocker:
+                self._sse("error", {"message": blocker})
+                self._sse("close", {})
+                run_end(cid)
+                return
+            asked_mode = str(body.get("perm_mode") or "").strip().lower()
+            ok_c, txt_c, err_c, st_c = gcli_brain.stream_with_gemini_cli(
+                message, model=model, workspace=WORKSPACE, on_event=_on_gcli_ev,
+                approve_all=asked_mode in ("turbo", "auto") and not read_only_req)
             if ok_c:
                 in_t = int(st_c.get("input_tokens") or 0)
                 out_t = int(st_c.get("output_tokens") or 0)
@@ -9898,7 +10131,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                         "tool_output_cap": TOOL_OUTPUT_CAP,
                         "add_message": add_message,
                         "cancel": lambda c: bool(_cancel.get(c)),
-                        "max_turns": (slash_spec.get("max_turns_override") if slash_spec else None) or MAX_TURNS,
+                        "max_turns": (slash_spec.get("max_turns_override") if slash_spec else None) or int(os.environ.get("NIX_AGENT_MAX_TURNS", "80")),  # a full site build takes 40+
                         "system_prompt": _sys_prompt,
                     },
                 )
@@ -9924,19 +10157,47 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     if ctx_lines:
                         prompt_for_exact += "\n\n[Attached Context Files]\n" + "\n".join(ctx_lines)
 
+                studio_brief = studios.brief(message)  # the same specialist knowledge as the local agent
+                if studio_brief:
+                    prompt_for_exact += "\n\n[Studio specialist brief]\n" + studio_brief
+
                 acc_tokens: list[str] = []
                 done_emitted = False
-                for ev in exact_eng.stream_turn(
-                    cid,
-                    prompt_for_exact,
-                    model=model,
-                    cwd=WORKSPACE,
-                    sandbox_enabled=sandbox_enabled,
-                    permission_mode=effective_perm_mode,
-                    images=images if isinstance(images, list) else None,
-                    effort=effort,
-                    is_cancelled=lambda: bool(_cancel.get(cid)),
-                ):
+                ae_asked: dict = {}  # call id -> arguments of the After Effects steps being asked about
+                ae_auto: set = set()
+
+                def approve_step(call_id):
+                    if call_id in ae_auto:
+                        return True
+                    ok = wait_approval(cid, call_id)
+                    if call_id in ae_asked:
+                        ae_approvals.remember(cid, ae_asked[call_id], bool(ok))
+                    return ok
+
+                if _wants_approvals(effective_perm_mode, images):
+                    events = antigravity_acp.stream_turn(
+                        cid,
+                        prompt_for_exact,
+                        binary=exact_eng.discover_binary(),
+                        model=model,
+                        cwd=WORKSPACE,
+                        approve=approve_step,
+                        sandbox=sandbox_enabled,
+                        is_cancelled=lambda: bool(_cancel.get(cid)),
+                    )
+                else:
+                    events = exact_eng.stream_turn(
+                        cid,
+                        prompt_for_exact,
+                        model=model,
+                        cwd=WORKSPACE,
+                        sandbox_enabled=sandbox_enabled,
+                        permission_mode=effective_perm_mode,
+                        images=images if isinstance(images, list) else None,
+                        effort=effort,
+                        is_cancelled=lambda: bool(_cancel.get(cid)),
+                    )
+                for ev in events:
                     et = ev.get("type")
                     if et == "init":
                         self._sse("init", ev)
@@ -9944,6 +10205,14 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                         self._sse("thinking", {"text": ev.get("text", ""), "step_index": ev.get("step_index")})
                     elif et == "tool":
                         self._sse("tool", ev)
+                    elif et == "approval":
+                        if ae_approvals.covered(cid, ev["args"]):
+                            ae_auto.add(ev["id"])
+                            self._sse("auto_approved", {"name": ev["args"].get("ToolName") or ev["name"]})
+                        else:
+                            ae_asked[ev["id"]] = ev["args"]
+                            self._sse("approval", {k: ev[k] for k in ("id", "name", "args", "summary")})
+                            self._sse("phase", {"phase": "pausing", "tool": "approval"})
                     elif et == "token":
                         txt_tok = str(ev.get("text") or "")
                         if txt_tok:
@@ -10188,6 +10457,17 @@ def main() -> None:
         except Exception as e:  # noqa: BLE001
             print(f"Provider refresh failed: {e}")
     threading.Thread(target=_restore_providers, daemon=True).start()
+    if os.environ.get("NIX_NOUS_KEEPALIVE", "1").strip() != "0":
+        try:
+            sys.path.insert(0, str(ROOT))
+            from plugins import nous_keepalive
+            from plugins.plugin_manager import _disabled_plugin_ids
+            if "nous_keepalive" not in _disabled_plugin_ids():
+                # a changed free list must show up in the model picker right away
+                nous_keepalive.start(on_change=lambda: _model_cache.update(at=0.0))
+                print(f"Nous keepalive: every {nous_keepalive.INTERVAL // 60} min")
+        except Exception as e:  # noqa: BLE001
+            print(f"Nous keepalive skipped: {e}")
     def _start_visual_feeder():
         try:
             from adk_engine import AutomatedVisualFeeder

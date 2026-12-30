@@ -1,0 +1,14 @@
+{
+  "checked_at": 1798626486.8072727,
+  "proxy": "running",
+  "credential": "valid",
+  "models": [
+    {
+      "id": "upstage/solar-mini-4-5:free",
+      "context_length": 524288,
+      "tools": true
+    }
+  ],
+  "error": "",
+  "expires_in": 3226.985898256302
+}

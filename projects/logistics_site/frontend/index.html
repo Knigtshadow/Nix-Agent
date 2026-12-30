@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vanguard Freight &amp; Logistics — Global Autonomous Supply Chain</title>
+  <meta name="description" content="Vanguard Freight & Logistics — Real-time multi-modal freight tracking, instant rate quotes, global fleet telemetry, and full-stack logistics API." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Background Ambient Grid -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="Vanguard Freight & Logistics Home">
+        <span class="brand-mark">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32">
+            <rect width="36" height="36" rx="9" fill="url(#vfl-grad)" />
+            <path d="M9 11L18 27L27 11H22.4L18 19.3L13.6 11H9Z" fill="#041022" />
+            <circle cx="18" cy="11" r="2.2" fill="#F59E0B" />
+            <defs>
+              <linearGradient id="vfl-grad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#38BDF8" />
+                <stop offset="1" stop-color="#0EA5E9" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>VANGUARD</strong>
+          <small>FREIGHT &amp; LOGISTICS</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#tracker">Live Tracker</a>
+        <a href="#quote">Instant Quote</a>
+        <a href="#fleet">Fleet &amp; Routes</a>
+        <a href="#architecture">System Architecture</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="apiHealthBadge" class="health-pill" type="button" title="Click to ping /api/health">
+          <span class="pulse-dot"></span>
+          <span id="apiHealthText">Connecting API…</span>
+        </button>
+        <a href="#quote" class="btn btn-primary btn-sm">Get Freight Rate</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            GLOBAL MULTI-MODAL TELEMETRY NETWORK · PORT <span id="heroPort" data-live-port>8095</span> LIVE
+          </div>
+          <h1>Precision Global Freight, <span class="text-gradient">Engineered for Zero-Drift Delivery.</span></h1>
+          <p class="hero-lead">
+            Ocean, Air Express, Intermodal Rail, and Autonomous Linehaul unified under one real-time telemetry backbone.
+            Track active containers, price multi-modal lanes in milliseconds, and inspect live fleet corridors.
+          </p>
+
+          <!-- Hero Quick Tracker -->
+          <form id="heroTrackForm" class="hero-search" autocomplete="off">
+            <div class="search-input-wrap">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="M21 21l-4.35-4.35"></path>
+              </svg>
+              <input
+                id="heroTrackInput"
+                type="text"
+                placeholder="Enter Tracking ID (e.g. VFL-2026-8841)"
+                aria-label="Tracking ID"
+              />
+            </div>
+            <button type="submit" class="btn btn-primary">Track Cargo</button>
+          </form>
+
+          <div class="hero-chips">
+            <span class="chips-label">Try live IDs:</span>
+            <button type="button" class="chip-btn" data-track-id="VFL-2026-8841">VFL-2026-8841</button>
+            <button type="button" class="chip-btn" data-track-id="VFL-2026-7392">VFL-2026-7392</button>
+            <button type="button" class="chip-btn" data-track-id="VFL-2026-5104">VFL-2026-5104</button>
+            <button type="button" class="chip-btn" data-track-id="VFL-2026-9920">VFL-2026-9920</button>
+          </div>
+        </div>
+
+        <!-- Hero Live Telemetry Card -->
+        <div class="hero-card glass-panel">
+          <div class="card-header-row">
+            <div>
+              <span class="mono-label">LIVE COMMAND SNAPSHOT</span>
+              <h3>Global Operations Pulse</h3>
+            </div>
+            <span class="badge badge-success">SLA NOMINAL</span>
+          </div>
+
+          <div class="hero-kpi-grid">
+            <div class="kpi-tile">
+              <span class="kpi-label">Active Shipments</span>
+              <strong id="heroActiveShipments" class="kpi-value">--</strong>
+              <span class="kpi-sub">Multi-modal in motion</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">On-Time SLA</span>
+              <strong id="heroOnTimeRate" class="kpi-value text-emerald">--%</strong>
+              <span class="kpi-sub">Rolling 30-day verified</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">Cold-Chain Compliance</span>
+              <strong id="heroColdChain" class="kpi-value text-cyan">--%</strong>
+              <span class="kpi-sub">Active 2–8°C telemetry</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">Daily TEU Throughput</span>
+              <strong id="heroTeuThroughput" class="kpi-value text-amber">--</strong>
+              <span class="kpi-sub">Across 10 tier-1 hubs</span>
+            </div>
+          </div>
+
+          <div class="hero-card-footer">
+            <div class="mini-status">
+              <span class="dot-cyan"></span>
+              <span>Backend: <code class="inline-code">GET /api/fleet/stats</code></span>
+            </div>
+            <span id="heroLastSync" class="mono-muted">Syncing…</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Live Shipment Tracker -->
+    <section id="tracker" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-tag">01 · REAL-TIME CARGO TELEMETRY</span>
+            <h2>Live Shipment Tracker</h2>
+            <p>Query individual containers via <code>GET /api/shipments/&lt;tracking_id&gt;</code> or filter the live fleet manifest via <code>GET /api/shipments</code>.</p>
+          </div>
+          <div class="tracker-controls">
+            <input id="manifestSearch" type="search" class="input-dark" placeholder="Search client, cargo, city, ID…" aria-label="Filter shipments" />
+            <select id="modeFilter" class="select-dark" aria-label="Filter by mode">
+              <option value="all">All Modes</option>
+              <option value="Air Express">Air Express</option>
+              <option value="Ocean Freight">Ocean Freight</option>
+              <option value="Intermodal Rail">Intermodal Rail</option>
+              <option value="Autonomous Road">Autonomous Road</option>
+            </select>
+            <select id="statusFilter" class="select-dark" aria-label="Filter by status">
+              <option value="all">All Statuses</option>
+              <option value="In Transit">In Transit</option>
+              <option value="Customs Cleared">Customs Cleared</option>
+              <option value="Out for Delivery">Out for Delivery</option>
+              <option value="Loading at Hub">Loading at Hub</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tracker-layout">
+          <!-- Left: Shipment Roster -->
+          <div class="glass-panel roster-panel">
+            <div class="panel-bar">
+              <span class="mono-label">ACTIVE MANIFEST</span>
+              <span id="shipmentCountBadge" class="badge badge-info">0 Shipments</span>
+            </div>
+            <div id="shipmentList" class="shipment-list" role="listbox" aria-label="Active shipments">
+              <div class="empty-state">Loading live shipment telemetry…</div>
+            </div>
+          </div>
+
+          <!-- Right: Detailed Telemetry Inspector -->
+          <div class="glass-panel inspector-panel" id="shipmentInspector">
+            <div class="empty-state">Select a shipment or enter a tracking ID to inspect telemetry.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Instant Freight Rate Calculator -->
+    <section id="quote" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-tag">02 · DYNAMIC PRICING ENGINE</span>
+            <h2>Instant Freight Rate Calculator</h2>
+            <p>Calculates distance-indexed base freight, BAF fuel surcharge, customs brokerage, transit SLA, and CO₂e emissions live via <code>POST /api/quotes</code>.</p>
+          </div>
+        </div>
+
+        <div class="quote-layout">
+          <!-- Quote Form -->
+          <form id="quoteForm" class="glass-panel quote-form">
+            <div class="panel-bar">
+              <span class="mono-label">SHIPMENT SPECIFICATION</span>
+              <span class="badge badge-amber">INSTANT API QUOTE</span>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="quoteOrigin">Origin Hub</label>
+                <select id="quoteOrigin" name="origin" class="select-dark" required>
+                  <option value="Shanghai">Shanghai Yangshan (SHA)</option>
+                  <option value="Rotterdam">Rotterdam Europort (RTM)</option>
+                  <option value="Los Angeles">Port of Los Angeles (LAX)</option>
+                  <option value="Singapore">Singapore Tuas Mega (SIN)</option>
+                  <option value="Hamburg">Hamburg Elbe Terminal (HAM)</option>
+                  <option value="Tokyo">Tokyo Bay Freight Hub (NRT)</option>
+                  <option value="Dubai">Jebel Ali Logistics Hub (DXB)</option>
+                  <option value="New York">Port Newark-Elizabeth (NYC)</option>
+                  <option value="Chicago">Chicago Intermodal Yard (ORD)</option>
+                  <option value="Savannah">Savannah Garden City (SAV)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="quoteDestination">Destination Hub</label>
+                <select id="quoteDestination" name="destination" class="select-dark" required>
+                  <option value="Los Angeles">Port of Los Angeles (LAX)</option>
+                  <option value="Rotterdam" selected>Rotterdam Europort (RTM)</option>
+                  <option value="New York">Port Newark-Elizabeth (NYC)</option>
+                  <option value="Singapore">Singapore Tuas Mega (SIN)</option>
+                  <option value="Dubai">Jebel Ali Logistics Hub (DXB)</option>
+                  <option value="Chicago">Chicago Intermodal Yard (ORD)</option>
+                  <option value="Hamburg">Hamburg Elbe Terminal (HAM)</option>
+                  <option value="Tokyo">Tokyo Bay Freight Hub (NRT)</option>
+                  <option value="Shanghai">Shanghai Yangshan (SHA)</option>
+                  <option value="Savannah">Savannah Garden City (SAV)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="quoteMode">Transport Mode</label>
+                <select id="quoteMode" name="mode" class="select-dark" required>
+                  <option value="Ocean Freight">Ocean Freight (Container / FCL)</option>
+                  <option value="Air Express">Air Express (Dedicated Freighter)</option>
+                  <option value="Intermodal Rail">Intermodal Rail (Double-Stack)</option>
+                  <option value="Autonomous Road">Autonomous Road (L4 Linehaul)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="quoteTier">Service Tier</label>
+                <select id="quoteTier" name="service_tier" class="select-dark" required>
+                  <option value="Economy">Economy (Cost Optimized)</option>
+                  <option value="Standard" selected>Standard (Balanced SLA)</option>
+                  <option value="Priority Express">Priority Express (Guaranteed Uplift)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="quoteWeight">Gross Weight (kg)</label>
+                <input id="quoteWeight" name="weight_kg" type="number" class="input-dark" min="1" max="500000" step="10" value="4500" required />
+              </div>
+
+              <div class="field">
+                <label for="quoteVolume">Volume (CBM)</label>
+                <input id="quoteVolume" name="volume_cbm" type="number" class="input-dark" min="0.5" max="1000" step="0.5" value="18.5" required />
+              </div>
+            </div>
+
+            <div class="toggle-row">
+              <label class="checkbox-card">
+                <input id="quoteColdChain" type="checkbox" name="cold_chain" />
+                <span>
+                  <strong>Active Cold-Chain (2–8°C)</strong>
+                  <small>Satellite thermal logging &amp; reefer power</small>
+                </span>
+              </label>
+
+              <label class="checkbox-card">
+                <input id="quoteHazmat" type="checkbox" name="hazmat" />
+                <span>
+                  <strong>IMO / IATA Hazmat Certified</strong>
+                  <small>DG-compliant containment &amp; customs filing</small>
+                </span>
+              </label>
+            </div>
+
+            <div class="form-footer">
+              <button type="submit" id="quoteSubmitBtn" class="btn btn-primary btn-lg">
+                Calculate Live Freight Quote
+              </button>
+              <span id="quoteStatusMsg" class="mono-muted">Wired to POST /api/quotes</span>
+            </div>
+          </form>
+
+          <!-- Quote Result -->
+          <div id="quoteResultPanel" class="glass-panel quote-result">
+            <div class="empty-state">
+              Submit shipment parameters to receive a live itemized freight rate, transit SLA, and carbon footprint estimate.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Fleet & Route Visualization Dashboard -->
+    <section id="fleet" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-tag">03 · FLEET TELEMETRY &amp; TRADE CORRIDORS</span>
+            <h2>Global Fleet &amp; Route Visualization</h2>
+            <p>Live asset allocation, corridor congestion telemetry, and hub utilization streamed from <code>GET /api/fleet/stats</code>.</p>
+          </div>
+          <div class="fleet-actions">
+            <label class="auto-refresh-toggle">
+              <input id="autoRefreshToggle" type="checkbox" checked />
+              <span>Auto-sync (15s)</span>
+            </label>
+            <button id="refreshFleetBtn" type="button" class="btn btn-outline btn-sm">Refresh Telemetry</button>
+          </div>
+        </div>
+
+        <!-- Fleet Asset Summary Row -->
+        <div class="asset-strip">
+          <div class="glass-panel asset-card">
+            <span class="asset-label">Container Vessels</span>
+            <strong id="statVessels" class="asset-val">--</strong>
+            <span class="asset-meta">14k–18k TEU Class · AIS Active</span>
+          </div>
+          <div class="glass-panel asset-card">
+            <span class="asset-label">Cargo Freighters</span>
+            <strong id="statAircraft" class="asset-val">--</strong>
+            <span class="asset-meta">B777F Widebody · ADS-B Live</span>
+          </div>
+          <div class="glass-panel asset-card">
+            <span class="asset-label">Autonomous Linehaul</span>
+            <strong id="statTrucks" class="asset-val">--</strong>
+            <span class="asset-meta">L4 Electric Tractors · 5G Mesh</span>
+          </div>
+          <div class="glass-panel asset-card">
+            <span class="asset-label">Quotes Processed Today</span>
+            <strong id="statQuotesToday" class="asset-val text-amber">--</strong>
+            <span class="asset-meta">Instant API Rate Engine</span>
+          </div>
+        </div>
+
+        <!-- Interactive SVG World Route Map + Corridor Table -->
+        <div class="fleet-grid">
+          <div class="glass-panel map-panel">
+            <div class="panel-bar">
+              <span class="mono-label">LIVE GLOBAL CORRIDOR RADAR</span>
+              <div class="map-legend">
+                <span><i class="legend-dot cyan"></i>Hubs</span>
+                <span><i class="legend-dot amber"></i>Active Cargo</span>
+                <span><i class="legend-line"></i>Primary Lanes</span>
+              </div>
+            </div>
+            <div class="map-canvas-wrap">
+              <svg id="fleetMapSvg" viewBox="0 0 960 460" class="fleet-map-svg" role="img" aria-label="Global logistics route network map">
+                <!-- Populated dynamically by app.js -->
+              </svg>
+            </div>
+            <div id="mapTooltip" class="map-caption mono-muted">
+              Hover or click any hub or cargo beacon to inspect live corridor telemetry.
+            </div>
+          </div>
+
+          <div class="glass-panel corridors-panel">
+            <div class="panel-bar">
+              <span class="mono-label">CORRIDOR UTILIZATION</span>
+              <span class="badge badge-success">5 TRUNKS ACTIVE</span>
+            </div>
+            <div id="corridorList" class="corridor-list">
+              <div class="empty-state">Loading corridor metrics…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: System Architecture Panel -->
+    <section id="architecture" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-tag">04 · FULL-STACK OBSERVABILITY</span>
+            <h2>System Architecture &amp; Live API Health</h2>
+            <p>Interactive architectural blueprint visualizing the decoupled Frontend SPA, Python standard-library HTTP/JSON Backend (<code>:<span data-live-port>8095</span></code>), live hit counters, and real-time endpoint diagnostics.</p>
+          </div>
+          <button id="probeAllBtn" type="button" class="btn btn-primary btn-sm">Run Full API Health Check</button>
+        </div>
+
+        <!-- Architecture Diagram Flow -->
+        <div class="arch-flow">
+          <div class="glass-panel arch-node">
+            <div class="arch-node-head">
+              <span class="badge badge-info">FRONTEND LAYER</span>
+              <span class="mono-muted">Browser Runtime</span>
+            </div>
+            <h3>Interactive Logistics SPA</h3>
+            <p class="arch-desc">Zero-framework dark/navy command UI communicating over REST JSON.</p>
+            <ul id="archFrontendList" class="arch-module-list">
+              <li><code>frontend/index.html</code> — Semantic SPA Shell</li>
+              <li><code>frontend/styles.css</code> — Navy Aerospace Design System</li>
+              <li><code>frontend/app.js</code> — Live Fetch &amp; SVG Map Controller</li>
+            </ul>
+          </div>
+
+          <div class="arch-bridge" aria-hidden="true">
+            <div class="bridge-line"></div>
+            <div class="bridge-pill">
+              <span>HTTP/1.1 · JSON REST</span>
+              <strong id="archLatencyDisplay">-- ms</strong>
+            </div>
+            <div class="bridge-line"></div>
+          </div>
+
+          <div class="glass-panel arch-node">
+            <div class="arch-node-head">
+              <span class="badge badge-success">BACKEND LAYER</span>
+              <span id="archRuntimeMeta" class="mono-muted">Python 3 · :<span data-live-port>8095</span></span>
+            </div>
+            <h3>Vanguard API &amp; Static Server</h3>
+            <p class="arch-desc">Threaded Python standard-library server with thread-safe telemetry &amp; pricing engine.</p>
+            <div class="arch-meta-grid">
+              <div>
+                <span class="meta-k">Server Uptime</span>
+                <strong id="archUptime" class="meta-v">--s</strong>
+              </div>
+              <div>
+                <span class="meta-k">Total API Calls</span>
+                <strong id="archTotalRequests" class="meta-v">--</strong>
+              </div>
+              <div>
+                <span class="meta-k">Service Version</span>
+                <strong id="archVersion" class="meta-v">v2.4.0</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Endpoints Matrix & Response Inspector -->
+        <div class="arch-endpoints-grid">
+          <div class="glass-panel endpoints-panel">
+            <div class="panel-bar">
+              <span class="mono-label">LIVE REST ENDPOINTS</span>
+              <span class="badge badge-success">ALL ROUTES ONLINE</span>
+            </div>
+            <div id="endpointsTable" class="endpoints-list">
+              <div class="empty-state">Loading endpoint telemetry…</div>
+            </div>
+          </div>
+
+          <div class="glass-panel probe-panel">
+            <div class="panel-bar">
+              <span class="mono-label">LIVE API PROBE INSPECTOR</span>
+              <span id="probeMetaBadge" class="badge badge-info">Idle</span>
+            </div>
+            <pre id="probeOutput" class="code-output">// Click "Test" on any endpoint or "Run Full API Health Check"
+// to inspect live HTTP status, latency, and JSON payload.</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Vanguard Freight &amp; Logistics</strong>
+        <p>ISO-28000 Supply Chain Security · GDP Cold-Chain Certified · 24/7 Autonomous Telemetry</p>
+      </div>
+      <div class="footer-meta mono-muted">
+        <span>Backend: <code>backend/server.py</code> (Port <span data-live-port>8095</span>)</span>
+        <span>·</span>
+        <span id="footerYear">2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

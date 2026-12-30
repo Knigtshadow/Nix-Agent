@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Nix Agent",
+  "version": "2.35.2",
+  "identifier": "com.nixagent.desktop",
+  "build": { "frontendDist": "../splash" },
+  "app": {
+    "windows": [],
+    "security": { "csp": null }
+  },
+  "bundle": { "active": false, "icon": ["icons/icon.ico"] }
+}

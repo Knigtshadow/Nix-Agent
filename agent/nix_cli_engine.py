@@ -203,6 +203,9 @@ def find_nix_cli_binary() -> str:
     ]
     if os.name == "nt":
         candidates.append(home / ".local" / "bin" / f"{_EXT_CLI_BIN}.exe")
+        # where the official Antigravity CLI installer puts it on Windows
+        local_app = os.environ.get("LOCALAPPDATA") or str(home / "AppData" / "Local")
+        candidates.append(Path(local_app) / _EXT_CLI_BIN / "bin" / f"{_EXT_CLI_BIN}.exe")
     for cand in candidates:
         try:
             if cand.is_file():

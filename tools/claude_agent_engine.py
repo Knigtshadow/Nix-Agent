@@ -25,7 +25,9 @@ import datetime
 import json
 import os
 import py_compile
+import re
 import subprocess
+import sys
 import time
 import uuid
 from pathlib import Path
@@ -96,6 +98,7 @@ def _build_safe_env() -> dict[str, str]:
             "ANTHROPIC_DEFAULT_HAIKU_MODEL": _cli_model(),
             "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
             "CLAUDE_CODE_ATTRIBUTION_HEADER": "0",
+            "MCP_TOOL_TIMEOUT": "3600000",  # final renders take a while
             "PYTHONUTF8": "1",
             "PYTHONIOENCODING": "utf-8",
         }
@@ -182,7 +185,8 @@ def _local_tool(name: str, description: str, schema: dict, handler):
     @tool(name, description, schema)
     async def _run(args: dict):
         try:
-            out = handler(args or {})
+            # off the event loop: renders and helper calls can take minutes
+            out = await asyncio.to_thread(handler, args or {})
             return _json_result(out)
         except Exception as exc:  # noqa: BLE001
             return {"content": [{"type": "text", "text": _format_tool_error(name, exc)}]}
@@ -482,6 +486,14 @@ def _build_memory_and_brain_tools(cid: str) -> list:
     ]
 
 
+# Small models default to bash syntax; on Windows the command runs in cmd.exe.
+_SHELL_NOTE = (
+    "The shell is Windows cmd.exe: chain with && (never ;), and there is no head, tail, grep, ls or pwd. "
+    "Use read_file, search and list_dir instead. If a command fails twice, change approach."
+    if os.name == "nt" else "The shell is POSIX sh. If a command fails twice, change approach."
+)
+
+
 def _build_tools(cid: str) -> list:
     workspace_tools = [
         _tool(
@@ -522,12 +534,93 @@ def _build_tools(cid: str) -> list:
         ),
         _tool(
             "run_command",
-            "Run a shell command in the workspace or an authorized directory. Use background=true for long-running processes.",
+            "Run a shell command in the workspace or an authorized directory. Use background=true for long-running processes. " + _SHELL_NOTE,
             {"type": "object", "properties": {"command": {"type": "string"}, "cwd": {"type": "string"}, "timeout": {"type": "integer"}, "background": {"type": "boolean"}, "label": {"type": "string"}}, "required": ["command"]},
             cid,
         ),
     ]
-    return workspace_tools + _build_memory_and_brain_tools(cid)
+    return workspace_tools + _build_memory_and_brain_tools(cid) + _build_studio_tools() + _build_helper_tools(cid)
+
+
+def _build_helper_tools(cid: str) -> list:
+    """Antigravity and Gemini do reading, research and drafts on their own quotas."""
+    tools_dir = str(Path(__file__).resolve().parent)
+    if tools_dir not in sys.path:
+        sys.path.append(tools_dir)
+    import helpers
+
+    schema = {"type": "object", "properties": {"prompt": {"type": "string"}}, "required": ["prompt"]}
+    return [
+        _local_tool(
+            "ask_antigravity",
+            "Delegate research, reading the workspace, review or a first draft to the Antigravity agent "
+            "(read-only). Give all needed context in the prompt. Check its answer before relying on it.",
+            schema,
+            lambda a: helpers.ask_antigravity(str(a.get("prompt") or ""), cid, str(_DEPS.get("workspace") or "") or None),
+        ),
+        _local_tool(
+            "ask_gemini",
+            "Run a read-only Gemini app Task (Neon model) attached to the workspace folder: research, review, "
+            "ideas or copywriting. It takes over the Gemini window for a few minutes. "
+            "Check its answer before relying on it.",
+            schema,
+            lambda a: helpers.ask_gemini(str(a.get("prompt") or ""), cid, str(_DEPS.get("workspace") or "") or None),
+        ),
+    ]
+
+
+# ---------------------------------------------------------------- motion and reel studios
+_tools_dir = str(Path(__file__).resolve().parent)
+if _tools_dir not in sys.path:
+    sys.path.append(_tools_dir)
+import studios  # noqa: E402
+
+_AE_APPROVED: set[str] = set()  # conversations where the user allowed After Effects changes
+_AE_READ_ONLY = ("get-", "see-", "list-", "audit-", "check-", "ping", "search-")
+
+
+def _inside_workspace(value: str) -> Path:
+    ws = Path(str(_DEPS.get("workspace") or ".")).resolve()
+    path = (ws / str(value)).resolve()
+    if not path.is_relative_to(ws):
+        raise ValueError(f"{value} is outside the workspace")
+    return path
+
+
+def _build_studio_tools() -> list:
+    tools_dir = str(Path(__file__).resolve().parent)
+    if tools_dir not in sys.path:
+        sys.path.append(tools_dir)
+    from motion_studio import runner
+
+    def film(args: dict) -> dict:
+        spec = _inside_workspace(args.get("spec_path") or "film.json")
+        out = _inside_workspace(args.get("out_dir") or str(spec.parent / "out"))
+        return runner.render_film(spec, out, str(args.get("mode") or "check"), env=_build_safe_env())
+
+    def script(args: dict) -> dict:
+        path = _inside_workspace(args.get("script_path") or "")
+        return runner.run_script(path, args.get("args"), env=_build_safe_env())
+
+    return [
+        _local_tool(
+            "blender_film",
+            "Build and render a movie from a JSON shot list with headless Blender. Always run mode=check first, "
+            "fix every warning, then preview, then final.",
+            {"type": "object", "properties": {"spec_path": {"type": "string"}, "out_dir": {"type": "string"},
+                                             "mode": {"type": "string", "enum": ["check", "preview", "final"]}},
+             "required": ["spec_path", "mode"]},
+            film,
+        ),
+        _local_tool(
+            "blender_script",
+            "Run a custom Blender Python (bpy) script from the workspace in headless Blender; returns the log tail.",
+            {"type": "object", "properties": {"script_path": {"type": "string"},
+                                             "args": {"type": "array", "items": {"type": "string"}}},
+             "required": ["script_path"]},
+            script,
+        ),
+    ]
 
 
 _BUILTIN_DENY = {
@@ -564,6 +657,22 @@ def _build_agents() -> dict:
         "Task",
     ]
     return {
+        "motion_director": AgentDefinition(
+            description="Specialist for motion graphics, Blender 3D scenes and animated films.",
+            prompt=studios.read("motion_studio") or "You are a motion graphics and Blender specialist.",
+            tools=coder_tools + ["mcp__nix__blender_film", "mcp__nix__blender_script"],
+            mcpServers=["nix"],
+            model=_cli_model(),
+            permissionMode="default",
+        ),
+        "reel_director": AgentDefinition(
+            description="Specialist for vertical social reels built in After Effects.",
+            prompt=studios.read("reel_studio") or "You are an After Effects reel specialist.",
+            tools=None,  # needs the After Effects server's tools as well as the Nix ones
+            mcpServers=["nix", "after-effects"] if studios.after_effects_server() else ["nix"],
+            model=_cli_model(),
+            permissionMode="default",
+        ),
         "researcher": AgentDefinition(
             description="Read-only research & memory recall subagent.",
             prompt=(
@@ -634,6 +743,9 @@ async def _can_use_tool(tool_name: str, tool_input: dict, context):
 
         return PermissionResultAllow()
 
+    if tool_name.startswith("mcp__after-effects__"):
+        return await _after_effects_permission(tool_name, tool_input, context)
+
     if tool_name in _BUILTIN_DENY:
         from claude_agent_sdk import PermissionResultDeny
 
@@ -687,6 +799,36 @@ async def _can_use_tool(tool_name: str, tool_input: dict, context):
 
     from claude_agent_sdk import PermissionResultAllow
 
+    return PermissionResultAllow()
+
+
+async def _after_effects_permission(tool_name: str, tool_input: dict, context):
+    """Reading is free; the first change in a conversation asks (per the permission mode)."""
+    from claude_agent_sdk import PermissionResultAllow, PermissionResultDeny
+
+    cid = str(_DEPS.get("cid") or "")
+    name = tool_name.split("__")[-1]
+    if name.startswith(_AE_READ_ONLY):
+        return PermissionResultAllow()
+    if _DEPS.get("read_only"):
+        return PermissionResultDeny(message="read-only mode: After Effects was not changed")
+    if cid in _AE_APPROVED:
+        return PermissionResultAllow()
+    decision, reason = _permission_decision(
+        "after_effects", tool_input or {}, False, str(_DEPS.get("perm_mode") or "default"),
+        bool(_DEPS.get("auto_approve")), str(_DEPS.get("preset") or "default"))
+    if decision == "deny":
+        return PermissionResultDeny(message=reason or "blocked by policy")
+    if decision == "ask":
+        emit = _DEPS.get("emit")
+        aid = str(getattr(context, "tool_use_id", None) or f"ae_{uuid.uuid4().hex[:12]}")
+        if emit:
+            emit("approval", {"id": aid, "name": f"After Effects changes ({name}, then the rest of this chat)",
+                              "args": tool_input or {}, "summary": name})
+            emit("phase", {"phase": "pausing", "tool": "approval"})
+        if not await asyncio.to_thread(_d("wait_approval"), cid, aid):
+            return PermissionResultDeny(message="user declined After Effects changes", interrupt=True)
+    _AE_APPROVED.add(cid)
     return PermissionResultAllow()
 
 
@@ -786,6 +928,14 @@ def _compile_memory_prefix(cid: str, message: str, context_files: list[str] | No
         return ""
 
 
+def _mcp_servers(nix_server, prompt: str) -> dict:
+    servers = {"nix": nix_server}
+    after_effects = studios.after_effects_server() if "reel_studio" in studios.wanted(prompt) else None
+    if after_effects:
+        servers["after-effects"] = after_effects
+    return servers
+
+
 async def _run_async(
     cid: str,
     prompt: str,
@@ -815,7 +965,7 @@ async def _run_async(
         env=_build_safe_env(),
         permission_mode=_permission_mode(str(_DEPS.get("perm_mode") or "default"), read_only),
         system_prompt=system_prompt,
-        mcp_servers={"nix": create_sdk_mcp_server("nix", "2.0.0", _build_tools(cid))},
+        mcp_servers=_mcp_servers(create_sdk_mcp_server("nix", "2.0.0", _build_tools(cid)), prompt),
         can_use_tool=_can_use_tool,
         hooks={"PostToolUse": [HookMatcher(matcher=".*", hooks=[_audit_hook])]},
         agents=_build_agents(),
@@ -973,10 +1123,17 @@ def run_claude_agent_sdk_agent(
         "- Workspace: list_dir, glob_files, read_file, search, edit_file, write_file, run_command\n"
         "- Memory Bank: memory_recall, memory_store, memory_invalidate, memory_context\n"
         "- Brain & QA: think_plan (multi-step planning), verify_change (syntax/JSON check), reflect_trace (episodic learning)\n"
-        "- Subagents (via Task): researcher, architect, coder, verifier\n"
+        "- Motion & 3D: blender_film, blender_script (headless Blender)\n"
+        "- Helpers: ask_antigravity, ask_gemini (delegate research and first drafts to save your own tokens)\n"
+        "- Subagents (via Task): researcher, architect, coder, verifier, motion_director\n"
         "Workflow: recall relevant memories before complex work, plan non-trivial edits with think_plan, "
-        "verify every modified file with verify_change, and save durable insights with memory_store or reflect_trace."
+        "verify every modified file with verify_change, and save durable insights with memory_store or reflect_trace.\n"
+        + _SHELL_NOTE
     )
+    brief = studios.brief(message)
+    if brief:
+        system_prompt += "\n\n[Studio specialist brief]\n" + brief
+
     try:
         asyncio.run(
             _run_async(

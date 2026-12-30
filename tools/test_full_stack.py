@@ -73,10 +73,10 @@ def test_static_and_ui() -> None:
 
     frontend_dir = ROOT / "frontend" if (ROOT / "frontend").is_dir() else ROOT / "New UI"
     idx_html = (frontend_dir / "index.html").read_text(encoding="utf-8")
-    comp_css = (frontend_dir / "composer.css").read_text(encoding="utf-8")
-    check("UI: Modular frontend/index.html loads separate CSS/JS files", 'href="composer.css"' in idx_html and 'src="app.js"' in idx_html, f"{len(idx_html)} bytes")
-    check("UI: frontend/composer.css has zero invalid #rgb(...) syntax", "#rgb(" not in comp_css)
-    js_files = sorted(frontend_dir.glob("*.js"))
+    app_css = (frontend_dir / "css" / "app.css").read_text(encoding="utf-8")
+    check("UI: Modular frontend/index.html loads separate CSS/JS files", 'href="css/app.css"' in idx_html and 'src="js/main.js"' in idx_html, f"{len(idx_html)} bytes")
+    check("UI: frontend/css/app.css has zero invalid #rgb(...) syntax", "#rgb(" not in app_css)
+    js_files = sorted(frontend_dir.rglob("*.js"))
     node_ok, node_err = True, ""
     try:
         for jf in js_files:
@@ -250,11 +250,11 @@ def test_live_server_and_security() -> None:
             return
 
         code, body, _ = _http(f"{base}/")
-        check("Server: GET / serves modular frontend/index.html", code == 200 and 'href="composer.css"' in body, f"HTTP {code}, {len(body)} bytes")
-        c_css, b_css, _ = _http(f"{base}/composer.css")
-        c_app, _, _ = _http(f"{base}/app.js")
-        c_cmp, _, _ = _http(f"{base}/components.js")
-        check("Server: Modular frontend assets load (composer.css, app.js, components.js)", c_css == 200 and "#rgb(" not in b_css and c_app == 200 and c_cmp == 200, f"HTTP {c_css}/{c_app}/{c_cmp}")
+        check("Server: GET / serves modular frontend/index.html", code == 200 and 'href="css/app.css"' in body, f"HTTP {code}, {len(body)} bytes")
+        c_css, b_css, _ = _http(f"{base}/css/app.css")
+        c_app, _, _ = _http(f"{base}/js/chat.js")
+        c_cmp, _, _ = _http(f"{base}/js/main.js")
+        check("Server: Modular frontend assets load (css/app.css, js/chat.js, js/main.js)", c_css == 200 and "#rgb(" not in b_css and c_app == 200 and c_cmp == 200, f"HTTP {c_css}/{c_app}/{c_cmp}")
 
         code, body, _ = _http(f"{base}/api/device/info")
         dev = json.loads(body).get("device", {}) if code == 200 else {}

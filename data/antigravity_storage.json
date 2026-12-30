@@ -1,0 +1,6 @@
+{
+  "runInBackground": true,
+  "keepComputerAwake": true,
+  "autoCheckForUpdates": true,
+  "test_key": "hello_world"
+}

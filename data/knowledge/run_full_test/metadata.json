@@ -1,0 +1,12 @@
+{
+  "topic": "run_full_test",
+  "summary": "run full test app",
+  "created": "2026-12-09T08:03:11Z",
+  "modified": "2026-12-09T08:03:11Z",
+  "source_refs": [
+    "brain/769232719977/logs/overview.txt"
+  ],
+  "artifact_paths": [
+    "artifacts/769232719977_patterns.md"
+  ]
+}

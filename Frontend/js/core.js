@@ -1,0 +1,137 @@
+/* Shared state, backend client and UI primitives. */
+(() => {
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const h = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); const el = t.content.firstElementChild; N.paintIcons(el.parentNode); return el; };
+
+  /* localStorage that never throws (private mode, quota, corrupt JSON). */
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch { /* unavailable */ } },
+    json(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+    setJson(k, v) { this.set(k, JSON.stringify(v)); }
+  };
+
+  async function request(method, url, body) {
+    const res = await fetch(url, {
+      method, credentials: 'same-origin',
+      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body)
+    });
+    const text = await res.text();
+    let data = {};
+    try { data = text ? JSON.parse(text) : {}; } catch { data = { error: text.slice(0, 200) }; }
+    if (!res.ok) {
+      if (res.status === 401) N.emit('unauthorized');
+      throw new Error(data.error || data.message || `HTTP ${res.status}`);
+    }
+    return data;
+  }
+  const api = {
+    get: u => request('GET', u),
+    post: (u, b) => request('POST', u, b || {}),
+    del: u => request('DELETE', u)
+  };
+
+  const bus = new EventTarget();
+  const emit = (name, detail) => bus.dispatchEvent(new CustomEvent(name, { detail }));
+  const on = (name, fn) => bus.addEventListener(name, e => fn(e.detail));
+
+  const state = {
+    cid: null, route: 'chat',
+    conversations: [], serverProjects: [],
+    project: store.get('nix.project', ''),
+    models: [], model: store.get('nix.model', ''),
+    effort: store.get('nix.effort', 'High'),
+    engine: store.get('nix.engine', 'auto'),
+    permMode: 'turbo', permModes: [],
+    artifacts: [], attachments: [],
+    run: null
+  };
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = String(msg);
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('on'), 3200);
+  }
+
+  /* One floating menu at a time, anchored to a button. items: {label, hint, checked, icon, disabled, run} | 'sep' | {head} */
+  let openMenu = null;
+  /* Remove a floating element after its exit animation; instant when motion is off. */
+  function dismiss(el) {
+    el.classList.add('leaving');
+    el.inert = true;
+    const done = () => el.remove();
+    Promise.allSettled(el.getAnimations().map(a => a.finished)).then(done);
+    setTimeout(done, 300);
+  }
+  function closeMenu() { if (openMenu) { dismiss(openMenu.el); openMenu = null; } }
+  function menu(anchor, items, opts = {}) {
+    const again = openMenu && openMenu.anchor === anchor && !opts.replace;
+    closeMenu();
+    if (again || !items.length) return null;
+    const el = document.createElement('div');
+    el.className = 'menu';
+    el.setAttribute('role', 'menu');
+    items.forEach(it => {
+      if (it === 'sep') { el.insertAdjacentHTML('beforeend', '<div class="sepline"></div>'); return; }
+      if (it.head) { el.insertAdjacentHTML('beforeend', `<div class="head">${esc(it.head)}</div>`); return; }
+      const b = document.createElement('button');
+      b.className = 'item';
+      b.setAttribute('role', 'menuitem');
+      b.disabled = !!it.disabled;
+      b.innerHTML = (it.checked !== undefined ? `<span class="tick">${it.checked ? '✓' : ''}</span>` : '') +
+        (it.icon ? N.icon(it.icon) : '') +
+        `<span class="grow">${esc(it.label)}${it.hint ? `<small>${esc(it.hint)}</small>` : ''}</span>` +
+        (it.more ? N.icon('chevRight') : '');
+      b.onmousedown = e => e.preventDefault();
+      b.onclick = e => { e.stopPropagation(); if (!it.more) closeMenu(); it.run && it.run(); };
+      el.appendChild(b);
+    });
+    $('#menuRoot').appendChild(el);
+    const a = anchor.getBoundingClientRect(), m = { width: el.offsetWidth, height: el.offsetHeight };
+    const up = a.bottom + m.height + 8 > innerHeight && a.top > m.height;
+    el.style.left = Math.max(8, Math.min(a.left, innerWidth - m.width - 8)) + 'px';
+    el.style.top = Math.max(8, up ? a.top - m.height - 6 : a.bottom + 6) + 'px';
+    el.style.transformOrigin = up ? 'left bottom' : 'left top';
+    openMenu = { el, anchor };
+    return el;
+  }
+  document.addEventListener('pointerdown', e => {
+    if (openMenu && !openMenu.el.contains(e.target) && !openMenu.anchor.contains(e.target)) closeMenu();
+  });
+  addEventListener('resize', closeMenu);
+
+  function modal(html) {
+    const scrim = h(`<div class="scrim"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`);
+    const close = () => dismiss(scrim);
+    scrim.addEventListener('pointerdown', e => { if (e.target === scrim) close(); });
+    $('#modalRoot').replaceChildren(scrim);
+    const f = $('input,textarea,button', scrim);
+    if (f) f.focus();
+    return { el: scrim, close };
+  }
+
+  function confirmBox(title, text, okLabel, run) {
+    const m = modal(`<h3>${esc(title)}</h3><p class="note">${esc(text)}</p><div class="ask" style="border:0;padding:0;background:none"><div class="acts"><button class="btn" data-no>Cancel</button><button class="btn danger" data-yes>${esc(okLabel)}</button></div></div>`);
+    $('[data-no]', m.el).onclick = m.close;
+    $('[data-yes]', m.el).onclick = () => { m.close(); run(); };
+  }
+
+  function age(ts) {
+    if (!ts) return '';
+    const s = Math.max(0, Date.now() / 1000 - ts);
+    if (s < 60) return 'now';
+    if (s < 3600) return Math.floor(s / 60) + 'm';
+    if (s < 86400) return Math.floor(s / 3600) + 'h';
+    return Math.floor(s / 86400) + 'd';
+  }
+
+  const copy = text => navigator.clipboard.writeText(text).then(() => toast('Copied'), () => toast('Copy failed'));
+
+  Object.assign(window.N, { $, $$, esc, h, store, api, emit, on, state, toast, menu, closeMenu, dismiss, modal, confirmBox, age, copy });
+})();

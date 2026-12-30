@@ -1,0 +1,145 @@
+/* Boot, routing, header and keyboard shortcuts. */
+(() => {
+  const { $, $$, esc, store, api, state, toast, on, emit } = N;
+  const app = $('#app');
+
+  /* ---------- routes with back / forward ---------- */
+  const trail = [{ route: 'chat', cid: null }];
+  let at = 0, replaying = false;
+
+  function record() {
+    const now = { route: state.route, cid: state.route === 'chat' ? state.cid : null };
+    const prev = trail[at];
+    if (replaying || (prev.route === now.route && prev.cid === now.cid)) return paintNav();
+    trail.splice(at + 1);
+    trail.push(now);
+    at = trail.length - 1;
+    paintNav();
+  }
+  function paintNav() {
+    $('[data-act="back"]').disabled = at === 0;
+    $('[data-act="forward"]').disabled = at >= trail.length - 1;
+  }
+  async function travel(step) {
+    const to = trail[at + step];
+    if (!to) return;
+    at += step;
+    replaying = true;
+    if (to.route !== 'chat') go(to.route);
+    else if (to.cid) await N.chat.open(to.cid);
+    else N.chat.reset();
+    replaying = false;
+    paintNav();
+  }
+
+  function go(route) {
+    state.route = route;
+    const isChat = route === 'chat';
+    $('#viewChat').classList.toggle('on', isChat);
+    $('#viewPage').classList.toggle('on', !isChat);
+    $$('[data-route]').forEach(b => b.classList.toggle('on', b.dataset.route === route));
+    if (!isChat) N.pages.show(route);
+    $('#toBottom').hidden = true;
+    N.sidebar.render(); crumbs(); record();
+    if (innerWidth <= 700) app.classList.add('side-closed');
+  }
+
+  const TITLES = { tasks: 'Tasks', desktop: 'Desktop chats', automations: 'Automations', plugins: 'Plugins', settings: 'Settings' };
+  function crumbs() {
+    const conv = state.conversations.find(c => c.id === state.cid);
+    const project = state.cid ? N.sidebar.projectOf(state.cid) : state.project;
+    const title = state.route !== 'chat' ? TITLES[state.route] : conv ? conv.title : state.cid ? 'Conversation' : 'New Conversation';
+    $('#crumbs').innerHTML = (state.route === 'chat' && project ? `<span class="proj">${esc(project)}</span><span class="sep">/</span>` : '') + `<span class="title">${esc(title)}</span>`;
+    $('#moreBtn').hidden = !(state.route === 'chat' && state.cid);
+    document.title = state.route === 'chat' && conv ? `${conv.title} — Nix Agent` : 'Nix Agent';
+    record();
+  }
+
+  function newConversation() { N.chat.reset(); if (innerWidth <= 700) app.classList.add('side-closed'); }
+
+  function toggleSidebar() {
+    const closed = app.classList.toggle('side-closed');
+    if (innerWidth > 700) store.set('nix.sideClosed', closed ? '1' : '0');
+  }
+
+  const ACTIONS = {
+    toggleSidebar, newConversation,
+    back: () => travel(-1), forward: () => travel(1),
+    search: () => N.pages.search(),
+    panel: () => N.panel.toggle(),
+    overview: () => (N.panel.isOpen() && N.panel.active() === 'overview') ? N.panel.setOpen(false) : N.panel.show('overview')
+  };
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-act]');
+    if (a && ACTIONS[a.dataset.act]) ACTIONS[a.dataset.act]();
+    const r = e.target.closest('[data-route]');
+    if (r) go(r.dataset.route);
+  });
+
+  document.addEventListener('keydown', e => {
+    const mod = e.ctrlKey || e.metaKey;
+    const k = e.key.toLowerCase();
+    if (mod && e.altKey && k === 'b') { e.preventDefault(); N.panel.toggle(); }
+    else if (mod && k === 'b') { e.preventDefault(); toggleSidebar(); }
+    else if (mod && k === '/') { e.preventDefault(); N.picker.open(); }
+    else if (mod && k === 'k') { e.preventDefault(); N.pages.search(); }
+    else if (mod && e.shiftKey && k === 'o') { e.preventDefault(); newConversation(); }
+    else if (e.key === 'Escape' && !e.defaultPrevented) {
+      if ($('.menu:not(.leaving)')) N.closeMenu();
+      else if (N.picker.isOpen()) N.picker.close();
+      else if ($('.scrim:not(.leaving)')) N.dismiss($('.scrim'));
+      else if (state.run && state.run.cid === state.cid) N.chat.stop();
+    }
+  });
+
+  $('#moreBtn').onclick = () => N.menu($('#moreBtn'), [
+    { label: 'Fork conversation', icon: 'fork', run: () => N.chat.fork() },
+    { label: 'Compact conversation', icon: 'doc', run: async () => {
+      try { await api.post(`/api/conversations/${encodeURIComponent(state.cid)}/compact`, { model: state.model }); await N.chat.open(state.cid); toast('Conversation compacted'); }
+      catch (e) { toast(e.message); }
+    } },
+    'sep',
+    { label: 'Delete conversation', icon: 'trash', run: () => {
+      const cid = state.cid;
+      N.confirmBox('Delete conversation?', 'Its messages will be removed. This cannot be undone.', 'Delete', async () => {
+        try { await api.del('/api/conversations/' + encodeURIComponent(cid)); N.chat.reset(); await N.sidebar.refresh(); }
+        catch (e) { toast(e.message); }
+      });
+    } }
+  ]);
+
+  $('#appMenuBtn').onclick = () => N.menu($('#appMenuBtn'), [
+    { label: 'New Conversation', icon: 'plus', run: newConversation },
+    { label: 'Search Conversations', icon: 'search', run: () => N.pages.search() },
+    { label: 'Toggle Side Panel', icon: 'panel', run: () => N.panel.toggle() },
+    'sep',
+    { label: 'Settings', icon: 'gear', run: () => go('settings') },
+    { label: 'Reload', icon: 'refresh', run: () => location.reload() }
+  ]);
+
+  on('route', go);
+  on('crumbs', crumbs);
+
+  (async function boot() {
+    N.pages.applyTheme(store.get('nix.theme', 'dark'));
+    N.paintIcons();
+    if (innerWidth <= 700 || store.get('nix.sideClosed', '0') === '1') app.classList.add('side-closed');
+    // a window made narrow later closes the sidebar too; widening restores the saved choice
+    matchMedia('(max-width:700px)').addEventListener('change', e =>
+      app.classList.toggle('side-closed', e.matches || store.get('nix.sideClosed', '0') === '1'));
+    N.chat.initScroll();
+    N.composer.init();
+    N.panel.init();
+    $('#viewChat').classList.add('is-home');
+    crumbs(); paintNav();
+    try {
+      const auth = await api.get('/api/auth/status');
+      const first = String(auth.user?.name || '').split(' ')[0];
+      if (first) $('#greeting').textContent = `Hey ${first}, what should we build today?`;
+      if (auth.auth_required && !auth.authenticated) return N.pages.gate(false);
+    } catch { toast('Cannot reach the Nix Agent backend'); }
+    await Promise.allSettled([N.sidebar.refresh(), N.composer.loadModels(), N.composer.loadPermissions()]);
+    $('#input').focus();
+  })();
+})();

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Nix Agent</title>
+  <desc id="desc">Rounded square app icon with a white letter N built from connected nodes on a blue to violet gradient.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2563eb"/>
+      <stop offset="0.6" stop-color="#7c3aed"/>
+      <stop offset="1" stop-color="#4c1d95"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="256" cy="256" r="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" ry="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" ry="112" fill="url(#glow)"/>
+  <path d="M0 112C0 50 50 0 112 0H400C462 0 512 50 512 112V256H0Z" fill="url(#shine)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M148 372V140L364 372V140"/>
+  </g>
+  <g fill="#38bdf8" stroke="#ffffff" stroke-width="10">
+    <circle cx="148" cy="140" r="26"/>
+    <circle cx="364" cy="372" r="26"/>
+  </g>
+  <g fill="#ffffff">
+    <circle cx="148" cy="372" r="22"/>
+    <circle cx="364" cy="140" r="22"/>
+  </g>
+</svg>

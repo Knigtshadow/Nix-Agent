@@ -1,0 +1,5 @@
+{
+  "name": "nous_keepalive",
+  "version": "1.0.0",
+  "description": "Every 20 minutes keeps the Nous Portal login fresh and re-reads the free models."
+}

@@ -13,7 +13,8 @@
 (() => {
     const w = window;
     const bridge = w.chrome && w.chrome.webview;
-    if (!bridge)
+    /* Tauri also exposes chrome.webview, but it has its own window frame. */
+    if (!bridge || w.__NIX_SHELL__ === "tauri")
         return;
     const post = (msg) => {
         try {

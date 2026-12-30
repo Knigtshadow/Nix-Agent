@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop — Ember &amp; Oak</title>
+  <meta name="description" content="Browse eight small-batch Ember &amp; Oak coffees by roast level, search the notes, and sort by price.">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/shop.js" defer></script>
+</head>
+<body>
+  <a class="visually-hidden" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header"></header>
+
+  <main id="main">
+    <section class="section" style="padding-bottom: 0;">
+      <div class="container">
+        <p class="hero-eyebrow">The shop</p>
+        <h1>Eight coffees, one drum</h1>
+        <p class="muted" style="max-width: 42rem;">
+          Every bag is 12 oz of freshly roasted beans. Filter, brew, or espresso — the roast
+          notes tell you which way we'd go.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 0;" aria-label="Coffee products">
+      <div class="container">
+        <div class="shop-toolbar">
+          <div class="filters" role="group" aria-label="Filter by roast level">
+            <button type="button" class="filter-btn is-active" data-roast-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-btn" data-roast-filter="light" aria-pressed="false">Light</button>
+            <button type="button" class="filter-btn" data-roast-filter="medium" aria-pressed="false">Medium</button>
+            <button type="button" class="filter-btn" data-roast-filter="dark" aria-pressed="false">Dark</button>
+          </div>
+          <div class="search-wrap">
+            <label class="visually-hidden" for="search-input">Search coffees</label>
+            <input type="search" id="search-input" placeholder="Search by name or tasting note…" autocomplete="off">
+          </div>
+          <div class="sort-wrap">
+            <label for="sort-select" class="small">Sort by</label>
+            <select id="sort-select">
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+              <option value="name">Name: A–Z</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="clear-search" hidden>Clear search</button>
+        </div>
+
+        <p class="shop-status" id="shop-status" role="status" aria-live="polite">Loading coffees…</p>
+
+        <div class="product-grid" id="product-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+</body>
+</html>

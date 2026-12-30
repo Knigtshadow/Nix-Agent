@@ -1,0 +1,31 @@
+/* Design tokens, matched to Antigravity Desktop's "onyx" theme. */
+:root{
+  --font:"Google Sans Flex","Google Sans",Inter,"Segoe UI",system-ui,sans-serif;
+  --mono:"Google Sans Code","Cascadia Code",ui-monospace,Consolas,monospace;
+  --r-md:12px; --r-lg:16px; --r-xl:20px; --r-pill:999px;
+  --side-w:252px; --bar-h:44px; --gap:8px; --conv-w:760px;
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --background:#070708; --fg:#fff; --fg2:#bcbdc6; --muted-fg:#87888f; --placeholder:#636470;
+  --shell:#111114; --primary:#2f71e3; --primary-fg:#fff;
+  --secondary:rgb(255 255 255/.075); --muted:rgb(255 255 255/.042);
+  --side-hover:rgb(255 255 255/.048); --selected:#1f1f24;
+  --card:#131317; --card-border:rgb(255 255 255/.08); --card-edge:rgb(255 255 255/.1); --border:rgb(255 255 255/.06);
+  --glass:#131317; --glass-border:rgb(255 255 255/.085); --highlight:rgb(255 255 255/.085);
+  --scrim:rgb(0 0 0/.64); --shadow:0 20px 44px -12px rgb(0 0 0/.55),0 3px 10px -2px rgb(0 0 0/.3);
+  --code-fg:#a9c1e8; --ok:#7aae66; --err:#de5555; --warn:#e8975f; --link:#6a9fcb;
+  --tok-key:#f92672; --tok-str:#a6e22e; --tok-num:#ae81ff; --tok-com:#8292a2; --tok-fn:#e6db74;
+}
+html[data-theme="light"]{
+  color-scheme:light;
+  --background:#fff; --fg:#0a0a0c; --fg2:#3f3f46; --muted-fg:#71717a; --placeholder:#8e8e95;
+  --shell:#fafafa; --primary:#2f75c3; --primary-fg:#fff;
+  --secondary:rgb(10 10 12/.06); --muted:rgb(10 10 12/.038);
+  --side-hover:rgb(10 10 12/.042); --selected:rgb(10 10 12/.075);
+  --card:#fff; --card-border:rgb(10 10 12/.07); --card-edge:rgb(0 0 0/.12); --border:rgb(10 10 12/.06);
+  --glass:#fff; --glass-border:rgb(10 10 12/.08); --highlight:rgb(255 255 255/.8);
+  --scrim:rgb(0 0 0/.35); --shadow:0 20px 44px -12px rgb(10 10 12/.16),0 3px 10px -2px rgb(10 10 12/.08);
+  --code-fg:#2560a3; --ok:#3d7a2a; --err:#c53030; --warn:#b45a1f; --link:#2560a3;
+  --tok-key:#905; --tok-str:#3f6b00; --tok-num:#7928a1; --tok-com:#708090; --tok-fn:#a2630b;
+}

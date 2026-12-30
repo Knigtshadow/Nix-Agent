@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ember &amp; Oak — Small-Batch Coffee Roastery</title>
+  <meta name="description" content="Ember &amp; Oak is a small coffee roastery roasting bright, seasonal single-origin coffee in the old mill house. Shop eight coffees, or write to us.">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/home.js" defer></script>
+</head>
+<body>
+  <a class="visually-hidden" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header"></header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-eyebrow">Est. 2014 · Roasted in small batches</p>
+          <h1>Slow-roasted coffee with a <em>little ember</em> in it.</h1>
+          <p class="hero-lead">
+            We're a two-person roastery on the ridge. Twelve kilos at a time, hand-turned
+            drums, and a taste for bright fruit over burnt bitterness. Every bag is roasted
+            the week it ships.
+          </p>
+          <div class="hero-actions">
+            <a class="btn" href="shop.html">Browse the coffee</a>
+            <a class="btn btn-secondary" href="contact.html">Say hello</a>
+          </div>
+        </div>
+        <div class="hero-art">
+          <div class="hero-orb" role="img" aria-label="Animated ember-orange swirl"></div>
+          <p class="hero-float one">Today's roast: 9:00 AM</p>
+          <p class="hero-float two">Free shipping over $40</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="featured-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="featured-heading">Three coffees to start with</h2>
+          <p>Our most-poured bags, each roasted to a different point on the dial.</p>
+        </div>
+        <div class="coffee-grid" id="featured-grid">
+          <p class="muted">Loading featured coffees…</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" aria-labelledby="story-heading">
+      <div class="container story-grid">
+        <div class="story-art" role="img" aria-label="Illustration of a warm roastery kiln with an ember glow"></div>
+        <div>
+          <h2 id="story-heading">A roastery, not a chain</h2>
+          <p>
+            Ember &amp; Oak began as a barrel in a garage and a grinder borrowed from a
+            neighbour. We still roast in the old mill house, one drum at a time, and we
+            still know most of our customers by name.
+          </p>
+          <p>
+            We buy only from farms we've visited, we roast on Tuesdays so the coffee is
+            never more than a week old on your shelf, and if a bag isn't right, we'll
+            replace it — no questions.
+          </p>
+          <ul class="story-list">
+            <li>Small batches of 12 kilos, turned by hand</li>
+            <li>Direct relationships with six small farms</li>
+            <li>Roasted Tuesdays, shipped Thursdays</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-secondary" href="contact.html">Visit the mill house</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="newsletter-heading">
+      <div class="container">
+        <div class="newsletter">
+          <h2 id="newsletter-heading">The Tuesday roast letter</h2>
+          <p class="muted">
+            One short email each week: what we just roasted, a brewing tip, and an early
+            look at limited lots. No noise, unsubscribe anytime.
+          </p>
+          <form class="newsletter-form" id="newsletter-form" novalidate>
+            <label class="visually-hidden" for="newsletter-email">Email address</label>
+            <input type="email" id="newsletter-email" name="email" placeholder="you@example.com" required autocomplete="email">
+            <button class="btn" type="submit">Subscribe</button>
+          </form>
+          <p class="form-status" id="newsletter-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+</body>
+</html>

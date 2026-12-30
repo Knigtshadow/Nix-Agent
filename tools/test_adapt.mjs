@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+await import('../Frontend/js/adapt.js');
+const { fromMessage, fromTool } = globalThis.adaptModes;
+assert.equal(fromMessage('make a motion graphics reel'), 'video');
+assert.equal(fromMessage('fix the bug in the server'), 'code');
+assert.equal(fromMessage('research espresso trends'), 'research');
+assert.equal(fromMessage('hello there'), '');
+assert.equal(fromTool('mcp__after-effects__see-frame'), 'video');
+assert.equal(fromTool('write_file'), 'code');
+assert.equal(fromTool('web_search'), 'research');
+assert.equal(fromTool('update_plan'), '');
+console.log('adapt modes: OK');
