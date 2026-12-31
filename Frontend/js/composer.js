@@ -15,10 +15,11 @@
     if (m && N.modelNames.idEffort(m)) state.effort = N.modelNames.idEffort(m);
     const efforts = (m && m.efforts) || [];
     const duo = state.model === 'orion-orchestrator' ? N.picker.duoHtml() : '';
-    $('#modelBtn').title = duo ? N.picker.duoText() + ' (Ctrl+/)' : 'Select model (Ctrl+/)';
+    $('#modelBtn').title = $('#modelBtn').dataset.title = duo ? N.picker.duoText() + ' (Ctrl+/)' : 'Select model (Ctrl+/)';
     $('#modelBtn').innerHTML = duo ? `<span class="name">${esc(name)}</span>${duo}${N.icon('chevDown')}` : `${N.modelNames.vendor(name, m && m.provider)}<span class="name">${esc(name)}</span>${efforts.length ? `<span class="sub">${esc(state.effort)}</span>` : ''}${N.icon('chevDown')}`;
     const perm = state.permModes.find(p => p.id === state.permMode);
     $('#permBtn').innerHTML = `${N.icon('shield')}<span class="name">${esc(perm ? perm.label : state.permMode)}</span>${N.icon('chevDown')}`;
+    N.picker?.markLow();
   }
 
   async function loadModels() {
@@ -59,7 +60,7 @@
       ...(names.length ? ['sep'] : []),
       { label: 'New Project', icon: 'folderPlus', checked: false, run: N.sidebar.newProject },
       { label: 'No Project', icon: 'chat', checked: !state.project, run: () => N.sidebar.setProject('') }
-    ]);
+    ], { replace: true });
     if (!el || names.length < 4) return;
     const find = h(`<label class="menu-find">${N.icon('search')}<input placeholder="Search projects" aria-label="Search projects"></label>`);
     el.prepend(find);
@@ -75,11 +76,6 @@
     try { path ? localStorage.setItem(focusKey(), path) : localStorage.removeItem(focusKey()); } catch (_) {}
     paintHomebar();
   }
-  function focusPillHtml() {
-    const f = getFocus();
-    const label = f ? f.split(/[\\/]/).filter(Boolean).pop() : 'Main source';
-    return `<button class="pill focus-pill${f ? ' on' : ''}" data-h="focus" title="${esc(f || 'Main source')}">${N.icon('folderOpen')}<span class="name">Focus: ${esc(label)}</span>${N.icon('chevDown')}</button>`;
-  }
   async function focusMenu(btn) {
     const f = getFocus();
     menu(btn, [
@@ -91,29 +87,35 @@
             if (path) setFocus(path);
           } catch (_) {}
         } }
+    ], { replace: true });
+  }
+  const folderName = p => p.split(/[\\/]/).filter(Boolean).pop() || '';
+  /* asking git takes a moment: open at once with the branch last seen, then refresh it */
+  let branch = '';
+  const readBranch = () => api.get('/api/files/modified').then(d => (branch = d.branch || '')).catch(() => {});
+  function whereMenu(btn) {
+    readBranch();
+    const f = getFocus();
+    menu(btn, [
+      { head: 'This Computer' + (state.project ? ' · Local Checkout' + (branch ? ' · ' + branch : '') : '') },
+      { label: 'Project', hint: state.project || 'No Project', icon: 'folder', more: true, run: () => projectMenu(btn) },
+      ...(state.project ? [{ label: 'Focus folder', hint: f || 'Main source (whole project)', icon: 'folderOpen', more: true, run: () => focusMenu(btn) }] : [])
     ]);
   }
   function paintHomebar() {
     const bar = $('#homebar');
-    bar.innerHTML = `<button class="pill" data-h="computer">${N.icon('laptop')}<span class="name">This Computer</span>${N.icon('chevDown')}</button>` +
-      `<button class="pill" data-h="project">${N.icon('folder')}<span class="name">${esc(state.project || 'No Project')}</span>${N.icon('chevDown')}</button>` +
-      (state.project ? `<button class="pill" data-h="checkout">${N.icon('fork')}<span class="name">Local Checkout</span>${N.icon('chevDown')}</button>` : '') +
-      (state.project ? focusPillHtml() : '');
-    bar.onclick = async e => {
+    const f = state.project ? getFocus() : '';
+    const label = state.project ? state.project + (f ? ' · ' + folderName(f) : '') : 'No Project';
+    bar.innerHTML = `<button class="pill" data-h="where" title="${esc('Runs on this computer' + (f ? '. Focus folder: ' + f : ''))}">${N.icon(f ? 'folderOpen' : 'folder')}<span class="name">${esc(label)}</span>${N.icon('chevDown')}</button>`;
+    bar.onclick = e => {
       const b = e.target.closest('[data-h]');
       if (!b) return;
       N.picker.close();
-      if (b.dataset.h === 'focus') focusMenu(b);
-      else if (b.dataset.h === 'project') projectMenu(b);
-      /* these two have one real choice each, and say what it is */
-      else if (b.dataset.h === 'computer') menu(b, [{ label: 'This Computer', hint: 'Tools and commands run on this PC', checked: true }]);
-      else {
-        const d = await api.get('/api/files/modified').catch(() => ({}));
-        menu(b, [{ label: 'Local Checkout', hint: d.branch ? 'On branch ' + d.branch : 'Works directly in your folder', checked: true }]);
-      }
+      whereMenu(b);
     };
   }
   on('crumbs', paintHomebar);
+  readBranch();
 
   /* ---------- attachments ---------- */
   function paintChips() {

@@ -105,6 +105,12 @@
       renderChecklist([]);
       setHome(false); follow(true); emit('artifacts');
       const last = (d.messages || []).at(-1);
+      const ask = N.asks.all()[cid];
+      if (ask) {
+        /* a later message from the user means the question was answered or dropped */
+        if ((d.messages || []).some(m => m.role === 'user' && m.created > ask.at)) { N.asks.clear(cid); N.sidebar.render(); }
+        else thread().appendChild(questionCard({ cid }, ask.d));
+      }
       /* a stored final answer means the run is over; replaying it would repeat old cards */
       if (last && !(last.role === 'assistant' && last.content && !last.tool_calls)) reattach(cid);
     } catch (e) { if (seq === openSeq) toast('Could not open conversation: ' + e.message); }
@@ -256,7 +262,7 @@
       case 'focus': if (d.focus) { t.label = String(d.focus); t.tick(); } break;
       case 'steps': t.plan(d.steps || [], d.title); break;
       case 'approval': t.card(approvalCard(run, d)); break;
-      case 'question': t.card(questionCard(run, d)); break;
+      case 'question': if (d.followup && run.cid) { N.asks.set(run.cid, d); N.sidebar.render(); } t.card(questionCard(run, d)); break;
       case 'auto_approved': t.note(`Auto-approved ${d.name || 'action'}`); break;
       case 'auto_decided': t.note(`Auto-${d.allowed ? 'allowed' : 'rejected'} ${d.name || 'action'}`); break;
       case 'subagent':
@@ -335,6 +341,7 @@
   /* payload is the /api/chat body */
   async function send(payload, attachments) {
     if (state.run) return false;
+    if (payload.conversation_id) N.asks.clear(payload.conversation_id);
     const run = newRun(state.cid);
     run.project = state.project;
     run.retry = () => send(payload, attachments);

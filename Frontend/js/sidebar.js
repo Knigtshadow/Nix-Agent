@@ -37,8 +37,8 @@
     const running = state.run && state.run.cid === c.id;
     const pin = isPinned(c.id);
     const row = h(`<div class="row conv${flat ? ' flat' : ''}${c.id === state.cid && state.route === 'chat' ? ' on' : ''}" role="button" tabindex="0">
-      <span>${esc(c.title || 'New Conversation')}</span>
-      ${running ? '<b class="dot" title="Running"></b>' : `<small class="age">${age(c.updated)}</small>`}
+      <span title="${esc(c.title || '')}">${esc(N.shortTitle(c.title))}</span>
+      ${running ? '<b class="dot" title="Running"></b>' : N.asks.all()[c.id] ? '<b class="dot wait" title="Waiting for your answer"></b>' : `<small class="age">${age(c.updated)}</small>`}
       <button class="row-x pin-x${pin ? ' on' : ''}" title="${pin ? 'Unpin chat' : 'Pin chat'}" aria-label="${pin ? 'Unpin chat' : 'Pin chat'}">${N.icon('pin')}</button>
       <button class="row-x" title="Delete conversation" aria-label="Delete conversation">${N.icon('trash')}</button></div>`);
     if (painted && !seen.has(c.id)) row.classList.add('fresh');
@@ -209,7 +209,7 @@
       seen.disconnect();
       const now = document.activeElement;
       if (now && now !== document.body && !m.el.contains(now)) return;
-      (fromSidebar ? $('#sideList .group-head button') : $('#homebar [data-h="project"]'))?.focus();
+      (fromSidebar ? $('#sideList .group-head button') : $('#homebar [data-h="where"]'))?.focus();
     }).observe(m.el, { attributes: true, attributeFilter: ['class'] });
 
     paint();

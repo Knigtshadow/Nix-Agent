@@ -685,6 +685,7 @@
   }
   const button = N.cutEditor.button;
   button.title = 'Omni Studio'; button.setAttribute('aria-label', 'Omni Studio');
+  button.classList.add('tool'); button.insertAdjacentHTML('beforeend', '<span>Omni</span>');
   button.onclick = () => N.cutEditor.isOpen() ? N.cutEditor.close() : root ? close(true) : (dismissed = false, open());
   Object.assign(S, { open, close, isOpen: () => !!root, dismissed: () => dismissed, engineUrl: url });
 

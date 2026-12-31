@@ -305,8 +305,8 @@
     instant ? drop() : morph(drop);
   }
 
-  const toggle = h('button', { class: 'ibtn vs-toggle', title: 'Image studio', 'aria-label': 'Image studio', 'aria-pressed': 'false', onclick: () => root ? close(true) : (dismissed = false, open()) });
-  toggle.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1.6"/><path d="m20 15-4.5-4.5L5 20"/></svg>';
+  const toggle = h('button', { class: 'ibtn vs-toggle tool', title: 'Image studio', 'aria-label': 'Image studio', 'aria-pressed': 'false', onclick: () => root ? close(true) : (dismissed = false, open()) });
+  toggle.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1.6"/><path d="m20 15-4.5-4.5L5 20"/></svg><span>Images</span>';
   $('.top-right').prepend(toggle);
 
   on('studio-open', name => { if (name !== 'image') close(false, true); });

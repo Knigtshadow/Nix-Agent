@@ -271,10 +271,25 @@
   /* the server lists some providers under several ids; show each label once */
   const providers = d => [...new Map(Object.values(d.providers || {}).map(p => [p.label || p.id, p])).values()];
   const lowest = p => Math.min(p.five_h_pct_left ?? 100, p.weekly_pct_left ?? 100);
+  /* the model button warns only about the quota the selected model draws from */
+  let usage = null;
+  function bucket() {
+    const m = state.models.find(x => x.id === state.model);
+    if (!m) return '';
+    if (/claude|gpt/i.test(m.id)) return 'claude_gpt';
+    if (m.provider === 'gemini_desktop') return 'gemini_desktop';
+    return /gemini/i.test(m.id) ? 'gemini' : 'other';
+  }
+  function markLow() {
+    const btn = $('#modelBtn'), p = usage?.providers?.[bucket()], low = !!p && lowest(p) <= LOW;
+    btn.classList.toggle('low', low);
+    btn.title = (low ? `${p.label}: ${lowest(p)}% left (Orion estimate) · ` : '') + (btn.dataset.title || 'Select model (Ctrl+/)');
+  }
   const watchLow = () => api.get('/api/usage').then(d => {
+    usage = d;
     const b = pop && $('[data-usage]', pop);
     if (b) b.classList.toggle('low', providers(d).some(p => lowest(p) <= LOW));
-    $('#modelBtn').classList.toggle('low', providers(d).some(p => lowest(p) <= LOW));
+    markLow();
   }).catch(() => {});
 
   function usageFly(owner) {
@@ -440,6 +455,6 @@
   N.on('run-ended', watchLow);
   setTimeout(watchLow, 1500);
 
-  N.picker = { open, close, rows, effortFor, isOpen: () => !!pop, loadOrchestra, orchestra, duoHtml, duoText };
+  N.picker = { markLow, open, close, rows, effortFor, isOpen: () => !!pop, loadOrchestra, orchestra, duoHtml, duoText };
   N.modelNames = { rows, variant, baseName, idEffort, vendor };
 })();

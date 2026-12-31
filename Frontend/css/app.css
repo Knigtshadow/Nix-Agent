@@ -100,11 +100,6 @@ svg.fi{width:16px;height:16px;flex:none;fill:currentColor;font-family:var(--font
 .pill svg.ic{width:15px;height:15px;flex:none}
 .pill.muted{color:var(--fg2)}
 /* Focus folder: gold outline and dot so it reads apart from the other pills */
-.pill.focus-pill{border:1px dashed #f5b942;color:#f5b942}
-.pill.focus-pill:hover{background:rgba(245,185,66,.12)}
-.pill.focus-pill.on{border-style:solid;background:rgba(245,185,66,.14)}
-.pill.focus-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:#f5b942;flex:none}
-.pill.focus-pill:not(.on)::before{background:transparent;border:1px solid #f5b942}
 /* AI Prompt & Refine: violet, to set it apart from the send button */
 .refine-btn{color:#a78bfa}
 .refine-btn:hover{background:rgba(167,139,250,.12)}
@@ -304,7 +299,6 @@ body.native .shell{height:100%}
   .sidebar{position:fixed;inset:0 auto 0 0;background:var(--shell);z-index:60;box-shadow:var(--shadow)}
   .side-closed .sidebar{box-shadow:none}
   .body{padding:0 var(--gap) var(--gap)}
-  .foot-right .pill .name{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -328,3 +322,42 @@ body.native .shell{height:100%}
 /* a select looks like the app's other drop-downs; core.js opens the app's own menu for it */
 select{appearance:none;cursor:pointer;padding-right:22px!important;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%)!important;background-size:5px 5px!important;background-position:calc(100% - 12px) 55%,calc(100% - 7px) 55%!important;background-repeat:no-repeat!important}
 select option{background:var(--card);color:var(--fg)}
+
+/* waiting for an answer */
+.conv .dot.wait{background:#f5b942}
+
+/* start screen: recent chats and starters */
+.home{overflow:auto}
+.home-more{display:flex;flex-direction:column;gap:14px;width:min(460px,100%)}
+.home-recent{display:flex;flex-direction:column;gap:2px;text-align:left}
+.home-recent h2{font-size:12px;font-weight:500;color:var(--muted-fg);padding:0 10px 4px}
+.home-recent button{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;border-radius:10px;color:var(--fg2);font-size:13px}
+.home-recent button:hover{background:var(--secondary);color:var(--fg)}
+.home-recent span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.home-recent small{color:var(--muted-fg);flex:none}
+.home-starters{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.home-starters .pill{border:1px solid var(--card-edge);color:var(--fg2)}
+@media (max-height:600px){.home-recent{display:none}}
+
+/* studio buttons carry a name like the other top-bar buttons */
+.ibtn.tool{display:flex;align-items:center;justify-content:center;gap:5px;width:auto;padding:0 10px;font-size:13px}
+.ibtn.tool svg.ic{width:15px;height:15px}
+
+/* narrow chat column (a phone, or a studio open beside the chat): main.js sets .compact.
+   Tools live in the menu and the message box keeps one row. */
+.compact .top-right .tool,.compact .top-right #secPill,.compact .top-right #cuPill:not(.on),.compact .top-right [data-act="overview"]{display:none}
+.compact .composer-foot{flex-wrap:nowrap}
+.compact .foot-left{flex:1 1 0;min-width:0}
+.compact .foot-left #modelBtn{flex:0 1 auto;min-width:64px;overflow:hidden;padding:0 6px}
+.compact #modelBtn>svg.ic:last-child,.compact #modelBtn .sub,.compact #permBtn>svg.ic:last-child,.compact #modelBtn .mp-duo>span:not([aria-hidden]){display:none}
+.compact .composer-foot,.compact .foot-left,.compact .foot-right{gap:3px}
+.compact .foot-right .pill{padding:0 6px}
+.compact .column{padding:0 10px}
+.compact .home{padding:12px 8px;gap:12px;justify-content:safe center}
+.compact .home h1{font-size:18px}
+/* beside a studio, draw the chat at the studio's smaller scale */
+body.studio .stage>.topbar,body.studio #main{zoom:.88}
+/* room for the model name: Refine needs text to work on, and "Turbo" says enough without its shield */
+.compact #composer:has(textarea:placeholder-shown) #refineBtn,.compact #permBtn>svg.ic:first-child{display:none}
+.compact .column{padding:0 6px}
+.compact #composer{padding:8px 6px 6px}

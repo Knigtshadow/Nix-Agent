@@ -206,5 +206,24 @@
 
   const copy = text => navigator.clipboard.writeText(text).then(() => toast('Copied'), () => toast('Copy failed'));
 
-  Object.assign(window.N, { $, $$, esc, h, store, api, inProject, emit, on, state, toast, menu, select, menuAbove, closeMenu, dismiss, modal, confirmBox, age, copy });
+  /* A chat is stored under its first words; show what it is about instead. */
+  const FILLER = /^(?:right now|now|please|hey|ok(?:ay)?|can you|could you|i want (?:you )?to|i need (?:you )?to|let'?s|(?:use|call) the \w+ tool(?: now)? to)(?![\w'])[\s,:]*/i;
+  function shortTitle(text) {
+    let raw = String(text || '');
+    if (raw.length === 60) raw = raw.replace(/\s+\S*$/, '…');   // the server cuts at 60, often mid-word
+    let t = raw.replace(/\s+/g, ' ').trim().replace(/^(?:\/[\w:-]+ )+/, ''), prev;
+    do { prev = t; t = t.replace(FILLER, ''); } while (t !== prev);
+    t = t.split(/(?<=[^.\d])[.!?](?=\s|…|$)/)[0].replace(/[,:;\s]+$/, '');
+    if (t.length > 44) t = t.slice(0, 45).replace(/\s+\S*$/, '') + '…';
+    return t ? t[0].toUpperCase() + t.slice(1) : 'New Conversation';
+  }
+
+  /* Questions whose run has already ended are not in the server's history; keep them until answered. */
+  const asks = {
+    all: () => store.json('orion.pendingAsks', {}),
+    set(cid, d) { store.setJson('orion.pendingAsks', { ...asks.all(), [cid]: { d, at: Date.now() / 1000 } }); },
+    clear(cid) { const a = asks.all(); if (!(cid in a)) return; delete a[cid]; store.setJson('orion.pendingAsks', a); }
+  };
+
+  Object.assign(window.N, { shortTitle, asks, $, $$, esc, h, store, api, inProject, emit, on, state, toast, menu, select, menuAbove, closeMenu, dismiss, modal, confirmBox, age, copy });
 })();

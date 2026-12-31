@@ -47,13 +47,39 @@
   }
 
   const TITLES = { tasks: 'Tasks', desktop: 'Desktop chats', automations: 'Automations', plugins: 'Plugins' };
+  /* narrow = the chat column, not the window: a studio beside the chat squeezes it too */
+  const stage = $('.stage');
+  const isCompact = () => stage.classList.contains('compact');
+  const STARTERS = [
+    ['Plan a change', '/plan '],
+    ['Check what changed', 'Review the uncommitted changes in this project and list any problems.'],
+    ['Edit a video', 'I want to edit a video. First ask me which footage and which template to use.']
+  ];
+  function paintHome() {
+    const box = $('#homeMore');
+    const recent = [...state.conversations].sort((a, b) => b.updated - a.updated).slice(0, 3);
+    box.innerHTML = (recent.length ? `<div class="home-recent"><h2>Continue where you left off</h2>${recent.map(c =>
+      `<button data-cid="${esc(c.id)}" title="${esc(c.title || '')}"><span>${esc(N.shortTitle(c.title))}</span><small>${N.age(c.updated)}</small></button>`).join('')}</div>` : '') +
+      `<div class="home-starters">${STARTERS.map(([label], i) => `<button class="pill" data-start="${i}">${label}</button>`).join('')}</div>`;
+  }
+  $('#homeMore').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.cid) return N.emit('open-conversation', b.dataset.cid);
+    const box = $('#input');
+    box.value = STARTERS[b.dataset.start][1];
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+    box.focus();
+  };
+
   function crumbs() {
     const conv = state.conversations.find(c => c.id === state.cid);
     const project = state.cid ? N.sidebar.projectOf(state.cid) : state.project;
     const title = state.route !== 'chat' ? TITLES[state.route] : conv ? conv.title : state.cid ? 'Conversation' : 'New Conversation';
-    $('#crumbs').innerHTML = (state.route === 'chat' && project ? `<span class="proj">${esc(project)}</span><span class="sep">/</span>` : '') + `<span class="title">${esc(title)}</span>`;
-    $('#moreBtn').hidden = !(state.route === 'chat' && state.cid);
-    document.title = state.route === 'chat' && conv ? `${conv.title} — Orion` : 'Orion';
+    $('#crumbs').innerHTML = (state.route === 'chat' && project ? `<span class="proj">${esc(project)}</span><span class="sep">/</span>` : '') + `<span class="title" title="${esc(title)}">${esc(state.route === 'chat' && conv ? N.shortTitle(title) : title)}</span>`;
+    $('#moreBtn').hidden = !(state.route === 'chat' && state.cid) && !isCompact();
+    document.title = state.route === 'chat' && conv ? `${N.shortTitle(conv.title)} — Orion` : 'Orion';
+    paintHome();
     record();
   }
 
@@ -97,7 +123,16 @@
     }
   });
 
-  $('#moreBtn').onclick = () => N.menu($('#moreBtn'), [
+  /* in a narrow column the top-bar tools move into this menu */
+  const tools = () => [...$$('.top-right .tool'), $('#cuPill'), $('#secPill'), $('.top-right [data-act="overview"]')]
+    .map(b => ({ label: b.getAttribute('aria-label'), run: () => b.click() }));
+  new ResizeObserver(([e]) => {
+    const compact = e.contentRect.width < 600;
+    if (compact === isCompact()) return;
+    stage.classList.toggle('compact', compact);
+    crumbs();
+  }).observe(stage);
+  const chatItems = () => [
     { label: 'Fork conversation', icon: 'fork', run: () => N.chat.fork() },
     { label: 'Compact conversation', icon: 'doc', run: async () => {
       try { await api.post(`/api/conversations/${encodeURIComponent(state.cid)}/compact`, { model: state.model }); await N.chat.open(state.cid); toast('Conversation compacted'); }
@@ -111,7 +146,11 @@
         catch (e) { toast(e.message); }
       });
     } }
-  ]);
+  ];
+  $('#moreBtn').onclick = () => {
+    const chat = state.route === 'chat' && state.cid ? chatItems() : [];
+    N.menu($('#moreBtn'), isCompact() ? [...tools(), ...(chat.length ? ['sep', ...chat] : [])] : chat);
+  };
 
   $('#appMenuBtn').onclick = () => N.menu($('#appMenuBtn'), [
     { label: 'New Conversation', icon: 'plus', run: newConversation },
@@ -143,6 +182,7 @@
         _cuActive = !p.lockdown && (!!p.desktop_control_enabled || rem > 0);
         const span = $('span', cu);
         if (span) span.textContent = _cuActive ? (p.desktop_control_enabled ? 'Computer Use · ON' : `Computer Use · ${Math.ceil(rem / 60)}m`) : 'Computer Use';
+        cu.classList.toggle('on', _cuActive);
         cu.style.color = _cuActive ? '#34d399' : '';
         cu.style.background = _cuActive ? 'rgba(52,211,153,0.14)' : '';
         cu.title = _cuActive ? 'Computer Use is ON — click to stop immediately (or move mouse to top-left corner)' : 'Enable Computer Use for 5 minutes';
