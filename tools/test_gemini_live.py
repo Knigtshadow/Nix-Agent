@@ -11,6 +11,26 @@ from fake_live import FakeLive
 LOUD, QUIET = b"\x00\x20" * 1600, b"\x00\x00" * 1600
 
 
+class EngineChoiceTest(unittest.TestCase):
+    def start(self, **kw):
+        h = mock.Mock(); h._json.side_effect = lambda o, code=200: o; h._body.return_value = {}
+        return gl.route(h, "POST", "/api/live/start", {}, key="", offline=True, folder=Path("."), **kw)
+
+    def test_the_local_engine_needs_no_key_and_works_offline(self):
+        with mock.patch.object(gl.live_local, "installed", return_value=True), mock.patch.object(gl.live_local, "ensure", return_value={"url": "ws://x", "token": "t"}), mock.patch.object(gl, "begin") as begin:
+            begin.return_value = mock.Mock(id="1", model="orion-local", voice="alba")
+            self.assertTrue(self.start()["ok"])
+        self.assertEqual((begin.call_args.kwargs["key"], begin.call_args.kwargs["url"]), ("t", "ws://x"))
+
+    def test_a_failed_engine_says_why(self):
+        with mock.patch.object(gl.live_local, "installed", return_value=True), mock.patch.object(gl.live_local, "ensure", side_effect=RuntimeError("no video memory")):
+            self.assertEqual(self.start(), {"ok": False, "code": "engine", "error": "no video memory"})
+
+    def test_google_is_used_only_when_there_is_no_local_engine(self):
+        with mock.patch.object(gl.live_local, "installed", return_value=False):
+            self.assertEqual(self.start()["code"], "offline")
+
+
 class LiveTest(unittest.TestCase):
     def open(self, voice="Puck", **kw):
         fake = FakeLive(**kw)

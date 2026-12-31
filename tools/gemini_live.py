@@ -1,7 +1,9 @@
-"""Orion Live: one speech-to-speech session with the Gemini Live API.
+"""Orion Live: one live voice session, with Orion's own engine or the Gemini Live API.
 
 The page talks to Orion over ordinary requests (the desktop app's orion:// bridge cannot
-carry WebSockets); this module holds the WebSocket to Google. The key stays here.
+carry WebSockets); this module holds the WebSocket to the engine, and any key stays here.
+Orion's engine (live_engine.py) runs on this computer and is used whenever it is installed;
+ORION_LIVE_ENGINE=gemini uses Google instead.
 """
 from __future__ import annotations
 
@@ -16,6 +18,8 @@ import threading
 import time
 import uuid
 from pathlib import Path
+
+import live_local
 
 URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
 MODELS = ["gemini-live-1", "gemini-4-live", "gemini-3.8-live"]
@@ -36,12 +40,13 @@ VOICES = [{"id": s.split()[0], "label": s.split()[0], "style": s.split()[1], "co
           for i, s in enumerate(re.split(r"[|\n]", _STYLES))]
 
 PROMPT = """You are Orion, a capable agent on the user's own computer, talking with them live by voice.
-Reply in the language the user speaks, including Egyptian Arabic. Keep replies to one to three short spoken sentences, with no markdown, code or long lists.
+Speak the language of the user's latest words, and English if they have not spoken yet. Notes in square brackets never change the language.
+When they speak Arabic, answer in everyday Egyptian Arabic (عامية مصرية: عايز، دلوقتي، إزاي، هعمل، مش), never formal Arabic. Keep replies to one to three short spoken sentences, with no markdown, code or long lists.
 You do real work through your tools:
-- start_task: the user clearly asks for work, or wants to change work that is running. Write a complete instruction. Set now=true only if they want the running work interrupted for it.
-- stop_task: the user asks to stop the running work.
-- task_status: check before saying anything about how the work is going.
-Say briefly what you are doing, then call the tool. Ask when a request is unclear. Never claim work is finished unless a tool result or a bracketed note says so.
+- start_task: the user clearly asks for work on files, code, media or the computer, or wants to change work that is running. Write a complete instruction. Set now=true only if they want the running work interrupted for it.
+- stop_task: only when the user plainly asks to stop the running work. Never stop it because of a question or a new task.
+- task_status: always call it first when they ask what you are doing or how the work is going. Never start a task for that.
+Answer questions, ideas and small talk yourself, straight away and without a tool. For work, say a few words and call start_task in the same reply. Work only happens through that call: saying you will do it, without the call, does nothing and misleads the user. Do not ask for details you can choose yourself. Ask when a request is unclear. Never claim work is finished unless a tool result or a bracketed note says so.
 Messages in [square brackets] are notes from the app, not from the user: act on them naturally and never read them aloud."""
 
 TOOLS = [{"functionDeclarations": [
@@ -61,8 +66,13 @@ class LiveError(RuntimeError):
         self.code = code
 
 
-def voice_id(wanted: str) -> str:
-    return wanted if any(v["id"] == wanted for v in VOICES) else VOICES[0]["id"]
+def voice_id(wanted: str, voices=None) -> str:
+    voices = voices or VOICES
+    return wanted if any(v["id"] == wanted for v in voices) else voices[0]["id"]
+
+
+def local() -> bool:
+    return os.environ.get("ORION_LIVE_ENGINE", "").lower() != "gemini" and live_local.installed()
 
 
 def model_list() -> list[str]:
@@ -82,7 +92,7 @@ def setup_message(model: str, voice: str, pace: str = "normal", context: str = "
     return {"setup": {
         "model": "models/" + model,
         "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
-            "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice_id(voice)}}}},
+            "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}},
         "systemInstruction": {"parts": [{"text": text}]},
         "tools": TOOLS,
         "realtimeInputConfig": {"automaticActivityDetection": {"prefixPaddingMs": 100, "silenceDurationMs": 500}},
@@ -116,11 +126,11 @@ def events_of(msg: dict) -> list[tuple[str, dict]]:
 
 
 class LiveSession:
-    def __init__(self, key: str, conversation: str = "", voice: str = "", pace: str = "normal", context: str = "", url: str = ""):
-        self.key, self.url = key, url or URL
+    def __init__(self, key: str, conversation: str = "", voice: str = "", pace: str = "normal", context: str = "", url: str = "", model: str = "", voices=None):
+        self.key, self.url, self.voices = key, url or URL, voices
         self.id = uuid.uuid4().hex
-        self.conversation, self.voice, self.pace, self.context = conversation, voice_id(voice), pace, context
-        self.model = self.handle = ""
+        self.conversation, self.voice, self.pace, self.context = conversation, voice_id(voice, voices), pace, context
+        self.model, self.handle = model, ""
         self.lines: list[dict] = []
         self.events: queue.Queue = queue.Queue()
         self.ws = None
@@ -265,7 +275,7 @@ class LiveSession:
             {"id": call.get("id"), "name": call.get("name"), "response": {"result": call.get("result")}}]}})
 
     def change(self, voice: str = "", pace: str = "") -> None:
-        self.voice, self.pace = voice_id(voice) if voice else self.voice, pace if pace in PACES else self.pace
+        self.voice, self.pace = voice_id(voice, self.voices) if voice else self.voice, pace if pace in PACES else self.pace
         self._swap = "[The user just changed your voice settings. Say one very short sentence so they can hear it.]"
         ws = self.ws
         if ws is not None:
@@ -312,6 +322,7 @@ def stream(s: LiveSession, write) -> None:
     """write(kind, data) raises OSError when the page is gone."""
     while True:
         s.watched = time.time()
+        live_local.touch()
         try:
             kind, data = s.events.get(timeout=5)
         except queue.Empty:
@@ -363,7 +374,9 @@ def route(h, method: str, path: str, query: dict, *, key: str, offline: bool, fo
     sid = (query.get("id") or [""])[0]
     if method == "GET":
         if name == "voices":
-            return h._json({"ok": True, "voices": VOICES})
+            if local():
+                return h._json({"ok": True, "engine": "local", "voices": live_local.voices(_colour)})
+            return h._json({"ok": True, "engine": "gemini", "paces": True, "voices": VOICES})
         if name == "chats":
             return h._json({"ok": True, "chats": chats(folder, (query.get("conversation") or [""])[0])})
         if name == "events" and (s := get(sid)):
@@ -386,13 +399,21 @@ def route(h, method: str, path: str, query: dict, *, key: str, offline: bool, fo
     if body is None:
         return None
     if name == "start":
+        where = {}
+        if local():      # needs no key and no internet; offline mode only silences the online Arabic voice
+            try:
+                at = live_local.ensure()
+            except (RuntimeError, OSError) as exc:
+                return h._json({"ok": False, "code": "engine", "error": str(exc)[:240]})
+            where = {"url": at["url"], "model": "orion-local-offline" if offline else "orion-local", "voices": live_local.voices(_colour)}
+            key, offline = at["token"], False
         if offline:
             return h._json({"ok": False, "code": "offline", "error": "Offline mode is on."})
         if not key:
             return h._json({"ok": False, "code": "key", "error": "Live voice needs a Gemini key (GEMINI_API_KEY)."})
         try:
             s = begin(key=key, conversation=str(body.get("conversation_id") or ""), voice=str(body.get("voice") or ""),
-                      pace=str(body.get("pace") or "normal"), context=str(body.get("context") or ""))
+                      pace=str(body.get("pace") or "normal"), context=str(body.get("context") or ""), **where)
         except LiveError as exc:
             return h._json({"ok": False, "code": exc.code, "error": str(exc)})
         return h._json({"ok": True, "id": s.id, "model": s.model, "voice": s.voice})

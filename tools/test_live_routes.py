@@ -22,7 +22,7 @@ class RoutesTest(unittest.TestCase):
         threading.Thread(target=self.http.serve_forever, daemon=True).start()
         self.addCleanup(self.fake.stop); self.addCleanup(self.http.server_close); self.addCleanup(self.http.shutdown)
         tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
-        for p in (mock.patch.object(gl, "URL", self.fake.url), mock.patch.object(server.cog, "get_gemini_api_key", return_value="k"),
+        for p in (mock.patch.dict("os.environ", ORION_LIVE_ENGINE="gemini"), mock.patch.object(gl, "URL", self.fake.url), mock.patch.object(server.cog, "get_gemini_api_key", return_value="k"),
                   mock.patch.object(server, "_ensure_anthropic_bridge", return_value=False), mock.patch.object(server.Handler, "_require_google_auth", return_value=False),
                   mock.patch.object(gl, "chats", side_effect=lambda f, c: []), mock.patch.object(gl, "finish", side_effect=lambda s, f, x, real=gl.finish: real(s, Path(tmp.name), x))):
             p.start(); self.addCleanup(p.stop)

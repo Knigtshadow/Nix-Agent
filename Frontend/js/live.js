@@ -5,7 +5,7 @@
 (() => {
   const { $, esc, h, store, api, state, toast, menu, on } = N;
   let s = null;           // the running session
-  let voices = [], liveVoices = [];
+  let voices = [], liveVoices = [], engine = {};
 
   const SVG = {
     mic: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4',
@@ -59,8 +59,7 @@
     const change = v => s?.stream?.change(v).catch(e => toast(e.message));
     menu(anchor, [
       ...liveVoices.map(v => ({ label: v.label, hint: v.style, iconEl: () => h(`<i class="live-vdot" style="background:${v.color}"></i>`), checked: v.id === voice().id, run: () => { store.set('orion.liveVoice', v.id); paintVoice(); change({ voice: v.id }); } })),
-      'sep', { head: 'Speaking pace' },
-      ...PACES.map(([id, label]) => ({ label, checked: id === pace(), run: () => { store.set('orion.livePace', id); change({ pace: id }); } })),
+      ...(engine.paces ? ['sep', { head: 'Speaking pace' }, ...PACES.map(([id, label]) => ({ label, checked: id === pace(), run: () => { store.set('orion.livePace', id); change({ pace: id }); } }))] : [{ head: 'Arabic uses Microsoft’s online Egyptian voice' }]),
       'sep',
       { label: 'Speak progress', checked: store.get('orion.liveProgress', '1') === '1', run: () => store.set('orion.liveProgress', store.get('orion.liveProgress', '1') === '1' ? '0' : '1') },
       { label: 'Earlier voice chats', run: earlier }
@@ -284,9 +283,10 @@
     record(mark('Started voice chat · ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })));
     s.tick = setInterval(() => { $('time', mine.el).textContent = clock((Date.now() - mine.at) / 1000); if (mine.stream && s === mine) idle(); }, 500);
     try {
-      if (!liveVoices.length) liveVoices = (await api.get('/api/live/voices')).voices || [];
+      if (!liveVoices.length) { engine = await api.get('/api/live/voices'); liveVoices = engine.voices || []; }
       if (s !== mine) return;
       paintVoice();
+      if (engine.engine === 'local') show(null, 'Starting the voice engine. The first time takes a little longer…');
       const p = progress();
       const stream = await N.liveStream.open({ mic, voice: voice().id, pace: pace(), conversation: state.cid, event: (k, d) => s === mine && hear(k, d), lost: m => { if (s === mine) { toast(m); end(); } },
         context: `${p.running ? 'A task is running. Steps: ' + p.steps.join('; ') : 'No task is running.'}${p.answer ? ' Latest answer: ' + p.answer : ''}` });

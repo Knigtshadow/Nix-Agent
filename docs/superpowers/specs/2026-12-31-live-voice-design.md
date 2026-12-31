@@ -43,3 +43,20 @@
 - [x] `Frontend/js/live-worklet.js` (microphone), `Frontend/js/live-stream.js` (connection and playback), `Frontend/js/live.js` (card, tools, idle, fallback), `Frontend/css/live.css`.
 - [x] Browser check with the stand-in service: streaming, interruption, a task started by voice, fallback.
 - [ ] Real session once the key works: speed, voices, Arabic.
+
+## Orion's own engine (the default)
+
+The user has no Gemini key and capped new downloads at 200 MB, so Orion runs its own engine and uses Google only
+with `ORION_LIVE_ENGINE=gemini`, or when the engine's files are missing.
+
+- `tools/live_engine.py` is a separate process that speaks the Gemini Live message format on a loopback WebSocket, so
+  `gemini_live.py`, the card, tools, transcripts and reconnection are shared. `live_local.py` starts it on the first
+  talk and stops it after 10 idle minutes.
+- Listening: Silero VAD, then Whisper small on the processor with its window cut to the speech. It starts at the first
+  160 ms pause and answers after 480 ms.
+- Thinking: Qwen3.5 9B (Q4_K_M) through llama-server on the NVIDIA card, about 5.3 GB of video memory. It reads the
+  talk so far while the user is still speaking.
+- Speaking: Pocket TTS on the processor for English (12 voices). Arabic uses Microsoft's online Egyptian voice through
+  edge-tts, so that reply text leaves the computer. In offline mode Arabic answers are shown but not spoken.
+- Words the listener was unsure of never reach the tools; Orion asks the user to repeat them.
+- Files: `data/live_engine/lib` (pocket-tts, silero-vad) and `data/live_engine/hf` (voices), about 171 MB downloaded.
