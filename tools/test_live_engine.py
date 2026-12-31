@@ -29,6 +29,7 @@ class FakeParts:
         self.primed = getattr(self, 'primed', []) + [len(messages)]
 
     def think(self, messages, tools, stop, must=False):
+        self.offered = getattr(self, 'offered', []) + [tools]
         if must:
             self.checked = getattr(self, 'checked', 0) + 1
             yield from getattr(self, 'promise', [("tool", {"id": "n", "name": "nothing_to_do", "args": {}})])
@@ -123,6 +124,21 @@ class EngineTest(unittest.TestCase):
         with self.assertRaises(gl.LiveError):
             gl.LiveSession("other", url=self.url).start()
 
+    def test_every_call_offers_the_same_tools(self):
+        parts, s = self.open([("text", "Sure.")])
+        s.audio(LOUD * 5 + QUIET * 20)
+        self.until(s, "turn")
+        end = time.time() + 5
+        while time.time() < end and not getattr(parts, "checked", 0):
+            time.sleep(.02)
+        self.assertEqual(len(parts.offered), 2)
+        self.assertEqual(parts.offered[0], parts.offered[1])
+
+    def test_first_clause_is_spoken_early(self):
+        self.assertEqual(le.pieces("In Python, a list is", first=True)[0], [])
+        self.assertEqual(le.pieces("Good question, because", first=True)[0], ["Good question,"])
+        self.assertEqual(le.pieces("Good question, because")[0], [])
+
     def test_cutting_speech(self):
         self.assertEqual(le.pieces("Hello there. How are"), (["Hello there."], " How are"))
         self.assertEqual(le.pieces("Version 3.5 is out"), ([], "Version 3.5 is out"))
@@ -175,7 +191,7 @@ class GuessTest(unittest.TestCase):
             talk.begin(ear.finish, time.time(), ear=ear)
             talk.turn.join(3)
             messages, tools = parts.asked[0]
-            self.assertEqual(len(tools), 0 if unsure else 3)
+            self.assertEqual(len(tools), 0 if unsure else len(gl.TOOLS[0]["functionDeclarations"]) + 1)
             self.assertEqual("hard to hear" in messages[1]["content"], unsure)
 
     def test_speech_nobody_could_make_out_gets_a_question_not_silence(self):

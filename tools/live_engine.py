@@ -46,7 +46,8 @@ def pieces(buf: str, final: bool = False, first: bool = False) -> tuple[list[str
     out, at = [], 0
     for m in re.finditer(r"[.!?؟…]+[\"')\]]*(?=\s)|\n+|[،,;؛:](?=\s)", buf):
         part = buf[at:m.end()].strip()
-        if m.group()[0] in "،,;؛:" and len(part) < (4 if first and not out and is_arabic(part) else 24):
+        least = (4 if is_arabic(part) else 12) if first and not out else 24
+        if m.group()[0] in "،,;؛:" and len(part) < least:
             continue
         if part:
             out.append(part)
@@ -160,10 +161,14 @@ class Talk:
             if old:
                 old.join(5)
             try:
-                self.parts.ready([self.system, *self.history], self.tools)
+                self.parts.ready([self.system, *self.history], self.offered())
             except Exception as exc:  # noqa: BLE001 - only speed is lost
                 print("reading ahead failed:", repr(exc), file=sys.stderr, flush=True)
         threading.Thread(target=run, daemon=True).start()
+
+    def offered(self) -> list:
+        """One tool list for every call: a different list makes the model read the whole talk again."""
+        return [*self.tools, NOTHING] if self.tools else []
 
     def interrupt(self) -> None:
         if not self.busy():
@@ -202,11 +207,11 @@ class Talk:
         lines: queue.Queue = queue.Queue()
         voice = threading.Thread(target=self._voice, args=(lines, stop, times), daemon=True)
         voice.start()
+        promised = False
         try:
             for i in range(4):
-                if not self._round(lines, stop, times, [] if unsure else self.tools):   # never act on words nobody is sure of
-                    if i == 0 and heard and not unsure and not ASKING.search(text) and not stop.is_set():
-                        self._keep_promise(stop)
+                if not self._round(lines, stop, times, [] if unsure else self.offered()):   # never act on words nobody is sure of
+                    promised = i == 0 and heard and not unsure and not ASKING.search(text)
                     break
         except Exception as exc:  # noqa: BLE001 - one failed answer must not end the talk
             print("answer failed:", repr(exc), file=sys.stderr, flush=True)
@@ -221,6 +226,11 @@ class Talk:
             self.timing = {k: round((v - ended) * 1000) for k, v in times.items() if k != "ended"}
             print("timing ms after speech:", json.dumps(self.timing), file=sys.stderr, flush=True)
             self.say({"serverContent": {"turnComplete": True}})
+        if promised and not stop.is_set():       # after the reply, so nobody waits for it
+            try:
+                self._keep_promise(stop)
+            except Exception as exc:  # noqa: BLE001
+                print("checking the promise failed:", repr(exc), file=sys.stderr, flush=True)
 
     def _round(self, lines, stop, times, tools) -> bool:
         """One reply from the model. True when it used a tool and should go on."""
@@ -235,7 +245,7 @@ class Talk:
                 for p in done:
                     cut = True
                     lines.put(p)
-            else:
+            elif value["name"] != "nothing_to_do":
                 calls.append(value)
         if not stop.is_set():
             for p in pieces(buf, True)[0]:
@@ -252,11 +262,11 @@ class Talk:
 
     def _keep_promise(self, stop) -> None:
         """A small model sometimes says it is starting work and forgets to. Ask once more, silently."""
-        tools = [t for t in self.tools if t["function"]["name"] in ("start_task", "stop_task")]
-        if not tools:
+        names = ("start_task", "stop_task")
+        if not any(t["function"]["name"] in names for t in self.tools):
             return
         ask = [self.system, *self.history, {"role": "user", "content": PROMISED}]
-        calls = [v for kind, v in self.parts.think(ask, [*tools, NOTHING], stop, must=True) if kind == "tool" and v["name"] != "nothing_to_do"]
+        calls = [v for kind, v in self.parts.think(ask, self.offered(), stop, must=True) if kind == "tool" and v["name"] in names]
         if calls and not stop.is_set():
             self.history[-1]["tool_calls"] = as_calls(calls)
             self._use(calls, stop)
