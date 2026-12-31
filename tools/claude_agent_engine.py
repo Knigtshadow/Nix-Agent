@@ -263,7 +263,16 @@ def _tool(name: str, description: str, schema: dict, cid: str):
         import token_saver
 
         text = token_saver.clip(str(result), cid, name, Path(__file__).resolve().parent.parent)
-        return {"content": [{"type": "text", "text": text}]}
+        blocks: list[dict] = [{"type": "text", "text": text}]
+        if name.startswith("computer_"):
+            try:
+                import computer_tools
+                img_block = computer_tools.extract_image_block(str(result))
+                if img_block:
+                    blocks.append(img_block)
+            except Exception:
+                pass
+        return {"content": blocks}
 
     return _run
 
@@ -606,7 +615,13 @@ _SHELL_NOTE = (
 
 
 def _build_tools(cid: str) -> list:
+    import capabilities
+    import computer_tools
+    import omni_tools
     workspace_tools = [
+        *[_tool(s["function"]["name"], s["function"]["description"], s["function"]["parameters"], cid)
+          for s in computer_tools.schemas() + capabilities.schemas() + omni_tools.schemas()
+          if s["function"]["name"] != "studio_look"],
         _tool(
             "list_dir",
             "List files and folders in a workspace directory.",
@@ -948,7 +963,28 @@ def _build_video_tools() -> list:
              "required": ["path"]},
             look,
         ),
+        _picture_tool("studio_look", *_studio_look()),
     ]
+
+
+def _studio_look() -> tuple:
+    """studio_look, but Claude gets the contact sheet as a picture."""
+    import omni_tools
+
+    spec = next(s["function"] for s in omni_tools.schemas() if s["function"]["name"] == "studio_look")
+
+    def look(args: dict):
+        if args.get("wait"):
+            import omni_make
+
+            omni_make.wait(_inside_workspace("."))
+        if args.get("guide"):
+            return {"content": [{"type": "text", "text": omni_tools.run("studio_look", args, _inside_workspace("."), None)}]}
+        said, sheet = omni_tools.look(_inside_workspace("."), str(args.get("agent") or "Orion"))
+        picture = [{"type": "image", "mimeType": "image/jpeg", "data": base64.b64encode(sheet.read_bytes()).decode("ascii")}] if sheet else []
+        return {"content": [{"type": "text", "text": said}, *picture]}
+
+    return spec["description"], spec["parameters"], look
 
 
 def _build_studio_tools() -> list:
@@ -1046,7 +1082,10 @@ def _build_agents() -> dict:
         "motion_director": AgentDefinition(
             description="Specialist for motion graphics, Blender 3D scenes and animated films.",
             prompt=studios.read("motion_studio") or "You are a motion graphics and Blender specialist.",
-            tools=coder_tools + ["mcp__orion__blender_film", "mcp__orion__blender_script"],
+            tools=coder_tools + ["mcp__orion__blender_film", "mcp__orion__blender_script", "mcp__orion__studio_look",
+                                 "mcp__orion__studio_act", "mcp__orion__studio_model", "mcp__orion__studio_get_asset",
+                                 "mcp__orion__studio_story", "mcp__orion__studio_pictures", "mcp__orion__studio_blender",
+                                 "mcp__orion__studio_sound", "mcp__orion__studio_swarm"],
             mcpServers=["orion"],
             model=_subagent_model(),
             permissionMode="default",
@@ -1590,6 +1629,20 @@ def run_claude_agent_sdk_agent(
         "- Skills: find_skill, use_skill (written procedures from installed skills and plugins)\n"
         "- Swarm: swarm_start, swarm_board (2 to 8 parallel workers on independent parts, shown in the Swarm pane)\n"
         "- Brain: brain_search (craft notes and past lessons), brain_learn (keep what worked or failed)\n"
+        "- Tools on this PC: need_capability (before giving up over a missing program), install_capability "
+        "(asks the user), clear_cache (your own cache only)\n"
+        "- Omni Studio: studio_look, studio_act, studio_story, studio_pictures, studio_blender, studio_model, studio_sound, studio_swarm, studio_get_asset (a layered video studio the user watches you build in)\n"
+        "- Computer Use (live PC control when user asks to control apps/windows/UI on their computer): "
+        "computer_list_windows, computer_launch_app, computer_focus_window, computer_ui_tree, computer_click_element, "
+        "computer_screenshot (returns live image; supports zoom crop x/y/width/height), computer_click, computer_double_click, "
+        "computer_drag, computer_type, computer_clipboard (read/write/paste for fast Unicode/Arabic/long text), "
+        "computer_press, computer_hotkey, computer_scroll, computer_wait, computer_cursor_position.\n"
+        "  Computer Use workflow: (1) List/launch & focus the target window first; (2) Use computer_ui_tree + computer_screenshot "
+        "to see exact UI controls; (3) Prefer computer_click_element by name or exact screenshot coordinates, and use "
+        "computer_clipboard(action='paste') for long/Unicode text; (4) Pass screenshot=true on key actions to verify the screen updated. "
+        "If desktop control is off, tell the user to click the 'Computer Use' pill in the top bar to enable it.\n"
+        "- Always learn: brain_search before a creative or build task; brain_learn after you fix a failure "
+        "or the user corrects you.\n"
         "- Helpers: ask_antigravity, ask_gemini (delegate research and first drafts to save your own tokens)\n"
         "- Subagents (via Task): researcher, architect, coder, verifier, motion_director\n"
         "Workflow: recall relevant memories before complex work, plan non-trivial edits with think_plan, "

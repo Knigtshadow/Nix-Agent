@@ -19,6 +19,8 @@
 <link rel="stylesheet" href="css/live.css">
 <link rel="stylesheet" href="css/local.css">
 <link rel="stylesheet" href="css/videostudio.css">
+<link rel="stylesheet" href="css/omni.css">
+<link rel="stylesheet" href="css/omni-templates.css">
 </head>
 <body>
 <div id="app" class="shell">
@@ -49,6 +51,8 @@
       </div>
       <div class="crumbs" id="crumbs"></div>
       <div class="top-right">
+        <button class="pill muted" id="cuPill" aria-label="Computer Use" title="Toggle Computer Use (allow Orion to see &amp; control your desktop)" style="border:none;border-radius:999px;gap:5px"><i data-icon="monitor"></i><span>Computer Use</span></button>
+        <button class="pill muted" id="secPill" aria-label="Security Center" title="Security Center (Ctrl+Shift+L)" style="border:none;border-radius:999px;gap:5px"><i data-icon="shield"></i><span>Protected</span></button>
         <button class="ibtn" id="moreBtn" aria-label="More actions" title="More actions"><i data-icon="more"></i></button>
         <button class="ibtn" data-act="overview" aria-label="Toggle Overview Panel" title="Overview"><i data-icon="doc"></i></button>
         <button class="ibtn" data-act="panel" aria-label="Toggle Side Panel" title="Side panel (Ctrl+Alt+B)"><i data-icon="panel"></i></button>
@@ -77,6 +81,7 @@
                   <div class="foot-left">
                     <button class="ibtn round" id="addBtn" aria-label="Add context"><i data-icon="plus"></i></button>
                     <button class="pill" id="modelBtn" aria-label="Model" aria-haspopup="menu" aria-expanded="false" title="Select model (Ctrl+/)"></button>
+                    <button class="ibtn round refine-btn" id="refineBtn" aria-label="AI Prompt and Refinement" title="AI Prompt and Refinement: turn this draft into a complete brief before sending"><i data-icon="sparkles"></i></button>
                   </div>
                   <div class="foot-right">
                     <button class="pill muted" id="permBtn" aria-label="Agent permissions"></button>
@@ -125,6 +130,7 @@
 <script src="js/beam.js"></script>
 <script src="js/taskcard.js"></script>
 <script src="js/livework.js"></script>
+<script src="js/live-stream.js"></script>
 <script src="js/live.js"></script>
 <script src="js/main.js"></script>
 <script src="js/recommend.js"></script>
@@ -133,6 +139,12 @@
 <script src="js/storyboard.js"></script>
 <script src="js/studiovision.js"></script>
 <script src="js/aestudio.js"></script>
+<script src="js/omni-engine.js"></script>
+<script src="js/omni-basic.js"></script>
+<script src="js/omni-store.js"></script>
+<script src="js/omni-templates.js"></script>
+<script src="js/omni.js"></script>
+<script src="js/omni-live.js"></script>
 <script src="js/imagestudio.js"></script>
 <script src="js/holiday-frost.js"></script>
 <script src="js/starfield.js"></script>

@@ -258,6 +258,7 @@ def persist_learned_rule(workspace: Path, rule_text: str) -> str:
 SLASH_MODES: dict[str, dict] = {
     "/plan": {
         "mode": "plan",
+        "read_only": True,
         "label": "Planning Mode",
         "effort_override": None,
         "max_turns_override": None,

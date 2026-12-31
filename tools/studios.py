@@ -56,6 +56,10 @@ _REVERSE = re.compile(
     r"|\b(like|copy|match|analy[sz]e|break ?down)\b.{0,40}\b(video|reel|clip)\b|\S\.(mp4|mov|webm|mkv)\b",
     re.IGNORECASE)
 
+_NAMES_AE = re.compile(r"after ?effects|\bAE\b|\.aep\b|افتر ?افكت|أفتر ?إفكت", re.IGNORECASE)
+_NAMES_BLENDER = re.compile(r"blender|\.blend\b|بلندر", re.IGNORECASE)
+_CUT = re.compile(r"cut editor|timeline\.json|\b(trim|subtitles?|captions?|footage|clips?|montage)\b", re.IGNORECASE)
+
 _IMAGE = re.compile(r"\b(images?|photos?|pictures?|poster|thumbnail|banner|flyer)\b|صورة|بوستر", re.IGNORECASE)
 
 PICTURE = """## Image studio
@@ -75,11 +79,19 @@ The user exports with the editor's Export button; you cannot render."""
 
 
 def brief(message: str) -> str:
+    import omni_tools
+
     names = wanted(message)
+    here = project_folder.current(Path("."))
+    # a short "proceed" says nothing about video, but the studio's folder does
+    omni = bool(names or _VIDEO.search(message or "") or "Omni Studio" in (message or "") or (here / "omni").is_dir())
+    if omni:   # one place to build in: other programs' instructions only when the user names them, or the agent works there unseen
+        named = {"reel_studio": _NAMES_AE, "motion_studio": _NAMES_BLENDER}
+        names = [name for name in names if name not in named or named[name].search(message or "")]
     parts = [read(name) for name in names]
     if _REVERSE.search(message or ""):
         parts.append(read("reverse_video"))
-    if _VIDEO.search(message or "") or (project_folder.current(Path(".")) / "video" / "timeline.json").is_file():
+    if _CUT.search(message or "") or not omni and (here / "video" / "timeline.json").is_file():
         parts.append(EDITOR)
     video = _VIDEO.search(message or "")
     if (_IMAGE.search(message or "") and not video) or (
@@ -89,6 +101,8 @@ def brief(message: str) -> str:
         import ae_knowledge  # saved lessons and the installed tool list
 
         parts.append(ae_knowledge.knowledge(Path(__file__).resolve().parent.parent, after_effects_folder()))
+    if omni:
+        parts.append(omni_tools.BRIEF)   # last, so nothing before it wins
     return "\n\n".join(filter(None, parts))
 
 

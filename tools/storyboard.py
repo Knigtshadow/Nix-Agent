@@ -19,7 +19,7 @@ FORMATS = {"reel": (1080, 1920, 7, 30), "ad": (1080, 1920, 6, 30), "feed": (1080
            "promo": (1920, 1080, 15, 60), "explainer": (1920, 1080, 30, 120), "cartoon": (1920, 1080, 15, 120)}
 # criteria only a viewer can judge; the agent fills them in with what it compared against
 JUDGED = ("taste", "brand_fit", "originality", "credibility")
-_TEXT = ("visual", "script", "on_screen", "animation", "lighting", "sound", "image")
+_TEXT = ("visual", "script", "on_screen", "animation", "lighting", "sound", "image", "prompt")
 
 
 def clean(data) -> dict:
@@ -28,7 +28,10 @@ def clean(data) -> dict:
     n = video_studio._number
     out = {"title": str(data.get("title") or "")[:200], "concept": str(data.get("concept") or "")[:1000],
            "audience": str(data.get("audience") or "")[:300],
-           "format": data.get("format") if data.get("format") in FORMATS else "reel", "shots": [], "review": {}}
+           "format": data.get("format") if data.get("format") in FORMATS else "reel", "shots": [], "review": {},
+           "style": str(data.get("style") or "")[:1000],   # the look every picture shares
+           "research": [{"note": str(r.get("note") or "")[:500], "source": str(r.get("source") or "")[:300]}
+                        for r in (data.get("research") or [])[:40] if isinstance(r, dict) and r.get("note")]}
     video = video_studio.CHOICES["video"]
     for i, shot in enumerate(data.get("shots", [])[:100]):
         if not isinstance(shot, dict):

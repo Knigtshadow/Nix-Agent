@@ -1,8 +1,12 @@
 orionRun(function () {
     var s = ARGS.scene, W = s.width || 1080, H = s.height || 1920, fps = s.fps || 30, dur = s.seconds || 6;
     var skipped = [];
+    var SPIN = ["ADBE Rotate X", "ADBE Rotate Y", "ADBE Rotate Z"];
+    var LIGHTS = { point: LightType.POINT, sun: LightType.PARALLEL, spot: LightType.SPOT, ambient: LightType.AMBIENT };
     var TRANSFORM = { position: "ADBE Position", scale: "ADBE Scale", rotation: "ADBE Rotate Z", opacity: "ADBE Opacity" };
-    var BLENDS = { add: BlendingMode.ADD, screen: BlendingMode.SCREEN, multiply: BlendingMode.MULTIPLY };
+    var BLENDS = { add: BlendingMode.ADD, screen: BlendingMode.SCREEN, multiply: BlendingMode.MULTIPLY,
+        overlay: BlendingMode.OVERLAY, softlight: BlendingMode.SOFT_LIGHT, difference: BlendingMode.DIFFERENCE,
+        darken: BlendingMode.DARKEN, lighten: BlendingMode.LIGHTEN };
 
     function rgb(hex, fallback) {
         var h = /^#?([0-9a-fA-F]{6})$/.exec(hex || "");
@@ -26,6 +30,35 @@ orionRun(function () {
         return value;
     }
 
+    // a vector shape layer: rectangle, ellipse, polygon, star or a drawn path
+    function shape(d) {
+        var made = comp.layers.addShape(), group = made.property("ADBE Root Vectors Group").addProperty("ADBE Vector Group").property("ADBE Vectors Group");
+        var part, i, path, w = d.width || 300, h = d.height || 300;
+        if (d.points && d.points.length) {
+            path = new Shape(); path.vertices = d.points; path.closed = !!d.closed;
+            group.addProperty("ADBE Vector Shape - Group").property("ADBE Vector Shape").setValue(path);
+        } else if (d.kind === "ellipse") {
+            group.addProperty("ADBE Vector Shape - Ellipse").property("ADBE Vector Ellipse Size").setValue([w, h]);
+        } else if (d.kind === "polygon" || d.kind === "star") {
+            part = group.addProperty("ADBE Vector Shape - Star");
+            part.property("ADBE Vector Star Type").setValue(d.kind === "star" ? 1 : 2);
+            part.property("ADBE Vector Star Points").setValue(d.sides || 5);
+            part.property("ADBE Vector Star Outer Radius").setValue(w / 2);
+            if (d.kind === "star") part.property("ADBE Vector Star Inner Radius").setValue(w / 4);
+        } else {
+            part = group.addProperty("ADBE Vector Shape - Rect");
+            part.property("ADBE Vector Rect Size").setValue([w, h]);
+            part.property("ADBE Vector Rect Roundness").setValue(d.radius || 0);
+        }
+        if (d.strokeWidth && d.stroke) {
+            part = group.addProperty("ADBE Vector Graphic - Stroke");
+            part.property("ADBE Vector Stroke Color").setValue(rgb(d.stroke, [1, 1, 1]));
+            part.property("ADBE Vector Stroke Width").setValue(d.strokeWidth);
+        }
+        if (!(d.points && !d.closed)) group.addProperty("ADBE Vector Graphic - Fill").property("ADBE Vector Fill Color").setValue(rgb(d.color, [1, 1, 1]));
+        return made;
+    }
+
     var comp = app.project.items.addComp("orion", W, H, 1, dur, fps);
     comp.layers.addSolid(rgb(s.background, [0, 0, 0]), "background", W, H, 1, dur);
     var layers = s.layers || [];
@@ -41,23 +74,48 @@ orionRun(function () {
             try { doc.font = d.font || "SegoeUI-Bold"; } catch (eFont) { skipped.push("font " + d.font); }
             source.setValue(doc);
             layer.property("ADBE Transform Group").property("ADBE Position").setValue([W / 2, H / 2]);
-        } else if (d.type === "image" || d.type === "video") {
+        } else if (d.type === "shape") {
+            layer = shape(d);
+        } else if (d.type === "null") {
+            layer = comp.layers.addNull(dur);
+        } else if (d.type === "camera") {
+            layer = comp.layers.addCamera("camera", [W / 2, H / 2]);
+            layer.autoOrient = AutoOrientType.NO_AUTO_ORIENT;
+            layer.property("ADBE Camera Options Group").property("ADBE Camera Zoom").setValue(d.lens || 1000);
+        } else if (d.type === "light") {
+            layer = comp.layers.addLight("light", [W / 2, H / 2]);
+            layer.lightType = LIGHTS[d.light] || LightType.POINT;
+            layer.property("ADBE Light Options Group").property("ADBE Light Intensity").setValue(d.intensity || 100);
+            layer.property("ADBE Light Options Group").property("ADBE Light Color").setValue(rgb(d.color, [1, 1, 1]));
+        } else if (d.type === "image" || d.type === "video" || d.type === "audio") {
             layer = comp.layers.add(app.project.importFile(new ImportOptions(new File(d.src))));
         } else {
             layer = comp.layers.addSolid(rgb(d.color, [1, 1, 1]), d.type || "solid", W, H, 1, dur);
             if (d.type === "adjustment") layer.adjustmentLayer = true;
         }
         var start = d.start || 0;
-        if (d.type === "video" || d.type === "image") {
+        if (d.type === "video" || d.type === "image" || d.type === "audio") {
             layer.startTime = start - (d["in"] || 0);
             if (d.fit) d.scale = Math.min(W / layer.width, H / layer.height) * 100;
+            if (d.width && d.type === "image") d.widthPx = d.width * (d.scale === undefined ? 100 : d.scale) / 100;
             if (d.widthPx) d.scale = d.widthPx / layer.width * 100;
         }
         layer.inPoint = start;
         layer.outPoint = Math.min(dur, d.end || dur);
+        if (d.name) layer.name = d.name;
+        if (d.type === "audio") continue;
+        if (d.three && d.type !== "camera" && d.type !== "light") layer.threeDLayer = true;
         var t = layer.property("ADBE Transform Group"), key;
+        for (var axis = 0; d.spin && axis < 3; axis++) {
+            if (!d.three && axis < 2) continue;
+            var turn = t.property(SPIN[axis]), spins = d.keys && d.keys.spin, one = [];
+            if (!turn || d.type === "light") continue;
+            if (spins) { for (var a = 0; a < spins.length; a++) one.push([spins[a][0], spins[a][1][axis]]); animate(turn, one); }
+            else turn.setValue(d.spin[axis]);
+        }
         for (key in TRANSFORM) {
             var prop = t.property(TRANSFORM[key]);
+            if (!prop || ((d.type === "camera" || d.type === "light") && key !== "position")) continue;
             if (d[key] !== undefined) prop.setValue(fit(prop, d[key]));
             if (d.keys && d.keys[key]) animate(prop, d.keys[key]);
         }

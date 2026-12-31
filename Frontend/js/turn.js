@@ -484,7 +484,8 @@
         html: `<p class="note">${esc(file)}</p>${before ? N.codeBlock(before, 'before') : ''}${N.codeBlock(after, before ? 'after' : lang)}${plainRows(a)}`
       };
     }
-    return { title: `Use ${words(name)}`, html: plainRows(a) };
+    const note = name === 'studio_pictures' ? '<p class="note">The descriptions and reference pictures go to the Gemini app. Gemini brings its pictures to this PC through your own Google Drive, so copies stay there.</p>' : '';
+    return { title: `Use ${words(name)}`, html: plainRows(a) + note };
   }
 
   Object.assign(N, { Turn, toolName, parseArgs, request });

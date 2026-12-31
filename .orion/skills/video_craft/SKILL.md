@@ -47,14 +47,11 @@ One panel per shot or beat, in STORYBOARD.md and as images. Every panel states:
 - The frames must read as one film: same light, palette, lens and material in every prompt.
 
 ### Frame images: Gemini app, Neon, in the background
-Never use stock or random pictures. Write `panels.json` in your output folder:
-`{"style": "palette, light, material, lens - shared by all", "panels": [{"name": "r1_s1", "prompt": "subject, action, composition, where the empty space for type is"}]}`
-then run, and wait for it:
-`python "{ORION}/tools/storyboard_images.py" panels.json storyboard_frames`
-- Batch up to 8 panels per run. Words and logos are never generated: add them yourself, using the real logo files.
-- Open every frame and check it. Regenerate the weak ones under new names.
+Never use stock or random pictures. Put each shot's `prompt` (subject, action, composition, where the empty space for type is) and one shared
+`style` line in the storyboard with studio_story, then call studio_pictures. Give it the logo or brand sheet as `refs`.
+- Words and logos are never generated: add them yourself, using the real logo files.
+- Open every picture and check it. Ask for the weak ones again by their shot id.
 - If it says Gemini is waiting for permission, tell the user; never click it for them.
-- Then compose STORYBOARD sheets (frame, type and panel notes) and animate from them, using the frames as backgrounds or style reference.
 
 ## Effects kit (use with intent, one or two per beat)
 Transitions: gradient wipe, shape reveal, match cut, zoom-through, whip pan, morph. Type: mask rise, tracking-in, word swap, highlight sweep. Camera: push-in, parallax, orbit, shake on impact. Texture and light: glow, grain, light sweep, motion blur, depth of field.
@@ -62,35 +59,11 @@ Transitions: gradient wipe, shape reveal, match cut, zoom-through, whip pan, mor
 ## Sources
 Secondhand guides read 2026-12-30, not platform documentation: artofstyleframe.com (pipeline), dataslayer.ai (ranking signals), adsturbo.ai and biddyco.com (ad safe zones), drawstory.ai and 3dsense.edu.sg (storyboards).
 
-## Video Studio timeline effects
-Set these on clips in `video/timeline.json`; the editor previews them and Export renders them.
-- video clip: `look` cinematic|warm|cool|vivid|mono|vintage, `motion` zoom-in|zoom-out|pan-left|pan-right,
-  `transition` fade|slide-left|slide-up|zoom with `transDur` seconds, `vignette` 0-1, `grain` 0-1.
-- title: `anim` fade|rise|pop.
-- frame: `width`/`height`, 1080x1920 for reels.
-
-## Storyboard first, in the Video Studio
-Every video starts as `video/storyboard.json` in the project folder. The person edits it in the studio's
-Storyboard section, so keep it up to date instead of writing a separate document.
-
-```json
-{"title": "", "concept": "", "audience": "", "format": "reel",
- "shots": [{"seconds": 2, "purpose": "hook", "visual": "what we see", "script": "voiceover",
-   "on_screen": "7 words at most", "animation": "what moves, from where, with what easing",
-   "lighting": "key light, shadow, texture", "sound": "music or effect",
-   "image": "video/frames/s1.png", "motion": "zoom-in", "transition": "none", "look": "cinematic",
-   "elements": [{"name": "phone", "type": "icon", "src": "video/layers/phone.png", "anim": "pop",
-     "x": 0.5, "y": 0.6, "width": 0.45, "delay": 0.3, "shadow": 0.5}]}],
- "review": {"taste": {"score": 7, "evidence": "against which reference, and why"}}}
-```
-format: reel, ad, feed, promo, explainer, cartoon. purpose: hook, problem, value, proof, transition, cta.
-element anim: pop, none, fade, rise, slide-left, float.
-
-```
-python "{ORION}/tools/storyboard.py" score
-python "{ORION}/tools/storyboard.py" build
-```
-`build` turns the storyboard into the timeline (frames, layers, on-screen words) and keeps the old one as `.bak`.
+## Storyboard first
+Every video starts with its storyboard in the studio (studio_story). The person watches and edits it there, so keep it up to date instead of
+writing a separate document. Each shot: seconds, purpose (hook, problem, value, proof, transition, cta), visual, script (voice-over), on_screen
+(7 words at most), animation (what moves, from where, with what easing), lighting, sound, prompt. format: reel, ad, feed, promo, explainer, cartoon.
+It answers with a plan score and what is weak.
 
 ## Read pictures before using them
 - Open every image you plan to use and write in `visual` what is actually in it. A file name is not evidence.
@@ -103,13 +76,12 @@ python "{ORION}/tools/storyboard.py" build
 A flat picture can only zoom and pan. Motion graphics needs separate pieces:
 1. List the pieces of the shot: background, subject, icons, shapes, words.
 2. Words are never baked into art: use `on_screen`.
-3. Generate the background without the pieces, and each piece alone, centred on a flat plain colour that
-   does not appear in it (`storyboard_images.py`).
-4. Cut and key each piece to a transparent PNG:
-   `python "{ORION}/tools/storyboard.py" cut piece.png boxes.json video/layers`
-   with boxes.json `[{"name": "phone", "box": [0, 0, 1, 1], "key": true}]` (box = left, top, right, bottom as fractions).
-   To lift pieces out of an existing frame, give each its own box; keying only works on a flat background.
-5. Open the cut PNG and check its edges. Put it in the shot's `elements`.
+3. Draw the background without the pieces (a shot's prompt), and each piece alone with studio_pictures `extra` and `"cutout": true`:
+   it comes back as a transparent picture in `omni/assets`.
+4. Add each piece as its own layer, look at its edges on the real background, and move it on its own.
+
+## Objects in pictures become 3D
+A device, icon or logo that matters is modelled in Blender, not slid around as a cut-out. Follow the motion_3d skill: model from the photo, choose a reveal that means something, score against real work.
 
 ## Light, shadow, texture, shaders
 - One key light direction per video. Every shadow falls the same way, every highlight sits opposite it.
@@ -117,10 +89,8 @@ A flat picture can only zoom and pan. Motion graphics needs separate pieces:
 - Shadows are two layers: a tight dark contact shadow and a wide faint ambient one, tinted toward the
   background colour, never a grey outline.
 - Texture sells material: fine grain (2-6%), soft paper or noise on flats, a gentle vignette. Never over type.
-- HTML renders (canvas/WebGL): animated gradient mesh and noise-displaced backgrounds in a fragment shader
-  (`uTime`, `uResolution`, value noise or fbm); light sweep = a narrow additive gradient crossing the subject;
-  glow = blurred copy added with `screen`/`lighter`; glass = `backdrop-filter: blur()` with a light top edge.
-  Drive every shader from the frame's time, never from the wall clock, so exports repeat exactly.
+- A look the studio lacks is a new effect (studio_act `effect`): animated gradient mesh, noise-displaced background; light sweep = a narrow additive gradient crossing the subject;
+  glow = blurred copy added with `screen`/`lighter`; glass = blur with a light top edge.
 - One hero effect per shot. An effect that does not point the eye or show the brand is removed.
 
 ## Taste
@@ -135,16 +105,15 @@ A flat picture can only zoom and pan. Motion graphics needs separate pieces:
    what each does in the first two seconds, its pacing, type, motion and ending, with links. If you could not
    watch one, say so and do not describe it as seen.
 2. Choose what you will do differently. Copy structure, never footage, words, characters or music.
-3. Storyboard, then run `score`. Fix failed checks before making art.
+3. Storyboard, then fix what studio_story calls weak before making art.
 4. After export, watch your frames and fill `review` (taste, brand_fit, originality, credibility, 0-10) with
    evidence that names the reference it was compared with. Be the harsh client, not the proud maker.
 5. Revise until the plan scores 80 or more and every judged item is 7 or more, at most three rounds, then
    report the scores and what still falls short. These scores are a checklist, not predicted views.
 
 ## See your own video before you say it is done
-From the project folder run `python {ORION}/tools/studio_vision.py`. It renders video/timeline.json with the export engine, writes video/previews/preview.mp4 and video/previews/sheet.png (frames with their times) and lists problems. Open sheet.png and look at it. Fix every listed problem, run it again, and report what you saw, not what you intended. If the same problem survives two fixes, stop and ask the user.
-
-More timeline effects: titles "anim" also takes typewriter, bounce, shake, boxed; a video clip's "transition" also takes slide-right, flash. Use one accent animation per shot, not all of them.
+Call studio_look with wait=true and open omni/preview.jpg: frames with their times. Fix every problem, look again, and report what you saw, not
+what you intended. If the same problem survives two fixes, stop and ask the user.
 
 ## Lessons from the last scored set
 A 100 from the storyboard checks means the plan is complete, not that the video is good. Judge the rendered frames.
@@ -154,10 +123,3 @@ A 100 from the storyboard checks means the plan is complete, not that the video 
 - Scenes need something happening after the entrance: a second beat, not a hold.
 - Read every card and label on a mid-shot frame: nothing clipped, overlapped or half-assembled, and the logo is whole.
 - Small labels and body lines still have to read on a phone.
-
-## Real After Effects (installed on this PC)
-You can build and render with After Effects itself, without opening its window:
-- `python {ORION}/tools/ae_engine.py find glow` searches its effects; `describe "ADBE Glo2"` lists an effect's settings. Never guess a match name or setting: look it up.
-- `python {ORION}/tools/ae_engine.py render scene.json video/exports/name.mp4` builds the scene and renders it. Run `python {ORION}/tools/ae_engine.py` alone for the scene format. Read the "skipped" list in the result.
-- In video/timeline.json a video, element or title clip may carry "ae":[{"match":..., "set":{...}}]; the studio's "Render with After Effects" button uses it.
-After rendering, extract frames with FFmpeg and look at them. AE must be closed while you script it.

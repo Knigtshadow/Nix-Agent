@@ -58,6 +58,8 @@ class ProjectFolder(unittest.TestCase):
     def test_project_lookup(self):
         rows = [{"name": "One", "path": str(self.dir)}, {"name": "Label", "path": "."}, {"name": "Gone", "path": str(self.dir / "x")}]
         self.assertEqual(pf.of_project(rows, "one"), self.dir)
+        self.assertEqual((pf.missing(rows, "one"), pf.missing(rows, "")), ("", ""))
+        self.assertIn("no project called", pf.missing(rows, "Somewhere else"))
         for name in ("Label", "Gone", "", "Other"):
             self.assertIsNone(pf.of_project(rows, name))
 

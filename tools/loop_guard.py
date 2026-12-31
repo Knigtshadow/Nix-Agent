@@ -8,6 +8,12 @@ import json
 import os
 import re
 from collections import deque
+from pathlib import Path
+
+try:
+    import project_folder
+except ImportError:
+    from tools import project_folder
 
 WINDOW = 20      # recent finished calls that are compared
 REPEATS = 4      # this many identical calls, or identical errors, inside the window
@@ -62,7 +68,7 @@ class LoopGuard:
         if _POLLING.search(name):    # checking on long work is expected to repeat
             return None
         result = _text(output)[:2000]
-        same = (name, args, result)
+        same = (name, args, result, _files(args))
         error = (name, result) if ok is False else None
         self.recent.append((same, error))
         if sum(s == same for s, _ in self.recent) >= REPEATS:
@@ -81,6 +87,24 @@ class LoopGuard:
         if len(chunk) == 160 and chunk.strip(" -=|_*#.\n") and self.text.count(chunk) >= 5:
             return "my answer kept repeating the same text."
         return None
+
+
+def _files(args: str) -> tuple:
+    """When the files a call names were last changed. Looking again at a picture that was redrawn is work, not a loop."""
+    try:
+        values = json.loads(args)
+    except ValueError:
+        return ()
+    out = []
+    for value in values.values() if isinstance(values, dict) else ():
+        if isinstance(value, str) and 0 < len(value) < 400 and "\n" not in value:
+            try:
+                path = project_folder.current(Path.cwd()) / value
+                if path.is_file():
+                    out.append(path.stat().st_mtime_ns)
+            except (OSError, ValueError):
+                pass
+    return tuple(out)
 
 
 def _text(value) -> str:

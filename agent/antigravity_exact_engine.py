@@ -182,6 +182,33 @@ def resolve_execution_flags(
     return flags
 
 
+BRAIN_DIR = Path.home() / ".gemini" / "antigravity-cli" / "brain"
+
+
+def asked_questions(transcript: Path) -> list[dict[str, Any]]:
+    """The questions this turn put with ask_question. A headless run answers them itself with
+    nothing and leaves them out of its output stream, so they are read back from its log."""
+    try:
+        lines = transcript.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return []
+    found: list[dict[str, Any]] = []
+    for line in lines:
+        try:
+            row = json.loads(line)
+            if row.get("type") == "USER_INPUT":
+                found = []
+            for call in row.get("tool_calls") or []:
+                if call.get("name") != "ask_question":
+                    continue
+                asked = call["args"]["questions"]
+                asked = json.loads(asked) if isinstance(asked, str) else asked
+                found += [q for q in asked if isinstance(q, dict) and q.get("question")]
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+    return found
+
+
 class AntigravityExactEngine:
     """Native, zero-overhead Antigravity CLI streaming engine for Orion."""
 
@@ -993,6 +1020,11 @@ class AntigravityExactEngine:
             tail = " | ".join(stderr_lines[-3:]) if stderr_lines else f"exit code {rc}"
             result_error = f"Antigravity CLI failed: {tail}"
             yield {"type": "error", "error": result_error}
+
+        if resolved_conv_id and not stopped:
+            log = BRAIN_DIR / str(resolved_conv_id) / ".system_generated" / "logs" / "transcript.jsonl"
+            for asked in asked_questions(log):
+                yield {"type": "question", "id": f"agy_q_{uuid.uuid4().hex[:8]}", "questions": [asked]}
 
         yield {
             "type": "done",

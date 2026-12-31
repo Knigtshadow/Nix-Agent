@@ -1,0 +1,25 @@
+/* Template cards in Omni Studio, with the neon line that circles the chosen one. */
+@property --tpl-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.omni.om-templates{grid-template-columns:340px minmax(0,1fr) 240px}
+.omni.om-templates .om-time-area{grid-template-columns:340px minmax(0,1fr)}
+.tpl-panel{display:flex;flex-direction:column;gap:8px;min-width:0}
+.tpl-head{display:flex;align-items:center;gap:6px}.tpl-head h4{margin:0;flex:1}
+.tpl-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 6px;align-items:flex-start;flex:none}
+.tpl-item{flex:0 0 190px;scroll-snap-align:center;display:flex;flex-direction:column;gap:6px;text-align:center}
+.tpl-card{position:relative;padding:3px;border-radius:16px;background:var(--glass-border);transition:box-shadow .3s}
+.tpl-face{display:flex;flex-direction:column;gap:3px;width:100%;padding:0 0 8px;border:0;border-radius:13px;background:var(--card);color:var(--fg);cursor:pointer;overflow:hidden;font:inherit}
+.tpl-face video,.tpl-face img,.tpl-blank{width:100%;height:clamp(150px,24vh,320px);object-fit:cover;background:#0d0f16}
+.tpl-blank{display:flex;align-items:center;justify-content:center;color:var(--fg2)}
+.tpl-name{padding:0 8px;font-weight:600;line-height:1.3;height:2.6em;overflow:hidden}
+.tpl-face small{color:var(--fg2);text-transform:capitalize}
+.tpl-card.pending,.tpl-card.confirmed{background:conic-gradient(from var(--tpl-turn),transparent 0 55%,var(--tpl-neon) 80%,#fff 86%,var(--tpl-neon) 92%,transparent),color-mix(in srgb,var(--tpl-neon) 30%,#0d0f16);box-shadow:0 0 6px var(--tpl-neon),0 0 20px -2px var(--tpl-neon)}
+.tpl-card.pending{--tpl-neon:#ff2d55;animation:tpl-turn 2.4s linear infinite}
+.tpl-card.confirmed{--tpl-neon:#2dff8a;animation:tpl-turn 1.2s linear infinite}
+.tpl-ask{color:#ff5c7a;text-shadow:0 0 10px rgb(255 45 85/.7);font-weight:600}
+.tpl-confirm{padding:8px 10px;border-radius:10px;border:1px solid #ff2d55;background:rgb(255 45 85/.12);color:var(--fg);box-shadow:0 0 14px -3px #ff2d55;cursor:pointer;font:inherit;font-weight:600}
+.tpl-done{color:#2dff8a;font-weight:600;text-shadow:0 0 10px rgb(45 255 138/.7);animation:tpl-pop .55s cubic-bezier(.2,1.6,.4,1) both}
+.tpl-broll{display:flex;flex-direction:column;gap:6px;animation:tpl-pop .55s .2s ease-out both}.tpl-broll h4{margin:4px 0 0}
+.tpl-path{padding:8px;border-radius:8px;border:1px solid var(--glass-border);background:var(--card);color:var(--fg);font:inherit}
+@keyframes tpl-turn{to{--tpl-turn:360deg}}
+@keyframes tpl-pop{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tpl-card.pending,.tpl-card.confirmed,.tpl-done,.tpl-broll{animation:none}}

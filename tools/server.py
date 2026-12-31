@@ -94,6 +94,9 @@ import desktop_history  # read-only Antigravity desktop chats
 # Antigravity desktop backend port (key-value storage, computer actuator, script jail, notifications)
 import antigravity_storage as ag_storage  # noqa: E402
 import antigravity_computer as ag_computer  # noqa: E402
+import computer_tools  # noqa: E402
+import capabilities  # noqa: E402
+import omni_tools  # noqa: E402
 import antigravity_script_jail as ag_script_jail  # noqa: E402
 import antigravity_notifications as ag_notifications  # noqa: E402
 # Agentic Intelligence Brain — deep learning, continuous learning from tasks & internet
@@ -280,12 +283,11 @@ FALLBACK_MODELS = [
 # Background Gemini guard: Gemini is ONLY used when the user actively opens/uses the app.
 ALLOW_BACKGROUND_GEMINI = os.environ.get("ORION_ALLOW_BACKGROUND_GEMINI", "0").strip() == "1"
 
-MAX_TURNS = int(os.environ.get("ORION_MAX_TURNS", "20"))
-SUBAGENT_MAX_TURNS = 10
-WRITING_SUBAGENT_MAX_TURNS = 30  # read, write, run and check take more steps than looking things up
-TOOL_OUTPUT_CAP = 6000
+MAX_TURNS = int(os.environ.get("ORION_MAX_TURNS", "60"))
+SUBAGENT_MAX_TURNS = 20
+WRITING_SUBAGENT_MAX_TURNS = 50  # read, write, run and check take more steps than looking things up
+TOOL_OUTPUT_CAP = 20_000
 READ_CAP = 200_000
-CONTEXT_CHAR_CAP = 24_000
 
 # Four thinking levels: deeper effort -> more output budget + a stronger depth cue.
 EFFORT_TOKENS = {"Low": 1024, "Medium": 2048, "High": 4096, "Extra High": 8192}
@@ -494,6 +496,9 @@ def browser_fetch(url: str) -> dict:
     """Fetch a URL and return readable text + metadata."""
     if not url.startswith(("http://", "https://")):
         return {"ok": False, "error": "url must start with http:// or https://"}
+    blocked = _url_guard(url)
+    if blocked:
+        return {"ok": False, "error": blocked}
     req = urllib.request.Request(url, headers={
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) OrionAgent/1.0",
         "Accept": "text/html,application/json,*/*;q=0.8",
@@ -535,6 +540,9 @@ def browser_proxy(url: str, ua_mode: str = "mobile", dark_mode: bool = False) ->
     links to stay inside Orion Browser, and supporting Samsung-style Dark Web Mode."""
     if not url or not url.startswith(("http://", "https://")):
         return 400, b"<h3>Invalid URL</h3>", "text/html; charset=utf-8"
+    blocked = _url_guard(url)
+    if blocked:
+        return 403, f"<h3>{html.escape(blocked)}</h3>".encode("utf-8"), "text/html; charset=utf-8"
     ua = (
         "Mozilla/5.0 (Linux; Android 14; Samsung Galaxy Tab S9) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/25.0 Chrome/121.0.0.0 Safari/537.36"
         if ua_mode == "mobile"
@@ -1441,6 +1449,7 @@ def tool_run_command(args: dict, cid: str = "") -> str:
     except (TypeError, ValueError):
         timeout = 60
     proc = None
+    adopted = False
     try:
         popen_kw: dict = {
             "shell": True,
@@ -1487,6 +1496,7 @@ def tool_run_command(args: dict, cid: str = "") -> str:
                     # the same process carries on; starting it again would repeat whatever it already did
                     if _job_guard is not None and hasattr(_job_guard, "detach"):
                         _job_guard.detach()
+                    adopted = True
                     info = _bg_tasks.adopt(proc, cmd, str(args.get("label") or cmd[:60]), tail, started)
                     return (f"command exceeded {timeout}s and was moved to background task "
                             f"{info['id']} ({info['label']}). Poll with manage_task "
@@ -1504,6 +1514,13 @@ def tool_run_command(args: dict, cid: str = "") -> str:
     except Exception as e:  # noqa: BLE001
         return f"command failed: {e}"
     finally:
+        if proc is not None and not adopted:
+            for _pipe in (getattr(proc, "stdout", None), getattr(proc, "stderr", None)):
+                if _pipe is not None:
+                    try:
+                        _pipe.close()
+                    except Exception:
+                        pass
         if cid and proc is not None:
             with _shell_procs_lock:
                 s = _active_shell_procs.get(cid)
@@ -1987,6 +2004,11 @@ GATED_TOOLS = {
     "ask_antigravity", "ask_gemini",  # send content to Google
     "fetch_url", "web_search",        # internet recall requires explicit permission
     "after_effects",
+    "computer_move", "computer_click", "computer_double_click", "computer_drag",
+    "computer_type", "computer_press", "computer_hotkey", "computer_scroll",
+    "computer_focus_window", "computer_launch_app", "computer_click_element", "computer_clipboard",
+    "install_capability",
+    "studio_get_asset", "studio_pictures",   # studio_pictures sends the prompts to Google
 }
 
 _RISKY_CMD_RE = re.compile(
@@ -2013,8 +2035,10 @@ def evaluate_local_permission(mode: str, name: str, args: dict, read_only: bool 
             return "deny", sec.reason
         if sec.decision == "ask" and m != "review":
             return "ask", sec.reason
-    if read_only and name in GATED_TOOLS:
+    if read_only and (name in GATED_TOOLS or name == "clear_cache" or name in omni_tools.CHANGES):
         return "deny", "read-only mode blocks mutating/network tools"
+    if name == "install_capability":  # downloading software is the user's call in every mode
+        return "ask", f"install {args.get('name')} from the internet and accept its licence"
     if m == "turbo":
         return "allow", "auto-approved by Turbo mode (security denylist enforced)"
     if m == "review":
@@ -2096,6 +2120,17 @@ TOOL_SPECS = [
             "background": {"type": "boolean", "description": "Run asynchronously in background task manager"},
             "label": {"type": "string", "description": "Optional short label for background tasks"}},
             "required": ["command"]}}},
+    *computer_tools.schemas(),
+    *capabilities.schemas(),
+    *omni_tools.schemas(),
+    {"type": "function", "function": {"name": "brain_search",
+        "description": "Look up craft notes and past lessons before a task (video, motion, 3D, design, web, code).",
+        "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}}},
+    {"type": "function", "function": {"name": "brain_learn",
+        "description": "Save one short lesson after fixing a failure or being corrected by the user.",
+        "parameters": {"type": "object", "properties": {
+            "kind": {"type": "string", "enum": list(brain.NOTES)}, "lesson": {"type": "string"}},
+            "required": ["kind", "lesson"]}}},
     {"type": "function", "function": {"name": "storage_info",
         "description": "Inspect authorized workspace & system storage mounts (e.g. /mnt/shared, /sdcard, $HOME), free disk space, discovered project folders, and installed build toolchains (python3, javac, aapt, apksigner, etc.).",
         "parameters": {"type": "object", "properties": {}}}},
@@ -2183,6 +2218,22 @@ def _execute_tool_inner(name: str, args: dict, cid: str) -> str:
             return tool_edit_file(args, cid)
         if name == "write_file":
             return tool_write_file(args, cid)
+        if name in computer_tools.COMPUTER_TOOL_NAMES:
+            return computer_tools.run(
+                name, args,
+                allowed=lambda: SECURITY_KERNEL is not None and SECURITY_KERNEL.is_desktop_control_allowed(),
+                actuator=ag_computer.get_computer_actuator(),
+                shots_dir=DATA / "computer",
+                audit=(lambda ev, **kw: SECURITY_KERNEL.audit(ev, cid=cid, **kw)) if SECURITY_KERNEL is not None else None,
+            )
+        if name in ("need_capability", "install_capability", "clear_cache"):
+            return capabilities.call(name, args)
+        if name in omni_tools.NAMES:
+            return omni_tools.run(name, args, run_folder(), _url_guard, lambda: bool(cid and _cancel.get(cid)))
+        if name == "brain_search":
+            return brain.search(str(args.get("query") or ""))
+        if name == "brain_learn":
+            return brain.learn(str(args.get("kind") or ""), str(args.get("lesson") or ""))
         if name == "run_command":
             return tool_run_command(args, cid=cid)
         if name == "storage_info":
@@ -2927,6 +2978,20 @@ _STEP_WORDS = {"read_file": "Reading", "list_dir": "Listing", "search": "Searchi
                "edit_file": "Editing", "run_command": "Running", "check_syntax": "Checking"}
 
 
+def _context_budget(model: str) -> int:
+    """Tokens of messages this model is sent before old tool results are shortened."""
+    import token_saver
+    from agent.llamacpp_engine import DEFAULT_CTX_SIZE
+
+    return token_saver.model_budget(model, _model_cache.get("models"), DEFAULT_CTX_SIZE)
+
+
+def _compact_in_turn(msgs: list[dict], model: str) -> int:
+    import token_saver
+
+    return token_saver.compact_in_turn(msgs, _context_budget(model))
+
+
 def run_subagent(name: str, task: str, model: str, emit, role: str = "researcher",
                  cid: str = "", post_to_board: bool = False, allow_write: bool = False,
                  guard=None, cancelled=None, on_step=None, stream=None) -> str:
@@ -2965,6 +3030,7 @@ def run_subagent(name: str, task: str, model: str, emit, role: str = "researcher
                 msgs.append({"role": "user", "content": "You are out of steps. Call no more tools: report now what you "
                                                         "did, what you found and what is still open."})
             on_step("Thinking")
+            _compact_in_turn(msgs, model)
             # a whole file must fit in one write_file call
             content, calls, error = _model_turn(stream or upstream_stream, model, msgs, None if last else tools_specs,
                                                 8000 if allow_write else 1600, cancelled, on_step)
@@ -3828,6 +3894,8 @@ def run_claude_sdk_agent(cid: str, message: str, model: str, preset: str, emit,
             if _cancel.get(cid) or wait_if_paused(cid, emit, "thinking"):
                 emit("stopped", {})
                 return
+            if _compact_in_turn(msgs, upstream_model):
+                emit("phase", {"phase": "compacting", "tool": "compact"})
             emit("phase", {"phase": "thinking", "turn": turn})
             content_parts: list[str] = []
             reasoning_parts: list[str] = []
@@ -4085,12 +4153,8 @@ def agent_loop(cid: str, model: str, preset: str, emit, read_only: bool = False,
             if _cancel.get(cid) or wait_if_paused(cid, emit, "thinking"):
                 emit("stopped", {})
                 return
-            total_chars = sum(len(str(m.get("content") or "")) for m in msgs)
-            if len(msgs) > 26 or total_chars > CONTEXT_CHAR_CAP:
+            if _compact_in_turn(msgs, model):
                 emit("phase", {"phase": "compacting", "tool": "compact"})
-                for m in msgs[1:-8]:
-                    if m.get("role") == "tool" and isinstance(m.get("content"), str) and len(m["content"]) > 600:
-                        m["content"] = m["content"][:600] + "\n…[compacted in-turn]"
             emit("phase", {"phase": "thinking", "turn": turn})
             content, reasoning, calls = "", "", []
             usage = {}
@@ -4631,8 +4695,8 @@ def compact_conversation(cid: str, model: str | None = None) -> dict | None:
         if r["role"] == "tool":
             piece = piece[:240]
         if piece:
-            transcript_parts.append(f"{r['role'].upper()}: {piece[:600]}")
-    transcript = "\n".join(transcript_parts)[-10_000:]
+            transcript_parts.append(f"{r['role'].upper()}: {piece[:1500]}")
+    transcript = "\n".join(transcript_parts)[-40_000:]
 
     summary = ""
     use_model = model or conv["model"] or effective_default_model()
@@ -4727,7 +4791,7 @@ def auto_compact(cid: str, model: str) -> dict | None:
 
     with db() as c:
         rows = c.execute("SELECT role, content FROM messages WHERE conv_id=? ORDER BY id", (cid,)).fetchall()
-    if not token_saver.needs_compaction([(r["role"], r["content"]) for r in rows]):
+    if not token_saver.needs_compaction([(r["role"], r["content"]) for r in rows], budget=_context_budget(model)):
         return None
     before = sum(len(r["content"] or "") for r in rows)
     res = compact_conversation(cid, model)
@@ -5494,6 +5558,34 @@ def _record_usage_event(provider: str, model: str, prompt_tokens: int = 0, compl
     except Exception:
         pass
 
+GEMINI_ACCOUNTS_FILE = DATA / "gemini_accounts.json"
+_GEMINI_ACCOUNTS_SEED = ["meta.nix1@gmail.com", "metaai2pro@gmail.com", "amr220896@gmail.com"]
+
+
+def _gemini_accounts_state() -> dict:
+    """The three Google AI Pro accounts Orion can switch between. Emails only, never passwords."""
+    try:
+        raw = json.loads(GEMINI_ACCOUNTS_FILE.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        raw = {}
+    emails = [str(e).strip().lower() for e in (raw.get("accounts") or _GEMINI_ACCOUNTS_SEED) if "@" in str(e)]
+    emails = list(dict.fromkeys(emails)) or list(_GEMINI_ACCOUNTS_SEED)
+    active = str(raw.get("active") or emails[0]).strip().lower()
+    if active not in emails:
+        active = emails[0]
+    return {"ok": True, "accounts": emails, "active": active}
+
+
+def _switch_gemini_account(email: str) -> dict:
+    state = _gemini_accounts_state()
+    target = (email or "").strip().lower()
+    if target not in state["accounts"]:
+        return {"ok": False, "error": "That account is not in the Gemini account list."}
+    GEMINI_ACCOUNTS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    GEMINI_ACCOUNTS_FILE.write_text(json.dumps({"accounts": state["accounts"], "active": target}, indent=2) + "\n", encoding="utf-8")
+    return {"ok": True, **_gemini_accounts_state()}
+
+
 def _compute_live_usage_snapshot(epochs: dict | None = None, depleted_overrides: dict | None = None) -> dict:
     now_ts = now()
     five_h_ago = now_ts - 5 * 3600
@@ -5601,6 +5693,8 @@ def _compute_live_usage_snapshot(epochs: dict | None = None, depleted_overrides:
             "weekly_tokens": st["tok_7d"], "weekly_turns": st["turns_7d"],
             "five_h_pct_left": pct_5h, "five_h_reset_in": _fmt_reset(rem_5h),
             "five_h_tokens": st["tok_5h"], "five_h_turns": st["turns_5h"],
+            "five_h_cap": CAPS_5H[bk], "weekly_cap": CAPS_7D[bk],
+            "reset_epoch": float(epochs.get(bk, 0.0) or 0.0),
         }
 
     gcli_st = gcli_brain.gemini_cli_status()
@@ -6307,6 +6401,12 @@ def _na2_try_handle_get(handler, path, qs):
         try:
             if callable(get_plugins_engine):
                 data = get_plugins_engine().list_all()
+                # Only plugins that actually do something: they ship skills or MCP servers.
+                # Stubs (empty __init__ files, manifest-only entries) are hidden.
+                import mentions as _mentions
+                live = {p["slug"] for p in _mentions.plugins() if _mentions._useful(p)}
+                data["plugins"] = [p for p in data.get("plugins", []) if p.get("slug") in live]
+                data["count"] = len(data["plugins"])
                 handler._json({"ok": True, **data})
                 return True
             from plugins.plugin_manager import PluginManager
@@ -6431,17 +6531,23 @@ def _na2_try_handle_get(handler, path, qs):
             return True
         handler._send(200, frame, "image/jpeg")
         return True
-    if path == "/api/media/file":
-        raw_p = (qs.get("path") or [""])[0]
+    if path in ("/api/media/file", "/api/studio/templates/media"):
+        template = path != "/api/media/file"
+        raw_p = (qs.get("key" if template else "path") or [""])[0]
         if not raw_p:
             handler._json({"ok": False, "error": "Missing path"}, 400)
             return True
         try:
-            fp = resolve_served_path(raw_p, workspace=True)
-        except (PermissionError, OSError, ValueError):
+            if template:  # the library is outside the workspace: only catalog files, by key
+                import template_library
+
+                fp = template_library.media(raw_p, (qs.get("kind") or ["poster"])[0])
+            else:
+                fp = resolve_served_path(raw_p, workspace=True)
+        except (PermissionError, OSError, ValueError, subprocess.SubprocessError):
             handler._json({"ok": False, "error": "Forbidden"}, 403)
             return True
-        if fp.suffix.lower() not in _MEDIA_EXTS:
+        if fp.suffix.lower() not in _MEDIA_EXTS | {".svg"} if template else fp.suffix.lower() not in _MEDIA_EXTS:
             handler._json({"ok": False, "error": "Forbidden: not a media file"}, 403)
             return True
         if not fp.is_file():
@@ -6595,6 +6701,9 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def _json(self, obj, code: int = 200, headers: list[tuple[str, str]] | None = None) -> None:
+        if code in (401, 403) and getattr(self, "command", "GET") != "GET":
+            self.close_connection = True   # refused before its body was read; the rest must not be taken for the next request
+            headers = [*(headers or []), ("Connection", "close")]
         self._send(code, json.dumps(obj).encode(), "application/json", extra_headers=headers)
 
     def _gemini_callback(self) -> None:
@@ -6731,6 +6840,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             return method.upper() != "GET"
         protected_prefixes = (
             "/api/chat",
+            "/api/live",
             "/api/conversations",
             "/api/files",
             "/api/file",
@@ -7089,6 +7199,22 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 pass
         os._exit(0)
 
+    def _live(self, method: str, path: str):
+        """Orion Live: the streamed voice session (tools/gemini_live.py)."""
+        import gemini_live
+        import voice_live
+
+        def summarise(messages):
+            if not _ensure_anthropic_bridge():
+                raise RuntimeError("the local model bridge could not be started")
+            return voice_live.complete_via_bridge(messages, CLAUDE_SDK_BASE_URL)
+
+        policy = SECURITY_KERNEL.get_policy() if SECURITY_KERNEL is not None else {}
+        return gemini_live.route(
+            self, method, path, urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query),
+            key=cog.get_gemini_api_key(DATA), folder=DATA / "voice_chats", summarise=summarise,
+            offline=bool(policy.get("offline_mode")) or policy.get("internet_permission_mode") == "offline")
+
     def _sse_begin(self) -> None:
         self._sse_lock = threading.Lock()
         self.send_response(200)
@@ -7205,7 +7331,13 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
     def _handle_file_upload(self):
         """Stream raw binary or multipart/form-data video/file uploads into WORKSPACE/.orion_uploads."""
         import re as _re
-        max_bytes = 500 * 1024 * 1024  # 500 MB
+        # Raw uploads stream to disk in 1 MB chunks, so the cap is about disk space, not RAM.
+        # Override with ORION_MAX_UPLOAD_MB (default 8192 MB = 8 GB).
+        try:
+            max_mb = int(os.environ.get("ORION_MAX_UPLOAD_MB", "8192"))
+        except ValueError:
+            max_mb = 8192
+        max_bytes = max(1, max_mb) * 1024 * 1024
         try:
             length = int(self.headers.get("Content-Length") or "0")
         except ValueError:
@@ -7213,7 +7345,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         if length <= 0:
             return self._json({"ok": False, "error": "Empty upload body"}, 400)
         if length > max_bytes:
-            return self._json({"ok": False, "error": "File exceeds 500 MB limit"}, 413)
+            return self._json({"ok": False, "error": f"File exceeds {max_mb} MB limit"}, 413)
 
         qs = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
         ctype = str(self.headers.get("Content-Type") or "application/octet-stream")
@@ -7498,6 +7630,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             return
         if path == "/api/upload":
             return self._handle_file_upload()
+        if path.startswith("/api/live/"):
+            return self._live("POST", path)
         if path == "/api/voice/transcribe":
             return self._handle_voice_transcribe()
         if path == "/api/voice/turn":
@@ -7705,6 +7839,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
 
             cid = (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("conversation") or [""])[0]
             return self._json({"ok": True, "saved_tokens": token_saver.saved(cid), "estimate": True})
+        if path.startswith("/api/live/"):
+            return self._live("GET", path)
         if path == "/api/voice/voices":
             import voice_live
 
@@ -8174,6 +8310,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 return self._json(upd.get_update_log(src))
             except Exception as e:  # noqa: BLE001
                 return self._json({"ok": False, "error": str(e)}, 400)
+        if path == "/api/usage/accounts":
+            return self._json(_gemini_accounts_state())
         if path == "/api/usage":
             epochs = getattr(self.server, "_provider_reset_epochs", {})
             dep = getattr(self.server, "_provider_depleted", {})
@@ -8863,8 +9001,12 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         if path == "/api/security/desktop-unlock":
             if SECURITY_KERNEL is None:
                 return self._json({"ok": False, "error": "security kernel unavailable"}, 503)
-            secs = int(body.get("seconds") or 120)
+            secs = int(body.get("seconds") or 300)
             return self._json(SECURITY_KERNEL.unlock_desktop_temporarily(secs))
+        if path == "/api/security/desktop-lock":
+            if SECURITY_KERNEL is None:
+                return self._json({"ok": False, "error": "security kernel unavailable"}, 503)
+            return self._json(SECURITY_KERNEL.lock_desktop())
         if path == "/api/task-agent-pro/run":
             try:
                 goal = str(body.get("goal") or "").strip()
@@ -9873,6 +10015,32 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             if not res:
                 return self._json({"error": "conversation not found"}, 404)
             return self._json(res)
+        if path == "/api/prompt/refine" and not patch:
+            # AI Prompt and Refinement: rewrite a draft prompt into a complete, gap-free brief before it is sent
+            draft = str(body.get("text") or "").strip()
+            if not draft:
+                return self._json({"error": "Write a prompt first"}, 400)
+            model = str(body.get("model") or "").strip()
+            refine_prompt = (
+                "You are Orion's prompt refiner. Turn the draft below into a complete brief that an agent can execute "
+                "without asking any further questions. Keep the user's language (Arabic or English). Do not ask questions; "
+                "fill every gap with the most sensible default and list it under Assumptions.\n\n"
+                "Output exactly these sections, in Markdown:\n"
+                "## Goal\n## Context and research (what to look up or check first)\n## Requirements (every detail, including "
+                "format, size, timing, style, materials, effects)\n## Assumptions (each gap and the default chosen)\n"
+                "## Build plan (ordered steps, including any scripts to write)\n## Acceptance checks (how to verify the result)\n"
+                "## Final deliverable (exactly what to output)\n\n"
+                f"DRAFT:\n{draft}"
+            )
+            try:
+                ok, text, _usage = orion_cli.orion_cli_complete(
+                    refine_prompt, model or None, effort="Medium", workspace=run_folder(), timeout=180.0,
+                )
+            except Exception as e:  # noqa: BLE001
+                return self._json({"error": f"Refinement failed: {e}"}, 500)
+            if not ok or not text:
+                return self._json({"error": text or "Refinement returned nothing"}, 502)
+            return self._json({"ok": True, "text": text.strip()})
         if path == "/api/projects/pick" and not patch:
             # the window opens on this computer, so only a browser on this computer may ask for it
             if not self._is_loopback_client():
@@ -10009,6 +10177,10 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                             entry["answer"] = None
                             entry["event"].set()
             return self._json({"ok": True, "stopped": stopped_cids})
+        if path == "/api/chat" or path.startswith("/api/studio/") and not patch:
+            why = project_folder.missing(_projects(), str(body.get("project") or ""))
+            if why:
+                return self._json({"error": why}, 409)
         if path == "/api/chat":
             with project_folder.using(project_folder.of_project(_projects(), str(body.get("project") or ""))):
                 return self.handle_chat(body)
@@ -10331,6 +10503,31 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             finally:
                 loop.close()
             return self._json({"ok": True, "key": key, "value": value})
+        if path == "/api/usage/reset":
+            bucket = str(body.get("bucket") or "").strip()
+            if bucket not in ("gemini_account", "gemini_desktop", "antigravity", "claude_gpt", "other"):
+                return self._json({"ok": False, "error": "unknown meter"}, 400)
+            epochs = getattr(self.server, "_provider_reset_epochs", None)
+            if not isinstance(epochs, dict):
+                epochs = {}
+                setattr(self.server, "_provider_reset_epochs", epochs)
+            epochs[bucket] = now()
+            dep = getattr(self.server, "_provider_depleted", None)
+            if isinstance(dep, dict):
+                dep.pop(bucket, None)
+            return self._json({"ok": True, "bucket": bucket, "reset_at": epochs[bucket]})
+        if path == "/api/usage/accounts/switch":
+            res = _switch_gemini_account(str(body.get("email") or ""))
+            if res.get("ok"):
+                epochs = getattr(self.server, "_provider_reset_epochs", None)
+                if not isinstance(epochs, dict):
+                    epochs = {}
+                    setattr(self.server, "_provider_reset_epochs", epochs)
+                # the newly active account starts with its own fresh meter
+                for bk in ("gemini_desktop", "gemini_account"):
+                    epochs[bk] = now()
+                _model_cache.update(at=0.0, models=[])
+            return self._json(res, 200 if res.get("ok") else 400)
         if path == "/api/plugins/toggle":
             if not callable(get_plugins_engine):
                 return self._json({"ok": False, "error": "plugins engine unavailable"}, 503)
@@ -10662,6 +10859,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
 
         slash = ag.parse_slash_command(message, workspace=WORKSPACE)
         slash_spec = slash.get("spec")
+        read_only_req = read_only_req or bool((slash_spec or {}).get("read_only"))
         if read_only_req and not slash_spec:
             slash_spec = {
                 "mode": "research",
@@ -10847,6 +11045,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                         prompt_for_exact += "\n\n[Attached Context Files]\n" + "\n".join(ctx_lines)
 
                 prompt_for_exact += "\n\n" + loop_guard.GROUND_RULES
+                prompt_for_exact += ("\nIf you call ask_question, no answer comes back in this turn: end your turn at once. "
+                                     "The user's answer arrives as their next message.")
                 studio_brief = studios.brief(message)  # the same specialist knowledge as the local agent
                 if studio_brief:
                     prompt_for_exact += "\n\n[Studio specialist brief]\n" + studio_brief
@@ -10888,6 +11088,17 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                         effort=effort,
                         is_cancelled=lambda: bool(_cancel.get(cid)),
                     )
+                if omni_tools.BRIEF in studio_brief and not read_only_req:
+                    def desk_rules(name: str, args: dict) -> str:
+                        """The same permission as when Orion calls the tool itself."""
+                        verdict, why = evaluate_local_permission(effective_perm_mode, name, args, read_only_req, cid)
+                        if verdict != "ask":
+                            return "" if verdict == "allow" else why
+                        call = f"desk-{uuid.uuid4().hex[:8]}"
+                        self._sse("approval", {"id": call, "name": name, "args": args, "summary": why})
+                        return "" if wait_approval(cid, call) else "the user did not approve it"
+
+                    events = omni_tools.with_desk(events, run_folder(), desk_rules, lambda: bool(_cancel.get(cid)))
                 for ev in events:
                     et = ev.get("type")
                     if et == "init":
@@ -10907,6 +11118,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                             ae_asked[ev["id"]] = ev["args"]
                             self._sse("approval", {k: ev[k] for k in ("id", "name", "args", "summary")})
                             self._sse("phase", {"phase": "pausing", "tool": "approval"})
+                    elif et == "question":   # the headless run is over by now: the answer is the next message
+                        self._sse("question", {"id": ev["id"], "questions": ev["questions"], "followup": True})
                     elif et == "token":
                         txt_tok = str(ev.get("text") or "")
                         if txt_tok:

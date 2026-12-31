@@ -261,9 +261,12 @@
 
   /* ---------- usage: a ring per limit, red and glowing at 30% left ---------- */
   const LOW = 30;
-  function limit(label, pct, reset) {
+  const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n || 0);
+  function limit(label, pct, reset, used, cap) {
     const v = Math.max(0, Math.min(100, Math.round(pct)));
-    return `<div class="mp-limit${v <= LOW ? ' low' : ''}"><div><span>${label}</span><small>${reset ? 'Resets in ' + esc(reset) : ''}</small></div><b>${v}% left</b><i class="ring" style="--pct:${v}"></i></div>`;
+    const why = cap ? `${fmt(used)} of about ${fmt(cap)} used` : '';
+    const tail = [why, reset ? 'resets in ' + reset : ''].filter(Boolean).join(' · ');
+    return `<div class="mp-limit${v <= LOW ? ' low' : ''}" title="${esc(why ? why + ' (Orion estimate from its own token counts)' : '')}"><div><span>${label}</span><small>${esc(tail)}</small></div><b>${v}% left</b><i class="ring" style="--pct:${v}"></i></div>`;
   }
   /* the server lists some providers under several ids; show each label once */
   const providers = d => [...new Map(Object.values(d.providers || {}).map(p => [p.label || p.id, p])).values()];
@@ -275,24 +278,53 @@
   }).catch(() => {});
 
   function usageFly(owner) {
-    const el = openFly(owner, box => { box.innerHTML = '<div class="mp-head"><span>Usage</span></div><div class="mp-usage"><div class="mp-note">Loading…</div></div>'; });
+    const el = openFly(owner, box => {
+      box.innerHTML = '<div class="mp-head"><span>Usage</span><button class="ibtn" data-usage-refresh title="Refresh usage" aria-label="Refresh usage">' + N.icon('refresh') + '</button></div><div class="mp-usage"><div class="mp-note">Loading…</div></div>';
+    });
     const place = () => {
       const over = el.offsetTop + el.offsetHeight - (innerHeight - 8);
       if (over > 0) el.style.top = Math.max(8, parseFloat(el.style.top) - over) + 'px';
     };
-    Promise.all([api.get('/api/usage'), api.get('/api/saver?conversation=' + encodeURIComponent(state.cid || '')).catch(() => ({}))]).then(([d, saver]) => {
+    const load = () => Promise.all([
+      api.get('/api/usage'),
+      api.get('/api/saver?conversation=' + encodeURIComponent(state.cid || '')).catch(() => ({})),
+      api.get('/api/usage/accounts').catch(() => ({ accounts: [], active: '' })),
+    ]).then(([d, saver, acc]) => {
       if (!el.isConnected) return;
       const box = $('.mp-usage', el);
       box.replaceChildren();
       providers(d).forEach(p => {
         const low = lowest(p);
-        box.insertAdjacentHTML('beforeend', `<div class="mp-group${low <= LOW ? ' low' : ''}"><b>${esc(p.label || p.id)}</b>` +
-          (typeof p.weekly_pct_left === 'number' ? limit('Weekly limit', p.weekly_pct_left, p.weekly_reset_in) : '') +
-          (typeof p.five_h_pct_left === 'number' ? limit('5h limit', p.five_h_pct_left, p.five_h_reset_in) : '') + '</div>');
+        const head = `<div class="mp-group-head"><b>${esc(p.label || p.id)}</b><button class="mp-mini" data-reset="${esc(p.id)}" title="Start this meter from zero now">Reset</button></div>`;
+        box.insertAdjacentHTML('beforeend', `<div class="mp-group${low <= LOW ? ' low' : ''}">${head}` +
+          (typeof p.weekly_pct_left === 'number' ? limit('Weekly limit', p.weekly_pct_left, p.weekly_reset_in, p.weekly_tokens, p.weekly_cap) : '') +
+          (typeof p.five_h_pct_left === 'number' ? limit('5h limit', p.five_h_pct_left, p.five_h_reset_in, p.five_h_tokens, p.five_h_cap) : '') + '</div>');
       });
+      if (acc.accounts && acc.accounts.length) {
+        box.insertAdjacentHTML('beforeend', `<div class="mp-group"><div class="mp-group-head"><b>Gemini accounts</b></div>` +
+          acc.accounts.map(e => `<button class="mp-row${e === acc.active ? ' on' : ''}" data-switch="${esc(e)}" role="menuitemradio" aria-checked="${e === acc.active}"><span class="mp-name">${esc(e)}</span><span class="mp-end">${e === acc.active ? N.icon('check') : ''}</span></button>`).join('') +
+          `<div class="mp-note">Each account starts its own meter when you switch to it. Sign the Gemini app into the same account so its quota is the one used.</div></div>`);
+      }
       box.insertAdjacentHTML('beforeend', `<div class="mp-note">${saver.saved_tokens ? `Token saver: ~${saver.saved_tokens.toLocaleString()} tokens kept out of this chat.<br>` : ''}Estimated by Orion from its own token counts, not your provider's meter.</div>`);
       place();
     }).catch(e => { if (el.isConnected) $('.mp-usage', el).innerHTML = `<div class="mp-note">${esc(e.message)}</div>`; });
+
+    el.onclick = async e => {
+      const t = e.target.closest('[data-reset],[data-switch],[data-usage-refresh]');
+      if (!t) return;
+      if (t.hasAttribute('data-usage-refresh')) return load();
+      if (t.dataset.reset) {
+        await api.post('/api/usage/reset', { bucket: t.dataset.reset }).catch(err => toast(err.message));
+        toast('Meter reset');
+      }
+      if (t.dataset.switch) {
+        const res = await api.post('/api/usage/accounts/switch', { email: t.dataset.switch }).catch(err => ({ ok: false, error: err.message }));
+        toast(res.ok ? 'Active account: ' + t.dataset.switch : (res.error || 'Could not switch'));
+      }
+      load();
+      watchLow();
+    };
+    load();
   }
 
   function arrows(e, box) {
@@ -328,7 +360,7 @@
       if (!members.length) return;
       /* Orchestrator is a single row of its own, between the model families */
       const solo = title === 'Orchestrator';
-      const sec = solo ? { body: list } : section('models:' + title, title, String(members.length), true);
+      const sec = solo ? { body: list } : section('models:' + title, title, String(members.length), members.some(r => r.selected));
       if (!solo) list.appendChild(sec.el);
       members.forEach(row => {
       const b = document.createElement('button');
@@ -337,11 +369,11 @@
       const duo = row.model.id === ORCH ? duoHtml() : '';
       const levels = duo ? orchFly : row.efforts.length ? effortFly : null;
       const tag = badge(row), effort = duo ? '' : effortFor(row), locked = row.model.usable === false;
-      b.title = row.model.role || (locked ? 'Sign in or add a key to use' : '');
+      b.title = row.model.role || (locked ? 'Sign in or add a key to use' : row.name);
       const title = tag ? row.name.replace(/\s*\(free\)/i, '') : row.name;
       if (duo) { b.classList.add('mp-orow'); b.title = duoText(); }
       b.innerHTML = `${vendor(row.name, row.model.provider)}<span class="mp-name">${esc(title)}${duo}</span>` +
-        (effort ? `<span class="mp-effort">${esc(effort)}</span>` : '') +
+        (effort && row.selected ? `<span class="mp-effort">${esc(effort)}</span>` : '') +
         (tag ? `<span class="mp-badge">${tag}</span>` : '') +
         (row.model.id === ORCH && !duo ? '<span class="mp-badge">New</span>' : '') +
         (locked ? '<span class="mp-badge">Sign in</span>' : '') +
@@ -378,7 +410,7 @@
     $('#menuRoot').appendChild(pop);
     paint();
     const a = anchor().getBoundingClientRect();
-    pop.style.maxHeight = Math.max(220, a.top - 16) + 'px';
+    pop.style.maxHeight = Math.min(340, Math.max(220, a.top - 16)) + 'px';
     const width = pop.offsetWidth;
     pop.style.left = Math.max(8, Math.min(a.left - 4, innerWidth - width - 8)) + 'px';
     pop.style.bottom = (innerHeight - a.top + 8) + 'px';

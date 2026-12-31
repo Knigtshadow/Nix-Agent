@@ -10,6 +10,8 @@ server.log
 orion.pid
 data/auth/
 data/uploads/
+data/voice_chats/
+data/live_engine/
 data/adk/outputs/
 data/adk/checkpoints/
 data/adk/models/

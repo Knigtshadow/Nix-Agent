@@ -149,6 +149,7 @@
     const events = res.recent_events || [];
     const savePol = async (patch) => {
       await api.post('/api/security/policy', patch);
+      emit('security-changed');
       reload();
     };
 
@@ -159,12 +160,12 @@
           ? 'All mutating, shell, desktop, and internet tools are hard-blocked.'
           : 'Immediately kill running tasks and lock Orion into Offline Read-Only mode.',
         pol.lockdown
-          ? button('Release Lockdown', async () => { await api.post('/api/security/unlock', {}); toast('Lockdown released'); reload(); }, 'primary')
+          ? button('Release Lockdown', async () => { await api.post('/api/security/unlock', {}); emit('security-changed'); toast('Lockdown released'); reload(); }, 'primary')
           : button('Lockdown Now', () => N.confirmBox(
               'Activate Emergency Lockdown?',
               'This immediately terminates active commands and blocks all edits, shell commands, desktop actions, and internet access.',
               'Lockdown',
-              async () => { await api.post('/api/security/lockdown', { reason: 'owner_ui' }); toast('Emergency Lockdown active'); reload(); }
+              async () => { await api.post('/api/security/lockdown', { reason: 'owner_ui' }); emit('security-changed'); toast('Emergency Lockdown active'); reload(); }
             ), 'danger')
       ),
     ]);

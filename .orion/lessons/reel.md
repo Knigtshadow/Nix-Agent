@@ -1,0 +1,1 @@
+- **AE `ae_engine.py` scale-keyframe & RTL lesson (2026-12-30):** When using `ae_engine.py` with `keys.scale` on an `image` layer, pre-resize PNG logos/icons to exact target pixels (because `keys.scale` overrides `widthPx`), and avoid trailing punctuation (`&`, `.`) on AE English text layers when Middle Eastern/RTL text engine is active.

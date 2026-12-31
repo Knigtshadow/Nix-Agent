@@ -809,9 +809,13 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int nCmdShow) {
   ShowWindow(g_hwnd, nCmdShow == SW_SHOWMINIMIZED ? SW_SHOWMINIMIZED : SW_SHOW);
   UpdateWindow(g_hwnd);
 
-  // Loopback DevTools protocol channel for diagnostics (F12 also opens DevTools).
-  SetEnvironmentVariableW(L"WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
-                          L"--remote-debugging-port=9222 --remote-allow-origins=*");
+  // Loopback DevTools protocol channel is opt-in only (ORION_DEBUG_CDP=1) and
+  // restricted to loopback origin so external web pages cannot hijack WebView2.
+  wchar_t cdpOpt[8] = {};
+  if (GetEnvironmentVariableW(L"ORION_DEBUG_CDP", cdpOpt, 8) > 0 && cdpOpt[0] == L'1') {
+    SetEnvironmentVariableW(L"WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
+                            L"--remote-debugging-port=9222 --remote-allow-origins=http://127.0.0.1:9222");
+  }
   InitWebView();
   StartSupervisor();
   Log(L"entering message loop");

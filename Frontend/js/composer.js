@@ -67,16 +67,44 @@
     box.oninput = () => rows.forEach((r, i) => (r.hidden = !names[i].toLowerCase().includes(box.value.trim().toLowerCase())));
     box.focus();
   }
+  /* Focus folder: a sub-folder of the project the user is working in. Stored per project in
+     localStorage; "Main source" clears it and returns to the project root. */
+  const focusKey = () => 'orion-focus:' + state.project;
+  const getFocus = () => { try { return localStorage.getItem(focusKey()) || ''; } catch (_) { return ''; } };
+  function setFocus(path) {
+    try { path ? localStorage.setItem(focusKey(), path) : localStorage.removeItem(focusKey()); } catch (_) {}
+    paintHomebar();
+  }
+  function focusPillHtml() {
+    const f = getFocus();
+    const label = f ? f.split(/[\\/]/).filter(Boolean).pop() : 'Main source';
+    return `<button class="pill focus-pill${f ? ' on' : ''}" data-h="focus" title="${esc(f || 'Main source')}">${N.icon('folderOpen')}<span class="name">Focus: ${esc(label)}</span>${N.icon('chevDown')}</button>`;
+  }
+  async function focusMenu(btn) {
+    const f = getFocus();
+    menu(btn, [
+      { label: 'Main source', hint: 'Back to the whole project', icon: 'back', checked: !f, run: () => setFocus('') },
+      { label: 'Choose a folder…', hint: f ? 'Currently: ' + f : 'Pick the folder to work on', icon: 'folderOpen', checked: !!f,
+        run: async () => {
+          try {
+            const { path } = await api.post('/api/projects/pick', {});
+            if (path) setFocus(path);
+          } catch (_) {}
+        } }
+    ]);
+  }
   function paintHomebar() {
     const bar = $('#homebar');
     bar.innerHTML = `<button class="pill" data-h="computer">${N.icon('laptop')}<span class="name">This Computer</span>${N.icon('chevDown')}</button>` +
       `<button class="pill" data-h="project">${N.icon('folder')}<span class="name">${esc(state.project || 'No Project')}</span>${N.icon('chevDown')}</button>` +
-      (state.project ? `<button class="pill" data-h="checkout">${N.icon('fork')}<span class="name">Local Checkout</span>${N.icon('chevDown')}</button>` : '');
+      (state.project ? `<button class="pill" data-h="checkout">${N.icon('fork')}<span class="name">Local Checkout</span>${N.icon('chevDown')}</button>` : '') +
+      (state.project ? focusPillHtml() : '');
     bar.onclick = async e => {
       const b = e.target.closest('[data-h]');
       if (!b) return;
       N.picker.close();
-      if (b.dataset.h === 'project') projectMenu(b);
+      if (b.dataset.h === 'focus') focusMenu(b);
+      else if (b.dataset.h === 'project') projectMenu(b);
       /* these two have one real choice each, and say what it is */
       else if (b.dataset.h === 'computer') menu(b, [{ label: 'This Computer', hint: 'Tools and commands run on this PC', checked: true }]);
       else {
@@ -322,6 +350,21 @@
     box.addEventListener('dragleave', () => box.classList.remove('drag'));
     box.addEventListener('drop', e => { e.preventDefault(); box.classList.remove('drag'); upload([...e.dataTransfer.files]); });
     $('#sendBtn').onclick = submit;
+    /* AI Prompt and Refinement: the draft is rewritten into a gap-free brief in place, so the user can review it before sending */
+    $('#refineBtn').onclick = async () => {
+      const box = input(), draft = box.value.trim();
+      if (!draft) return toast('Write a draft first, then press AI Prompt & Refine');
+      const btn = $('#refineBtn');
+      btn.disabled = true; btn.classList.add('busy');
+      try {
+        const d = await api.post('/api/prompt/refine', { text: draft });
+        box.value = d.text || draft;
+        box.dispatchEvent(new Event('input'));
+        box.focus();
+        toast('Prompt refined. Review it, then send.');
+      } catch (e) { toast(e.message || 'Refinement failed'); }
+      finally { btn.disabled = false; btn.classList.remove('busy'); }
+    };
     $('#stopBtn').onclick = () => { queued = null; N.chat.stop(); };
     $('#addBtn').onclick = addMenu;
     $('#modelBtn').onclick = () => N.picker.open();

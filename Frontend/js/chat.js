@@ -161,8 +161,20 @@
       <div class="opts">${options.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>
       <div class="acts"><input type="text" placeholder="Or type your answer"><button class="btn primary">Send</button></div></div>`);
     const chosen = new Set();
+    if (d.followup) el.dataset.followup = '1';
     const send = async answer => {
       if (!answer) return;
+      /* the run that asked is already over: the answer goes as the next message */
+      if (d.followup) {
+        if (state.run) return toast('Wait for the current task to finish');
+        el.replaceWith(h(`<div class="note">Answered: ${esc(answer)}</div>`));
+        const turbo = state.permMode === 'turbo' || state.permMode === 'auto';
+        return N.chat.send({
+          conversation_id: state.cid, message: `My answer to "${q.question}": ${answer}`,
+          model: state.model, engine: state.engine, effort: state.effort, profile: 'pro',
+          preset: turbo ? 'turbo' : 'review', perm_mode: state.permMode, auto_approve: turbo, project: N.sidebar.active()
+        });
+      }
       try {
         await api.post('/api/answer', { conversation_id: run.cid, call_id: d.id || d.qid, qid: d.id || d.qid, answer });
         el.replaceWith(h(`<div class="note">Answered: ${esc(answer)}</div>`));
@@ -304,7 +316,7 @@
     for (let i = 1; i <= 4 && !run.finished && !run.stopped && run.cid; i++) {
       await new Promise(r => setTimeout(r, 700 * i));
       try {
-        const res = await fetch(`/api/conversations/${encodeURIComponent(run.cid)}/events?after=${run.seq}`, { signal: run.abort.signal });
+        const res = await fetch(`/api/conversations/${encodeURIComponent(run.cid)}/events?after=${run.seq}`, { credentials: 'same-origin', signal: run.abort.signal });
         if (!isStream(res)) return;
         await pump(run, res);
       } catch { if (run.abort.signal.aborted) return; }
@@ -361,7 +373,7 @@
     if (state.run) return;
     let res;
     const abort = new AbortController();
-    try { res = await fetch(`/api/conversations/${encodeURIComponent(cid)}/events?after=0`, { signal: abort.signal }); }
+    try { res = await fetch(`/api/conversations/${encodeURIComponent(cid)}/events?after=0`, { credentials: 'same-origin', signal: abort.signal }); }
     catch { return; }
     if (!isStream(res) || state.cid !== cid || state.run) { abort.abort(); return; }
     const run = newRun(cid);

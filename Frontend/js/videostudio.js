@@ -623,7 +623,7 @@
 
     root = h('section', { class: 'vstudio', id: 'studio', 'aria-label': 'Video studio' },
       h('header', { class: 'vs-bar' }, h('strong', {}, 'Video Studio'), formatEl, statusEl,
-        btn('Import', 'Import media', () => file.click()), btn('Title', 'Add a title at the playhead', () => addTitle()),
+        btn('Omni Studio', 'Layers, 3D and effects', () => { close(false, true); N.omni.open(); }), btn('Import', 'Import media', () => file.click()), btn('Title', 'Add a title at the playhead', () => addTitle()),
         btn('Captions', 'Caption the selected clip', captions), btn('Split', 'Split at the playhead (S)', split), btn('Delete', 'Delete the selected clip (Del)', remove),
         btn('Undo', 'Undo (Ctrl+Z)', () => travel(undo, redo)), btn('Redo', 'Redo (Ctrl+Y)', () => travel(redo, undo)),
         btn('Export', 'Export the video', exportVideo), btn('✕', 'Close the studio', () => close(true)), file),
@@ -675,11 +675,12 @@
   const toggle = h('button', { class: 'ibtn vs-toggle', title: 'Video studio', 'aria-label': 'Video studio', 'aria-pressed': 'false', onclick: () => root ? close(true) : (dismissed = false, open()) });
   toggle.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 12h18"/></svg>';
   $('.top-right').prepend(toggle);
+  N.cutEditor = { open, close: () => close(true), isOpen: () => !!root, button: toggle };   // Omni Studio (omni.js) takes over the button
 
   on('studio-open', name => { if (name !== 'video') close(false, true); });
   on('task-start', message => {
     const text = String(message || '');
-    if (!dismissed && innerWidth >= 1000 && WANTS.test(text) && !CODE.test(text)) open();
+    if (!dismissed && !N.omni.dismissed() && innerWidth >= 1000 && WANTS.test(text) && !CODE.test(text)) root || N.omni.open();
   });
   on('run-ended', () => { if (root && !saveTimer) load(); });
   on('crumbs', () => {

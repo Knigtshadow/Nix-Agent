@@ -16,7 +16,7 @@
   /* files are read from the folder of the project in view */
   const inProject = url => {
     const name = N.sidebar?.active() || '';
-    return name && /^\/api\/(files?|files\/modified|tree|media\/file|studio\/(video|image))(\?|$)/.test(url) ? url + (url.includes('?') ? '&' : '?') + 'project=' + encodeURIComponent(name) : url;
+    return name && /^\/api\/(files?|files\/modified|tree|media\/file|studio\/(video|image|omni|storyboard))(\?|$)/.test(url) ? url + (url.includes('?') ? '&' : '?') + 'project=' + encodeURIComponent(name) : url;
   };
 
   async function request(method, url, body) {
@@ -135,6 +135,36 @@
     };
     return b;
   }
+  /* Every plain <select> opens this menu instead of the browser's white list. The select stays the source of truth. */
+  function openSelect(el) {
+    const m = menu(el, [...el.options].map(o => ({ label: o.textContent, checked: o.selected, disabled: o.disabled, run: () => {
+      if (o.selected) return;
+      el.value = o.value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    } })));
+    if (!m) return;
+    m.classList.add('picklist');
+    m.style.minWidth = el.offsetWidth + 'px';
+    const items = $$('.item', m);
+    items[Math.max(0, el.selectedIndex)]?.focus();
+    m.onkeydown = e => {
+      const i = items.indexOf(document.activeElement);
+      const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
+      if (to !== undefined) { e.preventDefault(); items[(to + items.length) % items.length].focus(); }
+      else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); closeMenu(); el.focus({ preventScroll: true }); }
+    };
+  }
+  const ownSelect = e => { const el = e.target.closest?.('select'); return el && !el.multiple && !el.disabled && el.size <= 1 ? el : null; };
+  document.addEventListener('mousedown', e => {
+    const el = ownSelect(e);
+    if (!el || e.button) return;
+    e.preventDefault(); el.focus({ preventScroll: true }); openSelect(el);
+  }, true);
+  document.addEventListener('keydown', e => {
+    const el = ownSelect(e);
+    if (el && [' ', 'Enter', 'ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); openSelect(el); }
+  }, true);
   /* Show a ready-made list as the menu, as wide as its anchor and resting on top of it. */
   function menuAbove(anchor, el) {
     const again = openMenu && openMenu.anchor === anchor && openMenu.el.className.startsWith(el.className);

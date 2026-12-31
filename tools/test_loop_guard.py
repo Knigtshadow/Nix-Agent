@@ -12,6 +12,22 @@ def call(guard, i, name="read_file", args=None, ok=True, output="x"):
 
 
 class LoopGuardTest(unittest.TestCase):
+    def test_looking_again_at_a_file_that_changed_is_not_a_loop(self):
+        import os
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            picture = os.path.join(folder, "preview.jpg")
+            for changing, want in ((True, False), (False, True)):
+                g, hits = loop_guard.LoopGuard(), []
+                for i in range(6):
+                    if changing or not i:
+                        with open(picture, "wb") as f:
+                            f.write(b"x" * (i + 1))
+                        os.utime(picture, (i + 1, i + 1))
+                    hits.append(call(g, i, "read_file", {"Path": picture}, output="image"))
+                self.assertEqual(any(hits), want)
+
     def test_same_call_and_result_stops_on_the_fourth(self):
         g = loop_guard.LoopGuard()
         self.assertEqual([call(g, i) for i in range(3)], [None] * 3)

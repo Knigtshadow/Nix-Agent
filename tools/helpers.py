@@ -74,11 +74,12 @@ def gemini_command(app: Path, folder: str) -> list[str]:
 
 
 def gemini_reply(prompt: str, workspace: str | None = None, *, new_images: bool = False,
-                 timeout: float = 300.0) -> str:
+                 timeout: float = 300.0, status=None, cancelled=None) -> str:
     """Send `prompt` to a new Gemini app Task (Neon) behind the other windows; return the whole answer.
 
     The background driver keeps Gemini's window see-through and hands focus back, so it never
     comes to the front. Read-only unless `new_images`, which allows new image files only.
+    Afterwards Gemini is back on the model and conversation the user had open.
     """
     if not prompt.strip():
         raise ValueError("prompt is empty")
@@ -91,11 +92,14 @@ def gemini_reply(prompt: str, workspace: str | None = None, *, new_images: bool 
 
     with _gemini_lock:
         for event in gemini_app_driver.stream_reply(rule + prompt, mode="Neon", task=True,
-                                                    folder=workspace or str(ROOT), timeout=timeout):
+                                                    folder=workspace or str(ROOT), timeout=timeout,
+                                                    cancelled=cancelled, restore=True, tool="image" if new_images else ""):
             if event.get("type") == "done" and event.get("text"):
                 return str(event["text"]).strip()
             if event.get("type") == "status":
                 print(event.get("text", ""), file=sys.stderr, flush=True)   # includes "waiting for permission"
+                if status:
+                    status(str(event.get("text") or ""))
             if event.get("type") in ("error", "stopped"):
                 raise RuntimeError(str(event.get("text") or "Gemini stopped"))
     raise RuntimeError("no reply from Gemini")

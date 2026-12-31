@@ -37,6 +37,7 @@ from urllib.parse import urlparse, urlsplit
 LOOPBACK_IPS = frozenset({"127.0.0.1", "::1", "localhost", "::ffff:127.0.0.1"})
 
 NETWORK_GATED_TOOLS = frozenset({
+    "studio_get_asset",
     "fetch_url",
     "web_search",
     "browser_fetch",
@@ -46,6 +47,7 @@ NETWORK_GATED_TOOLS = frozenset({
     "browser_type",
     "browser_open",
     "ask_gemini",
+    "studio_pictures",
     "ask_antigravity",
     "self_update",
 })
@@ -70,10 +72,23 @@ MUTATING_OR_EXEC_TOOLS = frozenset({
 
 DESKTOP_CONTROL_TOOLS = frozenset({
     "android_ui_action",
+    "computer_screenshot",
+    "computer_move",
     "computer_click",
+    "computer_double_click",
     "computer_type",
+    "computer_press",
     "computer_hotkey",
+    "computer_scroll",
     "computer_drag",
+    "computer_wait",
+    "computer_cursor_position",
+    "computer_list_windows",
+    "computer_focus_window",
+    "computer_launch_app",
+    "computer_ui_tree",
+    "computer_click_element",
+    "computer_clipboard",
     "ui_automation",
 })
 
@@ -406,7 +421,7 @@ class SecurityKernel:
                 return True, 200, ""
             if path.startswith("/api/auth/") and method.upper() == "GET":
                 return True, 200, ""
-            hdr_tok = (headers.get("X-Orion-Token") or "").strip() if headers else ""
+            hdr_tok = ((headers.get("X-Orion-Token") or headers.get("X-Nix-Token") or "").strip()) if headers else ""
             cookie_tok = self.extract_cookie_token(headers.get("Cookie") if headers else None)
             if not (self.verify_token(hdr_tok) or self.verify_token(cookie_tok)):
                 self.audit("http_missing_token", detail={"path": path, "method": method, "ip": client_ip}, decision="deny", rule_id="missing_session_token")
@@ -647,6 +662,14 @@ class SecurityKernel:
             self._desktop_unlock_until = time.time() + secs
             self.audit("desktop_temp_unlock", detail={"seconds": secs}, decision="allow", rule_id="desktop_gate")
         return {"ok": True, "unlocked_seconds": secs}
+
+    def lock_desktop(self) -> dict[str, Any]:
+        with self._lock:
+            self._desktop_unlock_until = 0.0
+            self._policy["desktop_control_enabled"] = False
+            self._save_policy()
+            self.audit("desktop_locked", detail={"actor": "owner"}, decision="deny", rule_id="desktop_gate")
+        return {"ok": True, "desktop_control_enabled": False, "unlocked_seconds": 0}
 
     def is_desktop_control_allowed(self) -> bool:
         with self._lock:

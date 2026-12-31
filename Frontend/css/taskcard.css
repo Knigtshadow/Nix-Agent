@@ -14,15 +14,12 @@
 :is(.taskwrap,.composer)[data-kind="files"]{--tc:#fbbf24}
 :is(.taskwrap,.composer)[data-kind="research"]{--tc:#60a5fa}
 
-/* The frame is a sheet of glass under the message box: it blurs the glow that beam.js draws
-   behind it, and catches a highlight where the pointer is. The bright line is drawn on its rim. */
-.beam-glow{position:absolute;z-index:-2;left:-90px;top:-90px;width:calc(100% + 180px);height:calc(100% + 180px);pointer-events:none}
+/* The frame is a sheet of glass under the message box; beam.js draws the neon line on its rim. */
 .glass{position:absolute;z-index:-1;inset:-6px;border-radius:26px;pointer-events:none;
-  background:radial-gradient(170px circle at var(--mx,50%) var(--my,0%),rgb(255 255 255/calc(var(--lit,0)*.085)),transparent),var(--cframe);
+  background:var(--cframe);
   backdrop-filter:blur(9px) saturate(1.5);
-  box-shadow:inset 0 0 0 1px var(--cedge),inset 0 1px 0 rgb(255 255 255/.07);transition:--lit .3s}
-.beam-line{position:absolute;left:-10px;top:-10px;width:calc(100% + 20px);height:calc(100% + 20px);pointer-events:none}
-@property --lit{syntax:'<number>';inherits:false;initial-value:0}
+  box-shadow:inset 0 0 0 1px var(--cedge),inset 0 1px 0 rgb(255 255 255/.07)}
+.beam-line{position:absolute;left:-28px;top:-28px;width:calc(100% + 56px);height:calc(100% + 56px);pointer-events:none}
 @property --tc{syntax:'<color>';inherits:true;initial-value:#ff9f43}
 .taskwrap{transition:height .45s cubic-bezier(.2,.8,.2,1),--tc .45s;clip-path:inset(-60px -20px 6px)}
 .tc-label.swap{animation:tc-swap .35s ease-out}
@@ -62,20 +59,32 @@
 @media (prefers-reduced-motion:reduce){
   .taskwrap,.tasktab,.taskwrap.on .tasktab{transition:none}
   .tc-cube,.tc-bar{animation:none}
-  .beam-glow,.beam-line{display:none}
+  .beam-line{display:none}
   .taskwrap.on+.composer .glass{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 60%,transparent)}
   .tc-label.swap{animation:none}
   .tc-cube{transform:rotateX(-18deg) rotateY(-25deg)}
 }
 
+/* something to answer: the tab hops now and then, and a press on it goes to the question */
+.taskwrap[data-act="ask"] .tasktab{cursor:pointer;animation:tc-call 3.2s ease-in-out infinite}
+.taskwrap[data-act="ask"] .tc-label{color:var(--tc)}
+@keyframes tc-call{56%,72%,100%{transform:none}62%{transform:translateY(-4px)}67%{transform:translateY(1px)}}
+.ask:has(button:not(:disabled)){animation:ask-neon 3.2s ease-in-out infinite}
+@keyframes ask-neon{0%,56%,100%{box-shadow:0 0 0 1.5px rgb(255 176 32/.5),0 0 8px -2px rgb(255 176 32/.4)}62%{box-shadow:0 0 0 2px #ffb020,0 0 14px -1px #ffb020}}
+@media (prefers-reduced-motion:reduce){.taskwrap[data-act="ask"] .tasktab,.ask:has(button:not(:disabled)){animation:none}}
+
 /* the Swarm pane fills the side panel */
 .swarm-frame{display:block;width:100%;height:100%;border:0;background:#0f1116}
 
 /* live work (livework.js): tools on the right of the task tab, and a drawer that slides from the right */
-.lw-bar{position:absolute;right:18px;bottom:-12px;display:flex;flex-direction:row-reverse;gap:4px;max-width:55%;overflow:hidden;animation:lw-in .4s cubic-bezier(.16,1,.3,1)}
+.lw-bar{position:absolute;right:18px;bottom:-6px;display:flex;flex-direction:row-reverse;gap:4px;max-width:55%;overflow:hidden;animation:lw-in .4s cubic-bezier(.16,1,.3,1)}
 .lw-bar[hidden]{display:none}
-.lw-bar span{white-space:nowrap;padding:5px 10px 14px;border-radius:12px 12px 0 0;font-size:11.5px;color:var(--fg2);background:color-mix(in srgb,var(--card) 70%,transparent);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px var(--card-edge)}
+.taskwrap:has(.lw-bar:not([hidden])) .tasktab{max-width:calc(45% - 30px)}
+.tasktab .tc-label{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lw-bar span{white-space:nowrap;display:grid;place-items:center;width:32px;height:38px;padding-bottom:12px;box-sizing:border-box;border-radius:12px 12px 0 0;color:var(--fg2);background:color-mix(in srgb,var(--card) 70%,transparent);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px var(--card-edge)}
 .lw-bar span.now{color:var(--fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 55%,transparent)}
+.lw-bar span .ic{width:16px;height:16px}.lw-bar span.now .ic{animation:lw-beat 1.6s ease-in-out infinite}@keyframes lw-beat{50%{transform:scale(1.16);filter:drop-shadow(0 0 5px var(--tc))}}
+@media (prefers-reduced-motion:reduce){.lw-bar span.now .ic{animation:none}}
 @keyframes lw-in{from{opacity:0;transform:translateX(60px)}}
 .lw-drawer{position:absolute;right:6px;bottom:100%;z-index:30;width:min(340px,92%);max-height:min(60vh,520px);display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:18px;font-size:12px;
   background:color-mix(in srgb,var(--card) 74%,transparent);backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 1px 0 var(--highlight),0 0 0 1px var(--glass-border),var(--shadow);

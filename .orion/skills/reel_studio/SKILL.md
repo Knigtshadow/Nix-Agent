@@ -56,6 +56,12 @@ Fix each failure, re-render, then check again. Report any that still fail.
 4. **Phone-sized type.** On 1080x1920: headlines 140 px or more, body 52 px or more, nothing under 36 px. Content fills the safe area (y 220 to 1500), not only the top half.
 5. **Real motion.** Every beat moves shapes, type or imagery (scale, position, mask, morph). Opacity fades alone do not count. Something changes at least every 1.5 s.
 6. **Five different reels.** Different layout, colour treatment and motion idea for each; only the brand's end card repeats.
-7. **Sound.** Integrated -14 LUFS (+-1) and true peak at or below -1.0 dBTP, measured with ffmpeg ebur128 peak=true. Hits land on visual changes.
+7. **Sound.** Integrated -14 LUFS (+-1), true peak at or below -1.0 dBTP and a loudness range of 5 LU or more, measured with ffmpeg ebur128 peak=true. Hits land on visual changes. In Omni Studio, studio_sound does this.
 8. **Finish the job.** The last message reports the measurements above for every MP4. Never end on "checking now".
 
+## Real After Effects (installed on this PC)
+You can build and render with After Effects itself, without opening its window:
+- `python {ORION}/tools/ae_engine.py find glow` searches its effects; `describe "ADBE Glo2"` lists an effect's settings. Never guess a match name or setting: look it up.
+- `python {ORION}/tools/ae_engine.py render scene.json video/exports/name.mp4` builds the scene and renders it. Run `python {ORION}/tools/ae_engine.py` alone for the scene format. Read the "skipped" list in the result.
+- In video/timeline.json a video, element or title clip may carry "ae":[{"match":..., "set":{...}}]; the studio's "Render with After Effects" button uses it.
+After rendering, extract frames with FFmpeg and look at them. AE must be closed while you script it.

@@ -21,6 +21,12 @@ body.in-live .composer{box-shadow:inset 0 1px 0 var(--ctop),0 0 0 1px color-mix(
 .live-grow{flex:1}
 .live-dots{display:flex;gap:2px}
 .live-dots i{width:3px;height:9px;border-radius:2px;background:#3d8bff;animation:dot 1s ease-in-out infinite}
+/* once streaming, the three bars follow the real sound instead of a loop */
+.live.streaming .live-dots i{animation:none;background:var(--aura,#3d8bff);transform-origin:center;scale:1 calc(.35 + var(--level,0) * 1.1);transition:scale .09s linear,background .3s}
+.live.streaming .live-dots i:nth-child(2){scale:1 calc(.35 + var(--level,0) * 1.7)}
+/* thirty voices: a scrolling list with each one's glow colour */
+.menu:has(.live-vdot){max-height:min(56vh,440px);overflow:auto}
+.live-vdot{width:10px;height:10px;border-radius:50%;flex:none}
 .live-dots i:nth-child(2){animation-delay:.15s}.live-dots i:nth-child(3){animation-delay:.3s}
 @keyframes dot{50%{scale:1 .35}}
 .live svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}

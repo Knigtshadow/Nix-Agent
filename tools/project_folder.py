@@ -93,6 +93,18 @@ def was_picked(folder: Path) -> bool:
     return os.path.normcase(str(folder)) in _picked
 
 
+def missing(rows: list[dict], name: str) -> str:
+    """Why this project cannot be worked in, or "". Another folder must never quietly take its place."""
+    row = next((r for r in rows if str(r.get("name") or "").lower() == name.lower()), None)
+    if not name:
+        return ""
+    if row is None:
+        return f"There is no project called “{name}” here. Create it, or choose another project."
+    if str(row.get("path") or ".").strip() not in ("", ".") and of_project(rows, name) is None:
+        return f"The folder of “{name}” cannot be used: {row['path']}"
+    return ""
+
+
 def of_project(rows: list[dict], name: str) -> Path | None:
     """The folder of the project with this name; None when it has none or it is gone."""
     for row in rows:

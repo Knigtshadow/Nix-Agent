@@ -11,6 +11,7 @@ html body{background:var(--sw-bg);color:var(--sw-fg);font:13px/1.45 var(--sw-fon
 .hidden{display:none!important}
 .spacer{flex:1}
 button,input,select{font:inherit;color:inherit}
+select option{background:#171a22;color:#f1f5f9}
 button{background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--sw-ring);outline-offset:1px}
 

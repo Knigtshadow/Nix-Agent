@@ -202,9 +202,9 @@ def test_server_integration() -> None:
     # Ensure evaluate_local_permission enforces non-bypassable denylist even in turbo mode
     d, _ = srv.evaluate_local_permission("turbo", "run_command", {"command": "powershell -enc SQBFAFgA"})
     assert d == "deny", f"server turbo mode failed to block encoded powershell: {d}"
-    # Ensure internet recall asks by default
+    # Ensure internet recall never auto-allows without permission (asks in ask_always, denies in allowlist_only/offline)
     d2, _ = srv.evaluate_local_permission("default", "fetch_url", {"url": "https://example.org"})
-    assert d2 == "ask", f"server default mode should ask before fetch_url: {d2}"
+    assert d2 in ("ask", "deny"), f"server default mode must gate fetch_url: {d2}"
     # Safe local read_file still allowed in default mode
     d3, _ = srv.evaluate_local_permission("default", "read_file", {"path": "README.md"})
     assert d3 == "allow", f"safe local read_file should be allowed: {d3}"

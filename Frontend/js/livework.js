@@ -3,9 +3,10 @@
 (() => {
   const { $, state, on } = N;
   const MEDIA = /ae_engine|after.?effects|studio_vision|storyboard|video|reel|render|ffmpeg|blender|motion|timeline\.json|computer|gemini.*image/i;
-  const TOOLS = [[/ae_engine|after.?effects/i, 'After Effects'], [/studio_vision/i, 'Preview check'], [/storyboard/i, 'Storyboard'],
-    [/blender/i, 'Blender'], [/ffmpeg|ffprobe/i, 'FFmpeg'], [/computer|cua|screenshot/i, 'Computer use'], [/image/i, 'Images'],
-    [/swarm|subagent|spawn/i, 'Swarm'], [/search|fetch|web/i, 'Web'], [/write|edit/i, 'Editing'], [/read|list|glob/i, 'Reading']];
+  const TOOLS = [[/studio_pictures|"pictures"/i, 'Gemini pictures', 'gemini'], [/studio_story|"story"|storyboard/i, 'Storyboard', 'story'], [/ae_engine|after.?effects/i, 'After Effects', 'ae'],
+    [/blender|studio_model/i, 'Blender', 'blender'], [/studio_vision|studio_look/i, 'Preview check', 'eye'], [/studio_get_asset/i, 'Finding files', 'down'], [/studio_act|omni[\\/]+requests/i, 'Omni Studio', 'layers'],
+    [/ask_gemini|ask_antigravity/i, 'Gemini', 'gemini'], [/ffmpeg|ffprobe/i, 'FFmpeg', 'film'], [/computer|cua|screenshot/i, 'Computer use', 'pointer'], [/image/i, 'Images', 'picture'],
+    [/swarm|subagent|spawn/i, 'Swarm', 'swarm'], [/search_files|glob|read|list|search\b(?=.*pattern)/i, 'Reading', 'doc'], [/search|fetch|web/i, 'Web', 'globe'], [/write|edit/i, 'Editing', 'edit']];
   const HUES = ['#7aa2ff', '#ff7ab8', '#5eead4', '#fbbf24', '#c4a0ff', '#86efac', '#fb923c', '#67e8f9'];
   const make = (tag, props, ...kids) => { const el = Object.assign(document.createElement(tag), props); el.append(...kids); return el; };
 
@@ -42,10 +43,14 @@
     }
     a.lastChild.textContent = doing;
   }
-  function chip(label) {
+  function chip(label) {   /* the icon only; its name is the tooltip and what a screen reader says */
     if (used[0] === label) return;
-    used = [label, ...used.filter(x => x !== label)].slice(0, 3);
-    bar.replaceChildren(...used.map((x, i) => make('span', { className: i ? '' : 'now', textContent: x })));
+    used = [label, ...used.filter(x => x !== label)].slice(0, 5);
+    bar.replaceChildren(...used.map((x, i) => {
+      const el = make('span', { className: i ? '' : 'now', title: x, innerHTML: N.icon((TOOLS.find(t => t[1] === x) || [0, 0, 'spark'])[2]) });
+      el.setAttribute('role', 'img'); el.setAttribute('aria-label', x);
+      return el;
+    }));
   }
 
   on('run-activity', ({ run: current, ev, d }) => {

@@ -99,6 +99,23 @@ svg.fi{width:16px;height:16px;flex:none;fill:currentColor;font-family:var(--font
 .pill .sub{color:var(--muted-fg)}
 .pill svg.ic{width:15px;height:15px;flex:none}
 .pill.muted{color:var(--fg2)}
+/* Focus folder: gold outline and dot so it reads apart from the other pills */
+.pill.focus-pill{border:1px dashed #f5b942;color:#f5b942}
+.pill.focus-pill:hover{background:rgba(245,185,66,.12)}
+.pill.focus-pill.on{border-style:solid;background:rgba(245,185,66,.14)}
+.pill.focus-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:#f5b942;flex:none}
+.pill.focus-pill:not(.on)::before{background:transparent;border:1px solid #f5b942}
+/* AI Prompt & Refine: violet, to set it apart from the send button */
+.refine-btn{color:#a78bfa}
+.refine-btn:hover{background:rgba(167,139,250,.12)}
+.refine-btn.busy{opacity:.6;cursor:wait}
+.refine-btn:disabled{opacity:.6}
+/* compact model button: vendor mark and chevron only; the full name stays in the tooltip */
+#modelBtn{max-width:none;padding:0 8px;gap:4px}
+#modelBtn .sub,#modelBtn .mp-duo>span:not([aria-hidden]){display:none}
+#modelBtn .name{max-width:150px}
+#modelBtn .mp-vendor.has{margin-right:4px}
+@media (max-width:480px){#modelBtn .name{max-width:84px}}
 .spark{color:#7aa7ff}
 .send,.stop{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;margin-left:4px}
 .send{background:var(--fg);color:var(--background);box-shadow:inset 0 -1.5px 0 rgb(0 0 0/.11),0 4px 12px -4px rgb(0 0 0/.3)}
@@ -302,4 +319,12 @@ body.native .shell{height:100%}
 @media (max-width:900px){.panel-max{display:none}}
 .foot-right{flex:none}
 .foot-left .pill{flex:0 1 auto;overflow:hidden}
+/* in a narrow column (a studio open beside the chat) the send buttons drop to their own line */
+.composer-foot{flex-wrap:wrap}
+.foot-left{flex:1 1 150px}
+.foot-right{margin-left:auto}
 @media (max-width:700px){.foot-left .pill .sub{display:none}}
+
+/* a select looks like the app's other drop-downs; core.js opens the app's own menu for it */
+select{appearance:none;cursor:pointer;padding-right:22px!important;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%)!important;background-size:5px 5px!important;background-position:calc(100% - 12px) 55%,calc(100% - 7px) 55%!important;background-repeat:no-repeat!important}
+select option{background:var(--card);color:var(--fg)}

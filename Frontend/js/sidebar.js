@@ -23,19 +23,48 @@
   const seen = new Set();
   let painted = false;
 
+  /* Pinned chats (ids), and the list filter: 'all' | 'running' | 'unfiled'. Both are kept on this machine. */
+  const pinned = () => store.json('orion.pinnedChats', []);
+  const isPinned = cid => pinned().includes(cid);
+  function togglePin(cid) {
+    const p = pinned();
+    store.setJson('orion.pinnedChats', p.includes(cid) ? p.filter(x => x !== cid) : [...p, cid]);
+    render();
+  }
+  const filterOf = () => store.get('orion.sideFilter', 'all');
+
   function convRow(c, flat) {
     const running = state.run && state.run.cid === c.id;
+    const pin = isPinned(c.id);
     const row = h(`<div class="row conv${flat ? ' flat' : ''}${c.id === state.cid && state.route === 'chat' ? ' on' : ''}" role="button" tabindex="0">
       <span>${esc(c.title || 'New Conversation')}</span>
       ${running ? '<b class="dot" title="Running"></b>' : `<small class="age">${age(c.updated)}</small>`}
+      <button class="row-x pin-x${pin ? ' on' : ''}" title="${pin ? 'Unpin chat' : 'Pin chat'}" aria-label="${pin ? 'Unpin chat' : 'Pin chat'}">${N.icon('pin')}</button>
       <button class="row-x" title="Delete conversation" aria-label="Delete conversation">${N.icon('trash')}</button></div>`);
     if (painted && !seen.has(c.id)) row.classList.add('fresh');
     seen.add(c.id);
     row.onclick = () => emit('open-conversation', c.id);
     row.onkeydown = e => { if (e.key === 'Enter') emit('open-conversation', c.id); };
-    N.$('.row-x', row).onclick = e => { e.stopPropagation(); remove(c); };
+    N.$('.pin-x', row).onclick = e => { e.stopPropagation(); togglePin(c.id); };
+    N.$('.row-x:not(.pin-x)', row).onclick = e => { e.stopPropagation(); remove(c); };
     return row;
   }
+
+  /* Filter menu: narrows the chat lists; projects always stay visible. */
+  function filterMenu(btn) {
+    const cur = filterOf();
+    N.menu(btn, [
+      { label: 'All chats', icon: 'chat', checked: cur === 'all', run: () => { store.set('orion.sideFilter', 'all'); render(); } },
+      { label: 'Running only', icon: 'sparkles', checked: cur === 'running', run: () => { store.set('orion.sideFilter', 'running'); render(); } },
+      { label: 'Unfiled only', icon: 'folder', checked: cur === 'unfiled', run: () => { store.set('orion.sideFilter', 'unfiled'); render(); } }
+    ]);
+  }
+  const passes = (c, names, t) => {
+    const f = filterOf();
+    if (f === 'running') return !!(state.run && state.run.cid === c.id);
+    if (f === 'unfiled') return !names.includes(t[c.id]);
+    return true;
+  };
 
   function remove(c) {
     N.confirmBox('Delete conversation?', `"${c.title || 'New Conversation'}" and its messages will be removed. This cannot be undone.`, 'Delete', async () => {
@@ -195,13 +224,23 @@
     const box = $('#sideList');
     const top = box.scrollTop;
     const t = tags(), names = projects();
+    const pins = pinned();
+    const frag = document.createDocumentFragment();
+
+    /* 1. Pinned chats, across every project */
+    const pinnedConvs = state.conversations.filter(c => pins.includes(c.id) && passes(c, names, t));
+    if (pinnedConvs.length) {
+      frag.appendChild(h(`<div class="group-head"><span>Pinned</span><span class="count">${pinnedConvs.length}</span></div>`));
+      pinnedConvs.forEach(c => frag.appendChild(convRow(c)));
+    }
+
+    /* 2. Projects, each with its chats (pinned chats stay in the Pinned group) */
     const head = h('<div class="group-head"><span>Projects</span><button class="ibtn" title="Create New Project" aria-label="Create New Project"><i data-icon="folderPlus"></i></button></div>');
     N.$('button', head).onclick = newProject;
-    const frag = document.createDocumentFragment();
     frag.appendChild(head);
     names.forEach(name => {
       const open = !closed.has(name);
-      const convs = state.conversations.filter(c => t[c.id] === name);
+      const convs = state.conversations.filter(c => t[c.id] === name && !pins.includes(c.id) && passes(c, names, t));
       const row = h(`<div class="row project" role="button" tabindex="0" aria-expanded="${open}" title="${esc(folderOf(name) || name)}">${N.icon(open && convs.length ? 'folderOpen' : 'folder')}<span>${esc(name)}</span>
         <button class="row-x" title="New Conversation in Project" aria-label="New Conversation in ${esc(name)}">${N.icon('plus')}</button></div>`);
       const add = N.$('.row-x', row);
@@ -216,8 +255,11 @@
       frag.appendChild(row);
       if (open) convs.forEach(c => frag.appendChild(convRow(c)));
     });
-    const loose = state.conversations.filter(c => !names.includes(t[c.id]));
-    frag.appendChild(h('<div class="group-head"><span>Conversations</span></div>'));
+    /* 3. Unfiled chats, with the filter menu */
+    const loose = state.conversations.filter(c => !names.includes(t[c.id]) && !pins.includes(c.id) && passes(c, names, t));
+    const fHead = h(`<div class="group-head"><span>Conversations</span><button class="ibtn${filterOf() !== 'all' ? ' on' : ''}" title="Filter chats" aria-label="Filter chats">${N.icon('filter')}</button></div>`);
+    N.$('button', fHead).onclick = e => { e.stopPropagation(); filterMenu(e.currentTarget); };
+    frag.appendChild(fHead);
     if (!loose.length) frag.appendChild(h('<div class="empty-note">No conversations yet</div>'));
     loose.forEach(c => frag.appendChild(convRow(c, true)));
     box.replaceChildren(frag);

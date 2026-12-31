@@ -28,7 +28,7 @@ class MotionStudioTests(unittest.TestCase):
             self.assertIn("reel_studio", engine.studios.wanted(text), text)
         self.assertEqual(engine.studios.wanted("fix the login page"), [])
         self.assertIn("blender_film", engine.studios.brief("blender scene"))
-        self.assertIn("get-bridge-status", engine.studios.brief("make a reel"))
+        self.assertIn("get-bridge-status", engine.studios.brief("make a reel in After Effects"))
 
     def test_paths_outside_workspace_are_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
