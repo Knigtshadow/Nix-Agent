@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Self-launching Orion Installer — automatically uninstalls the old app,
-# installs the latest Orion.0 build, starts the daemon, opens the app window,
+# installs the latest Orion 2.0 build, starts the daemon, opens the app window,
 # and keeps the terminal session alive.
 set -uo pipefail
 export PATH="$HOME/.local/bin:/data/data/com.termux/files/usr/bin:$PATH"
@@ -16,6 +16,6 @@ fi
 
 if [ -t 0 ] && [ "${ORION_NO_HOLD:-0}" != "1" ]; then
   echo ""
-  echo "Orion.0 is running at http://127.0.0.1:8080/ (terminal session kept active)."
+  echo "Orion 2.0 is running at http://127.0.0.1:8080/ (terminal session kept active)."
   exec "${SHELL:-bash}" -i
 fi

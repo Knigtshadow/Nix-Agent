@@ -13,6 +13,18 @@ start_orion2.cmd
 Then open http://127.0.0.1:8081 (port 8081 keeps this build separate from the
 original PC project on 8080). To run on a different port, set `ORION_PORT` first.
 
+## Coming from Nix Agent
+
+Orion is the new name of Nix Agent. To carry chats, settings and the saved
+sign-in over, close the app and run this once (originals are left in place):
+
+```cmd
+python tools\migrate_to_orion.py
+```
+
+`scripts\finish_orion_folder.ps1` then renames the project folder. Environment
+variables that began with `NIX_` now begin with `ORION_`.
+
 ## Providers & sign-in
 
 Settings opens as a categorized modal (Themes / Workspace / Agents / Providers /

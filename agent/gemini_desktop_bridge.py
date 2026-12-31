@@ -1,7 +1,7 @@
 """Google Gemini Desktop App Bridge for Orion (Windows).
 
 Connects Orion directly to the installed Google Gemini Desktop App
-(%LOCALAPPDATA%\\Google\\Gemini\\app-*\\Gemini.exe) so NA2 can generate responses
+(%LOCALAPPDATA%\\Google\\Gemini\\app-*\\Gemini.exe) so Orion can generate responses
 using the user's Gemini Desktop App session and quota without paid API keys.
 """
 from __future__ import annotations

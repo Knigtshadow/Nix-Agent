@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="referrer" content="no-referrer" />
-<title>Orion.0 — Auto-Installer &amp; Launcher</title>
+<title>Orion 2.0 — Auto-Installer &amp; Launcher</title>
 <style>
   :root {
     --bg: #07080c;
@@ -164,7 +164,7 @@
       <div class="brand">
         <div class="orb">N</div>
         <div class="title">
-          <h1 id="hdrTitle">Orion.0 — Auto-Installer</h1>
+          <h1 id="hdrTitle">Orion 2.0 — Auto-Installer</h1>
           <p id="hdrSub">Automatically removing old app &amp; installing latest build…</p>
         </div>
       </div>
@@ -281,8 +281,8 @@
         try {
           const r = await fetch(cand + '/api/health', { cache: 'no-store' });
           if (r.ok) {
-            setProgress(100, 'Orion.0 installed & ready! Opening app…', '#22c55e');
-            log('Server online at ' + cand + ' — launching Orion.0!');
+            setProgress(100, 'Orion 2.0 installed & ready! Opening app…', '#22c55e');
+            log('Server online at ' + cand + ' — launching Orion 2.0!');
             openBtn.disabled = false;
             openBtn.textContent = 'Open Orion Now';
             const targetUrl = cand + '/?v=' + Date.now();
@@ -319,7 +319,7 @@
     }
 
     activeBase = found.base;
-    log('Connected to engine at ' + activeBase + (found.isNew ? ' (Orion.0)' : ' (Legacy build — upgrading)'));
+    log('Connected to engine at ' + activeBase + (found.isNew ? ' (Orion 2.0)' : ' (Legacy build — upgrading)'));
 
     try {
       setProgress(12, 'Removing old app files & starting clean package install…', '#38bdf8');

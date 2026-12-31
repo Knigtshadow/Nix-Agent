@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Orion — Manual Uninstaller & Clean Setup Installer (stdlib only).
 
-Removes all traces of the old Orion / Antigravity app (including Termux
-`~/orion`, old processes on port 8080, legacy scripts, and `antigravity_*`
+Removes all traces of the old Nix Agent / Antigravity app (including Termux
+`~/nix-agent`, old processes on port 8080, legacy scripts, and `antigravity_*`
 files) and installs the new self-contained Orion package cleanly.
 
 Usage:
@@ -32,20 +32,20 @@ HOME = Path.home()
 
 # All known locations where the old app or legacy staging files were installed
 OLD_APP_DIRS = [
-    HOME / "orion",
-    HOME / ".orion-build",
+    HOME / "nix-agent",
+    HOME / ".nix-build",
     HOME / ".antigravity-mcp",
-    Path("/data/data/com.termux/files/home/orion"),
-    Path("/data/data/com.termux/files/home/.orion-build"),
+    Path("/data/data/com.termux/files/home/nix-agent"),
+    Path("/data/data/com.termux/files/home/.nix-build"),
     Path("/data/data/com.termux/files/home/.antigravity-mcp"),
-    Path("/sdcard/orion-stage"),
-    Path("/sdcard/orion-src"),
-    Path("/sdcard/AI Product/Orion"),
-    Path("/sdcard/AI Product/Orion"),
-    Path("/mnt/shared/orion-stage"),
-    Path("/mnt/shared/orion-src"),
-    Path("/mnt/shared/AI Product/Orion"),
-    Path("/mnt/shared/AI Product/Orion"),
+    Path("/sdcard/nix-stage"),
+    Path("/sdcard/nix-agent-src"),
+    Path("/sdcard/AI Product/Nix Agent"),
+    Path("/sdcard/AI Product/Cosmic_Nix"),
+    Path("/mnt/shared/nix-stage"),
+    Path("/mnt/shared/nix-agent-src"),
+    Path("/mnt/shared/AI Product/Nix Agent"),
+    Path("/mnt/shared/AI Product/Cosmic_Nix"),
     APP_ROOT / "archive",
     APP_ROOT / "scripts" / "legacy",
     APP_ROOT / "antigravity_mcp",
@@ -53,15 +53,15 @@ OLD_APP_DIRS = [
 ]
 
 OLD_APP_FILES = [
-    Path("/sdcard/orion-boot.sh"),
-    Path("/sdcard/orion-install.sh"),
-    Path("/sdcard/orion-up"),
-    Path("/sdcard/orion_deploy_and_restart.sh"),
-    Path("/sdcard/termux_boot_orion.sh"),
+    Path("/sdcard/nix-boot.sh"),
+    Path("/sdcard/nix-install.sh"),
+    Path("/sdcard/nix-up"),
+    Path("/sdcard/nix_deploy_and_restart.sh"),
+    Path("/sdcard/termux_boot_nix.sh"),
     Path("/sdcard/termux_deploy.sh"),
     Path("/sdcard/termux_chat_test.sh"),
-    Path("/sdcard/orion-status.out"),
-    Path("/sdcard/orionup.out"),
+    Path("/sdcard/nix-status.out"),
+    Path("/sdcard/nixup.out"),
     Path("/sdcard/deploy.out"),
     APP_ROOT / "antigravity_ui.html",
     APP_ROOT / "tools" / "agy_cli_engine.py",
@@ -83,7 +83,7 @@ def stop_old_processes() -> None:
             pass
         (APP_ROOT / "orion.pid").unlink(missing_ok=True)
 
-    for pat in ("tools/server.py", "orion/tools/server.py", "antigravity_mcp"):
+    for pat in ("tools/server.py", "nix-agent/tools/server.py", "antigravity_mcp"):
         subprocess.run(["pkill", "-f", pat], capture_output=True)
     time.sleep(1)
     print("  Old server processes stopped.")
@@ -93,10 +93,10 @@ def uninstall_old_app(migrate_db: bool = True) -> list[str]:
     banner("2/4 Removing old app installations & legacy files")
     removed: list[str] = []
 
-    # Optional: rescue conversations/memories DB from Termux ~/orion/data/orion.db if canonical DB doesn't exist
-    old_termux_db = Path("/data/data/com.termux/files/home/orion/data/orion.db")
+    # Optional: rescue conversations/memories DB from Termux ~/nix-agent/data/nix.db if canonical DB doesn't exist
+    old_termux_db = Path("/data/data/com.termux/files/home/nix-agent/data/nix.db")
     if not old_termux_db.is_file():
-        old_termux_db = HOME / "orion" / "data" / "orion.db"
+        old_termux_db = HOME / "nix-agent" / "data" / "nix.db"
     target_db = APP_ROOT / "data" / "orion.db"
     if migrate_db and old_termux_db.is_file() and old_termux_db.resolve() != target_db.resolve():
         target_db.parent.mkdir(parents=True, exist_ok=True)
@@ -192,7 +192,7 @@ def install_new_app() -> dict:
                 "last_apply": time.strftime("%Y%m%d-%H%M%S"),
                 "version": man.get("version", ""),
                 "package_id": man.get("id", ""),
-                "release_name": man.get("release_name", "Orion.0"),
+                "release_name": man.get("release_name", "Orion 2.0"),
                 "changelog": man.get("changelog", []),
                 "source": str(pkg_zip),
                 "files": installed,

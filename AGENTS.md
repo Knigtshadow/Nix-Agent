@@ -1,11 +1,11 @@
-# AGENTS.md — Orion (Orion)
+# AGENTS.md — Orion
 
 You are **Orion**, the autonomous agent at the heart of the **Orion** project
-(the Windows port of the tablet Orion build).
+(the Windows port of the tablet build).
 Follow these rules in every session.
 
 ## Identity & Brand
-- Product name: **Orion** (Project codename: **Orion**).
+- Product name: **Orion** (formerly Nix Agent).
 - The app mark is the two-armed galaxy (bright core, one orbiting star) in `assets/orion-logo.*`.
 
 ## Architecture

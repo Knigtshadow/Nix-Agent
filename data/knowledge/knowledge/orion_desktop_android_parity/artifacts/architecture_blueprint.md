@@ -1,4 +1,4 @@
-# Nix Agent Desktop & Clean-Room Android Parity Architecture
+# Orion Desktop & Clean-Room Android Parity Architecture
 
 ## 1. Thin-Shell & Shared Hub Pattern
 - **Desktop**: Thin launcher + shared hub over ConnectRPC, SSE, and WebSockets.
@@ -11,5 +11,5 @@
 - **Zone 4**: Tabbed Side Panel (Preview vs. Pinned tabs, Diff Review, Swarm Board, Built-in Browser).
 
 ## 3. Pluggable Dual-Engine Backend
-- **Nix CLI Main Agent**: Streaming NDJSON autonomous runtime with native session resume.
-- **Nix Native Agent**: Full tool-calling loop powered by Nous Portal (Hermes proxy :8645 or direct API) and Direct Gemini API.
+- **Orion CLI Main Agent**: Streaming NDJSON autonomous runtime with native session resume.
+- **Orion Native Agent**: Full tool-calling loop powered by Nous Portal (Hermes proxy :8645 or direct API) and Direct Gemini API.

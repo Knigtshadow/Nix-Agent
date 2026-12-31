@@ -6048,7 +6048,7 @@ def _na2_fast_oauth_and_quota():
             nous = _js.loads(r.read().decode("utf-8", "ignore"))
     except Exception:
         pass
-    google_email = "meta.orion1@gmail.com"
+    google_email = "meta.nix1@gmail.com"
     rclone_ok = False
     for cand in [
         _pl.Path(os.environ.get("APPDATA", "")) / "rclone" / "rclone.conf",
@@ -9710,9 +9710,9 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     ROOT / ".antigravity",
                     ROOT / "antigravity_ui.html",
                     ROOT / "tools" / "agy_cli_engine.py",
-                    Path.home() / "orion",
-                    Path("/sdcard/orion-stage"),
-                    Path("/mnt/shared/orion-stage"),
+                    Path.home() / "nix-agent",
+                    Path("/sdcard/nix-stage"),
+                    Path("/mnt/shared/nix-stage"),
                 ):
                     try:
                         if old_p.exists() and old_p.resolve() != ROOT.resolve():

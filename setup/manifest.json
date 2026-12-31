@@ -123,8 +123,8 @@
     }
   },
   "generated": 1795453054.8317025,
-  "id": "orion0261123-165734-2c4d1611",
-  "release_name": "Orion.0.2 \u2014 Auto-Fallback Routing, Zero '(no response)' & Clean Systemd Restart",
+  "id": "nix-agent-20261123-165734-2c4d1611",
+  "release_name": "Orion 2.0.2 \u2014 Auto-Fallback Routing, Zero '(no response)' & Clean Systemd Restart",
   "changelog": [
     "Fixed '(no response)' when Nous Portal proxy is offline by auto-falling back to Orion CLI main agent",
     "Fixed orion_native engine routing for Orion CLI models like gpt-oss-120b-medium",

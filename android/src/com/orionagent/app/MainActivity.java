@@ -105,7 +105,7 @@ public class MainActivity extends Activity {
         box.setBackgroundColor(Color.parseColor("#111114"));
 
         TextView title = new TextView(this);
-        title.setText("Orion.0");
+        title.setText("Orion 2.0");
         title.setTextColor(Color.WHITE);
         title.setTextSize(26);
         title.setGravity(Gravity.CENTER);

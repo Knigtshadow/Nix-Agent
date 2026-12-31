@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "updated_at": "2026-11-24T10:06:40Z",
-  "latest_id": "orion0261124-100640-8cc6f330",
+  "latest_id": "nix-agent-20261124-100640-8cc6f330",
   "latest_version": "8cc6f3304d25",
   "latest_dir": "latest",
   "latest_zip": "latest.zip",
   "packages": [
     {
-      "id": "orion0261124-100640-8cc6f330",
+      "id": "nix-agent-20261124-100640-8cc6f330",
       "version": "8cc6f3304d25",
       "release_name": "Orion Update (8cc6f330)",
       "changelog": [],
@@ -17,11 +17,11 @@
       "generated": 1795514800.0923388,
       "file_count": 43,
       "total_size": 2207985,
-      "dir": "packages/orion0261124-100640-8cc6f330",
-      "zip": "packages/orion0261124-100640-8cc6f330.zip"
+      "dir": "packages/nix-agent-20261124-100640-8cc6f330",
+      "zip": "packages/nix-agent-20261124-100640-8cc6f330.zip"
     },
     {
-      "id": "orion0261124-082105-880f4da8",
+      "id": "nix-agent-20261124-082105-880f4da8",
       "version": "880f4da83422",
       "release_name": "Nous Portal OAuth External Browser & Free Models Fix",
       "changelog": [],
@@ -31,11 +31,11 @@
       "generated": 1795508465.3088608,
       "file_count": 43,
       "total_size": 2256093,
-      "dir": "packages/orion0261124-082105-880f4da8",
-      "zip": "packages/orion0261124-082105-880f4da8.zip"
+      "dir": "packages/nix-agent-20261124-082105-880f4da8",
+      "zip": "packages/nix-agent-20261124-082105-880f4da8.zip"
     },
     {
-      "id": "orion0261124-074825-24a97804",
+      "id": "nix-agent-20261124-074825-24a97804",
       "version": "24a97804f93a",
       "release_name": "Orion.9 \u2014 Minimalist Gemini Dual-Mode UI, Surgical Task Bridge & Update Notifications",
       "changelog": [
@@ -50,11 +50,11 @@
       "generated": 1795506505.274829,
       "file_count": 43,
       "total_size": 2237567,
-      "dir": "packages/orion0261124-074825-24a97804",
-      "zip": "packages/orion0261124-074825-24a97804.zip"
+      "dir": "packages/nix-agent-20261124-074825-24a97804",
+      "zip": "packages/nix-agent-20261124-074825-24a97804.zip"
     },
     {
-      "id": "orion0261124-073410-624a9fb6",
+      "id": "nix-agent-20261124-073410-624a9fb6",
       "version": "624a9fb6842d",
       "release_name": "Orion.8 \u2014 Gemini Subscription Dual-Mode (Research Chat + Internal Storage Tasks)",
       "changelog": [
@@ -69,11 +69,11 @@
       "generated": 1795505650.8777404,
       "file_count": 43,
       "total_size": 2229314,
-      "dir": "packages/orion0261124-073410-624a9fb6",
-      "zip": "packages/orion0261124-073410-624a9fb6.zip"
+      "dir": "packages/nix-agent-20261124-073410-624a9fb6",
+      "zip": "packages/nix-agent-20261124-073410-624a9fb6.zip"
     },
     {
-      "id": "orion0261124-071635-75c265cd",
+      "id": "nix-agent-20261124-071635-75c265cd",
       "version": "75c265cdefa9",
       "release_name": "Orion.7 \u2014 Real Storage Execution, Heavy Tasks, Gemini & Asset Engine",
       "changelog": [
@@ -89,11 +89,11 @@
       "generated": 1795504595.6266472,
       "file_count": 42,
       "total_size": 2185350,
-      "dir": "packages/orion0261124-071635-75c265cd",
-      "zip": "packages/orion0261124-071635-75c265cd.zip"
+      "dir": "packages/nix-agent-20261124-071635-75c265cd",
+      "zip": "packages/nix-agent-20261124-071635-75c265cd.zip"
     },
     {
-      "id": "orion0261124-071352-ffd73e07",
+      "id": "nix-agent-20261124-071352-ffd73e07",
       "version": "ffd73e07b85e",
       "release_name": "Orion.7 \u2014 Real Storage Execution, Heavy Tasks, Gemini & Asset Engine",
       "changelog": [
@@ -109,8 +109,8 @@
       "generated": 1795504432.994928,
       "file_count": 42,
       "total_size": 2185350,
-      "dir": "packages/orion0261124-071352-ffd73e07",
-      "zip": "packages/orion0261124-071352-ffd73e07.zip"
+      "dir": "packages/nix-agent-20261124-071352-ffd73e07",
+      "zip": "packages/nix-agent-20261124-071352-ffd73e07.zip"
     }
   ]
 }

@@ -65,7 +65,7 @@ When an agent needs to act on `Katana271` (run `ffmpeg`, edit code, open browser
    - **MCP** exposes typed filesystem, browser, and developer tools uniformly across Gemini, Claude, and local models.
    - **Visual Closed-Loop (`vision_ui_engine`):** Before and after UI changes, the agent captures a live screenshot (`vision_capture`), computes deterministic WCAG contrast/layout metrics + VLM critique (`vision_analyze`), applies refinements, and verifies the visual delta (`vision_diff`).
 4. **On-Demand Cloud-to-PC Bridge (`Katana_Agent_Bridge` on Google Drive):**
-   - Strictly dormant by default (zero server-side auto-init). Only activates into 350 ms Drive API v3 Keep-Alive mode when explicitly commanded by the user (`start bridge` / `connect to Katana271`) across the 3 authorized accounts (`meta.orion1@gmail.com`, `metaai2pro@gmail.com`, `amr220896@gmail.com`).
+   - Strictly dormant by default (zero server-side auto-init). Only activates into 350 ms Drive API v3 Keep-Alive mode when explicitly commanded by the user (`start bridge` / `connect to Katana271`) across the 3 authorized accounts (`meta.nix1@gmail.com`, `metaai2pro@gmail.com`, `amr220896@gmail.com`).
 
 ---
 

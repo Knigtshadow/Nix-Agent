@@ -1,6 +1,7 @@
 """One-time, repeatable: carry chats and settings from the old Nix names to Orion. Originals are left in place."""
 import os
 import re
+import shutil
 import sqlite3
 from pathlib import Path
 
@@ -28,7 +29,15 @@ def copy(old: str, name: str) -> Path | None:
     return target
 
 
+def copy_sign_in() -> None:
+    old, target = Path.home() / ".nix-mcp", Path.home() / ".orion-mcp"
+    if old.is_dir() and not target.exists():
+        shutil.copytree(old, target)
+        print("copied ~/.nix-mcp -> ~/.orion-mcp")
+
+
 def main() -> None:
+    copy_sign_in()
     copy("nix_brain.db", "orion_brain.db")
     db = copy("nix.db", "orion.db")
     if not db:

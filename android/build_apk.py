@@ -173,7 +173,7 @@ def main() -> None:
         except OSError as e:
             print(f"Skipped optional APK target {dst}: {e}")
 
-    print("\nNIX_AGENT_APK_BUILD_OK")
+    print("\nORION_APK_BUILD_OK")
 
 
 if __name__ == "__main__":
