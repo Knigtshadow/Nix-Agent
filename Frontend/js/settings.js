@@ -268,7 +268,7 @@
     ['Agent', [
       ['models', 'Models', 'spark', 'The default model and who provides them.', models],
       ['local-models', 'Local Models', 'laptop', 'Models that run on this computer.', (box, reload) => N.localModels.render(box, reload)],
-      ['usage', 'Usage', 'chart', 'What is left of each quota.', usage],
+      ['usage', 'Usage', 'chart', 'Estimates from the tokens Orion has counted, against assumed limits. Your provider’s real quota may differ.', usage],
       ['permissions', 'Permissions', 'shield', 'What the agent may do without asking.', permissions],
       ['security', 'Security Center', 'shield', 'Zero-trust PC lock, internet gate, DLP, and kill switch.', security],
       ['memory', 'Memory', 'memory', 'What the agent remembers between chats.', memory],

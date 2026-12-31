@@ -398,8 +398,12 @@
       for (const el of this.steps.values()) {
         const { name, args, output, ok, running } = el.stepData, n = toolName(name), path = filePath(args);
         if (!EDITS.has(n) || !path || ok === false || running) continue;
-        const key = path.replace(/\\/g, '/'), [add, del] = lineDelta(n, args, output), f = files.get(key) || { path, add: 0, del: 0 };
-        f.add += add; f.del += del;
+        const key = path.replace(/\\/g, '/'), [add, del] = lineDelta(n, args, output), seen = files.get(key);
+        /* the server's write_file says only "wrote x (n chars)" when the file did not exist */
+        const f = seen || { path, add: 0, del: 0, isNew: n === 'write_file' && /^wrote .+ \(\d+ chars\)/.test(output || '') };
+        /* a file this reply created has no earlier lines to lose: later edits only change its length */
+        if (seen && f.isNew) f.add = Math.max(0, f.add + add - del);
+        else { f.add += add; f.del += del; }
         files.set(key, f);
       }
       return [...files.values()];
