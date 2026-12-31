@@ -209,7 +209,7 @@
       seen.disconnect();
       const now = document.activeElement;
       if (now && now !== document.body && !m.el.contains(now)) return;
-      (fromSidebar ? $('#sideList .group-head button') : $('#homebar [data-h="where"]'))?.focus();
+      (fromSidebar ? $('#sideList .group-head button') : $('#homebar [data-h="project"]'))?.focus();
     }).observe(m.el, { attributes: true, attributeFilter: ['class'] });
 
     paint();
