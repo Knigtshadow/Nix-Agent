@@ -1,4 +1,4 @@
-"""Bundle frontend/ (HTML + CSS + JS) into the single-file root nix_ui.html."""
+"""Bundle frontend/ (HTML + CSS + JS) into the single-file root orion_ui.html."""
 from pathlib import Path
 import re
 
@@ -30,7 +30,7 @@ def main() -> None:
             html,
             count=1,
         )
-    out = ROOT / "nix_ui.html"
+    out = ROOT / "orion_ui.html"
     out.write_text(html, encoding="utf-8")
     print(f"Built {out} ({out.stat().st_size:,} bytes)")
 

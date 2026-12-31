@@ -43,7 +43,7 @@ SCRIPT = [
     start("B", "Agent", index=2), args('{"description": "two"}', index=2), stop(index=2),
     say("secret chatter", "A"),
     # both subagents stream a call at the same block index, interleaved
-    start("a1", "mcp__nix__read_file", "A"), start("b1", "mcp__nix__read_file", "B"),
+    start("a1", "mcp__orion__read_file", "A"), start("b1", "mcp__orion__read_file", "B"),
     args('{"path": "one.txt"}', "A"), args('{"path": "two.txt"}', "B"), stop("A"), stop("B"),
     result("a1", "edit_file error: old_text not found", "A"), result("b1", "fine", "B"),
     result("A", "one done"), result("B", "two done"),

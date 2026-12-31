@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.nixagent.app"
+    package="com.orionagent.app"
     android:versionCode="211"
     android:versionName="2.9.211">
 
@@ -14,15 +14,15 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
     <application
-        android:label="Nix Agent"
+        android:label="Orion"
         android:icon="@drawable/ic_launcher"
         android:usesCleartextTraffic="true"
         android:hardwareAccelerated="true"
-        android:theme="@style/NixTheme">
+        android:theme="@style/OrionTheme">
 
         <activity
             android:name=".MainActivity"
-            android:label="Nix Agent"
+            android:label="Orion"
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"
@@ -35,7 +35,7 @@
 
         <provider
             android:name=".ApkFileProvider"
-            android:authorities="com.nixagent.app.apkprovider"
+            android:authorities="com.orionagent.app.apkprovider"
             android:exported="false"
             android:grantUriPermissions="true" />
     </application>

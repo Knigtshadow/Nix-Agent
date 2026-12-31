@@ -1,4 +1,4 @@
-"""Video Editing & Motion Graphics Specialist Subagent (Nix ADK + Google gemini-4-neon)."""
+"""Video Editing & Motion Graphics Specialist Subagent (Orion ADK + Google gemini-4-neon)."""
 
 from __future__ import annotations
 
@@ -107,7 +107,7 @@ class VideoSubagent(BaseAgent):
 
         def _call(sys_inst: str, prompt: str) -> str | None:
             # Skip external CLI if caller or env explicitly disabled live LLM
-            if ctx.state.get("offline_mode") or os.environ.get("NIX_ADK_LIVE_LLM", "1") == "0":
+            if ctx.state.get("offline_mode") or os.environ.get("ORION_ADK_LIVE_LLM", "1") == "0":
                 return None
             resp = call_adk_llm_structured(
                 prompt=prompt,
@@ -134,7 +134,7 @@ class VideoSubagent(BaseAgent):
         director_notes: str,
     ) -> dict[str, Any]:
         """Generate and execute a custom live-LLM Python/Pillow/NumPy/FFmpeg motion graphics renderer for text-only prompts."""
-        if ctx.state.get("offline_mode") or os.environ.get("NIX_ADK_LIVE_LLM", "1") == "0":
+        if ctx.state.get("offline_mode") or os.environ.get("ORION_ADK_LIVE_LLM", "1") == "0":
             return {"ok": False, "error": "Offline mode enabled; skipping live motion graphics codegen."}
 
         try:
@@ -252,7 +252,7 @@ class VideoSubagent(BaseAgent):
         self_imp = SelfImprovementEngine(ws)
         seed_cinema_knowledge_into_memory(ws)
         learned_rules = self_imp.recall_guardrails(ctx.goal, domain='video', limit=6)
-        is_offline = bool(ctx.state.get('offline_mode')) or os.environ.get('NIX_ADK_LIVE_LLM', '1') == '0'
+        is_offline = bool(ctx.state.get('offline_mode')) or os.environ.get('ORION_ADK_LIVE_LLM', '1') == '0'
         anim_search = search_animation_recipes(
             query=ctx.goal, workspace=ws, allow_live_web=not is_offline, limit=6
         )
@@ -320,7 +320,7 @@ class VideoSubagent(BaseAgent):
         if not is_offline:
             d_resp = call_adk_llm_structured(
                 prompt=f"{director_brief}\n\nUser Goal: {ctx.goal}\nLearned Guardrails: {learned_rules}\nRecipes: {[r['id'] for r in anim_search['local_recipes']]}\nProvide a concise 4-bullet motion & montage coaching rubric tailored strictly to this user goal.",
-                system_instruction='You are Motion Graphics Creative Director for Nix-Agent-2.',
+                system_instruction='You are Motion Graphics Creative Director for Orion.',
                 model=active_director_model, workspace=ctx.workspace, tier='motion_director', effort='High', timeout=45.0,
             )
             if d_resp and d_resp.ok:
@@ -366,7 +366,7 @@ class VideoSubagent(BaseAgent):
         sb_path.write_text(json.dumps(storyboard, indent=2, ensure_ascii=False), encoding="utf-8")
 
         ffmpeg_ps1 = (
-            f"# Nix ADK VideoSubagent — Google gemini-4-neon Refined Render Pipeline ({vid_size}, SAR=1:1, EBU R128 -14 LUFS)\n"
+            f"# Orion ADK VideoSubagent — Google gemini-4-neon Refined Render Pipeline ({vid_size}, SAR=1:1, EBU R128 -14 LUFS)\n"
             f'ffmpeg -y -i "{resolved_input_vid}" -vf "scale=w=trunc(iw*sar/2)*2:h=ih,setsar=1" -r 24 -c:v libx264 -pix_fmt yuv420p -af loudnorm=I=-14:TP=-1:LRA=11 "output_preview.mp4"\n'
         )
         ff_path = out_dir / "render_ffmpeg.ps1"
@@ -388,7 +388,7 @@ class VideoSubagent(BaseAgent):
         ]
 
         # Render the REAL edited 9:16 reel MP4 using the gemini-4-neon refined beat sheet
-        mp4_path = out_dir / "nix_neon_refined_reel.mp4"
+        mp4_path = out_dir / "orion_neon_refined_reel.mp4"
         qa_sheet_path = out_dir / "qa_contact_sheet.png"
         render_info: dict[str, Any] = {}
         if has_ffmpeg and resolved_input_vid:
@@ -431,11 +431,11 @@ class VideoSubagent(BaseAgent):
                     )
                 if render_info.get("ok") and mp4_path.exists():
                     written.append(str(mp4_path))
-                    artifacts.append({"kind": "video_mp4", "path": str(mp4_path), "title": "Nix ADK + Google gemini-4-neon Refined Reel"})
+                    artifacts.append({"kind": "video_mp4", "path": str(mp4_path), "title": "Orion ADK + Google gemini-4-neon Refined Reel"})
                     ctx.add_artifact(
                         "video_mp4",
                         str(mp4_path),
-                        "Nix ADK + Google gemini-4-neon Refined Reel",
+                        "Orion ADK + Google gemini-4-neon Refined Reel",
                         {"domain": "video", "neon_model": self.neon_refinement_model, "render_info": render_info},
                     )
                     if qa_sheet_path.exists():
@@ -451,7 +451,7 @@ class VideoSubagent(BaseAgent):
                 render_info = {"ok": False, "error": str(exc)}
                 ctx.emit("tool", self.name, f"Video render note: {exc}")
         elif has_ffmpeg:
-            mp4_path = out_dir / "nix_motion_graphics.mp4"
+            mp4_path = out_dir / "orion_motion_graphics.mp4"
             render_info = self._render_llm_motion_graphics_mp4(
                 ctx=ctx,
                 out_dir=out_dir,

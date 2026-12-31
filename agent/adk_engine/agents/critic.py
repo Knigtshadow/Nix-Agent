@@ -13,7 +13,7 @@ from ..base import AgentContext, AgentResult, BaseAgent
 
 _SKIP_DIRS = {
     ".git", "node_modules", "__pycache__", ".venv", "venv",
-    "data", ".nix_adk_outputs", ".nix_adk_checkpoints", ".nix_adk_memory", "dist", "build",
+    "data", ".orion_adk_outputs", ".orion_adk_checkpoints", ".orion_adk_memory", "dist", "build",
 }
 _CODE_EXTS = {".py", ".js", ".ts", ".tsx", ".jsx", ".html", ".css", ".json", ".md", ".yaml", ".yml", ".ps1"}
 

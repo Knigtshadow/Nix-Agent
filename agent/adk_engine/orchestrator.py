@@ -1,4 +1,4 @@
-"""Central ADK OrchestratorAgent for Nix Agent 2 & Nix Studio."""
+"""Central ADK OrchestratorAgent for Orion & Orion Studio."""
 
 from __future__ import annotations
 

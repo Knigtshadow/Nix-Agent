@@ -14,7 +14,7 @@ import sys
 import threading
 from pathlib import Path
 
-_current: contextvars.ContextVar[Path | None] = contextvars.ContextVar("nix_project_folder", default=None)
+_current: contextvars.ContextVar[Path | None] = contextvars.ContextVar("orion_project_folder", default=None)
 _picked: set[str] = set()
 _dialog = threading.Lock()
 

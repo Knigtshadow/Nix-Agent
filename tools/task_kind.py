@@ -35,7 +35,7 @@ _MAKE = (r"make|create|build|write|render|design|animate|generate|produce|edit|f
 _ASK = r"^(what|how|why|when|where|who|which|is|are|does|do|can i|should|explain|tell me|ما|ماذا|كيف|ليه|لماذا|هل|إيه|ايه|اشرح)\b"
 _FIND = r"\b(research|find|search|look up|compare|investigate|summari[sz]e)\b|ابحث|دور على|قارن|لخص"
 _GREET = r"^(hi|hello|hey|thanks?|thank you|good (morning|evening|night)|ok(ay)?|مرحبا|أهلا|اهلا|السلام عليكم|شكرا|صباح|مساء)\b"
-_POLITE = r"^\s*((please|pls|hey nix|nix|can you|could you|would you|i (want|need)( you)?( to)?|let'?s|لو سمحت|من فضلك)[\s,]+)+"
+_POLITE = r"^\s*((please|pls|hey orion|orion|can you|could you|would you|i (want|need)( you)?( to)?|let'?s|لو سمحت|من فضلك)[\s,]+)+"
 
 
 def _has(pattern: str, text: str) -> bool:

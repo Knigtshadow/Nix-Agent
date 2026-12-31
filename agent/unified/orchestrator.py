@@ -1,5 +1,5 @@
 """
-orchestrator.py — OrchestratorAgent for Nix Agent 2 Unified Engine.
+orchestrator.py — OrchestratorAgent for Orion Unified Engine.
 
 Interprets user prompts, selects the exact subagent pipeline, manages the shared
 Blackboard message bus, and runs the CriticSubagent QA gate before returning.

@@ -1,4 +1,4 @@
-/* Nix's own styling for the swarm pane: tokens, header, tabs, board, raw and empty states. */
+/* Orion's own styling for the swarm pane: tokens, header, tabs, board, raw and empty states. */
 :root{
   --sw-bg:#0f0f13; --sw-card:#17171c; --sw-card-border:rgb(255 255 255/.09); --sw-field:#1c1c22; --sw-hover:rgb(255 255 255/.06);
   --sw-secondary:#232329; --sw-fg:#ececf1; --sw-fg-2:#c2c2cc; --sw-fg-muted:#8b8b96; --sw-fg-faint:#62626c;

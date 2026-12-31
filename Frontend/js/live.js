@@ -13,7 +13,7 @@
     x: 'M7 7l10 10M17 7L7 17'
   };
   const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SVG[n]}"/></svg>`;
-  const voice = () => voices.find(v => v.id === store.get('nix.voice', '')) || voices[0] || { id: '', label: 'Voice', color: '#ff9d2e' };
+  const voice = () => voices.find(v => v.id === store.get('orion.voice', '')) || voices[0] || { id: '', label: 'Voice', color: '#ff9d2e' };
   const clock = sec => Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
 
   /* ---------- the glow ---------- */
@@ -28,7 +28,7 @@
   /* ---------- the card ---------- */
   function build() {
     const el = h(`<div class="live" id="live" role="region" aria-label="Live voice session">
-      <div class="live-head"><span class="live-dots"><i></i><i></i><i></i></span><b>Nix Live</b><time>0:00</time>
+      <div class="live-head"><span class="live-dots"><i></i><i></i><i></i></span><b>Orion Live</b><time>0:00</time>
         <span class="live-grow"></span>
         <button class="live-btn" data-mic title="Mute microphone" aria-label="Mute microphone">${icon('mic')}</button>
         <button class="live-btn" data-sound title="Mute voice" aria-label="Mute voice">${icon('sound')}</button>
@@ -40,7 +40,7 @@
     $('[data-sound]', el).onclick = () => { s.quiet = !s.quiet; $('[data-sound]', el).classList.toggle('off', s.quiet); if (s.quiet) hush(); };
     $('[data-voice]', el).onclick = () => menu($('[data-voice]', el), voices.map(v => ({
       label: v.label, checked: v.id === voice().id,
-      run: () => { store.set('nix.voice', v.id); paintVoice(); speak(v.id.startsWith('ar') ? 'أنا جاهز.' : 'This is my voice.'); }
+      run: () => { store.set('orion.voice', v.id); paintVoice(); speak(v.id.startsWith('ar') ? 'أنا جاهز.' : 'This is my voice.'); }
     })));
     $('[data-fold]', el).onclick = () => el.classList.toggle('folded');
     $('[data-end]', el).onclick = end;
@@ -80,7 +80,7 @@
       if (!s || s.muted) { talk = []; return; }
       const data = new Float32Array(e.inputBuffer.getChannelData(0));
       const rms = Math.sqrt(data.reduce((n, v) => n + v * v, 0) / data.length);
-      /* while Nix is speaking only a clearly louder voice interrupts it */
+      /* while Orion is speaking only a clearly louder voice interrupts it */
       const speaking = rms > (s.audio ? 0.09 : 0.018);
       if (speaking) { loud++; silent = 0; } else { silent++; loud = 0; }
       if (!talk.length) {
@@ -213,7 +213,7 @@
     if (!done.log.length) return;
     const card = h(`<div class="voice-card"><div><b>Voice transcript</b><small>${new Date(done.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} · ${secs}s</small></div><button class="btn">Open</button><p>${esc(done.log[done.log.length - 1].text)}</p></div>`);
     $('button', card).onclick = () => {
-      const m = N.modal(`<h3>Voice transcript</h3><div class="list voice-log">${done.log.map(l => `<p dir="auto"><b>${l.role === 'user' ? 'You' : 'Nix'}</b> ${esc(l.text)}</p>`).join('')}</div><div style="display:flex;justify-content:flex-end"><button class="btn">Close</button></div>`);
+      const m = N.modal(`<h3>Voice transcript</h3><div class="list voice-log">${done.log.map(l => `<p dir="auto"><b>${l.role === 'user' ? 'You' : 'Orion'}</b> ${esc(l.text)}</p>`).join('')}</div><div style="display:flex;justify-content:flex-end"><button class="btn">Close</button></div>`);
       $('.btn:last-child', m.el).onclick = m.close;
     };
     record(card);

@@ -16,7 +16,7 @@
   /* files are read from the folder of the project in view */
   const inProject = url => {
     const name = N.sidebar?.active() || '';
-    return name && /^\/api\/(files?|files\/modified|tree|media\/file|studio\/video)(\?|$)/.test(url) ? url + (url.includes('?') ? '&' : '?') + 'project=' + encodeURIComponent(name) : url;
+    return name && /^\/api\/(files?|files\/modified|tree|media\/file|studio\/(video|image))(\?|$)/.test(url) ? url + (url.includes('?') ? '&' : '?') + 'project=' + encodeURIComponent(name) : url;
   };
 
   async function request(method, url, body) {
@@ -48,10 +48,10 @@
   const state = {
     cid: null, route: 'chat',
     conversations: [], serverProjects: [],
-    project: store.get('nix.project', ''),
-    models: [], model: store.get('nix.model', ''),
-    effort: store.get('nix.effort', 'High'),
-    engine: store.get('nix.engine', 'auto'),
+    project: store.get('orion.project', ''),
+    models: [], model: store.get('orion.model', ''),
+    effort: store.get('orion.effort', 'High'),
+    engine: store.get('orion.engine', 'auto'),
     permMode: 'default', permModes: [],
     artifacts: [], attachments: [],
     run: null

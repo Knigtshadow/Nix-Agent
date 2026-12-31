@@ -1,4 +1,4 @@
-"""Lets the agent find and open the skills that Nix lists (workspace and installed plugins).
+"""Lets the agent find and open the skills that Orion lists (workspace and installed plugins).
 
 Only a short shortlist goes into the prompt; the full SKILL.md is read on demand,
 so a large skill library costs almost no tokens until one is used.
@@ -65,8 +65,8 @@ def shortlist(message: str, skills: list[dict] | None = None) -> str:
     found = search(message, 6, items)
     text = (
         f"[Skills] {len(items)} skills are installed. A skill is a written procedure for one kind of task. "
-        "Before doing a task one covers, call mcp__nix__use_skill with its name and follow it. "
-        "If none below fits, call mcp__nix__find_skill with a few keywords."
+        "Before doing a task one covers, call mcp__orion__use_skill with its name and follow it. "
+        "If none below fits, call mcp__orion__find_skill with a few keywords."
     )
     if found:
         text += "\nLikely relevant now:\n" + "\n".join(map(_line, found))

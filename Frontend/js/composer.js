@@ -14,7 +14,7 @@
     /* a variant id fixes the level; keep the request in step with the label */
     if (m && N.modelNames.idEffort(m)) state.effort = N.modelNames.idEffort(m);
     const efforts = (m && m.efforts) || [];
-    const duo = state.model === 'nix-orchestrator' ? N.picker.duoHtml() : '';
+    const duo = state.model === 'orion-orchestrator' ? N.picker.duoHtml() : '';
     $('#modelBtn').title = duo ? N.picker.duoText() + ' (Ctrl+/)' : 'Select model (Ctrl+/)';
     $('#modelBtn').innerHTML = duo ? `<span class="name">${esc(name)}</span>${duo}${N.icon('chevDown')}` : `${N.modelNames.vendor(name, m && m.provider)}<span class="name">${esc(name)}</span>${efforts.length ? `<span class="sub">${esc(state.effort)}</span>` : ''}${N.icon('chevDown')}`;
     const perm = state.permModes.find(p => p.id === state.permMode);
@@ -246,7 +246,7 @@
     if (state.run) {
       if (state.run.cid !== state.cid) return toast('Another conversation is still running');
       queued = { text, attachments, calls, cid: state.cid };
-      if (store.get('nix.queueMode', 'queue') === 'now') N.chat.stop(); // the queued message goes as soon as this run ends
+      if (store.get('orion.queueMode', 'queue') === 'now') N.chat.stop(); // the queued message goes as soon as this run ends
     } else dispatch(text, attachments, calls);
     t.value = ''; state.attachments = []; state.calls = [];
     dropSuggest(); closeMenu(); paintChips(); grow(); sync();
@@ -314,7 +314,7 @@
         if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey) { e.preventDefault(); return choose(suggest.items[suggest.i].item); }
         if (e.key === 'Escape') { e.preventDefault(); if (scope) { scope = ''; return updateSuggestions(); } return dropSuggest(); }
       }
-      const needsMod = store.get('nix.sendKey', 'enter') === 'mod';
+      const needsMod = store.get('orion.sendKey', 'enter') === 'mod';
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && (!needsMod || e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); }
     });
     t.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); upload(f); } });

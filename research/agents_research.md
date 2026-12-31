@@ -1,4 +1,4 @@
-# Agent research — candidate additional core agents for Nix-Agent-2
+# Agent research — candidate additional core agents for Orion
 
 Status: **research only**. The Agents settings section is intentionally left
 unchanged; this document provides the evidence and a shortlist for a later pass.

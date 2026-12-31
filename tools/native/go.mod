@@ -1,4 +1,4 @@
-module nix-supervisor
+module orion-supervisor
 
 go 1.21
 

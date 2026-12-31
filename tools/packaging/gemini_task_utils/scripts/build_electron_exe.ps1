@@ -1,6 +1,6 @@
 ﻿$ErrorActionPreference = "Stop"
 $ProjectRoot = "D:\AI projects\Gemini-Task-Agent"
-$RuntimeSrc = "D:\AI projects\Nix-Agent-2\electron-runtime"
+$RuntimeSrc = "D:\AI projects\Orion\electron-runtime"
 $DistDir = Join-Path $ProjectRoot "dist\GeminiTaskAgent-win32-x64"
 $AppDir = Join-Path $DistDir "resources\app"
 $ExePath = Join-Path $DistDir "Gemini Task Agent.exe"

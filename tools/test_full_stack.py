@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Full-stack automated verification suite for Nix-Agent-2.
+"""Full-stack automated verification suite for Orion.
 
 Tests:
-  1. Static syntax & UI integrity (all .py files, JS blocks in nix_ui.html, clean Antigravity Settings).
+  1. Static syntax & UI integrity (all .py files, JS blocks in orion_ui.html, clean Antigravity Settings).
   2. Full 3-provider OAuth sign-in / free-model filtering / sign-out lifecycle (isolated HOME + mock Nous server).
   3. Live tools/server.py HTTP, SSE, ADK, MCP, Device Info, and Security guardrails.
   4. Cross-device command executor, ADK destructive-command blocking, Claude Brain ReAct + compaction.
@@ -60,7 +60,7 @@ def _http(url: str, method: str = "GET", body: dict | None = None, headers: dict
 
 def test_static_and_ui() -> None:
     py_files = [
-        p for p in list((ROOT / "agent").rglob("*.py")) + list((ROOT / "tools").rglob("*.py")) + list((ROOT / "nix_mcp").rglob("*.py"))
+        p for p in list((ROOT / "agent").rglob("*.py")) + list((ROOT / "tools").rglob("*.py")) + list((ROOT / "orion_mcp").rglob("*.py"))
         if "__pycache__" not in p.parts
     ]
     bad = []
@@ -123,16 +123,16 @@ def test_auth_lifecycle() -> None:
 
     orig_home = os.environ.get("HOME")
     orig_userprofile = os.environ.get("USERPROFILE")
-    orig_proxy = os.environ.get("NIX_PROXY")
+    orig_proxy = os.environ.get("ORION_PROXY")
     orig_gem_key = os.environ.pop("GEMINI_API_KEY", None)
     orig_nous_key = os.environ.pop("NOUS_API_KEY", None)
 
     try:
-        with tempfile.TemporaryDirectory(prefix="nix_auth_test_") as tmp_home:
+        with tempfile.TemporaryDirectory(prefix="orion_auth_test_") as tmp_home:
             os.environ["HOME"] = tmp_home
             os.environ["USERPROFILE"] = tmp_home
             # Point NOUS_PROXY to a closed port so _discover_nous exercises direct Bearer auth against our mock server
-            os.environ["NIX_PROXY"] = "http://127.0.0.1:1"
+            os.environ["ORION_PROXY"] = "http://127.0.0.1:1"
 
             import providers as prov
             importlib.reload(prov)
@@ -168,7 +168,7 @@ def test_auth_lifecycle() -> None:
             )
 
             # 3) Antigravity CLI OAuth sign-in -> models appear -> sign-out -> models cleared
-            agy_dir = Path(tmp_home) / ".nix-mcp"
+            agy_dir = Path(tmp_home) / ".orion-mcp"
             agy_dir.mkdir(parents=True, exist_ok=True)
             (agy_dir / "auth.json").write_text(
                 json.dumps({"access_token": "tok_agy_test", "email": "test@example.com"}), encoding="utf-8"
@@ -210,9 +210,9 @@ def test_auth_lifecycle() -> None:
         if orig_userprofile is not None:
             os.environ["USERPROFILE"] = orig_userprofile
         if orig_proxy is not None:
-            os.environ["NIX_PROXY"] = orig_proxy
+            os.environ["ORION_PROXY"] = orig_proxy
         else:
-            os.environ.pop("NIX_PROXY", None)
+            os.environ.pop("ORION_PROXY", None)
         if orig_gem_key is not None:
             os.environ["GEMINI_API_KEY"] = orig_gem_key
         if orig_nous_key is not None:
@@ -222,9 +222,9 @@ def test_auth_lifecycle() -> None:
 def test_live_server_and_security() -> None:
     port = 18099
     env = os.environ.copy()
-    env["NIX_HOST"] = "127.0.0.1"
-    env["NIX_PORT"] = str(port)
-    env["NIX_WORKSPACE"] = str(ROOT)
+    env["ORION_HOST"] = "127.0.0.1"
+    env["ORION_PORT"] = str(port)
+    env["ORION_WORKSPACE"] = str(ROOT)
     proc = subprocess.Popen(
         [sys.executable, str(TOOLS_DIR / "server.py")],
         cwd=str(ROOT),
@@ -322,8 +322,8 @@ def test_adk_brain_and_device_executor() -> None:
     from adk_engine.llm_bridge import compact_transcript, run_react_loop
     from adk_engine.base import AgentContext
 
-    ok_res = execute_device_command("echo nix_device_ok", str(ROOT), permission_mode="turbo")
-    check("DeviceExecutor: Safe command executes cleanly", ok_res.get("ok") and "nix_device_ok" in ok_res.get("stdout", ""), f"device={ok_res.get('device_type') or ok_res.get('os')}")
+    ok_res = execute_device_command("echo orion_device_ok", str(ROOT), permission_mode="turbo")
+    check("DeviceExecutor: Safe command executes cleanly", ok_res.get("ok") and "orion_device_ok" in ok_res.get("stdout", ""), f"device={ok_res.get('device_type') or ok_res.get('os')}")
 
     risk = evaluate_action_risk("run_shell", {"command": "rm -rf /"})
     bad_res = execute_device_command("rm -rf /", str(ROOT), permission_mode="default")
@@ -362,7 +362,7 @@ def test_adk_brain_and_device_executor() -> None:
 
 
 def main() -> int:
-    print("=== Nix-Agent-2 Full-Stack Verification Suite ===")
+    print("=== Orion Full-Stack Verification Suite ===")
     test_static_and_ui()
     test_auth_lifecycle()
     test_live_server_and_security()

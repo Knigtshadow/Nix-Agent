@@ -256,7 +256,7 @@ class AdkTaskManager:
                     if offline_mode is not None
                     else (
                         bool(ctx.get_state("offline_mode"))
-                        or os.environ.get("NIX_ADK_LIVE_LLM", "1") == "0"
+                        or os.environ.get("ORION_ADK_LIVE_LLM", "1") == "0"
                     )
                 )
                 if is_offline:

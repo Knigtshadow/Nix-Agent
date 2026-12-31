@@ -1,8 +1,8 @@
-# Install/reinstall the Nix Agent 2 APK on the Android tablet over ADB.
+# Install/reinstall the Orion APK on the Android tablet over ADB.
 # The tablet is discovered automatically through ADB mDNS (wireless debugging)
 # or can be addressed explicitly with -Serial.
 param(
-  [string]$ApkPath = (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) '..\Nix-Agent.apk'),
+  [string]$ApkPath = (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) '..\Orion.apk'),
   [string]$Serial = 'adb-R5GYB13J4YE-npEL7O._adb-tls-connect._tcp'
 )
 
@@ -36,11 +36,11 @@ Write-Host "Installing $ApkPath -> $Serial"
 if ($LASTEXITCODE -ne 0) {
   # Signature change (e.g. fresh keystore) requires removing the old package.
   Write-Host 'Signature mismatch - removing previous package and retrying.'
-  & $adb -s $Serial uninstall com.nixagent.app | Out-Null
+  & $adb -s $Serial uninstall com.orionagent.app | Out-Null
   & $adb -s $Serial install $ApkPath
 }
 if ($LASTEXITCODE -ne 0) { throw 'APK install failed.' }
 
-Write-Host 'Launching Nix Agent…'
-& $adb -s $Serial shell monkey -p com.nixagent.app -c android.intent.category.LAUNCHER 1 | Out-Null
+Write-Host 'Launching Orion…'
+& $adb -s $Serial shell monkey -p com.orionagent.app -c android.intent.category.LAUNCHER 1 | Out-Null
 Write-Host 'Done. The app loads the UI from the workbench server at http://192.168.100.114:8081/'

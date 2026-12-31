@@ -9,7 +9,7 @@
   function show(input, r) {
     hide();
     card = h(`<div class="reco" role="status">${N.icon('spark')}<div class="grow"><strong>${esc(N.modelNames.baseName(r.model))}${N.modelNames.idEffort(r.model) ? ' · ' + esc(N.modelNames.idEffort(r.model)) : ''}</strong><small>${esc(r.reason)}</small></div><button class="btn primary" data-use>Use it</button><button class="btn" data-keep>Keep mine</button></div>`);
-    card.querySelector('[data-use]').onclick = () => { state.model = r.model.id; N.store.set('nix.model', state.model); N.composer.paintPills(); hide(); input.focus(); };
+    card.querySelector('[data-use]').onclick = () => { state.model = r.model.id; N.store.set('orion.model', state.model); N.composer.paintPills(); hide(); input.focus(); };
     card.querySelector('[data-keep]').onclick = () => { dismissed.add(r.kind); hide(); input.focus(); };
     const box = input.closest('.composer') || input.parentElement;
     box.parentElement.insertBefore(card, box);

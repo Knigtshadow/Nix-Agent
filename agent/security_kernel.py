@@ -1,8 +1,8 @@
-"""Nix Agent Unified Security Kernel (Defense-in-Depth).
+"""Orion Unified Security Kernel (Defense-in-Depth).
 
 Implements 6 security layers with zero third-party dependencies:
   1. Zero-Trust Local-Only Gateway (loopback-only, Host DNS-rebinding check,
-     strict Origin pinning, per-boot 256-bit X-Nix-Token / HttpOnly cookie).
+     strict Origin pinning, per-boot 256-bit X-Orion-Token / HttpOnly cookie).
   2. Internet & External Recall Permission Gate (ask-by-default, domain
      allowlist/denylist, 1-click Offline/Air-Gap mode, SSRF DNS check).
   3. Outbound DLP (Data Loss Prevention) secret scanner on URLs & payloads.
@@ -11,7 +11,7 @@ Implements 6 security layers with zero third-party dependencies:
   5. Non-Bypassable Execution Policy (hard denylist even in turbo mode,
      sensitive host-path protection, zero-credential child env scrubbing).
   6. Action Budgets, Emergency Kill Switch (Lockdown), and SHA-256
-     hash-chained tamper-evident audit logging (.nix/security_audit.jsonl).
+     hash-chained tamper-evident audit logging (.orion/security_audit.jsonl).
 """
 
 from __future__ import annotations
@@ -157,7 +157,7 @@ SENSITIVE_ENV_SUBSTRINGS = (
     "API_KEY", "SECRET", "TOKEN", "PASSWORD", "PASSWD", "CREDENTIAL",
     "PRIVATE_KEY", "AUTH", "COOKIE", "OAUTH", "FIREBASE", "AWS_", "GCP_",
     "AZURE_", "GITHUB_", "OPENAI_", "ANTHROPIC_", "GEMINI_", "NOUS_",
-    "NIX_SECURITY_",
+    "ORION_SECURITY_",
 )
 
 DEFAULT_POLICY: dict[str, Any] = {
@@ -206,15 +206,15 @@ class SecurityKernel:
     def __init__(self, workspace: str | Path, port: int = 8082) -> None:
         self.workspace = Path(workspace).resolve()
         self.port = int(port)
-        self.nix_dir = self.workspace / ".nix"
-        self.policy_path = self.nix_dir / "security_policy.json"
-        self.audit_path = self.nix_dir / "security_audit.jsonl"
+        self.orion_dir = self.workspace / ".orion"
+        self.policy_path = self.orion_dir / "security_policy.json"
+        self.audit_path = self.orion_dir / "security_audit.jsonl"
 
         self._lock = threading.RLock()
         self._policy: dict[str, Any] = self._load_policy()
 
         # Per-boot 256-bit cryptographic token (never persisted to disk)
-        env_tok = os.environ.get("NIX_SECURITY_TOKEN", "").strip()
+        env_tok = os.environ.get("ORION_SECURITY_TOKEN", "").strip()
         self._session_token: str = env_tok if len(env_tok) >= 16 else secrets.token_urlsafe(32)
 
         # In-memory session state
@@ -247,7 +247,7 @@ class SecurityKernel:
 
     def _save_policy(self) -> None:
         try:
-            self.nix_dir.mkdir(parents=True, exist_ok=True)
+            self.orion_dir.mkdir(parents=True, exist_ok=True)
             tmp = self.policy_path.with_suffix(".json.tmp")
             tmp.write_text(json.dumps(self._policy, indent=2), encoding="utf-8")
             tmp.replace(self.policy_path)
@@ -314,14 +314,14 @@ class SecurityKernel:
             return ""
         for part in cookie_header.split(";"):
             k, _, v = part.strip().partition("=")
-            if k.strip() == "nix_sec_token":
+            if k.strip() == "orion_sec_token":
                 return v.strip()
         return ""
 
     def set_cookie_header(self) -> tuple[str, str]:
         return (
             "Set-Cookie",
-            f"nix_sec_token={self._session_token}; Path=/; HttpOnly; SameSite=Strict",
+            f"orion_sec_token={self._session_token}; Path=/; HttpOnly; SameSite=Strict",
         )
 
     def allowed_cors_origin(self, origin: str | None) -> str:
@@ -377,7 +377,7 @@ class SecurityKernel:
         # 1. Local-only enforcement
         if self._policy.get("local_only", True) and not self.is_loopback_ip(client_ip):
             self.audit("http_blocked_remote_ip", detail={"ip": client_ip, "path": path, "method": method}, decision="deny", rule_id="local_only")
-            return False, 403, "remote access blocked: Axon is locked to local PC (127.0.0.1) only"
+            return False, 403, "remote access blocked: Orion is locked to local PC (127.0.0.1) only"
 
         # 2. DNS rebinding protection (Host header)
         host_hdr = headers.get("Host") if headers else None
@@ -406,11 +406,11 @@ class SecurityKernel:
                 return True, 200, ""
             if path.startswith("/api/auth/") and method.upper() == "GET":
                 return True, 200, ""
-            hdr_tok = (headers.get("X-Nix-Token") or "").strip() if headers else ""
+            hdr_tok = (headers.get("X-Orion-Token") or "").strip() if headers else ""
             cookie_tok = self.extract_cookie_token(headers.get("Cookie") if headers else None)
             if not (self.verify_token(hdr_tok) or self.verify_token(cookie_tok)):
                 self.audit("http_missing_token", detail={"path": path, "method": method, "ip": client_ip}, decision="deny", rule_id="missing_session_token")
-                return False, 401, "missing or invalid X-Nix-Token session credential"
+                return False, 401, "missing or invalid X-Orion-Token session credential"
 
         return True, 200, ""
 
@@ -425,7 +425,7 @@ class SecurityKernel:
                 return label
         # Also block exfiltration of our own runtime session token
         if self._session_token and self._session_token in text:
-            return "nix_session_token"
+            return "orion_session_token"
         return ""
 
     def check_url_security(self, url: str) -> SecurityDecision:
@@ -576,7 +576,7 @@ class SecurityKernel:
             if any(sub in ku for sub in SENSITIVE_ENV_SUBSTRINGS):
                 continue
             clean[k] = v
-        clean["NIX_SANDBOX_CLEAN_ENV"] = "1"
+        clean["ORION_SANDBOX_CLEAN_ENV"] = "1"
         return clean
 
     # ── Action Budgets & Emergency Lockdown ─────────────────────────────────
@@ -812,7 +812,7 @@ class SecurityKernel:
             record["entry_hash"] = entry_hash
             self._last_audit_hash = entry_hash
             try:
-                self.nix_dir.mkdir(parents=True, exist_ok=True)
+                self.orion_dir.mkdir(parents=True, exist_ok=True)
                 with self.audit_path.open("a", encoding="utf-8") as f:
                     f.write(json.dumps(record, separators=(",", ":")) + "\n")
             except Exception:
@@ -839,7 +839,7 @@ class SecurityKernel:
         return list(reversed(buf))
 
     def verify_audit_chain(self) -> dict[str, Any]:
-        """Verify SHA-256 hash chain integrity of .nix/security_audit.jsonl."""
+        """Verify SHA-256 hash chain integrity of .orion/security_audit.jsonl."""
         if not self.audit_path.is_file():
             return {"ok": True, "entries": 0, "tampered": False}
         prev = "0" * 64

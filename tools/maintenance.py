@@ -1,4 +1,4 @@
-"""Deep system maintenance check for Nix-Agent-2.
+"""Deep system maintenance check for Orion.
 
 Research basis (Nov 2026): Microsoft's recommended order is DISM component-store
 health before SFC file verification, then disk/SMART health, then event-log and
@@ -170,14 +170,14 @@ def _project() -> list[dict]:
     out = []
     import py_compile
     bad = []
-    for py in list((ROOT / "agent").rglob("*.py")) + list((ROOT / "tools").glob("*.py")) + list((ROOT / "nix_mcp").glob("*.py")):
+    for py in list((ROOT / "agent").rglob("*.py")) + list((ROOT / "tools").glob("*.py")) + list((ROOT / "orion_mcp").glob("*.py")):
         try:
             py_compile.compile(str(py), doraise=True)
         except Exception as e:
             bad.append(f"{py.name}: {e}")
     out.append(_item("project_compile", not bad, "\n".join(bad) or "all modules compile",
                      ok_override=not bad, severity="critical" if bad else "info"))
-    for port, label in ((8080, "Meta Agent"), (8081, "Nix-Agent-2")):
+    for port, label in ((8080, "Meta Agent"), (8081, "Orion")):
         import urllib.request
         try:
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=5) as r:
@@ -195,7 +195,7 @@ def _project() -> list[dict]:
 def apply_safe_fixes() -> list[dict]:
     applied = []
     removed = 0
-    for base in (ROOT / "agent", ROOT / "tools", ROOT / "nix_mcp"):
+    for base in (ROOT / "agent", ROOT / "tools", ROOT / "orion_mcp"):
         if not base.exists():
             continue
         for d in base.rglob("__pycache__"):

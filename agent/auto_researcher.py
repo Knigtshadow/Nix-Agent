@@ -1,4 +1,4 @@
-"""Nix Agent Weekly Ecosystem Engineering Researcher & Update Builder (stdlib only).
+"""Orion Weekly Ecosystem Engineering Researcher & Update Builder (stdlib only).
 
 Runs once per week (7 days, persisted across restarts via SQLite `research_cycles`,
 plus on-demand manual "Research Now") to conduct real engineering research on:
@@ -10,7 +10,7 @@ For each weekly cycle, it studies:
   1. How they update models (dynamic catalogs, routing, effort/thinking budgets, fallbacks)
   2. How they update agents (tool loops, verification, subagents, hooks, memory, safety)
   3. How they update the app (staged SHA-256 updates, rollback, UX, browser/tooling)
-  4. The best compatible implementation plan for Nix Agent (zero-dep stdlib Python,
+  4. The best compatible implementation plan for Orion (zero-dep stdlib Python,
      single-HTML UI, Android WebView, single-port 8080)
 
 Findings are distilled into CoALA Semantic Memory, ACE Playbook, and
@@ -102,7 +102,7 @@ def _fetch_atom_releases(source_name: str, url: str, limit: int = 2) -> list[dic
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "NixAgent-WeeklyResearcher/3.0",
+            "User-Agent": "OrionAgent-WeeklyResearcher/3.0",
             "Accept": "application/atom+xml,application/xml,text/xml,*/*",
         },
     )
@@ -140,7 +140,7 @@ def _fetch_atom_releases(source_name: str, url: str, limit: int = 2) -> list[dic
 
 def _extract_compat_recommendations(releases_by_vendor: dict[str, list[dict]], cal: dict) -> dict[str, list[str]]:
     """Distill how Google, Claude Code, and OpenAI update models, agents, and apps
-    into concrete Nix-Agent-compatible improvements."""
+    into concrete Orion-compatible improvements."""
     all_text = " ".join(
         f"{r.get('release', '')} {r.get('notes', '')}"
         for items in releases_by_vendor.values()
@@ -148,7 +148,7 @@ def _extract_compat_recommendations(releases_by_vendor: dict[str, list[dict]], c
     ).lower()
 
     model_updates = [
-        "Keep live model catalogs auto-synced (Nix CLI + Nous Portal OAuth free models) with automatic fallback when a model is unavailable.",
+        "Keep live model catalogs auto-synced (Orion CLI + Nous Portal OAuth free models) with automatic fallback when a model is unavailable.",
     ]
     if any(k in all_text for k in ("thinking", "reason", "effort", "budget")):
         model_updates.append("Align effort levels (Low/Medium/High/Extra High) with model thinking budgets and latency caps.")
@@ -169,7 +169,7 @@ def _extract_compat_recommendations(releases_by_vendor: dict[str, list[dict]], c
         "Stage all core app changes as SHA-256-verified update packages with plain-English Update Logs, automatic backups, and single-port (8080) restarts.",
     ]
     if any(k in all_text for k in ("browser", "web", "ui", "terminal", "voice")):
-        app_updates.append("Keep built-in Nix Browser, persistent Terminal, and live voice/UI responsive with cache-busting reloads after updates.")
+        app_updates.append("Keep built-in Orion Browser, persistent Terminal, and live voice/UI responsive with cache-busting reloads after updates.")
 
     return {
         "models": model_updates,
@@ -222,7 +222,7 @@ class AutoIntelligenceUpdater:
             return
         if self._thread and self._thread.is_alive():
             return
-        self._thread = threading.Thread(target=self._loop, daemon=True, name="nix-weekly-researcher")
+        self._thread = threading.Thread(target=self._loop, daemon=True, name="orion-weekly-researcher")
         self._thread.start()
 
     def stop(self) -> None:
@@ -337,7 +337,7 @@ class AutoIntelligenceUpdater:
                         provenance="official_release_feed",
                     )
 
-            # 2. Synthesize compatible Nix Agent implementation plan (models, agents, app)
+            # 2. Synthesize compatible Orion implementation plan (models, agents, app)
             self._phase = "synthesizing_plan"
             compat = _extract_compat_recommendations(releases_by_vendor, cal)
 
@@ -360,8 +360,8 @@ class AutoIntelligenceUpdater:
             simple_bullets.append("App & Compatibility: " + compat["app"][0])
 
             simple_explanation = (
-                f"Nix Agent completed its weekly research ({week_label}) studying how Google, Claude Code, and OpenAI update their models, agents, and apps "
-                f"({total_releases} official release notes reviewed) and updated Nix Agent's compatible runtime strategy safely."
+                f"Orion completed its weekly research ({week_label}) studying how Google, Claude Code, and OpenAI update their models, agents, and apps "
+                f"({total_releases} official release notes reviewed) and updated Orion's compatible runtime strategy safely."
             )
 
             record = {
@@ -373,7 +373,7 @@ class AutoIntelligenceUpdater:
                 "simple_explanation": simple_explanation,
                 "highlights": simple_bullets,
                 "releases_reviewed": releases_by_vendor,
-                "nix_compat_plan": compat,
+                "orion_compat_plan": compat,
                 "telemetry_summary": cal.get("summary", ""),
             }
             updates_list = [u for u in (dev_log.get("updates") or []) if isinstance(u, dict)]
@@ -400,7 +400,7 @@ class AutoIntelligenceUpdater:
                 }
                 pkg = self.build_update_fn(
                     overrides,
-                    release_name=f"Nix Agent Weekly Update ({week_label}) — Google, Claude Code & OpenAI Research",
+                    release_name=f"Orion Weekly Update ({week_label}) — Google, Claude Code & OpenAI Research",
                     changelog=simple_bullets,
                     simple_explanation=simple_explanation,
                     research_topic="Weekly Research: Google · Claude Code · OpenAI",

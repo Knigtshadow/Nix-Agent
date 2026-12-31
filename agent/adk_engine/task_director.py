@@ -1,4 +1,4 @@
-"""Nix-Agent-2 Autonomous Cognitive Runtime & Step-by-Step Task Director (Gemini Tasks / ADK 2.0 Architecture).
+"""Orion Autonomous Cognitive Runtime & Step-by-Step Task Director (Gemini Tasks / ADK 2.0 Architecture).
 
 Implements all core cognitive & operational primitives:
   1. Five-Stage ReAct Execution Loop: PERCEIVE -> REASON -> PLAN -> ACT -> OBSERVE (with Ambiguity Halt Gate)
@@ -279,7 +279,7 @@ class TaskMilestone:
 
 
 class TaskDirectorBrain:
-    """5-Stage ReAct Planner, Verifier, Anti-Stall Observer & Autonomous Self-Repair Runtime for Nix-Agent-2."""
+    """5-Stage ReAct Planner, Verifier, Anti-Stall Observer & Autonomous Self-Repair Runtime for Orion."""
 
     def __init__(self, goal: str, workspace: str | Path, *, max_iterations: int = 12) -> None:
         self.goal = goal
@@ -397,9 +397,9 @@ class TaskDirectorBrain:
 
 
 def get_task_director_system_prompt() -> str:
-    """Concise 4-Pillar + 5-Stage ReAct cognitive directive injected into Nix-Agent-2's system prompt."""
+    """Concise 4-Pillar + 5-Stage ReAct cognitive directive injected into Orion's system prompt."""
     return (
-        "## NIX-AGENT-2 FOUR-PILLAR AUTONOMOUS RUNTIME (GEMINI TASKS / ADK 2.0 ARCHITECTURE):\n"
+        "## ORION-AGENT-2 FOUR-PILLAR AUTONOMOUS RUNTIME (GEMINI TASKS / ADK 2.0 ARCHITECTURE):\n"
         "1. FIVE-STAGE REACT LOOP: Always cycle PERCEIVE -> REASON -> PLAN -> ACT -> OBSERVE until exit criteria pass.\n"
         "2. AMBIGUITY GATE: If required inputs or targets are missing, halt early and ask clarifying questions rather than guessing.\n"
         "3. ADAPTIVE THINKING & QUOTA DISCIPLINE: Scale thinking_level (minimal -> high -> xhigh on hard planning/repair); "

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Nix Agent — Manual Uninstaller & Clean Setup Installer (stdlib only).
+"""Orion — Manual Uninstaller & Clean Setup Installer (stdlib only).
 
 Removes all traces of the old Nix Agent / Antigravity app (including Termux
 `~/nix-agent`, old processes on port 8080, legacy scripts, and `antigravity_*`
-files) and installs the new self-contained Nix Agent package cleanly.
+files) and installs the new self-contained Orion package cleanly.
 
 Usage:
   python3 setup.py                  # full uninstall of old app + install & start new app
@@ -74,14 +74,14 @@ def banner(msg: str) -> None:
 
 def stop_old_processes() -> None:
     banner("1/4 Stopping running old app processes")
-    if (APP_ROOT / "nix.pid").is_file():
+    if (APP_ROOT / "orion.pid").is_file():
         try:
-            pid = int((APP_ROOT / "nix.pid").read_text(encoding="utf-8").strip())
+            pid = int((APP_ROOT / "orion.pid").read_text(encoding="utf-8").strip())
             os.kill(pid, signal.SIGTERM)
-            print(f"  Stopped PID {pid} from nix.pid")
+            print(f"  Stopped PID {pid} from orion.pid")
         except Exception:
             pass
-        (APP_ROOT / "nix.pid").unlink(missing_ok=True)
+        (APP_ROOT / "orion.pid").unlink(missing_ok=True)
 
     for pat in ("tools/server.py", "nix-agent/tools/server.py", "antigravity_mcp"):
         subprocess.run(["pkill", "-f", pat], capture_output=True)
@@ -97,11 +97,11 @@ def uninstall_old_app(migrate_db: bool = True) -> list[str]:
     old_termux_db = Path("/data/data/com.termux/files/home/nix-agent/data/nix.db")
     if not old_termux_db.is_file():
         old_termux_db = HOME / "nix-agent" / "data" / "nix.db"
-    target_db = APP_ROOT / "data" / "nix.db"
+    target_db = APP_ROOT / "data" / "orion.db"
     if migrate_db and old_termux_db.is_file() and old_termux_db.resolve() != target_db.resolve():
         target_db.parent.mkdir(parents=True, exist_ok=True)
         if not target_db.is_file() or old_termux_db.stat().st_mtime > target_db.stat().st_mtime:
-            bak = APP_ROOT / "data" / "nix_termux_migrated.db"
+            bak = APP_ROOT / "data" / "orion_termux_migrated.db"
             shutil.copy2(old_termux_db, bak)
             print(f"  Backed up Termux database -> {bak}")
 
@@ -141,9 +141,9 @@ def uninstall_old_app(migrate_db: bool = True) -> list[str]:
 
 
 def install_new_app() -> dict:
-    banner("3/4 Installing new Nix Agent package")
-    # Locate package zip: setup/Nix-Agent-Latest-Setup.zip or updates/latest.zip
-    pkg_zip = SETUP_DIR / "Nix-Agent-Latest-Setup.zip"
+    banner("3/4 Installing new Orion package")
+    # Locate package zip: setup/Orion-Latest-Setup.zip or updates/latest.zip
+    pkg_zip = SETUP_DIR / "Orion-Latest-Setup.zip"
     if not pkg_zip.is_file():
         pkg_zip = APP_ROOT / "updates" / "latest.zip"
     if not pkg_zip.is_file():
@@ -163,7 +163,7 @@ def install_new_app() -> dict:
             dst = APP_ROOT / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             dst.write_bytes(data)
-            if rel.endswith(".sh") or rel.endswith("nix_app.py"):
+            if rel.endswith(".sh") or rel.endswith("orion_app.py"):
                 try:
                     os.chmod(dst, 0o755)
                 except OSError:
@@ -171,13 +171,13 @@ def install_new_app() -> dict:
             installed.append(rel)
             print(f"  [{idx:02d}/{total:02d}] Installed {rel} ({len(data)} bytes)")
 
-    for sub in ("data", ".nix/skills", ".nix/rules", "updates"):
+    for sub in ("data", ".orion/skills", ".orion/rules", "updates"):
         (APP_ROOT / sub).mkdir(parents=True, exist_ok=True)
 
     # Compile-verify all Python modules
     py_files = sorted(
         list((APP_ROOT / "tools").glob("*.py"))
-        + list((APP_ROOT / "nix_mcp").glob("*.py"))
+        + list((APP_ROOT / "orion_mcp").glob("*.py"))
         + list((APP_ROOT / "plugins").glob("*.py"))
     )
     for p in py_files:
@@ -192,7 +192,7 @@ def install_new_app() -> dict:
                 "last_apply": time.strftime("%Y%m%d-%H%M%S"),
                 "version": man.get("version", ""),
                 "package_id": man.get("id", ""),
-                "release_name": man.get("release_name", "Nix Agent 2.0"),
+                "release_name": man.get("release_name", "Orion 2.0"),
                 "changelog": man.get("changelog", []),
                 "source": str(pkg_zip),
                 "files": installed,
@@ -202,32 +202,32 @@ def install_new_app() -> dict:
         encoding="utf-8",
     )
 
-    # Create CLI launcher (~/.local/bin/nix-up) and Termux Widget shortcut (~/.shortcuts/Nix Agent)
+    # Create CLI launcher (~/.local/bin/orion-up) and Termux Widget shortcut (~/.shortcuts/Orion)
     local_bin = HOME / ".local" / "bin"
     local_bin.mkdir(parents=True, exist_ok=True)
-    nix_up = local_bin / "nix-up"
-    nix_up.write_text(
+    orion_up = local_bin / "orion-up"
+    orion_up.write_text(
         f'#!/usr/bin/env bash\nexec bash "{APP_ROOT}/start_app.sh" --open "$@"\n',
         encoding="utf-8",
     )
     try:
-        os.chmod(nix_up, 0o755)
+        os.chmod(orion_up, 0o755)
     except OSError:
         pass
-    print(f"  Installed launcher: {nix_up}")
+    print(f"  Installed launcher: {orion_up}")
 
     shortcuts_dir = HOME / ".shortcuts"
     tasks_dir = shortcuts_dir / "tasks"
     try:
         tasks_dir.mkdir(parents=True, exist_ok=True)
         # Background task in ~/.shortcuts/tasks/ does NOT require "Display over other apps" permission on Android >= 10!
-        bg_sc = tasks_dir / "Nix Agent"
+        bg_sc = tasks_dir / "Orion"
         bg_sc.write_text(
             f'#!/data/data/com.termux/files/usr/bin/bash\nbash "{APP_ROOT}/start_app.sh" --open\n',
             encoding="utf-8",
         )
         os.chmod(bg_sc, 0o755)
-        sc = shortcuts_dir / "Nix Agent"
+        sc = shortcuts_dir / "Orion"
         sc.write_text(
             f'#!/data/data/com.termux/files/usr/bin/bash\nexport TMOUT=0\nbash "{APP_ROOT}/start_app.sh" --open\nexec bash -i\n',
             encoding="utf-8",
@@ -241,8 +241,8 @@ def install_new_app() -> dict:
 
 
 def start_and_verify(port: int, open_window: bool) -> None:
-    banner("4/4 Starting new Nix Agent & verifying health")
-    cmd = [sys.executable, str(APP_ROOT / "tools" / "nix_app.py"), "--port", str(port)]
+    banner("4/4 Starting new Orion & verifying health")
+    cmd = [sys.executable, str(APP_ROOT / "tools" / "orion_app.py"), "--port", str(port)]
     if not open_window:
         cmd.append("--headless")
     out = subprocess.check_output(cmd, cwd=str(APP_ROOT), text=True).strip()
@@ -251,14 +251,14 @@ def start_and_verify(port: int, open_window: bool) -> None:
     with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=5) as r:
         health = json.loads(r.read().decode("utf-8"))
     print(f"  Live health check: server={health.get('server')}, workspace={health.get('workspace')}")
-    print(f"\nSUCCESS: Old app removed and new Nix Agent is running at http://127.0.0.1:{port}/")
+    print(f"\nSUCCESS: Old app removed and new Orion is running at http://127.0.0.1:{port}/")
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Nix Agent Manual Setup & Old App Uninstaller")
+    ap = argparse.ArgumentParser(description="Orion Manual Setup & Old App Uninstaller")
     ap.add_argument("--uninstall-only", action="store_true", help="Only uninstall the old app and stop old processes")
     ap.add_argument("--no-open", action="store_true", help="Do not open browser/app window after starting")
-    ap.add_argument("--port", type=int, default=int(os.environ.get("NIX_PORT", "8080")))
+    ap.add_argument("--port", type=int, default=int(os.environ.get("ORION_PORT", "8080")))
     args = ap.parse_args()
 
     stop_old_processes()

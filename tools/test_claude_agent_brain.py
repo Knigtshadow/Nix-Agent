@@ -1,4 +1,4 @@
-"""Unit tests for Nix-Agent-2 P0 security fixes, CoALA Memory Bank, and Claude Agent SDK helpers."""
+"""Unit tests for Orion P0 security fixes, CoALA Memory Bank, and Claude Agent SDK helpers."""
 
 from __future__ import annotations
 
@@ -87,7 +87,7 @@ class TestClaudeAgentHelpers(unittest.TestCase):
             env = cae._build_safe_env()
             self.assertNotIn("OPENAI_API_KEY", env)
             self.assertEqual(env.get("PYTHONUTF8"), "1")
-            self.assertEqual(env.get("ANTHROPIC_API_KEY"), "nix-agent")
+            self.assertEqual(env.get("ANTHROPIC_API_KEY"), "orion")
         finally:
             os.environ.pop("OPENAI_API_KEY", None)
 
@@ -108,7 +108,7 @@ class TestClaudeAgentHelpers(unittest.TestCase):
 
 class TestAuthDpapiStorage(unittest.TestCase):
     def test_oauth_store_encrypts_tokens_on_windows_and_roundtrips(self) -> None:
-        from nix_mcp.auth import OAuthCredentialStore
+        from orion_mcp.auth import OAuthCredentialStore
 
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "auth.json"

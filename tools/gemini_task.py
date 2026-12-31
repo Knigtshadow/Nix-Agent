@@ -14,6 +14,9 @@ from pathlib import Path
 MODEL = "Neon"
 READ_ONLY = ("Work in the attached folder. Read what you need, but do not create, change or delete "
              "any file and do not run anything that changes it.\n\n")
+# For storyboard images only (tools/storyboard_images.py): new files, one folder, nothing else.
+NEW_IMAGES = ("Work in the attached folder. You may create new image files in the one output folder named below. "
+              "Do not change, move or delete any existing file.\n\n")
 
 
 def once_more_unless_sent(run, sent: list, pause: float = 3.0):
@@ -29,6 +32,9 @@ def once_more_unless_sent(run, sent: list, pause: float = 3.0):
 
 def main() -> int:
     app_dir, folder, timeout = sys.argv[1], Path(sys.argv[2]).resolve(), 240.0
+    preamble = READ_ONLY
+    if "--new-images" in sys.argv[3:]:
+        preamble, timeout = NEW_IMAGES, 600.0
     sys.path.insert(0, app_dir)
     sys.stdout.reconfigure(encoding="utf-8")
     from src import gemini_desktop as g
@@ -125,7 +131,7 @@ def main() -> int:
         edit.Click(simulateMove=False)
         time.sleep(0.2)
         with g._preserve_clipboard(auto):
-            auto.SetClipboardText(READ_ONLY + prompt)
+            auto.SetClipboardText(preamble + prompt)
             auto.SendKeys("{Ctrl}v")
             time.sleep(0.3)
             sent.append(True)
@@ -139,7 +145,7 @@ def main() -> int:
                     copies = g._find_copy_buttons(doc)
                     if copies:
                         reply = g._copy_with_button(auto, copies[-1])
-                        if reply and READ_ONLY[:30] not in reply:
+                        if reply and preamble[:30] not in reply:
                             still = still + 1 if reply == last else 0
                             last = reply
                             if still >= 2:  # a task pauses between steps; wait for it to settle

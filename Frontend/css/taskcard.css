@@ -70,3 +70,25 @@
 
 /* the Swarm pane fills the side panel */
 .swarm-frame{display:block;width:100%;height:100%;border:0;background:#0f1116}
+
+/* live work (livework.js): tools on the right of the task tab, and a drawer that slides from the right */
+.lw-bar{position:absolute;right:18px;bottom:-12px;display:flex;flex-direction:row-reverse;gap:4px;max-width:55%;overflow:hidden;animation:lw-in .4s cubic-bezier(.16,1,.3,1)}
+.lw-bar[hidden]{display:none}
+.lw-bar span{white-space:nowrap;padding:5px 10px 14px;border-radius:12px 12px 0 0;font-size:11.5px;color:var(--fg2);background:color-mix(in srgb,var(--card) 70%,transparent);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px var(--card-edge)}
+.lw-bar span.now{color:var(--fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 55%,transparent)}
+@keyframes lw-in{from{opacity:0;transform:translateX(60px)}}
+.lw-drawer{position:absolute;right:6px;bottom:100%;z-index:30;width:min(340px,92%);max-height:min(60vh,520px);display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:18px;font-size:12px;
+  background:color-mix(in srgb,var(--card) 74%,transparent);backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 1px 0 var(--highlight),0 0 0 1px var(--glass-border),var(--shadow);
+  transform:translateX(calc(100% + 24px)) rotateY(-12deg);opacity:0;visibility:hidden;transition:transform .45s cubic-bezier(.16,1,.3,1),opacity .3s,visibility .45s}
+.lw-drawer.on{transform:none;opacity:1;visibility:visible}
+.lw-drawer header{display:flex;justify-content:space-between}
+.lw-frame{width:100%;max-height:200px;object-fit:contain;border-radius:10px;background:#000}
+.lw-frame[hidden]{display:none}
+.lw-cursor{display:flex;align-items:center;gap:6px}
+.lw-cursor i{width:12px;height:12px;background:var(--c);clip-path:polygon(0 0,100% 55%,55% 62%,40% 100%)}
+.lw-cursor b{color:var(--c)}
+.lw-cursor span,.lw-steps span{color:var(--muted-fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lw-steps{margin:0;padding:0;list-style:none;overflow:auto;min-height:0}
+.lw-steps li{display:flex;gap:6px;padding:3px 0;border-top:1px solid var(--border)}
+.lw-steps li b{white-space:nowrap}
+.lw-steps li.bad b{color:var(--err)}

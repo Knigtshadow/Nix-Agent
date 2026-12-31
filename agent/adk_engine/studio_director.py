@@ -1,4 +1,4 @@
-"""End-to-End Studio Production, Lighting Mastery, On-Set Audio, Focal Lens Rescue & Zoom Easing Brain for Nix-Agent-2."""
+"""End-to-End Studio Production, Lighting Mastery, On-Set Audio, Focal Lens Rescue & Zoom Easing Brain for Orion."""
 
 from __future__ import annotations
 

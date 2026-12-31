@@ -1,4 +1,4 @@
-//! Nix Agent desktop shell. It attaches to the local Nix Agent server, or starts
+//! Orion desktop shell. It attaches to the local Orion server, or starts
 //! `tools/server.py` hidden when none is running, and shows it in a WebView2 window.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -11,17 +11,17 @@ use std::time::Duration;
 use tauri::webview::NewWindowResponse;
 use tauri::{Manager, Url, WebviewUrl, WebviewWindowBuilder};
 
-/// NIX_PORT when set; otherwise the project's usual ports, the first of which is
+/// ORION_PORT when set; otherwise the project's usual ports, the first of which is
 /// used when this app has to start the server.
 fn ports() -> Vec<u16> {
-    match std::env::var("NIX_PORT").ok().and_then(|p| p.parse().ok()) {
+    match std::env::var("ORION_PORT").ok().and_then(|p| p.parse().ok()) {
         Some(port) => vec![port],
         None => vec![8082, 8081],
     }
 }
 
-/// True only when the server on this port answers with the Nix Agent page.
-fn is_nix(port: u16) -> bool {
+/// True only when the server on this port answers with the Orion page.
+fn is_orion(port: u16) -> bool {
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
     let Ok(mut s) = TcpStream::connect_timeout(&addr, Duration::from_millis(500)) else {
         return false;
@@ -33,18 +33,18 @@ fn is_nix(port: u16) -> bool {
     }
     let mut page = Vec::new();
     let _ = s.take(16 * 1024).read_to_end(&mut page);
-    String::from_utf8_lossy(&page).contains("<title>Nix Agent</title>")
+    String::from_utf8_lossy(&page).contains("<title>Orion</title>")
 }
 
 fn live_port() -> Option<u16> {
-    ports().into_iter().find(|p| is_nix(*p))
+    ports().into_iter().find(|p| is_orion(*p))
 }
 
-/// The project folder: NIX_ROOT, else the nearest parent of the exe holding
+/// The project folder: ORION_ROOT, else the nearest parent of the exe holding
 /// tools/server.py, else the checkout this binary was built from.
 fn project_root() -> Option<PathBuf> {
     let has_server = |p: &Path| p.join("tools").join("server.py").is_file();
-    if let Some(root) = std::env::var_os("NIX_ROOT").map(PathBuf::from).filter(|p| has_server(p)) {
+    if let Some(root) = std::env::var_os("ORION_ROOT").map(PathBuf::from).filter(|p| has_server(p)) {
         return Some(root);
     }
     if let Ok(exe) = std::env::current_exe() {
@@ -87,16 +87,16 @@ fn start_server(root: &Path, port: u16) -> std::io::Result<()> {
     let mut cmd = Command::new(python);
     cmd.arg(root.join("tools").join("server.py"))
         .current_dir(root)
-        .env("NIX_HOST", "127.0.0.1")
-        .env("NIX_PORT", port.to_string())
-        .env("NIX_WORKSPACE", root)
+        .env("ORION_HOST", "127.0.0.1")
+        .env("ORION_PORT", port.to_string())
+        .env("ORION_WORKSPACE", root)
         .env("PYTHONUTF8", "1")
         .env("PYTHONIOENCODING", "utf-8")
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-    if std::env::var_os("NIX_ENGINE_PROXY").is_none() {
-        cmd.env("NIX_ENGINE_PROXY", "http://127.0.0.1:8645");
+    if std::env::var_os("ORION_ENGINE_PROXY").is_none() {
+        cmd.env("ORION_ENGINE_PROXY", "http://127.0.0.1:8645");
     }
     #[cfg(windows)]
     {
@@ -112,12 +112,12 @@ fn ensure_server() -> Result<u16, String> {
     if let Some(port) = live_port() {
         return Ok(port);
     }
-    let root = project_root().ok_or("Cannot find tools/server.py. Set NIX_ROOT to the project folder.")?;
+    let root = project_root().ok_or("Cannot find tools/server.py. Set ORION_ROOT to the project folder.")?;
     let start_port = ports()[0];
     start_server(&root, start_port).map_err(|e| format!("Could not start Python: {e}"))?;
     for _ in 0..50 {
         std::thread::sleep(Duration::from_millis(400));
-        if is_nix(start_port) {
+        if is_orion(start_port) {
             return Ok(start_port);
         }
     }
@@ -157,14 +157,14 @@ fn main() {
         }))
         .setup(|app| {
             let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                .title("Nix Agent")
+                .title("Orion")
                 .inner_size(1380.0, 880.0)
                 .min_inner_size(960.0, 640.0)
                 .center()
                 .theme(Some(tauri::Theme::Dark))
                 .background_color(tauri::window::Color(0x11, 0x11, 0x14, 0xff))
                 // Tells Frontend/bootstrap.js this shell keeps the standard Windows title bar.
-                .initialization_script("window.__NIX_SHELL__ = 'tauri';")
+                .initialization_script("window.__ORION_SHELL__ = 'tauri';")
                 // Let the page receive dropped files (attachments) itself.
                 .disable_drag_drop_handler()
                 .on_navigation(|url| {
@@ -193,5 +193,5 @@ fn main() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("failed to start Nix Agent");
+        .expect("failed to start Orion");
 }

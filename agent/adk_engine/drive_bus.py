@@ -1,6 +1,6 @@
-"""Google Drive Message Bus (Server-Side Brain <-> Tablet/PC Edge Client) for Nix-Agent-2.
+"""Google Drive Message Bus (Server-Side Brain <-> Tablet/PC Edge Client) for Orion.
 
-Uses `Nix-Agent-2/drive_bus/` on Google Drive as a lightweight, zero-cost, cross-device
+Uses `Orion/drive_bus/` on Google Drive as a lightweight, zero-cost, cross-device
 command & telemetry queue:
   - `drive_bus/inbox/<job_id>.json`    : Enhanced prompt & task plan dispatched by client
   - `drive_bus/status/<job_id>.json`   : Live task/subtask group state polled every 3s ONLY while active
@@ -116,8 +116,8 @@ except ImportError:
     from media_compressor import CompressionPolicy, MediaCompressorEngine, get_media_compressor  # type: ignore
 
 
-DEFAULT_DRIVE_FOLDER_ID = os.environ.get("NIX_GDRIVE_FOLDER_ID", "1q2hczmoS6X6pP8F39yHborrO44XGIUdK")
-DEFAULT_RCLONE_REMOTE = os.environ.get("NIX_GDRIVE_REMOTE", "gdrive:")
+DEFAULT_DRIVE_FOLDER_ID = os.environ.get("ORION_GDRIVE_FOLDER_ID", "1q2hczmoS6X6pP8F39yHborrO44XGIUdK")
+DEFAULT_RCLONE_REMOTE = os.environ.get("ORION_GDRIVE_REMOTE", "gdrive:")
 ACTIVE_POLL_SECONDS = 3.0
 _DRIVE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,128}$")
 _VIDEO_EXTS = frozenset({".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v"})
@@ -327,7 +327,7 @@ class DriveBus:
             d.mkdir(parents=True, exist_ok=True)
         self.sync_to_drive = sync_to_drive
         self.enhancer = LocalPromptEnhancer()
-        self.compressor = get_media_compressor(self.workspace / ".nix_media_cache")
+        self.compressor = get_media_compressor(self.workspace / ".orion_media_cache")
         self._lock = threading.RLock()
         self._job_locks: Dict[str, threading.RLock] = {}
 
@@ -646,7 +646,7 @@ class DriveBus:
         state["active_group_id"] = ""
         state["active_subtask_id"] = ""
         state["artifacts"] = written_files
-        state["summary"] = adk_summary or f"Completed {len(state.get('groups', []))} task group(s) via Nix ADK + Drive Bus."
+        state["summary"] = adk_summary or f"Completed {len(state.get('groups', []))} task group(s) via Orion ADK + Drive Bus."
         self._save_status(safe_id, state)
 
         outbox_path = self.outbox_dir / f"{safe_id}.json"
@@ -764,7 +764,7 @@ class DriveBus:
                     prepared.append(s)
                     continue
                 file_id, fname = parsed
-                drive_cache = self.workspace / ".nix_media_cache" / "drive_inputs" / f"{file_id}_{fname}"
+                drive_cache = self.workspace / ".orion_media_cache" / "drive_inputs" / f"{file_id}_{fname}"
                 if drive_cache.is_file() and drive_cache.stat().st_size > 0:
                     media_downloads.append({"drive_video_id": file_id, "filename": fname, "local_path": str(drive_cache), "cached": True, "ok": True})
                     local_candidate = drive_cache

@@ -1,7 +1,7 @@
 /* Starfield backdrop: drifting stars, nebula wash and shooting stars (the previous "Cosmic Star" theme). */
 (function () {
   'use strict';
-  const KEY = 'nix.starfield';
+  const KEY = 'orion.starfield';
   const host = document.getElementById('main');
   if (!host) return;
   const cv = document.createElement('canvas');
@@ -94,6 +94,6 @@
   }
 
   new ResizeObserver(() => { if (enabled) resize(); }).observe(host);
-  window.NixStarfield = { setEnabled, isEnabled: () => enabled };
+  window.OrionStarfield = { setEnabled, isEnabled: () => enabled };
   setEnabled(enabled);
 })();

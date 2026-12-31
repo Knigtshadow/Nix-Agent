@@ -158,7 +158,7 @@ def search_animation_recipes(
     limit: int = 6,
 ) -> Dict[str, Any]:
     """
-    Search Nix-Agent-2's local animation recipe catalog (+ cached custom recipes + optional live GitHub search)
+    Search Orion's local animation recipe catalog (+ cached custom recipes + optional live GitHub search)
     so VideoSubagent always discovers relevant high-craft motion templates instead of falling back to basic shapes.
     """
     q_tokens = [t.strip().lower() for t in query.replace(",", " ").split() if len(t.strip()) >= 2]
@@ -218,7 +218,7 @@ def search_animation_recipes(
 def get_director_knowledge_brief(goal: str) -> str:
     """Compact, cache-friendly cinema + viral reel + motion graphics brief injected into Claude Sonnet 4.5 / Gemini 4 Neon."""
     return (
-        "NIX-AGENT-2 CINEMA & VIRAL REEL BRAIN (2026):\n"
+        "ORION-AGENT-2 CINEMA & VIRAL REEL BRAIN (2026):\n"
         "- Viral Hooks (0-3s): Visual pattern interrupt + 3-4 word text + contrarian/result-first claim (+11-17% Meta ROAS); zero static intros.\n"
         "- Pacing: Visual reset every 2.0-3.5s, punch-in 1.08x-1.16x on key claims, B-roll max 4.0s, skip B-roll on punchlines.\n"
         "- Murch Rule of Six: Emotion 51% > Story 23% > Rhythm 10% > Eye-trace 7% > 2D 5% > 3D 4%; use J-cuts (0.3-0.7s) & L-cuts.\n"

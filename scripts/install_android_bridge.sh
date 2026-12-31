@@ -23,22 +23,22 @@ echo "=== Installing Gemini Android Agent Service (role=$ROLE) ==="
 pkg update -y >/dev/null 2>&1 || true
 pkg install -y python rclone termux-api >/dev/null 2>&1 || true
 
-NIX_ROOT="${NIX_ROOT:-$HOME/Nix-Agent-2}"
-mkdir -p "$NIX_ROOT/scripts" "$HOME/.termux/boot" "$HOME/.gemini_android_bridge"
+ORION_ROOT="${ORION_ROOT:-$HOME/Orion}"
+mkdir -p "$ORION_ROOT/scripts" "$HOME/.termux/boot" "$HOME/.gemini_android_bridge"
 
-# Pull latest bridge script from Google Drive (Nix-Agent-2/scripts)
+# Pull latest bridge script from Google Drive (Orion/scripts)
 if command -v rclone >/dev/null 2>&1; then
-  rclone copyto "gdrive:android_drive_bridge.py" "$NIX_ROOT/scripts/android_drive_bridge.py" \
+  rclone copyto "gdrive:android_drive_bridge.py" "$ORION_ROOT/scripts/android_drive_bridge.py" \
     --drive-root-folder-id "1Ibs5u7o4HCgWJKqjB68BN55ifiQ0MNHT" || true
 fi
 
-chmod +x "$NIX_ROOT/scripts/android_drive_bridge.py"
+chmod +x "$ORION_ROOT/scripts/android_drive_bridge.py"
 
 # Persist device role environment
 cat > "$HOME/.gemini_android_bridge/env.sh" <<EOF
 export GEMINI_DEVICE_ROLE="$ROLE"
-export NIX_ROOT="$NIX_ROOT"
-export NIX_RCLONE_REMOTE="gdrive:"
+export ORION_ROOT="$ORION_ROOT"
+export ORION_RCLONE_REMOTE="gdrive:"
 export GEMINI_ANDROID_POLL_SEC="4.0"
 EOF
 
@@ -49,7 +49,7 @@ cat > "$BOOT_SCRIPT" <<'EOF'
 termux-wake-lock || true
 source "$HOME/.gemini_android_bridge/env.sh"
 LOG="$HOME/.gemini_android_bridge/bridge.log"
-nohup python3 -u "$NIX_ROOT/scripts/android_drive_bridge.py" >> "$LOG" 2>&1 &
+nohup python3 -u "$ORION_ROOT/scripts/android_drive_bridge.py" >> "$LOG" 2>&1 &
 EOF
 chmod +x "$BOOT_SCRIPT"
 
@@ -57,7 +57,7 @@ chmod +x "$BOOT_SCRIPT"
 pkill -f "android_drive_bridge.py" 2>/dev/null || true
 source "$HOME/.gemini_android_bridge/env.sh"
 termux-wake-lock 2>/dev/null || true
-nohup python3 -u "$NIX_ROOT/scripts/android_drive_bridge.py" >> "$HOME/.gemini_android_bridge/bridge.log" 2>&1 &
+nohup python3 -u "$ORION_ROOT/scripts/android_drive_bridge.py" >> "$HOME/.gemini_android_bridge/bridge.log" 2>&1 &
 sleep 2
 
 echo "=== Gemini Android Agent Service ($ROLE) is RUNNING ==="

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Nix Agent — Uninstall Old App Only
+# Orion — Uninstall Old App Only
 # Stops old server processes and deletes legacy ~/nix-agent, /sdcard/nix-stage, and antigravity_* files.
 set -euo pipefail
 

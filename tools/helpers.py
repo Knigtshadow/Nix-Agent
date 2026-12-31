@@ -12,9 +12,9 @@ import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MAX_CALLS = int(os.environ.get("NIX_HELPER_CALLS", "6"))
+MAX_CALLS = int(os.environ.get("ORION_HELPER_CALLS", "6"))
 MAX_REPLY = 4000
-ANTIGRAVITY_MODEL = os.environ.get("NIX_HELPER_MODEL", "gemini-4-neon-low")
+ANTIGRAVITY_MODEL = os.environ.get("ORION_HELPER_MODEL", "gemini-4-neon-low")
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 _BRIEF = "You are a helper for another agent. Answer directly, under 300 words, no preamble.\n\n"
 # headless plan mode cannot approve shell commands: one attempt ends the reply empty
@@ -65,7 +65,7 @@ def ask_antigravity(prompt: str, cid: str = "", workspace: str | None = None, mo
 
 
 def _gemini_app_dir() -> Path:
-    return Path(os.environ.get("NIX_GEMINI_APP_MCP") or ROOT.parent / "gemini-app-mcp")
+    return Path(os.environ.get("ORION_GEMINI_APP_MCP") or ROOT.parent / "gemini-app-mcp")
 
 
 def gemini_command(app: Path, folder: str) -> list[str]:
@@ -73,22 +73,32 @@ def gemini_command(app: Path, folder: str) -> list[str]:
     return [str(python), str(ROOT / "tools" / "gemini_task.py"), str(app), folder]
 
 
-def gemini_reply(prompt: str, workspace: str | None = None) -> str:
-    """Send `prompt` to a new read-only Gemini app Task and return the whole answer."""
+def gemini_reply(prompt: str, workspace: str | None = None, *, new_images: bool = False,
+                 timeout: float = 300.0) -> str:
+    """Send `prompt` to a new Gemini app Task (Neon) behind the other windows; return the whole answer.
+
+    The background driver keeps Gemini's window see-through and hands focus back, so it never
+    comes to the front. Read-only unless `new_images`, which allows new image files only.
+    """
     if not prompt.strip():
         raise ValueError("prompt is empty")
-    app = _gemini_app_dir()
-    command = gemini_command(app, workspace or str(ROOT))
-    if not Path(command[0]).is_file():
-        raise RuntimeError("the Gemini helper needs gemini-app-mcp; set NIX_GEMINI_APP_MCP to its folder")
+    rule = ("Work in the attached folder. You may create new image files in the one output folder named "
+            "below. Do not change, move or delete any existing file.\n\n" if new_images else
+            "Work in the attached folder. Read what you need, but do not create, change or delete any file "
+            "and do not run anything that changes it.\n\n")
+    sys.path.insert(0, str(ROOT / "agent"))
+    import gemini_app_driver
+
     with _gemini_lock:
-        done = subprocess.run(
-            command, input=prompt, capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=330, creationflags=_NO_WINDOW, env={**os.environ, "PYTHONUTF8": "1"},
-        )
-    if done.returncode or not done.stdout.strip():
-        raise RuntimeError((done.stderr or "no reply from Gemini").strip()[-600:])
-    return done.stdout.strip()
+        for event in gemini_app_driver.stream_reply(rule + prompt, mode="Neon", task=True,
+                                                    folder=workspace or str(ROOT), timeout=timeout):
+            if event.get("type") == "done" and event.get("text"):
+                return str(event["text"]).strip()
+            if event.get("type") == "status":
+                print(event.get("text", ""), file=sys.stderr, flush=True)   # includes "waiting for permission"
+            if event.get("type") in ("error", "stopped"):
+                raise RuntimeError(str(event.get("text") or "Gemini stopped"))
+    raise RuntimeError("no reply from Gemini")
 
 
 def ask_gemini(prompt: str, cid: str = "", workspace: str | None = None) -> str:

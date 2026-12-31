@@ -1,11 +1,11 @@
-"""Headless Official Google Gemini CLI Brain for Nix-Agent-2 (stdlib only).
+"""Headless Official Google Gemini CLI Brain for Orion (stdlib only).
 
 Executes planning and reasoning headlessly via the official open-source
 `@google/gemini-cli` using the user's existing Google OAuth login
 (`~/.gemini/oauth_creds.json`) — NO paid API keys, NO open browser window,
 and NO Antigravity (`agy`) dependency.
 
-Combines with Nix Agent 2's local workers (`local_workers.py`),
+Combines with Orion's local workers (`local_workers.py`),
 `gemini_task_bridge.py`, `loop_agent.py`, and `memory_bank.py` to deliver
 a full local "Tasks" experience directly on the user's PC.
 """
@@ -146,19 +146,8 @@ def _safe_blueprint_target(root: Path, rel_path: str) -> Path:
 
 
 def find_gemini_cli() -> list[str] | None:
-    """Locate the official Google `gemini` CLI binary (or npx fallback)."""
-    for candidate in ("gemini", "gemini.cmd"):
-        found = shutil.which(candidate)
-        if found:
-            return [found]
-    appdata = os.environ.get("APPDATA")
-    if appdata:
-        npm_bin = Path(appdata) / "npm" / "gemini.cmd"
-        if npm_bin.is_file():
-            return [str(npm_bin)]
-    npx = shutil.which("npx.cmd") or shutil.which("npx")
-    if npx:
-        return [npx, "-y", "@google/gemini-cli"]
+    """Retired: Orion no longer runs the Gemini command-line tool, which used up its quota quickly.
+    Everything that would start it asks here first."""
     return None
 
 

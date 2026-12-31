@@ -1,5 +1,5 @@
 """
-subagents.py — All specialized Nix Agent 2 Subagents consolidated in one unified folder.
+subagents.py — All specialized Orion Subagents consolidated in one unified folder.
 
 Every subagent communicates over the shared Blackboard + structured AgentMessage bus
 and performs real production work (zero stubs/prototypes).
@@ -128,7 +128,7 @@ class DesignSubagent(BaseSubagent):
             "ok": True,
             "frontend_dir": str(self.frontend_dir),
             "files": files,
-            "design_system": "Nix Glass + Apple Wheel Picker",
+            "design_system": "Orion Glass + Apple Wheel Picker",
         }
 
 

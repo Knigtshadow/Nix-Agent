@@ -28,7 +28,7 @@ class KnowledgeTests(unittest.TestCase):
 
     def test_knowledge_includes_newest_lessons_within_the_limit(self):
         with tempfile.TemporaryDirectory() as tmp:
-            lessons = Path(tmp) / ".nix" / "lessons" / "reel.md"
+            lessons = Path(tmp) / ".orion" / "lessons" / "reel.md"
             lessons.parent.mkdir(parents=True)
             lessons.write_text("OLD\n" + "x" * 6000 + "\nNEWEST LESSON\n", encoding="utf-8")
             text = knowledge(Path(tmp), None, limit=1000)

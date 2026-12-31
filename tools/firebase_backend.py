@@ -1,6 +1,6 @@
-"""Nix Agent — Firebase Backend Engine (stdlib only, zero pip dependencies).
+"""Orion — Firebase Backend Engine (stdlib only, zero pip dependencies).
 
-Provides full Firebase integration for Nix Agent over official Firebase REST APIs
+Provides full Firebase integration for Orion over official Firebase REST APIs
 with automatic local-mirror fallback when offline or unconfigured:
 
   * Firebase Authentication (Identity Toolkit REST API):
@@ -12,9 +12,9 @@ with automatic local-mirror fallback when offline or unconfigured:
       GET / PUT / PATCH / DELETE JSON paths.
   * Cloud Storage for Firebase REST API:
       Object upload & prefix listing.
-  * Nix Agent Cloud Sync:
-      Syncs Nix Agent conversations & Gemini heavy tasks into Firestore
-      (`nix_conversations`, `nix_tasks`) and Realtime DB / local mirror.
+  * Orion Cloud Sync:
+      Syncs Orion conversations & Gemini heavy tasks into Firestore
+      (`orion_conversations`, `orion_tasks`) and Realtime DB / local mirror.
 """
 from __future__ import annotations
 
@@ -212,7 +212,7 @@ class FirebaseBackend:
         headers: dict | None = None,
         timeout: float = 12.0,
     ) -> tuple[int, dict]:
-        hdrs = {"Accept": "application/json", "User-Agent": "NixAgent-Firebase/2.9"}
+        hdrs = {"Accept": "application/json", "User-Agent": "OrionAgent-Firebase/2.9"}
         if headers:
             hdrs.update(headers)
         data = None
@@ -411,9 +411,9 @@ class FirebaseBackend:
                 return {"ok": True, "mode": "cloud", "path": clean, "data": resp}
         return {"ok": True, "mode": "local_mirror", "path": clean, "data": data}
 
-    # -- Nix Agent Full Sync ----------------------------------------------- #
-    def sync_nix_state(self, conversations: list[dict], tasks: list[dict]) -> dict:
-        """Sync Nix Agent conversations & Gemini heavy tasks into Firestore."""
+    # -- Orion Full Sync ----------------------------------------------- #
+    def sync_orion_state(self, conversations: list[dict], tasks: list[dict]) -> dict:
+        """Sync Orion conversations & Gemini heavy tasks into Firestore."""
         conv_ok = 0
         task_ok = 0
         mode = "cloud" if self.is_configured() else "local_mirror"
@@ -421,7 +421,7 @@ class FirebaseBackend:
             cid = str(c.get("id") or "")
             if not cid:
                 continue
-            r = self.firestore_set("nix_conversations", cid, {
+            r = self.firestore_set("orion_conversations", cid, {
                 "id": cid,
                 "title": str(c.get("title") or ""),
                 "model": str(c.get("model") or ""),
@@ -436,7 +436,7 @@ class FirebaseBackend:
             tid = str(t.get("id") or "")
             if not tid:
                 continue
-            r = self.firestore_set("nix_tasks", tid, {
+            r = self.firestore_set("orion_tasks", tid, {
                 "id": tid,
                 "title": str(t.get("title") or ""),
                 "goal": str(t.get("goal") or "")[:1000],

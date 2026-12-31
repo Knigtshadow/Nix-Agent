@@ -10,7 +10,7 @@ import json
 import datetime
 from typing import List, Dict, Any
 
-# Nix Agent tooling functions are injected by the runtime.
+# Orion tooling functions are injected by the runtime.
 # They are available as top‑level callables: schedule, manage_task, send_message
 
 # Schedule a cron that fires every minute.

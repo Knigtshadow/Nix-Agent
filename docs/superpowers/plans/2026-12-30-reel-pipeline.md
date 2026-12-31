@@ -1,6 +1,6 @@
 # Idea-to-reel pipeline: design and build plan
 
-**Goal:** give Nix a script or a bare idea and get a high-end reel back, with little Claude usage.
+**Goal:** give Orion a script or a bare idea and get a high-end reel back, with little Claude usage.
 
 **Approved design:** brief (web research when only an idea) → script → **your OK** → storyboard and template built
 from scratch → **your OK** → build, compare with template, deliver. A model suggestion card that never switches by

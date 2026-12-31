@@ -154,17 +154,17 @@ class OnePort(unittest.TestCase):
         self.assertEqual(rt.clear_port(1), "")
 
     @unittest.skipUnless(os.name == "nt", "Windows only")
-    def test_the_model_server_goes_when_nix_is_killed(self):
+    def test_the_model_server_goes_when_orion_is_killed(self):
         import psutil
         code = ("import subprocess,sys,time;sys.path.insert(0,'agent');import local_runtime as r;"
-                "p=subprocess.Popen([sys.executable,'-c','import time;time.sleep(60)']);j=r.die_with_nix(p);"
+                "p=subprocess.Popen([sys.executable,'-c','import time;time.sleep(60)']);j=r.die_with_orion(p);"
                 "print(p.pid,bool(j),flush=True);time.sleep(60)")
-        nix = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, text=True, cwd=str(ROOT))
-        pid, tied = nix.stdout.readline().split()
+        orion = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, text=True, cwd=str(ROOT))
+        pid, tied = orion.stdout.readline().split()
         child = psutil.Process(int(pid))
-        nix.kill()
-        nix.wait()
-        nix.stdout.close()
+        orion.kill()
+        orion.wait()
+        orion.stdout.close()
         self.assertEqual(tied, "True")
         child.wait(5)
 

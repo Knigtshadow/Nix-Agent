@@ -1,4 +1,4 @@
-# Nix Agent 2 — Deep Dive: Inter-Model, Multi-Agent & Computer-Action Communication Architecture
+# Orion — Deep Dive: Inter-Model, Multi-Agent & Computer-Action Communication Architecture
 
 ## 1. The Core Problem
 When an AI system runs multiple models (e.g., Gemini, Claude, Nous Portal, local Ollama) alongside multiple specialized subagents (Video, Code, Design, Research, Computer Action, Critic) and must execute real actions on a Windows PC (`Katana271`), naive text-chaining breaks down:
@@ -6,7 +6,7 @@ When an AI system runs multiple models (e.g., Gemini, Claude, Nous Portal, local
 - Subagents lose shared state or overwrite each other's outputs.
 - Computer actions (shell commands, file writes, UI clicks, FFmpeg renders) can flash `cmd` windows, race on files, or bypass safety rules.
 
-Nix Agent 2 solves this with a **3-Layer Deterministic Communication Fabric**.
+Orion solves this with a **3-Layer Deterministic Communication Fabric**.
 
 ---
 

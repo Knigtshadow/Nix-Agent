@@ -1,8 +1,8 @@
 """Progressive-Disclosure Skills & Workspace Rules Engine for Task Agent pro.
 
 Replicates Gemini's skill routing and workspace rule loading 100% offline:
-- Discovers `AGENTS.md` and `.nix/rules/*.md`
-- Scans `.nix/skills/*/SKILL.md` and `skills/*/SKILL.md` (parses YAML frontmatter)
+- Discovers `AGENTS.md` and `.orion/rules/*.md`
+- Scans `.orion/skills/*/SKILL.md` and `skills/*/SKILL.md` (parses YAML frontmatter)
 - Matches relevant skills to a task goal by lexical overlap without any LLM call
 - Loads full `SKILL.md` instructions only when matched (progressive disclosure)
 """
@@ -154,7 +154,7 @@ class SkillsEngine:
                 })
             except OSError:
                 pass
-        rules_dir = self.workspace / ".nix" / "rules"
+        rules_dir = self.workspace / ".orion" / "rules"
         if rules_dir.is_dir() and self._is_within_workspace(rules_dir):
             for rf in sorted(rules_dir.glob("*.md")):
                 if not self._is_within_workspace(rf):
@@ -168,7 +168,7 @@ class SkillsEngine:
         return {"count": len(rules), "rules": rules}
 
     def discover_skills(self) -> List[Dict[str, Any]]:
-        roots = [self.workspace / ".nix" / "skills", self.workspace / "skills"]
+        roots = [self.workspace / ".orion" / "skills", self.workspace / "skills"]
         seen = set()
         found: List[Dict[str, Any]] = []
         for root in roots:

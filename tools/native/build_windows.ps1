@@ -1,19 +1,19 @@
 # ============================================================================
-#  Nix Agent — Windows desktop build
+#  Orion — Windows desktop build
 #  Stack: C++ (WebView2 shell) + Go (supervisor) + Python (agent backend)
 #         + TypeScript (native bridge) + JavaScript (app UI)
 #
 #  Run:  powershell -ExecutionPolicy Bypass -File tools\native\build_windows.ps1
-#  Out:  dist\NixAgent\NixAgent.exe  (portable app folder)
+#  Out:  dist\OrionAgent\OrionAgent.exe  (portable app folder)
 # ============================================================================
 $ErrorActionPreference = 'Stop'
 $native = $PSScriptRoot
 $tools  = Split-Path -Parent $native
 $root   = Split-Path -Parent $tools
-$stage  = Join-Path $root 'dist\NixAgent'
-$tc     = Join-Path $env:LOCALAPPDATA 'nix-toolchain'
+$stage  = Join-Path $root 'dist\OrionAgent'
+$tc     = Join-Path $env:LOCALAPPDATA 'orion-toolchain'
 
-Write-Host '== Nix Agent desktop build ==' -ForegroundColor Cyan
+Write-Host '== Orion desktop build ==' -ForegroundColor Cyan
 
 # ---- 1. Toolchains ---------------------------------------------------------
 $go = Join-Path $tc 'go\bin\go.exe'
@@ -60,31 +60,31 @@ $env:GOCACHE = Join-Path $tc 'gocache'
 $env:GOPATH  = Join-Path $tc 'gopath'
 $env:GOFLAGS = '-mod=mod'
 if (-not (Test-Path (Join-Path $native 'go.mod'))) {
-  Set-Content -Path (Join-Path $native 'go.mod') -Value "module nix-supervisor`n`ngo 1.21`n" -Encoding ascii
+  Set-Content -Path (Join-Path $native 'go.mod') -Value "module orion-supervisor`n`ngo 1.21`n" -Encoding ascii
 }
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 Push-Location $native
 try {
-  & $go build -trimpath -ldflags '-s -w -H windowsgui' -o (Join-Path $stage 'nix-supervisor.exe') supervisor.go
+  & $go build -trimpath -ldflags '-s -w -H windowsgui' -o (Join-Path $stage 'orion-supervisor.exe') supervisor.go
   if ($LASTEXITCODE -ne 0) { throw 'go build failed' }
 } finally { Pop-Location }
 
 # ---- 5. C++ shell -----------------------------------------------------------
 Write-Host '[4/5] Building C++ shell (WebView2 host)...'
-Copy-Item (Join-Path $root 'assets\nix-logo.ico') (Join-Path $native 'nix.ico') -Force
+Copy-Item (Join-Path $root 'assets\orion-logo.ico') (Join-Path $native 'orion.ico') -Force
 Push-Location $native
 try {
-  & $windres nix.rc -O coff -o nixres.o
+  & $windres orion.rc -O coff -o orionres.o
   if ($LASTEXITCODE -ne 0) { throw 'windres failed' }
   & $gpp -std=c++17 -O2 -municode -mwindows -static -Wall `
     -I (Join-Path $sdk 'include') `
-    nix_shell.cpp nixres.o -o (Join-Path $stage 'NixAgent.exe') `
+    orion_shell.cpp orionres.o -o (Join-Path $stage 'OrionAgent.exe') `
     -lole32 -loleaut32 -luser32 -lgdi32 -lshell32 -lshlwapi -ldwmapi -ladvapi32
   if ($LASTEXITCODE -ne 0) { throw 'g++ failed' }
 } finally { Pop-Location }
 
 # ---- 6. Package -------------------------------------------------------------
-Write-Host '[5/5] Packaging dist\NixAgent...'
+Write-Host '[5/5] Packaging dist\OrionAgent...'
 Copy-Item (Join-Path $sdk 'x64\WebView2Loader.dll') $stage -Force
 $app = Join-Path $stage 'app'
 New-Item -ItemType Directory -Force -Path (Join-Path $app 'tools') | Out-Null
@@ -99,24 +99,24 @@ Copy-Item -Recurse -Force (Join-Path $root 'antigravity_mcp') (Join-Path $app 'a
 # (WriteAllText: UTF-8 without BOM — the shell parses this file literally.)
 [IO.File]::WriteAllText((Join-Path $stage 'workspace.txt'), $root)
 Set-Content -Path (Join-Path $stage 'README.txt') -Encoding utf8 -Value @'
-Nix Agent — Windows desktop app
+Orion — Windows desktop app
 ===============================
-Run: NixAgent.exe
+Run: OrionAgent.exe
 
 Stack: C++ WebView2 shell + Go supervisor + Python agent backend + TS/JS UI.
-Requires: Python 3.10+ on PATH (or set NIX_PYTHON), Microsoft Edge WebView2
+Requires: Python 3.10+ on PATH (or set ORION_PYTHON), Microsoft Edge WebView2
 Runtime (preinstalled on Windows 10/11), and the Hermes model proxy on
 127.0.0.1:8645 for model calls.
 
 - Close (X) hides to tray so scheduled tasks keep running; tray > Quit exits.
 - workspace.txt (next to the exe) sets the agent's working directory.
-- App data: %LOCALAPPDATA%\NixAgent (WebView2 profile, window bounds).
+- App data: %LOCALAPPDATA%\OrionAgent (WebView2 profile, window bounds).
 - F5 reload, F12 devtools.
 '@
 
-$exe = Join-Path $stage 'NixAgent.exe'
+$exe = Join-Path $stage 'OrionAgent.exe'
 Write-Host ''
 Write-Host ("Built: " + $exe) -ForegroundColor Green
 Write-Host ("Size:  {0:N1} MB shell + {1:N1} MB supervisor" -f `
-  ((Get-Item $exe).Length / 1MB), ((Get-Item (Join-Path $stage 'nix-supervisor.exe')).Length / 1MB))
-Write-Host 'Launch it from dist\NixAgent\NixAgent.exe'
+  ((Get-Item $exe).Length / 1MB), ((Get-Item (Join-Path $stage 'orion-supervisor.exe')).Length / 1MB))
+Write-Host 'Launch it from dist\OrionAgent\OrionAgent.exe'

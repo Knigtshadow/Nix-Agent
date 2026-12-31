@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nix Agent automated smoke test suite (stdlib unittest only).
+"""Orion automated smoke test suite (stdlib unittest only).
 
 Verifies:
   1. Real system/storage path safety, CRUD, command execution with cwd, and syntax checks.
@@ -43,19 +43,19 @@ class TestSystemStorageAndTools(unittest.TestCase):
         if os.name == "nt":
             with self.assertRaises(ValueError):
                 srv.safe_path(r"C:\Windows\System32\drivers\etc\hosts")
-            tmp_p = srv.safe_path(str(srv.WORKSPACE / "data" / "nix_smoke_check_dir"))
+            tmp_p = srv.safe_path(str(srv.WORKSPACE / "data" / "orion_smoke_check_dir"))
             self.assertTrue(str(tmp_p).lower().startswith(str(srv.WORKSPACE).lower()))
         else:
             with self.assertRaises(ValueError):
                 srv.safe_path("/etc/passwd")
             with self.assertRaises(ValueError):
                 srv.safe_path("/proc/cpuinfo")
-            tmp_p = srv.safe_path("/tmp/nix_smoke_check_dir")
+            tmp_p = srv.safe_path("/tmp/orion_smoke_check_dir")
             self.assertTrue(str(tmp_p).startswith("/tmp"))
 
     def test_real_storage_crud_and_command_cwd(self):
         (srv.WORKSPACE / "data").mkdir(exist_ok=True)
-        base = Path(tempfile.mkdtemp(dir=str(srv.WORKSPACE / "data"), prefix="nix-smoke-storage-"))
+        base = Path(tempfile.mkdtemp(dir=str(srv.WORKSPACE / "data"), prefix="orion-smoke-storage-"))
         try:
             sub = base / "subproj"
             self.assertIn("created directory", srv.tool_make_dir({"path": str(sub)}))
@@ -85,10 +85,10 @@ class TestSystemStorageAndTools(unittest.TestCase):
 
 class TestAssetAndImageEngine(unittest.TestCase):
     def test_png_ico_svg_and_icon_pack(self):
-        base = Path(tempfile.mkdtemp(prefix="nix-smoke-assets-"))
+        base = Path(tempfile.mkdtemp(prefix="orion-smoke-assets-"))
         try:
             png_p = base / "hero.png"
-            r_png = assets.create_image_file(png_p, width=128, height=96, style="banner", text="NIX", colors=["#2563eb", "#7c3aed", "#38bdf8"])
+            r_png = assets.create_image_file(png_p, width=128, height=96, style="banner", text="ORION", colors=["#2563eb", "#7c3aed", "#38bdf8"])
             self.assertTrue(r_png["ok"])
             insp = assets.inspect_image_file(png_p)
             self.assertEqual(insp["format"], "png")
@@ -101,7 +101,7 @@ class TestAssetAndImageEngine(unittest.TestCase):
             self.assertEqual(assets.inspect_image_file(ico_p)["format"], "ico")
 
             svg_p = base / "logo.svg"
-            r_svg = assets.create_image_file(svg_p, width=256, height=256, text="NIX")
+            r_svg = assets.create_image_file(svg_p, width=256, height=256, text="ORION")
             self.assertTrue(r_svg["ok"])
             self.assertIn("<svg", svg_p.read_text(encoding="utf-8"))
 
@@ -137,7 +137,7 @@ class TestUniversalModelCompatibility(unittest.TestCase):
 
 class TestFirebaseBackend(unittest.TestCase):
     def test_firestore_codec_crud_rtdb_and_sync(self):
-        base = Path(tempfile.mkdtemp(prefix="nix-smoke-fb-"))
+        base = Path(tempfile.mkdtemp(prefix="orion-smoke-fb-"))
         try:
             backend = fb.FirebaseBackend(base)
             self.assertFalse(backend.is_configured())
@@ -152,34 +152,34 @@ class TestFirebaseBackend(unittest.TestCase):
             self.assertEqual(decoded["meta"], {"k": "v"})
             self.assertIsNone(decoded["nil"])
             # Local mirror Firestore CRUD
-            w = backend.firestore_set("nix_tasks", "t1", {"title": "Build App", "progress": 100})
+            w = backend.firestore_set("orion_tasks", "t1", {"title": "Build App", "progress": 100})
             self.assertTrue(w["ok"])
-            g = backend.firestore_get("nix_tasks", "t1")
+            g = backend.firestore_get("orion_tasks", "t1")
             self.assertTrue(g["ok"])
             self.assertEqual(g["document"]["title"], "Build App")
-            lst = backend.firestore_list("nix_tasks")
+            lst = backend.firestore_list("orion_tasks")
             self.assertEqual(len(lst["documents"]), 1)
             # RTDB local mirror
             rp = backend.rtdb_put("status/agent", {"online": True})
             self.assertTrue(rp["ok"])
             rg = backend.rtdb_get("status/agent")
             self.assertEqual(rg["data"]["online"], True)
-            # Full Nix state sync
-            sy = backend.sync_nix_state(
-                [{"id": "c1", "title": "Chat 1", "model": "gemini-4-neon-high", "engine": "nix_cli", "updated": 100.0}],
+            # Full Orion state sync
+            sy = backend.sync_orion_state(
+                [{"id": "c1", "title": "Chat 1", "model": "gemini-4-neon-high", "engine": "orion_cli", "updated": 100.0}],
                 [{"id": "t2", "title": "Task 2", "goal": "Build", "status": "completed", "progress": 100, "model": "gemini-4-neon-high"}],
             )
             self.assertTrue(sy["ok"])
             self.assertEqual(sy["conversations_synced"], 1)
             self.assertEqual(sy["tasks_synced"], 1)
-            self.assertTrue(backend.firestore_delete("nix_tasks", "t1")["deleted"])
+            self.assertTrue(backend.firestore_delete("orion_tasks", "t1")["deleted"])
         finally:
             shutil.rmtree(base, ignore_errors=True)
 
 
 class TestHeavyTaskManager(unittest.TestCase):
     def test_submit_run_and_inspect(self):
-        tmp = Path(tempfile.mkdtemp(prefix="nix-smoke-ht-"))
+        tmp = Path(tempfile.mkdtemp(prefix="orion-smoke-ht-"))
         db_path = tmp / "ht.db"
         lock = threading.Lock()
 
@@ -219,26 +219,26 @@ class TestHeavyTaskManager(unittest.TestCase):
 class TestGeminiTaskBridge(unittest.TestCase):
     def test_grip_gemini_blueprint_and_build_internally_on_storage(self):
         (srv.WORKSPACE / "data").mkdir(exist_ok=True)
-        base = Path(tempfile.mkdtemp(dir=str(srv.WORKSPACE / "data"), prefix="nix-smoke-gembridge-"))
+        base = Path(tempfile.mkdtemp(dir=str(srv.WORKSPACE / "data"), prefix="orion-smoke-gembridge-"))
         try:
             gem_output = f"""Here is the build plan.
-<nix_file path="app.py">
+<orion_file path="app.py">
 def greet(name: str) -> str:
     return f"Hello {{name}}"
 
 if __name__ == "__main__":
-    print(greet("Nix"))
-</nix_file>
-<nix_edit path="app.py">
+    print(greet("Orion"))
+</orion_file>
+<orion_edit path="app.py">
 <old>
     return f"Hello {{name}}"
 </old>
 <new>
     return f"Hello {{name}} 2.9!"
 </new>
-</nix_edit>
-<nix_asset path="assets/icon.png" style="icon" width="128" height="128" text="NX" colors="#2563eb,#7c3aed,#38bdf8" />
-<nix_cmd>"{sys.executable}" app.py</nix_cmd>
+</orion_edit>
+<orion_asset path="assets/icon.png" style="icon" width="128" height="128" text="NX" colors="#2563eb,#7c3aed,#38bdf8" />
+<orion_cmd>"{sys.executable}" app.py</orion_cmd>
 """
             bp = gbridge.parse_gemini_blueprint(gem_output)
             self.assertEqual(len(bp["files"]), 1)

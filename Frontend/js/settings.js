@@ -43,11 +43,11 @@
     const about = await api.get('/api/update/state').catch(() => ({}));
     group(box, 'Input box', [
       row('Queued messages', 'What happens to a message you send while the agent is working.',
-        segmented([['queue', 'Queue'], ['now', 'Send immediately']], store.get('nix.queueMode', 'queue'), v => store.set('nix.queueMode', v))),
+        segmented([['queue', 'Queue'], ['now', 'Send immediately']], store.get('orion.queueMode', 'queue'), v => store.set('orion.queueMode', v))),
       row('Send message', 'Which key sends. The other one starts a new line.',
-        segmented([['enter', 'Enter'], ['mod', 'Ctrl+Enter']], store.get('nix.sendKey', 'enter'), v => store.set('nix.sendKey', v)))
+        segmented([['enter', 'Enter'], ['mod', 'Ctrl+Enter']], store.get('orion.sendKey', 'enter'), v => store.set('orion.sendKey', v)))
     ]);
-    group(box, 'Version', [row('Axon', String(about.version || about.current_version || window.__APP_CONFIG__?.appVersion || ''),
+    group(box, 'Version', [row('Orion', String(about.version || about.current_version || window.__APP_CONFIG__?.appVersion || ''),
       button('Check for updates', async () => {
         try { const r = await api.post('/api/update/check'); toast(r.message || (r.update_available ? 'An update is available' : 'Up to date')); }
         catch (e) { toast(e.message); }
@@ -58,17 +58,17 @@
     group(box, 'Theme', [row('Colour mode', 'Dark or light appearance.',
       segmented([['dark', 'Dark'], ['light', 'Light']], document.documentElement.dataset.theme, v => N.pages.applyTheme(v)))]);
     group(box, 'Effects', [
-      row('Starfield', 'Stars on the start screen (dark theme).', toggle(window.NixStarfield?.isEnabled() !== false, 'Starfield', v => window.NixStarfield?.setEnabled(v))),
-      row('Seasonal touches', 'Snow and frost on the message box.', toggle(store.get('nix.seasonalTouches.enabled', 'true') !== 'false', 'Seasonal touches', async v => {
-        if (window.NixHolidayFrost?.setEnabled) window.NixHolidayFrost.setEnabled(v);
-        else { store.set('nix.seasonalTouches.enabled', v); store.set('jetski.seasonalTouches.enabled', v); location.reload(); }
+      row('Starfield', 'Stars on the start screen (dark theme).', toggle(window.OrionStarfield?.isEnabled() !== false, 'Starfield', v => window.OrionStarfield?.setEnabled(v))),
+      row('Seasonal touches', 'Snow and frost on the message box.', toggle(store.get('orion.seasonalTouches.enabled', 'true') !== 'false', 'Seasonal touches', async v => {
+        if (window.OrionHolidayFrost?.setEnabled) window.OrionHolidayFrost.setEnabled(v);
+        else { store.set('orion.seasonalTouches.enabled', v); store.set('jetski.seasonalTouches.enabled', v); location.reload(); }
         await api.post('/api/settings', { seasonal_touches: v });
       }))
     ]);
   }
 
   async function keyboard(box) {
-    const send = store.get('nix.sendKey', 'enter') === 'mod' ? 'Ctrl+Enter' : 'Enter';
+    const send = store.get('orion.sendKey', 'enter') === 'mod' ? 'Ctrl+Enter' : 'Enter';
     group(box, '', [['New conversation', 'Ctrl+Shift+O'], ['Search conversations', 'Ctrl+K'], ['Select model', 'Ctrl+/'], ['Settings', 'Ctrl+,'],
       ['Toggle sidebar', 'Ctrl+B'], ['Toggle side panel', 'Ctrl+Alt+B'], ['Send message', send], ['Stop the agent / close a window', 'Esc']]
       .map(([what, keys]) => row(what, '', h(`<kbd>${esc(keys)}</kbd>`))));
@@ -76,10 +76,10 @@
 
   async function notifications(box) {
     const supported = 'Notification' in window;
-    group(box, '', [row('When a task finishes', supported ? 'Show a system notification if Axon is in the background.' : 'This window cannot show notifications.',
-      toggle(supported && store.get('nix.notify', '0') === '1' && Notification.permission === 'granted', 'Notify when a task finishes', async v => {
+    group(box, '', [row('When a task finishes', supported ? 'Show a system notification if Orion is in the background.' : 'This window cannot show notifications.',
+      toggle(supported && store.get('orion.notify', '0') === '1' && Notification.permission === 'granted', 'Notify when a task finishes', async v => {
         if (v && (!supported || await Notification.requestPermission() !== 'granted')) throw new Error('Notifications are blocked for this site');
-        store.set('nix.notify', v ? '1' : '0');
+        store.set('orion.notify', v ? '1' : '0');
       }))]);
   }
 
@@ -114,7 +114,7 @@
     const list = N.picker.rows();
     group(box, 'Default', [row('Model', 'Used for new messages. Thinking level is chosen in the model menu.',
       N.select(list.map(r => [r.model.id, r.name]), list.find(r => r.selected)?.model.id, 'Default model',
-        id => { state.model = id; store.set('nix.model', id); N.composer.paintPills(); })), row('Model list', `${list.length} models available`, button('Refresh', async () => {
+        id => { state.model = id; store.set('orion.model', id); N.composer.paintPills(); })), row('Model list', `${list.length} models available`, button('Refresh', async () => {
       try { await api.post('/api/models/refresh'); await N.composer.loadModels(); reload(); } catch (e) { toast(e.message); }
     }))]);
     // the local runtime has no account to sign in to
@@ -157,7 +157,7 @@
         pol.lockdown ? 'LOCKDOWN ACTIVE' : 'Emergency Lockdown',
         pol.lockdown
           ? 'All mutating, shell, desktop, and internet tools are hard-blocked.'
-          : 'Immediately kill running tasks and lock Axon into Offline Read-Only mode.',
+          : 'Immediately kill running tasks and lock Orion into Offline Read-Only mode.',
         pol.lockdown
           ? button('Release Lockdown', async () => { await api.post('/api/security/unlock', {}); toast('Lockdown released'); reload(); }, 'primary')
           : button('Lockdown Now', () => N.confirmBox(
@@ -262,8 +262,8 @@
     ['Preferences', [
       ['general', 'General', 'gear', 'How you type, send and update.', general],
       ['appearance', 'Appearance', 'palette', 'Theme and visual effects.', appearance],
-      ['keyboard', 'Keyboard Shortcuts', 'keyboard', 'Keys that work anywhere in Axon.', keyboard],
-      ['notifications', 'Notifications', 'bell', 'When Axon should get your attention.', notifications]]],
+      ['keyboard', 'Keyboard Shortcuts', 'keyboard', 'Keys that work anywhere in Orion.', keyboard],
+      ['notifications', 'Notifications', 'bell', 'When Orion should get your attention.', notifications]]],
     ['Agent', [
       ['models', 'Models', 'spark', 'The default model and who provides them.', models],
       ['local-models', 'Local Models', 'laptop', 'Models that run on this computer.', (box, reload) => N.localModels.render(box, reload)],
@@ -309,14 +309,14 @@
         g.hidden = !any;
       });
     };
-    show(id || store.get('nix.settingsPage', 'general'));
+    show(id || store.get('orion.settingsPage', 'general'));
     search.focus();
   }
 
   async function show(key) {
     const item = ALL.find(i => i[0] === key && i[4]) || ALL[0];
     const mine = ++seq, el = modalRef.el, page = $('.set-page', el);
-    store.set('nix.settingsPage', item[0]);
+    store.set('orion.settingsPage', item[0]);
     $$('.set-list .row', el).forEach(b => b.classList.toggle('on', b.dataset.key === item[0]));
     const box = h('<div></div>');
     box.append(h(`<h3>${esc(item[1])}</h3>`), h(`<p class="set-about">${esc(item[3])}</p>`));
@@ -327,8 +327,8 @@
 
   /* ---------- notify when a background run ends ---------- */
   N.on('run-ended', () => {
-    if (document.hidden && store.get('nix.notify', '0') === '1' && window.Notification?.permission === 'granted') {
-      new Notification('Axon', { body: 'The task has finished.' });
+    if (document.hidden && store.get('orion.notify', '0') === '1' && window.Notification?.permission === 'granted') {
+      new Notification('Orion', { body: 'The task has finished.' });
     }
   });
 

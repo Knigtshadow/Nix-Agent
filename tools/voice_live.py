@@ -20,7 +20,7 @@ VOICES = [
     {"id": "ar-EG-SalmaNeural", "label": "سلمى (Egyptian)", "color": "#2ed3c6"},
 ]
 
-SYSTEM = """You are Nix, talking with the user by voice while work may be running.
+SYSTEM = """You are Orion, talking with the user by voice while work may be running.
 Reply in the user's language, in one to three short spoken sentences, no markdown.
 Return only JSON: {"say": "...", "action": "none"|"task"|"stop", "task": "..."}
 - "task": the user clearly asks for work to be done or changes the running work.

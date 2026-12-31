@@ -1,11 +1,11 @@
-"""Nix Agent — app updater & package engine (stdlib only).
+"""Orion — app updater & package engine (stdlib only).
 
-Self-update pipeline for Nix Agent:
+Self-update pipeline for Orion:
 
   * Manifest: SHA-256 hashes of the app's own runtime files (backend tools,
-    nix_mcp package, nix_ui.html, bundled 3D engine vendor asset, launchers,
-    and docs). User data (`data/nix.db`, conversations, memories, research
-    notes, `.nix/skills` user additions, and archives) are NOT touched.
+    orion_mcp package, orion_ui.html, bundled 3D engine vendor asset, launchers,
+    and docs). User data (`data/orion.db`, conversations, memories, research
+    notes, `.orion/skills` user additions, and archives) are NOT touched.
   * updates/ folder layout:
       updates/
         index.json                      # registry of built packages + latest pointer
@@ -26,8 +26,8 @@ Self-update pipeline for Nix Agent:
 
 Update sources (first match wins):
   1. Explicit `source` (package ID, folder, updates/ root, .zip package, or HTTP(S) URL)
-  2. NIX_UPDATE_DIR env var
-  3. NIX_UPDATE_URL env var
+  2. ORION_UPDATE_DIR env var
+  3. ORION_UPDATE_URL env var
   4. Default local `<ROOT>/updates` folder (auto-resolves `latest/` or `index.json`)
 
 CLI:
@@ -69,7 +69,7 @@ APP_FILES = [
     # Core agent package
     "agent/__init__.py",
     "agent/antigravity_exact_engine.py",
-    "agent/nix_cli_engine.py",
+    "agent/orion_cli_engine.py",
     "agent/agent_engine.py",
     "agent/cognitive_core.py",
     "agent/core_agents.py",
@@ -90,31 +90,31 @@ APP_FILES = [
     "tools/heavy_tasks.py",
     "tools/dev_research_log.json",
     "tools/updater.py",
-    "tools/nix_app.py",
+    "tools/orion_app.py",
     "tools/test_smoke.py",
     # Main UI & bundled assets
-    "nix_ui.html",
-    "Nix-Agent-Installer.html",
+    "orion_ui.html",
+    "Orion-Installer.html",
     "assets/vendor/three.min.js",
-    "assets/nix-logo-mark.png",
-    "assets/nix-logo-mark.svg",
-    "assets/nix-logo.ico",
-    "assets/nix-logo.png",
-    "assets/nix-logo.svg",
-    # Nix MCP package
-    "nix_mcp/__init__.py",
-    "nix_mcp/__main__.py",
-    "nix_mcp/_sdk.py",
-    "nix_mcp/auth.py",
-    "nix_mcp/broker.py",
-    "nix_mcp/client.py",
-    "nix_mcp/config.py",
-    "nix_mcp/mcp_server.py",
-    "nix_mcp/proxy.py",
-    "nix_mcp/pyproject.toml",
-    "nix_mcp/README.md",
-    "nix_mcp/SKILL.md",
-    "nix_mcp/examples/config.yaml",
+    "assets/orion-logo-mark.png",
+    "assets/orion-logo-mark.svg",
+    "assets/orion-logo.ico",
+    "assets/orion-logo.png",
+    "assets/orion-logo.svg",
+    # Orion MCP package
+    "orion_mcp/__init__.py",
+    "orion_mcp/__main__.py",
+    "orion_mcp/_sdk.py",
+    "orion_mcp/auth.py",
+    "orion_mcp/broker.py",
+    "orion_mcp/client.py",
+    "orion_mcp/config.py",
+    "orion_mcp/mcp_server.py",
+    "orion_mcp/proxy.py",
+    "orion_mcp/pyproject.toml",
+    "orion_mcp/README.md",
+    "orion_mcp/SKILL.md",
+    "orion_mcp/examples/config.yaml",
     # Firebase backend
     "tools/firebase_backend.py",
     # Plugins
@@ -124,7 +124,7 @@ APP_FILES = [
     # Launchers & project docs
     "start_app.sh",
     "deploy_app.sh",
-    "Nix-Agent-Auto-Installer.sh",
+    "Orion-Auto-Installer.sh",
     "AGENTS.md",
     "README.md",
 ]
@@ -132,7 +132,7 @@ APP_FILES = [
 PY_SOURCES = [
     "agent/__init__.py",
     "agent/antigravity_exact_engine.py",
-    "agent/nix_cli_engine.py",
+    "agent/orion_cli_engine.py",
     "agent/agent_engine.py",
     "agent/cognitive_core.py",
     "agent/core_agents.py",
@@ -151,17 +151,17 @@ PY_SOURCES = [
     "tools/asset_engine.py",
     "tools/heavy_tasks.py",
     "tools/updater.py",
-    "tools/nix_app.py",
+    "tools/orion_app.py",
     "tools/test_smoke.py",
-    "nix_mcp/__init__.py",
-    "nix_mcp/__main__.py",
-    "nix_mcp/_sdk.py",
-    "nix_mcp/auth.py",
-    "nix_mcp/broker.py",
-    "nix_mcp/client.py",
-    "nix_mcp/config.py",
-    "nix_mcp/mcp_server.py",
-    "nix_mcp/proxy.py",
+    "orion_mcp/__init__.py",
+    "orion_mcp/__main__.py",
+    "orion_mcp/_sdk.py",
+    "orion_mcp/auth.py",
+    "orion_mcp/broker.py",
+    "orion_mcp/client.py",
+    "orion_mcp/config.py",
+    "orion_mcp/mcp_server.py",
+    "orion_mcp/proxy.py",
     "tools/firebase_backend.py",
     "plugins/__init__.py",
 ]
@@ -199,10 +199,10 @@ for _f in _dyn_py:
     if _f not in PY_SOURCES:
         PY_SOURCES.append(_f)
 
-EXECUTABLE_FILES = {"start_app.sh", "deploy_app.sh", "Nix-Agent-Auto-Installer.sh"}
+EXECUTABLE_FILES = {"start_app.sh", "deploy_app.sh", "Orion-Auto-Installer.sh"}
 
 # ── Backend-Only Update Mode ──────────────────────────────────────────────────
-# Restricts self-updates strictly to Nix Agent backend runtime files.
+# Restricts self-updates strictly to Orion backend runtime files.
 # Explicitly excludes Frontend UI, desktop/Electron binaries, icons, installers,
 # update manifests, Google Authenticode signatures, and Google branding assets.
 BACKEND_ONLY_MODE = True
@@ -233,8 +233,8 @@ BACKEND_ONLY_DENYLIST: tuple[str, ...] = (
     "*authenticode*",
     "*google*",
     "*branding*",
-    "nix_ui.html",
-    "Nix-Agent-Installer.html",
+    "orion_ui.html",
+    "Orion-Installer.html",
 )
 
 
@@ -566,7 +566,7 @@ def _read(rel: str) -> bytes | None:
 
 
 def default_source() -> str:
-    env = (os.environ.get("NIX_UPDATE_DIR") or os.environ.get("NIX_UPDATE_URL") or "").strip()
+    env = (os.environ.get("ORION_UPDATE_DIR") or os.environ.get("ORION_UPDATE_URL") or "").strip()
     if env:
         return env
     return str(UPDATES_DIR)
@@ -763,7 +763,7 @@ def _resolve_local_source(raw: str) -> Path:
 def _source_manifest(source: str | None) -> dict:
     src = (source or "").strip() or default_source()
     if not src:
-        raise ValueError("no update source configured (set NIX_UPDATE_DIR or NIX_UPDATE_URL)")
+        raise ValueError("no update source configured (set ORION_UPDATE_DIR or ORION_UPDATE_URL)")
     if src.startswith(("http://", "https://")):
         base = src.rstrip("/")
         last_err: Exception | None = None
@@ -817,7 +817,7 @@ def list_packages(updates_root: str | Path | None = None) -> list[dict]:
         return {
             "id": pkg_id,
             "version": ver,
-            "release_name": str(man.get("release_name") or f"Nix Agent build {ver}"),
+            "release_name": str(man.get("release_name") or f"Orion build {ver}"),
             "changelog": list(man.get("changelog") or []),
             "simple_explanation": str(man.get("simple_explanation") or ""),
             "research_topic": str(man.get("research_topic") or ""),
@@ -922,12 +922,12 @@ def build_staged_package(
         if rel not in APP_FILES:
             return {"ok": False, "error": f"refusing non-app override: {rel}"}
         raw_bytes = content.encode("utf-8") if isinstance(content, str) else bytes(content)
-        if rel == "nix_ui.html" and (len(raw_bytes) < 5000 or b"<html" not in raw_bytes.lower()):
-            return {"ok": False, "error": "refusing invalid nix_ui.html override"}
+        if rel == "orion_ui.html" and (len(raw_bytes) < 5000 or b"<html" not in raw_bytes.lower()):
+            return {"ok": False, "error": "refusing invalid orion_ui.html override"}
         norm_overrides[rel] = raw_bytes
 
     # Validate all Python files (including any staged overrides) before publishing
-    with tempfile.TemporaryDirectory(prefix="nix-stage-check-") as tmpdir:
+    with tempfile.TemporaryDirectory(prefix="orion-stage-check-") as tmpdir:
         tmp_p = Path(tmpdir)
         for rel in PY_SOURCES:
             if rel in norm_overrides:
@@ -955,7 +955,7 @@ def build_staged_package(
     man: dict = {"version": version, "files": files_meta, "generated": time.time()}
 
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    pkg_id = f"nix-agent-{stamp}-{man['version'][:8]}"
+    pkg_id = f"orion-{stamp}-{man['version'][:8]}"
     built_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     # If rebuilding the exact same content version without explicit notes, preserve existing metadata
     prev_idx = _load_index(base)
@@ -963,16 +963,16 @@ def build_staged_package(
         (p for p in (prev_idx.get("packages") or []) if isinstance(p, dict) and p.get("version") == man["version"]),
         None,
     )
-    title = (release_name or (prev_latest.get("release_name") if prev_latest else "") or f"Nix Agent Update ({man['version'][:8]})").strip()
+    title = (release_name or (prev_latest.get("release_name") if prev_latest else "") or f"Orion Update ({man['version'][:8]})").strip()
     notes = [str(x).strip() for x in (changelog or []) if str(x).strip()]
     if not notes and prev_latest and prev_latest.get("changelog"):
         notes = [str(x).strip() for x in prev_latest["changelog"] if str(x).strip()]
     simple_text = (simple_explanation or (prev_latest.get("simple_explanation") if prev_latest and not changelog else "") or "").strip()
     if not simple_text:
         if notes:
-            simple_text = "This update improves Nix Agent with: " + "; ".join(notes[:3]) + "."
+            simple_text = "This update improves Orion with: " + "; ".join(notes[:3]) + "."
         else:
-            simple_text = "A fresh Nix Agent update with stability and performance improvements."
+            simple_text = "A fresh Orion update with stability and performance improvements."
 
     man.update({
         "id": pkg_id,
@@ -1009,11 +1009,11 @@ def build_staged_package(
             shutil.rmtree(latest_dir)
         shutil.copytree(pkg_dir, latest_dir)
         shutil.copy2(pkg_zip, latest_zip)
-        # Preserve Nix-Agent.apk alongside updates/latest when present
-        root_apk = ROOT / "Nix-Agent.apk"
+        # Preserve Orion.apk alongside updates/latest when present
+        root_apk = ROOT / "Orion.apk"
         if root_apk.is_file():
             try:
-                shutil.copy2(root_apk, latest_dir / "Nix-Agent.apk")
+                shutil.copy2(root_apk, latest_dir / "Orion.apk")
             except OSError:
                 pass
 
@@ -1156,13 +1156,13 @@ def get_update_log(source: str | None = None, limit: int = 12) -> dict:
         simple_summary = str(p.get("simple_explanation") or "").strip()
         if not simple_summary:
             if simple_bullets:
-                simple_summary = "This update improves Nix Agent with: " + "; ".join(simple_bullets[:2]) + "."
+                simple_summary = "This update improves Orion with: " + "; ".join(simple_bullets[:2]) + "."
             else:
-                simple_summary = "Includes general improvements to make Nix Agent smoother, smarter, and more reliable."
+                simple_summary = "Includes general improvements to make Orion smoother, smarter, and more reliable."
         entries.append({
             "id": p.get("id") or "",
             "version": p.get("version") or "",
-            "release_name": p.get("release_name") or "Nix Agent Update",
+            "release_name": p.get("release_name") or "Orion Update",
             "simple_explanation": simple_summary,
             "simple_bullets": simple_bullets,
             "changelog": raw_notes,
@@ -1181,11 +1181,11 @@ def get_update_log(source: str | None = None, limit: int = 12) -> dict:
             if simple_bullets:
                 simple_summary = "This new update brings: " + "; ".join(simple_bullets[:2]) + "."
             else:
-                simple_summary = "A new update is ready with improvements to Nix Agent's speed, stability, and intelligence."
+                simple_summary = "A new update is ready with improvements to Orion's speed, stability, and intelligence."
         pending = {
             "package_id": chk.get("package_id") or "",
             "version": chk.get("remote_version") or "",
-            "release_name": chk.get("release_name") or "New Nix Agent Update",
+            "release_name": chk.get("release_name") or "New Orion Update",
             "simple_explanation": simple_summary,
             "simple_bullets": simple_bullets,
             "changelog": raw_notes,
@@ -1324,7 +1324,7 @@ def apply(
     })
     _save_state(st)
     prune_backups(keep=6)
-    _emit("complete", 100, f"Installed {total} file(s). Reinitiating Nix Agent…", stamp, "", total, total)
+    _emit("complete", 100, f"Installed {total} file(s). Reinitiating Orion…", stamp, "", total, total)
     return {
         "ok": True,
         "applied": written,
@@ -1389,8 +1389,8 @@ def create_direct_update(
             return {"ok": False, "error": f"refusing non-app file: {rel}", "applied": []}
         if not isinstance(content, str):
             return {"ok": False, "error": f"content for {rel} must be a UTF-8 string", "applied": []}
-        if rel == "nix_ui.html" and len(content.strip()) < 100:
-            return {"ok": False, "error": "refusing empty/truncated nix_ui.html", "applied": []}
+        if rel == "orion_ui.html" and len(content.strip()) < 100:
+            return {"ok": False, "error": "refusing empty/truncated orion_ui.html", "applied": []}
         normalized[rel] = content.encode("utf-8")
 
     local = local_manifest()
@@ -1494,9 +1494,9 @@ def publish(dest: str) -> dict:
 
 
 def restart_server(port: int | None = None) -> None:
-    port = port or int(os.environ.get("NIX_PORT", "8080"))
-    workspace = os.environ.get("NIX_WORKSPACE") or str(ROOT)
-    upd_dir = os.environ.get("NIX_UPDATE_DIR") or str(UPDATES_DIR)
+    port = port or int(os.environ.get("ORION_PORT", "8080"))
+    workspace = os.environ.get("ORION_WORKSPACE") or str(ROOT)
+    upd_dir = os.environ.get("ORION_UPDATE_DIR") or str(UPDATES_DIR)
     log_path = str(ROOT / "server.log")
     popen_kw = "creationflags=0x00000008|0x00000200" if os.name == "nt" else "start_new_session=True"
     script = (
@@ -1512,13 +1512,13 @@ def restart_server(port: int | None = None) -> None:
         "    sys.exit('old server never exited')\n"
         "time.sleep(0.4)\n"
         "env=dict(os.environ)\n"
-        f"env['NIX_PORT']='{port}'\n"
-        f"env['NIX_WORKSPACE']={workspace!r}\n"
-        f"env['NIX_UPDATE_DIR']={upd_dir!r}\n"
+        f"env['ORION_PORT']='{port}'\n"
+        f"env['ORION_WORKSPACE']={workspace!r}\n"
+        f"env['ORION_UPDATE_DIR']={upd_dir!r}\n"
         f"log=open({log_path!r},'ab')\n"
         f"p=subprocess.Popen([sys.executable, '-u', {str(ROOT / 'tools' / 'server.py')!r}],\n"
         f"    cwd={str(ROOT)!r}, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=log, {popen_kw})\n"
-        f"open({str(ROOT / 'nix.pid')!r},'w').write(str(p.pid))\n"
+        f"open({str(ROOT / 'orion.pid')!r},'w').write(str(p.pid))\n"
     )
     kw: dict = {"cwd": str(ROOT)}
     if os.name == "nt":

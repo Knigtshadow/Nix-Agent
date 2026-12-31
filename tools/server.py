@@ -1,15 +1,15 @@
-"""Nix Agent — full agentic app backend (stdlib only, no dependencies).
+"""Orion — full agentic app backend (stdlib only, no dependencies).
 
-Serves the final canonical Nix Agent UI (`Frontend/index.html`) and a dual-engine agent runtime:
+Serves the final canonical Orion UI (`Frontend/index.html`) and a dual-engine agent runtime:
 
   * Static UI + assets from the project root.
-  * Primary Antigravity / Nix CLI main agent (`tools/nix_cli_engine.py`) with streaming
+  * Primary Antigravity / Orion CLI main agent (`tools/orion_cli_engine.py`) with streaming
     NDJSON execution, persistent multi-turn sessions, and instant Stop cancellation.
   * Full Gemini integration (signed-in Google Gemini subscription + Direct Gemini API)
     with Research Chat and Agentic Storage Tasks (`tools/gemini_task_bridge.py`).
   * Firebase backend (`tools/firebase_backend.py`) for Cloud Firestore, Realtime DB,
     Firebase Auth, and Cloud Storage sync.
-  * Tool-using Nix Native agent loop (Plan -> Build -> Verify) with workspace tools,
+  * Tool-using Orion Native agent loop (Plan -> Build -> Verify) with workspace tools,
     parallel subagents, CoALA memory, Knowledge Items, and background scheduler.
 
 Run:  python3 tools/server.py            (http://127.0.0.1:8080)
@@ -41,6 +41,7 @@ import struct
 import subprocess
 import threading
 import time
+import types
 import traceback
 import uuid
 import urllib.error
@@ -76,9 +77,9 @@ if _AGENT_DIR in sys.path:
     sys.path.remove(_AGENT_DIR)
 sys.path.insert(0, _AGENT_DIR)
 
-import agent_engine as ag  # Nix Agent core intelligence engine
+import agent_engine as ag  # Orion core intelligence engine
 import asset_engine as assets  # Pure-stdlib + Gemini image & asset creation engine
-import nix_cli_engine as nix_cli  # Native Nix CLI main-agent backend
+import orion_cli_engine as orion_cli  # Native Orion CLI main-agent backend
 import antigravity_acp_engine as antigravity_acp  # Antigravity with approval pop-ups
 import studios  # motion and reel specialist briefs
 import gemini_model_auth
@@ -88,6 +89,7 @@ import project_folder  # the folder a chat works in
 import task_board  # queued agent tasks
 import recommend  # model suggestion card
 import ae_approvals  # one After Effects approval per chat
+import loop_guard  # stops a run that goes in circles
 import desktop_history  # read-only Antigravity desktop chats
 # Antigravity desktop backend port (key-value storage, computer actuator, script jail, notifications)
 import antigravity_storage as ag_storage  # noqa: E402
@@ -95,10 +97,10 @@ import antigravity_computer as ag_computer  # noqa: E402
 import antigravity_script_jail as ag_script_jail  # noqa: E402
 import antigravity_notifications as ag_notifications  # noqa: E402
 # Agentic Intelligence Brain — deep learning, continuous learning from tasks & internet
-import nix_brain as nix_brain_mod  # noqa: E402
+import orion_brain as orion_brain_mod  # noqa: E402
 import auto_researcher as ares  # Autonomous background AI intelligence updater
 import cognitive_core as cog  # CoALA 4-tier memory, Policy Monitor, Gemini Direct, Android tools
-import core_agents as ca  # Nix Core Agents & Dynamic Subagent Runtime
+import core_agents as ca  # Orion Core Agents & Dynamic Subagent Runtime
 import firebase_backend as fb  # Firebase Backend (Firestore, Auth, RTDB, Storage, Sync)
 import gemini_task_bridge as gbridge  # Gemini subscription -> internal storage task bridge
 import heavy_tasks as htasks  # Persistent SQLite heavy-task execution backend
@@ -194,15 +196,15 @@ if _root_agent in sys.path:
 sys.path.insert(0, _root_agent)
 
 
-from nix_mcp.client import NixClient, NixClientError  # noqa: E402
-from nix_mcp.config import load_config as load_nix_config    # noqa: E402
+from orion_mcp.client import OrionClient, OrionClientError  # noqa: E402
+from orion_mcp.config import load_config as load_orion_config    # noqa: E402
 
 
-# The agent's sandbox can be redirected (desktop build: NIX_WORKSPACE), while
+# The agent's sandbox can be redirected (desktop build: ORION_WORKSPACE), while
 # static UI serving always stays rooted at the app directory (ROOT).
-WORKSPACE = Path(os.environ.get("NIX_WORKSPACE") or ROOT)
+WORKSPACE = Path(os.environ.get("ORION_WORKSPACE") or ROOT)
 DATA = ROOT / "data"
-DB_PATH = DATA / "nix.db"
+DB_PATH = DATA / "orion.db"
 
 def _compute_runtime_build_version() -> str:
     """Deterministic short hash of server.py + adk_engine/*.py mtimes for Desktop hot-reload."""
@@ -242,8 +244,8 @@ def _count_registered_agents() -> int:
 
 
 def _boot_auto_update_sync() -> None:
-    """Non-blocking background Drive/updater check on server boot (disabled unless NIX_AUTO_PULL_UPDATES=1)."""
-    if os.environ.get("NIX_AUTO_PULL_UPDATES", "0").strip() != "1":
+    """Non-blocking background Drive/updater check on server boot (disabled unless ORION_AUTO_PULL_UPDATES=1)."""
+    if os.environ.get("ORION_AUTO_PULL_UPDATES", "0").strip() != "1":
         return
     try:
         from adk_engine import get_drive_bus
@@ -260,25 +262,25 @@ def _boot_auto_update_sync() -> None:
         pass
 
 KI_STORE = ki.DualTierKnowledgeStore(DATA)
-PROXY = os.environ.get("NIX_PROXY", "http://127.0.0.1:8645")
-NIX_ENGINE_PROXY_URL = os.environ.get("NIX_ENGINE_PROXY", "").strip().rstrip("/")
-_RAW_HOST = os.environ.get("NIX_HOST", "127.0.0.1").strip() or "127.0.0.1"
-_ALLOW_LAN = os.environ.get("NIX_ALLOW_LAN", "0").strip() == "1"
+PROXY = os.environ.get("ORION_PROXY", "http://127.0.0.1:8645")
+ORION_ENGINE_PROXY_URL = os.environ.get("ORION_ENGINE_PROXY", "").strip().rstrip("/")
+_RAW_HOST = os.environ.get("ORION_HOST", "127.0.0.1").strip() or "127.0.0.1"
+_ALLOW_LAN = os.environ.get("ORION_ALLOW_LAN", "0").strip() == "1"
 HOST = _RAW_HOST if (_ALLOW_LAN or _RAW_HOST in ("127.0.0.1", "localhost", "::1")) else "127.0.0.1"
-PORT = int(os.environ.get("NIX_PORT", "8082"))
+PORT = int(os.environ.get("ORION_PORT", "8082"))
 SECURITY_KERNEL = get_security_kernel(WORKSPACE, port=PORT) if callable(get_security_kernel) else None
 
-DEFAULT_MODEL = os.environ.get("NIX_DEFAULT_MODEL", "").strip()
-DEFAULT_ENGINE = os.environ.get("NIX_DEFAULT_ENGINE", "claude_agent_sdk").strip().lower()
+DEFAULT_MODEL = os.environ.get("ORION_DEFAULT_MODEL", "").strip()
+DEFAULT_ENGINE = os.environ.get("ORION_DEFAULT_ENGINE", "claude_agent_sdk").strip().lower()
 # Antigravity & Gemini models catalog fallback
 FALLBACK_MODELS = [
     "gemini-4-hydrogen-high", "gemini-4-neon-high", "claude-sonnet-5-5-high",
     "gemini-3.8-flash-high", "claude-opus-5-5-high", "gpt-oss-120b-medium",
 ]
 # Background Gemini guard: Gemini is ONLY used when the user actively opens/uses the app.
-ALLOW_BACKGROUND_GEMINI = os.environ.get("NIX_ALLOW_BACKGROUND_GEMINI", "0").strip() == "1"
+ALLOW_BACKGROUND_GEMINI = os.environ.get("ORION_ALLOW_BACKGROUND_GEMINI", "0").strip() == "1"
 
-MAX_TURNS = int(os.environ.get("NIX_MAX_TURNS", "20"))
+MAX_TURNS = int(os.environ.get("ORION_MAX_TURNS", "20"))
 SUBAGENT_MAX_TURNS = 10
 WRITING_SUBAGENT_MAX_TURNS = 30  # read, write, run and check take more steps than looking things up
 TOOL_OUTPUT_CAP = 6000
@@ -493,7 +495,7 @@ def browser_fetch(url: str) -> dict:
     if not url.startswith(("http://", "https://")):
         return {"ok": False, "error": "url must start with http:// or https://"}
     req = urllib.request.Request(url, headers={
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) NixAgent/1.0",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) OrionAgent/1.0",
         "Accept": "text/html,application/json,*/*;q=0.8",
     })
     try:
@@ -528,9 +530,9 @@ def browser_fetch(url: str) -> dict:
             "content": raw[:12_000] or "(empty response)", "content_type": ctype}
 
 def browser_proxy(url: str, ua_mode: str = "mobile", dark_mode: bool = False) -> tuple[int, bytes, str]:
-    """Full Nix Browser reverse proxy: renders real HTML/CSS/images inside Nix Browser's
+    """Full Orion Browser reverse proxy: renders real HTML/CSS/images inside Orion Browser's
     iframe by stripping frame-blocking headers, injecting <base>, rewriting navigation
-    links to stay inside Nix Browser, and supporting Samsung-style Dark Web Mode."""
+    links to stay inside Orion Browser, and supporting Samsung-style Dark Web Mode."""
     if not url or not url.startswith(("http://", "https://")):
         return 400, b"<h3>Invalid URL</h3>", "text/html; charset=utf-8"
     ua = (
@@ -567,11 +569,11 @@ def browser_proxy(url: str, ua_mode: str = "mobile", dark_mode: bool = False) ->
         return 200, raw, ctype
 
     text = raw.decode("utf-8", "replace")
-    # Remove meta CSP / X-Frame-Options tags that would block rendering in Nix Browser
+    # Remove meta CSP / X-Frame-Options tags that would block rendering in Orion Browser
     text = re.sub(r"(?is)<meta[^>]+http-equiv=['\"]?(?:Content-Security-Policy|X-Frame-Options)['\"]?[^>]*>", "", text)
 
     dark_css = (
-        "<style id='nix-dark-web'>html{filter:invert(0.92) hue-rotate(180deg)!important;background:#111!important;}"
+        "<style id='orion-dark-web'>html{filter:invert(0.92) hue-rotate(180deg)!important;background:#111!important;}"
         "img,video,picture,svg,canvas{filter:invert(1) hue-rotate(180deg)!important;}</style>"
         if dark_mode else ""
     )
@@ -583,7 +585,7 @@ def browser_proxy(url: str, ua_mode: str = "mobile", dark_mode: bool = False) ->
         f"{dark_css}"
         "<script>(function(){"
         f"const CUR={safe_final},UA={safe_ua},DK='{safe_dark}';"
-        "function notify(){try{parent.postMessage({type:'nix-browser-nav',url:CUR,title:document.title||CUR},'*');}catch(e){}}"
+        "function notify(){try{parent.postMessage({type:'orion-browser-nav',url:CUR,title:document.title||CUR},'*');}catch(e){}}"
         "window.addEventListener('DOMContentLoaded',notify);window.addEventListener('load',notify);setTimeout(notify,250);"
         "document.addEventListener('click',function(e){"
         "const a=e.target&&e.target.closest?e.target.closest('a[href]'):null;"
@@ -592,7 +594,7 @@ def browser_proxy(url: str, ua_mode: str = "mobile", dark_mode: bool = False) ->
         "try{const u=new URL(href,CUR).href;"
         "if(u.startsWith('http://')||u.startsWith('https://')){"
         "e.preventDefault();"
-        "parent.postMessage({type:'nix-browser-go',url:u},'*');"
+        "parent.postMessage({type:'orion-browser-go',url:u},'*');"
         "}}catch(err){}"
         "},true);"
         "document.addEventListener('submit',function(e){"
@@ -600,7 +602,7 @@ def browser_proxy(url: str, ua_mode: str = "mobile", dark_mode: bool = False) ->
         "if((f.method||'get').toLowerCase()!=='get')return;"
         "try{const u=new URL(f.getAttribute('action')||CUR,CUR);"
         "const fd=new FormData(f);for(const [k,v] of fd.entries())u.searchParams.append(k,String(v));"
-        "e.preventDefault();parent.postMessage({type:'nix-browser-go',url:u.href},'*');"
+        "e.preventDefault();parent.postMessage({type:'orion-browser-go',url:u.href},'*');"
         "}catch(err){}"
         "},true);"
         "})();</script>"
@@ -655,18 +657,18 @@ _swarms_lock = threading.RLock()
 # and behaviour; the backend — not the browser — owns the actual instructions.
 AGENT_PROFILES = {
     "pro": {"preset": "review", "effort": "High",
-            "hint": "\n\nAgent profile: NIX PRO. Work like a senior engineer: plan, "
+            "hint": "\n\nAgent profile: ORION PRO. Work like a senior engineer: plan, "
                     "act surgically, check your own diffs and verify before reporting. "
                     "Use check_syntax after editing code."},
     "turbo": {"preset": "turbo", "effort": "High",
-              "hint": "\n\nAgent profile: NIX TURBO. Act autonomously and quickly; "
+              "hint": "\n\nAgent profile: ORION TURBO. Act autonomously and quickly; "
                       "prefer fewer, larger tool batches and report only results."},
     "research": {"preset": "review", "effort": "Extra High",
-                 "hint": "\n\nAgent profile: NIX RESEARCH. Read-only. Gather sources with "
+                 "hint": "\n\nAgent profile: ORION RESEARCH. Read-only. Gather sources with "
                          "fetch_url/web_search, cross-check claims, and cite URLs. "
                          "Never write files or run commands."},
     "quick": {"preset": "turbo", "effort": "Low",
-              "hint": "\n\nAgent profile: NIX QUICK. Be brief: answer in as few turns as "
+              "hint": "\n\nAgent profile: ORION QUICK. Be brief: answer in as few turns as "
                       "possible with minimal tool use."},
 }
 
@@ -735,7 +737,7 @@ class _RunPool(ThreadPoolExecutor):
         return super().submit(contextvars.copy_context().run, fn, *args, **kwargs)
 
 
-_sub_pool = _RunPool(max_workers=8, thread_name_prefix="nix-sub")
+_sub_pool = _RunPool(max_workers=8, thread_name_prefix="orion-sub")
 _bg_tasks = ag.BackgroundTaskManager(WORKSPACE)
 
 # Live-run registry: buffers SSE events per conversation so a dropped browser
@@ -746,7 +748,8 @@ RUN_BUFFER_CAP = 4000
 
 def run_begin(cid: str) -> dict:
     with _runs_lock:
-        run = {"seq": 0, "events": [], "done": False, "wake": threading.Condition()}
+        run = {"seq": 0, "events": [], "done": False, "wake": threading.Condition(),
+               "guard": loop_guard.LoopGuard()}
         _runs[cid] = run
         return run
 
@@ -774,8 +777,11 @@ def run_end(cid: str) -> None:
         if not run:
             return
         run["done"] = True
+        stuck = run.pop("stuck", None)
         with run["wake"]:
             run["wake"].notify_all()
+    if stuck:
+        add_message(cid, "assistant", stuck)
 
 # --------------------------------------------------------------------------- #
 # Database
@@ -840,7 +846,7 @@ def init_db() -> None:
                           ("completion_tokens", "INTEGER")):
             if col not in cols:
                 c.execute(f"ALTER TABLE messages ADD COLUMN {col} {decl}")
-        # Migration: persist Nix CLI conversation UUID & selected engine per conversation.
+        # Migration: persist Orion CLI conversation UUID & selected engine per conversation.
         conv_cols = {r["name"] for r in c.execute("PRAGMA table_info(conversations)")}
         for col, decl in (("cli_conv_id", "TEXT"),
                           ("engine", "TEXT")):
@@ -848,7 +854,7 @@ def init_db() -> None:
                 c.execute(f"ALTER TABLE conversations ADD COLUMN {col} {decl}")
         if "agy_conv_id" in conv_cols:
             c.execute("UPDATE conversations SET cli_conv_id=agy_conv_id WHERE cli_conv_id IS NULL AND agy_conv_id IS NOT NULL")
-        ag.init_nix_tables(c)
+        ag.init_orion_tables(c)
         cog.init_cognitive_tables(c)
         ca.init_core_agent_tables(c)
         ares.init_research_tables(c)
@@ -988,13 +994,18 @@ def delete_memory(mid: int) -> bool:
 # --------------------------------------------------------------------------- #
 # System, Workspace & Storage tools (real execution, codebase edits, assets)
 # --------------------------------------------------------------------------- #
-SKIP_DIRS = {".git", "node_modules", "data", "__pycache__", ".nix", "vendor", "archive", "updates", "setup"}
+SKIP_DIRS = {".git", "node_modules", "data", "__pycache__", ".orion", "vendor", "archive", "updates", "setup"}
 _BLOCKED_SYSTEM_PREFIXES = ("/etc", "/proc", "/sys", "/dev", "/boot", "/usr", "/bin", "/sbin", "/lib", "/lib64", "/var/run")
 
 
 def run_folder() -> Path:
     """The workspace of the current run: the chat's project folder, or the default one."""
     return project_folder.current(WORKSPACE)
+
+
+def _studio_context():
+    return types.SimpleNamespace(run_folder=run_folder, uploads=Path(WORKSPACE) / ".orion_uploads",
+                                 resolve=lambda src: resolve_served_path(src, workspace=True))
 
 
 def _projects() -> list[dict]:
@@ -1014,7 +1025,7 @@ def _authorized_storage_roots() -> list[Path]:
         Path("/sdcard"),
         Path("/storage/emulated/0"),
     ]
-    extra = os.environ.get("NIX_STORAGE_ROOTS", "")
+    extra = os.environ.get("ORION_STORAGE_ROOTS", "")
     for item in extra.split(":"):
         item = item.strip()
         if item:
@@ -1051,7 +1062,7 @@ def safe_path(rel: str) -> Path:
     for blocked in _BLOCKED_SYSTEM_PREFIXES:
         if ps == blocked or ps.startswith(blocked + "/"):
             raise ValueError(f"path targets protected OS directory: {raw}")
-    if os.environ.get("NIX_UNRESTRICTED_FS") == "1":
+    if os.environ.get("ORION_UNRESTRICTED_FS") == "1":
         return p
     for root in _authorized_storage_roots():
         if p == root or root in p.parents:
@@ -1071,7 +1082,7 @@ _MEDIA_EXTS = {
     ".mp3", ".wav", ".m4a", ".ogg", ".flac",
 }
 _OUTPUT_DIRS = (
-    ".nix_uploads", ".nix_adk_outputs",
+    ".orion_uploads", ".orion_adk_outputs",
     "data/adk/outputs", "data/unified_outputs", "data/brain",
 )
 _SECRET_NAME_RE = re.compile(
@@ -1667,7 +1678,7 @@ def tool_web_search(args: dict, cid: str = "") -> str:
         # DuckDuckGo answers some requests with a human check, which is left alone: use a results feed instead
         try:
             feed = ("https://www.bing.com/search?format=rss&setlang=en-US&cc=US&q=" + urllib.parse.quote_plus(query))
-            req = urllib.request.Request(feed, headers={"User-Agent": "NixAgent/2.0", "Accept-Language": "en-US,en;q=0.9"})
+            req = urllib.request.Request(feed, headers={"User-Agent": "OrionAgent/2.0", "Accept-Language": "en-US,en;q=0.9"})
             with urllib.request.urlopen(req, timeout=12) as r:
                 results = _feed_results(r.read(350_000).decode("utf-8", "replace"), max_results)
         except Exception:  # noqa: BLE001
@@ -1677,7 +1688,7 @@ def tool_web_search(args: dict, cid: str = "") -> str:
         try:
             wiki_url = ("https://en.wikipedia.org/w/api.php?action=opensearch&search="
                         + urllib.parse.quote_plus(query) + f"&limit={max_results}&format=json")
-            req = urllib.request.Request(wiki_url, headers={"User-Agent": "NixAgent/2.0"})
+            req = urllib.request.Request(wiki_url, headers={"User-Agent": "OrionAgent/2.0"})
             with urllib.request.urlopen(req, timeout=12) as r:
                 data = json.loads(r.read().decode("utf-8", "replace"))
             titles = data[1] if len(data) > 1 else []
@@ -1774,7 +1785,7 @@ def tool_fetch_url(args: dict, cid: str = "") -> str:
     if blocked:
         return blocked
     req = urllib.request.Request(url, headers={
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) NixAgent/1.0",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) OrionAgent/1.0",
         "Accept": "text/html,application/json;q=0.9,*/*;q=0.8",
     })
     try:
@@ -1855,8 +1866,8 @@ def tool_load_skill(args: dict) -> str:
     return ag.load_skill_content(WORKSPACE, str(args.get("name") or ""))
 
 def _write_artifact_file(kind: str, title: str, content: str, filename: str = "") -> str:
-    """Persist a markdown or Generative UI HTML artifact into WORKSPACE/.nix_adk_outputs/artifacts."""
-    art_dir = WORKSPACE / ".nix_adk_outputs" / "artifacts"
+    """Persist a markdown or Generative UI HTML artifact into WORKSPACE/.orion_adk_outputs/artifacts."""
+    art_dir = WORKSPACE / ".orion_adk_outputs" / "artifacts"
     art_dir.mkdir(parents=True, exist_ok=True)
     raw_name = (filename or "").strip()
     if raw_name:
@@ -2141,13 +2152,13 @@ TOOL_SPECS = [
             "path": {"type": "string", "description": "workspace-relative file path"}},
             "required": ["path"]}}},
     {"type": "function", "function": {"name": "self_update",
-        "description": "Create and apply a direct update to Nix Agent's own backend/UI runtime files (e.g. tools/server.py, tools/nix_cli_engine.py, tools/agent_engine.py, tools/hooks_engine.py, tools/updater.py, nix_ui.html). Automatically backs up existing files, runs py_compile verification, rolls back on any error, and optionally restarts the backend.",
+        "description": "Create and apply a direct update to Orion's own backend/UI runtime files (e.g. tools/server.py, tools/orion_cli_engine.py, tools/agent_engine.py, tools/hooks_engine.py, tools/updater.py, orion_ui.html). Automatically backs up existing files, runs py_compile verification, rolls back on any error, and optionally restarts the backend.",
         "parameters": {"type": "object", "properties": {
             "changes": {"type": "object", "description": "Mapping of app-relative file path to full updated UTF-8 file content"},
             "message": {"type": "string", "description": "Short changelog summary for the update"},
             "restart": {"type": "boolean", "description": "Whether to restart the backend server after applying (default false)"}},
             "required": ["changes"]}}},
-] + ag.NIX_EXTRA_TOOLS + cog.COGNITIVE_TOOL_SPECS + ca.CORE_AGENT_TOOL_SPECS + ki.KI_READ_TOOL_SPECS + assets.ASSET_TOOL_SPECS + htasks.HEAVY_TASK_TOOL_SPECS
+] + ag.ORION_EXTRA_TOOLS + cog.COGNITIVE_TOOL_SPECS + ca.CORE_AGENT_TOOL_SPECS + ki.KI_READ_TOOL_SPECS + assets.ASSET_TOOL_SPECS + htasks.HEAVY_TASK_TOOL_SPECS
 
 SUBAGENT_TOOL_NAMES = {"list_dir", "read_file", "search", "glob_files", "storage_info", "inspect_image", "web_search", "fetch_url", "recall", "check_syntax", "load_skill", "query_facts", "android_device_info", "list_knowledge_items", "read_knowledge_item", "manage_heavy_tasks"}
 SUBAGENT_TOOL_SPECS = [t for t in TOOL_SPECS if t["function"]["name"] in SUBAGENT_TOOL_NAMES]
@@ -2305,15 +2316,15 @@ def _execute_tool_inner(name: str, args: dict, cid: str) -> str:
 # --------------------------------------------------------------------------- #
 # Upstream model calls (streaming + transient retry)
 # --------------------------------------------------------------------------- #
-_nix_client = None
-_nix_client_lock = threading.Lock()
+_orion_client = None
+_orion_client_lock = threading.Lock()
 
-def get_nix_client() -> NixClient:
-    global _nix_client
-    with _nix_client_lock:
-        if _nix_client is None:
-            _nix_client = NixClient(load_nix_config())
-        return _nix_client
+def get_orion_client() -> OrionClient:
+    global _orion_client
+    with _orion_client_lock:
+        if _orion_client is None:
+            _orion_client = OrionClient(load_orion_config())
+        return _orion_client
 
 def _is_gemini_model(model: str) -> bool:
     low = (model or "").strip().lower()
@@ -2357,12 +2368,12 @@ def _is_model_usable(model: str) -> bool:
         return bool(cog.get_gemini_api_key(DATA))
     if cog.is_custom_openai_model(model):
         return _custom_openai_configured()
-    if nix_cli.nix_cli_status(live=False).get("authenticated"):
+    if orion_cli.orion_cli_status(live=False).get("authenticated"):
         return True
-    if NIX_ENGINE_PROXY_URL:
+    if ORION_ENGINE_PROXY_URL:
         return True
     try:
-        return bool(nix_engine_health_cached().get("authenticated"))
+        return bool(orion_engine_health_cached().get("authenticated"))
     except Exception:  # noqa: BLE001
         return False
 
@@ -2371,7 +2382,7 @@ def _pick_usable_model(model: str, engine: str = "auto") -> tuple[str, str | Non
     """Return (model, fallback_reason) — auto-switch to a working model if needed."""
     eng = (engine or "auto").strip().lower()
     if model and _is_model_usable(model):
-        if eng == "nix_native" and nix_cli.is_nix_cli_model(model):
+        if eng == "orion_native" and orion_cli.is_orion_cli_model(model):
             pass
         else:
             return model, None
@@ -2380,7 +2391,7 @@ def _pick_usable_model(model: str, engine: str = "auto") -> tuple[str, str | Non
         if m not in candidates:
             candidates.append(m)
     for candidate in candidates:
-        if eng == "nix_native" and nix_cli.is_nix_cli_model(candidate):
+        if eng == "orion_native" and orion_cli.is_orion_cli_model(candidate):
             continue
         if _is_model_usable(candidate):
             return candidate, f"selected model '{model}' is unavailable"
@@ -2390,21 +2401,19 @@ def _pick_usable_model(model: str, engine: str = "auto") -> tuple[str, str | Non
 def _is_antigravity_choice(model: str) -> bool:
     """True when `model` is served by the installed Antigravity CLI."""
     exact = get_exact_engine() if callable(get_exact_engine) else None
-    return bool(exact is not None and nix_cli.is_nix_cli_model(model) and exact.discover_binary())
+    return bool(exact is not None and orion_cli.is_orion_cli_model(model) and exact.discover_binary())
 
 
 def _chat_engine(engine: str, model: str) -> str:
     """The engine a chat runs on, given what the user picked."""
-    if engine in ("auto", "nix_cli"):
+    if engine in ("auto", "orion_cli"):
         if model.startswith("gemini-desktop/"):
             return "gemini_desktop"
-        if model.startswith("gemini-cli/"):
-            return "gemini_cli"
     # An Antigravity model picked by the user runs on Antigravity's own agent;
     # every other choice stays on the single local agent.
     if model.startswith("local:"):
         return "claude_agent_sdk"
-    if CLAUDE_ONLY_AGENT and not (engine in ("auto", "nix_cli") and _is_antigravity_choice(model)):
+    if CLAUDE_ONLY_AGENT and not (engine in ("auto", "orion_cli") and _is_antigravity_choice(model)):
         return "claude_agent_sdk"
     return engine
 
@@ -2414,7 +2423,7 @@ _GEMINI_LEVELS = {"low": "Low", "medium": "Medium", "high": "High", "xhigh": "Hi
 
 
 def _gemini_chats() -> dict:
-    """Which Gemini chat belongs to which Nix conversation."""
+    """Which Gemini chat belongs to which Orion conversation."""
     try:
         return json.loads((DATA / "gemini_chats.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -2453,7 +2462,7 @@ def _gemini_desktop_chat(message: str, cid: str, model: str, effort: str, send,
     reply, failure = "", ""
     surface, chat_url = _gemini_surface(message, chats.get(cid), read_only)
     task = surface == "task"
-    folder = os.environ.get("NIX_GEMINI_FOLDER") or str(ROOT)
+    folder = os.environ.get("ORION_GEMINI_FOLDER") or str(ROOT)
     prompt = message
     notes = brain.note_files(task_kind.classify(message)["kind"]) if task and not chat_url else []
     if notes:     # Gemini has the folder open, so it can read the craft notes itself
@@ -2489,14 +2498,6 @@ def _gemini_desktop_chat(message: str, cid: str, model: str, effort: str, send,
                              "cached_tokens": 0, "estimated_tokens": True}
 
 
-def _gemini_cli_blocker() -> str:
-    """Why a Gemini CLI chat cannot start, or "". Unsigned, the CLI waits forever."""
-    if gcli_brain.gemini_cli_status().get("oauth_authenticated"):
-        return ""
-    return ("The Gemini command-line tool is not signed in. Sign it in first, "
-            "or pick the Gemini Desktop App instead.")
-
-
 _board: "task_board.TaskBoard | None" = None
 _board_lock = threading.Lock()
 
@@ -2523,17 +2524,17 @@ def _wants_approvals(perm_mode: str, images) -> bool:
     return perm_mode not in ("turbo", "plan") and not images
 
 
-def _should_use_nix_cli(model: str, engine: str = "auto") -> bool:
-    """Decide whether a chat turn should run on Nix CLI as main agent."""
+def _should_use_orion_cli(model: str, engine: str = "auto") -> bool:
+    """Decide whether a chat turn should run on Orion CLI as main agent."""
     eng = (engine or DEFAULT_ENGINE or "auto").strip().lower()
-    cli_st = nix_cli.nix_cli_status(live=False)
+    cli_st = orion_cli.orion_cli_status(live=False)
     cli_ready = bool(cli_st.get("authenticated"))
-    # Antigravity / Gemini CLI models MUST route through Nix CLI when authenticated.
-    if nix_cli.is_nix_cli_model(model) and cli_ready:
+    # Antigravity / Gemini CLI models MUST route through Orion CLI when authenticated.
+    if orion_cli.is_orion_cli_model(model) and cli_ready:
         return True
-    if eng == "nix_native":
+    if eng == "orion_native":
         return False
-    if eng == "nix_cli":
+    if eng == "orion_cli":
         return cli_ready or bool(cli_st.get("available"))
     if cog.is_gemini_direct_model(model) or cog.is_custom_openai_model(model):
         return False
@@ -2599,7 +2600,7 @@ def upstream_stream(model: str, messages: list, tools: list | None,
     """Yield (kind, payload) tuples from a streamed chat completion.
 
     Supports Gemini Direct, Custom OpenAI-compatible servers,
-    and Antigravity / Nix CLI engine with automatic parameter degradation.
+    and Antigravity / Orion CLI engine with automatic parameter degradation.
     """
     if cog.is_gemini_direct_model(model):
         yield from cog.gemini_direct_stream(DATA, model, messages, tools, max_tokens=max_tokens, effort=effort or "High")
@@ -2620,12 +2621,12 @@ def upstream_stream(model: str, messages: list, tools: list | None,
         # Antigravity provider models belong to the installed app.
         # Serve them through its CLI, not through the Nous proxy (which does
         # not carry those model IDs and would 404).
-        if nix_cli.is_nix_cli_model(model):
+        if orion_cli.is_orion_cli_model(model):
             prompt = "\n\n".join(
                 f"{m.get('role', 'user')}: {m.get('content', '')}"
                 for m in messages if isinstance(m, dict) and m.get("content")
             )
-            ok, text, usage = nix_cli.nix_cli_complete(
+            ok, text, usage = orion_cli.orion_cli_complete(
                 prompt, model, effort=use_effort, workspace=run_folder(),
             )
             if ok:
@@ -2636,12 +2637,12 @@ def upstream_stream(model: str, messages: list, tools: list | None,
             else:
                 yield "error", text
             return
-        if NIX_ENGINE_PROXY_URL:
-            target_url = NIX_ENGINE_PROXY_URL + "/v1/chat/completions"
-            auth_header = "Bearer nix-mcp"
+        if ORION_ENGINE_PROXY_URL:
+            target_url = ORION_ENGINE_PROXY_URL + "/v1/chat/completions"
+            auth_header = "Bearer orion-mcp"
         else:
             try:
-                cli = get_nix_client()
+                cli = get_orion_client()
                 for chunk in cli.stream_chat_completions(
                     messages=messages,
                     model=model,
@@ -2661,7 +2662,7 @@ def upstream_stream(model: str, messages: list, tools: list | None,
                     if delta.get("tool_calls"):
                         yield "tool_calls", delta["tool_calls"]
             except Exception as e:  # noqa: BLE001
-                yield "error", f"nix engine error: {e}"
+                yield "error", f"orion engine error: {e}"
             return
 
     openai_compat = is_custom
@@ -2680,7 +2681,7 @@ def upstream_stream(model: str, messages: list, tools: list | None,
         "Content-Type": "application/json",
         "Authorization": auth_header,
         "Accept": "text/event-stream, application/json",
-        "User-Agent": "NixAgent/2.6",
+        "User-Agent": "OrionAgent/2.6",
     }
 
     resp = None
@@ -2950,7 +2951,7 @@ def run_subagent(name: str, task: str, model: str, emit, role: str = "researcher
     if post_to_board and cid:
         msg = ag.post_swarm_message(db, _db_lock, cid, name, f"Started: {task[:240]}", role=role, status="running")
         emit("swarm_message", msg)
-    sys = (f"You are '{name}' ({role}), a specialized {'' if allow_write else 'read-only '}subagent of Nix Agent working in "
+    sys = (f"You are '{name}' ({role}), a specialized {'' if allow_write else 'read-only '}subagent of Orion working in "
            f"{run_folder()}. {ROLE_PROMPTS[role]} "
            f"{'Do exactly what the brief asks in as few steps as you can' if allow_write else 'Investigate thoroughly'} using your tools "
            "(list_dir, glob_files, read_file, search, web_search, fetch_url, recall, load_skill). "
@@ -3000,7 +3001,7 @@ def run_subagent(name: str, task: str, model: str, emit, role: str = "researcher
     return f"[{name} · {role}] {summary}"
 
 def execute_swarm_tool(args: dict, cid: str, model: str, emit) -> tuple[str, int]:
-    """Handle Nix Agent `swarm` tool: spawn parallel workers, post/read/status on shared board."""
+    """Handle Orion `swarm` tool: spawn parallel workers, post/read/status on shared board."""
     action = (args.get("action") or "read").strip().lower()
     if action == "post":
         sender = str(args.get("sender") or "coordinator")
@@ -3040,7 +3041,7 @@ def execute_swarm_tool(args: dict, cid: str, model: str, emit) -> tuple[str, int
     return f"swarm error: unknown action '{action}'", 0
 
 def execute_workflow_tool(args: dict, cid: str, model: str, emit) -> tuple[str, int]:
-    """Handle Nix Agent `run_workflow` tool: staged parallel fan-out/fan-in pipeline."""
+    """Handle Orion `run_workflow` tool: staged parallel fan-out/fan-in pipeline."""
     wf_name = str(args.get("name") or "Dynamic Workflow").strip()
     stages = args.get("stages") or []
     if not isinstance(stages, list) or not stages:
@@ -3167,7 +3168,7 @@ def build_system_prompt(slash_directive: str | None = None) -> str:
         ace = cog.get_ace_playbook(db, limit=10)
     except Exception:  # noqa: BLE001
         facts, ace = [], []
-    return human_context.block(search_memories) + "\n\n" + ag.build_nix_system_prompt(
+    return human_context.block(search_memories) + "\n\n" + ag.build_orion_system_prompt(
         WORKSPACE,
         mems,
         slash_directive=slash_directive,
@@ -3175,7 +3176,7 @@ def build_system_prompt(slash_directive: str | None = None) -> str:
         ace_playbook=ace,
         autonomy_info=cog.get_autonomy_level(),
         ki_summaries=KI_STORE.format_ki_prompt_summaries(),
-    ) + _project_brief()
+    ) + _project_brief() + "\n\n" + loop_guard.GROUND_RULES
 
 def wait_question(cid: str, call_id: str, timeout: float = 600.0) -> str | None:
     key = (cid, call_id)
@@ -3291,7 +3292,7 @@ def _inject_context_files(msgs: list[dict], context_files: list[str] | None) -> 
     return msgs + [ctx_msg]
 
 def run_boost_pipeline(cid: str, task: str, model: str, emit) -> None:
-    """Nix Agent /boost: implement -> challenge -> fix -> verify.
+    """Orion /boost: implement -> challenge -> fix -> verify.
 
     Runs as a background thread; progress is emitted to the SSE/event stream so
     the UI can show each phase. Workers are isolated subagents (clean context).
@@ -3380,14 +3381,13 @@ def _hook_after_tool(cid: str, name: str, args: dict, result: str, hook_cfg: dic
 # Claude SDK backend agent (official Anthropic Claude SDK / Messages API)
 # ---------------------------------------------------------------------------
 CLAUDE_SDK_PUBLIC_MODEL = "claude-sdk-local"
-CLAUDE_SDK_UPSTREAM_MODEL = os.environ.get("NIX_CLAUDE_MODEL", "upstage/solar-mini4:free").strip()
-CLAUDE_SDK_BASE_URL = os.environ.get("NIX_ANTHROPIC_BASE_URL", "http://127.0.0.1:8646").rstrip("/")
-CLAUDE_SDK_API_KEY = (os.environ.get("NIX_ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_API_KEY") or "local-nous-router").strip()
-CLAUDE_ONLY_AGENT = os.environ.get("NIX_CLAUDE_ONLY", "1").strip() != "0"
+CLAUDE_SDK_UPSTREAM_MODEL = os.environ.get("ORION_CLAUDE_MODEL", "upstage/solar-mini4:free").strip()
+CLAUDE_SDK_BASE_URL = os.environ.get("ORION_ANTHROPIC_BASE_URL", "http://127.0.0.1:8646").rstrip("/")
+CLAUDE_SDK_API_KEY = (os.environ.get("ORION_ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_API_KEY") or "local-nous-router").strip()
+CLAUDE_ONLY_AGENT = os.environ.get("ORION_CLAUDE_ONLY", "1").strip() != "0"
 CLAUDE_AGENT_SDK_PUBLIC_MODEL = "claude-agent-sdk-local"
-CLAUDE_AGENT_SDK_CLI_MODEL = os.environ.get("NIX_CLAUDE_CLI_MODEL", "claude-sonnet-5").strip()
+CLAUDE_AGENT_SDK_CLI_MODEL = os.environ.get("ORION_CLAUDE_CLI_MODEL", "claude-sonnet-5").strip()
 CLAUDE_AGENT_SDK_ENGINE = "claude_agent_sdk"
-CLAUDE_AGENT_SDK_CLI = os.environ.get("NIX_CLAUDE_CLI", "C:/Users/amr22/.local/bin/claude")
 _AGENT_SDK_READY_CACHE: bool | None = None
 
 
@@ -3404,7 +3404,7 @@ def _agent_sdk_ready() -> bool:
 
 
 def _bridge_port() -> int:
-    return urllib.parse.urlsplit(os.environ.get("NIX_ANTHROPIC_BASE_URL", "http://127.0.0.1:8646")).port or 8646
+    return urllib.parse.urlsplit(os.environ.get("ORION_ANTHROPIC_BASE_URL", "http://127.0.0.1:8646")).port or 8646
 
 
 def _bridge_runs_local_models() -> bool:
@@ -3567,7 +3567,7 @@ def _claude_sdk_model_entry() -> dict:
     }
 
 
-ORCHESTRATOR_MODEL = "nix-orchestrator"
+ORCHESTRATOR_MODEL = "orion-orchestrator"
 
 
 def _split_orchestrator(model: str) -> tuple[str, bool]:
@@ -3597,7 +3597,7 @@ def _orchestra_models() -> dict:
             kind = "Antigravity"
         else:
             continue
-        row = {"id": mid, "name": str(m.get("name") or mid).replace(" (Nix CLI)", ""), "group": kind, "note": str(m.get("role") or "")}
+        row = {"id": mid, "name": str(m.get("name") or mid).replace(" (Orion CLI)", ""), "group": kind, "note": str(m.get("role") or "")}
         partner.append(row)
         if kind != "Antigravity":   # its models cannot run inside the agent loop
             lead.append(row)
@@ -3628,7 +3628,7 @@ def _orchestrator_model_entry() -> dict:
         **_claude_agent_sdk_model_entry(),
         "id": ORCHESTRATOR_MODEL,
         "name": "Orchestrator",
-        "role": "The Nix agent plans, hands each part to a subagent and checks the results",
+        "role": "The Orion agent plans, hands each part to a subagent and checks the results",
         "default": False,
     }
 
@@ -3667,7 +3667,7 @@ def _to_anthropic_tools(specs: list[dict] | None, read_only: bool = False) -> li
 
 
 def _to_anthropic_messages(messages: list[dict] | None) -> tuple[str, list[dict]]:
-    """Convert Nix chat history (OpenAI-style tool_calls) to Anthropic content blocks."""
+    """Convert Orion chat history (OpenAI-style tool_calls) to Anthropic content blocks."""
     system_parts: list[str] = []
     out: list[dict] = []
     pending_results: list[dict] = []
@@ -3766,7 +3766,7 @@ def run_claude_sdk_agent(cid: str, message: str, model: str, preset: str, emit,
                         perm_mode: str = "default") -> None:
     """Run one chat turn with the official Claude SDK (Anthropic Messages API).
 
-    All Nix tools are exposed to the model and executed through the existing
+    All Orion tools are exposed to the model and executed through the existing
     execute_tool/policy/approval path, so permissions and artifacts behave as
     they do for the native engines. Other engines are never used as a fallback.
     """
@@ -4129,7 +4129,7 @@ def agent_loop(cid: str, model: str, preset: str, emit, read_only: bool = False,
                     emit("usage", {"prompt_tokens": pt, "completion_tokens": ct,
                                    "total_prompt": total_prompt, "total_completion": total_completion})
                 elif kind == "error":
-                    # A model/proxy failure before any output: retry on a usable Nix Native fallback model.
+                    # A model/proxy failure before any output: retry on a usable Orion Native fallback model.
                     tried_models.add(model)
                     if not content and not calls:
                         pool = [m.get("id") for m in (_model_cache.get("models") or []) if m.get("id")]
@@ -4140,7 +4140,7 @@ def agent_loop(cid: str, model: str, preset: str, emit, read_only: bool = False,
                         for cand in pool:
                             if cand in tried_models:
                                 continue
-                            if nix_cli.is_nix_cli_model(cand) and not NIX_ENGINE_PROXY_URL:
+                            if orion_cli.is_orion_cli_model(cand) and not ORION_ENGINE_PROXY_URL:
                                 continue
                             if _is_model_usable(cand):
                                 nxt = cand
@@ -4656,8 +4656,8 @@ def compact_conversation(cid: str, model: str | None = None) -> dict | None:
                 with urllib.request.urlopen(req, timeout=18) as resp:
                     data = json.loads(resp.read().decode("utf-8", "replace"))
                 summary = (((data.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
-            elif nix_cli.is_nix_cli_model(use_model) and nix_cli.nix_cli_status(live=False).get("authenticated"):
-                ok_c, txt_c, _ = nix_cli.nix_cli_complete(
+            elif orion_cli.is_orion_cli_model(use_model) and orion_cli.orion_cli_status(live=False).get("authenticated"):
+                ok_c, txt_c, _ = orion_cli.orion_cli_complete(
                     "Summarize the prior conversation into 4-6 concise bullet points preserving decisions, modified files, constraints, and key outcomes.\n\n" + transcript,
                     model=use_model,
                     effort="Low",
@@ -4665,14 +4665,14 @@ def compact_conversation(cid: str, model: str | None = None) -> dict | None:
                     timeout=30.0,
                 )
                 summary = txt_c.strip() if ok_c else ""
-            elif not NIX_ENGINE_PROXY_URL:
-                resp_obj = get_nix_client().chat_completions(
+            elif not ORION_ENGINE_PROXY_URL:
+                resp_obj = get_orion_client().chat_completions(
                     model=use_model,
                     messages=compact_msgs,
                 )
                 summary = (((resp_obj.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
-            elif NIX_ENGINE_PROXY_URL:
-                target_url, auth_hdr = NIX_ENGINE_PROXY_URL + "/v1/chat/completions", "Bearer nix-mcp"
+            elif ORION_ENGINE_PROXY_URL:
+                target_url, auth_hdr = ORION_ENGINE_PROXY_URL + "/v1/chat/completions", "Bearer orion-mcp"
                 req = urllib.request.Request(
                     target_url,
                     data=json.dumps({
@@ -4774,7 +4774,7 @@ def compute_next(schedule: str, frm: datetime | None = None) -> float | None:
         return None
     return None
 
-def run_nix_cli_main_agent(
+def run_orion_cli_main_agent(
     cid: str,
     message: str,
     model: str,
@@ -4788,7 +4788,7 @@ def run_nix_cli_main_agent(
     slash: dict | None = None,
     engine: str = "auto",
 ) -> None:
-    """Run Nix CLI as the main agent for a conversation turn.
+    """Run Orion CLI as the main agent for a conversation turn.
 
     Streams all output, thinking, tools, and token usage live over SSE,
     persists `cli_conv_id` for native multi-turn resumption, and automatically
@@ -4801,9 +4801,9 @@ def run_nix_cli_main_agent(
         effort = effort or prof["effort"]
 
     use_model = model
-    if not nix_cli.is_nix_cli_model(use_model):
-        use_model = nix_cli.pick_default_nix_cli_model()
-        emit("model_fallback", {"model": use_model, "reason": "switched to Nix CLI model"})
+    if not orion_cli.is_orion_cli_model(use_model):
+        use_model = orion_cli.pick_default_orion_cli_model()
+        emit("model_fallback", {"model": use_model, "reason": "switched to Orion CLI model"})
 
     existing_cli_cid = get_conversation_cli_id(cid)
     slash_cmd = (slash or {}).get("command")
@@ -4822,7 +4822,7 @@ def run_nix_cli_main_agent(
             if (p == root or root in p.parents) and p.is_file():
                 rel = p.relative_to(root).as_posix()
                 content = p.read_bytes()[:READ_CAP].decode("utf-8", "replace")
-                add_artifact(cid, "file", rel, content, {"engine": "nix_cli"})
+                add_artifact(cid, "file", rel, content, {"engine": "orion_cli"})
                 emit("artifact", {"kind": "file", "path": rel})
         except Exception:  # noqa: BLE001
             pass
@@ -4830,11 +4830,11 @@ def run_nix_cli_main_agent(
     def _on_telemetry(tool_name: str, ok: bool, dur_ms: float) -> None:
         cog.log_telemetry_span(
             db, _db_lock, cid, "tool", f"cli:{tool_name}", ok=ok,
-            duration_ms=dur_ms, policy_decision="nix_cli",
+            duration_ms=dur_ms, policy_decision="orion_cli",
         )
         KI_STORE.append_brain_log(cid, "cli_tool", f"{tool_name} ok={ok}")
 
-    res = nix_cli.run_nix_cli_agent(
+    res = orion_cli.run_orion_cli_agent(
         cid=cid,
         message=message,
         model=use_model,
@@ -4861,7 +4861,7 @@ def run_nix_cli_main_agent(
     # automatically retry once with a fresh CLI session so chat never silently stalls.
     if (not res.get("ok") or not (res.get("response") or "").strip()) and existing_cli_cid and not _cancel.get(cid):
         emit("phase", {"phase": "thinking"})
-        res = nix_cli.run_nix_cli_agent(
+        res = orion_cli.run_orion_cli_agent(
             cid=cid,
             message=message,
             model=use_model,
@@ -4884,7 +4884,7 @@ def run_nix_cli_main_agent(
             return
 
     if not res.get("ok"):
-        err_msg = res.get("error") or "Nix CLI failed"
+        err_msg = res.get("error") or "Orion CLI failed"
         if engine == "auto" and not res.get("response"):
             fallback_model = ""
             if cog.get_gemini_api_key(DATA):
@@ -4893,7 +4893,7 @@ def run_nix_cli_main_agent(
                 custom_cands = [m["id"] for m in list_models() if m.get("provider") == "custom-openai"]
                 fallback_model = custom_cands[0] if custom_cands else ""
             if fallback_model:
-                emit("model_fallback", {"model": fallback_model, "reason": f"Nix CLI error ({err_msg[:120]}) — falling back to {fallback_model}"})
+                emit("model_fallback", {"model": fallback_model, "reason": f"Orion CLI error ({err_msg[:120]}) — falling back to {fallback_model}"})
                 agent_loop(
                     cid, fallback_model, preset, emit, read_only=read_only,
                     effort=effort, profile=profile, context_files=context_files,
@@ -4922,7 +4922,7 @@ def run_nix_cli_main_agent(
         "subagents": 0,
         "prompt_tokens": int(res.get("prompt_tokens") or 0),
         "completion_tokens": int(res.get("completion_tokens") or 0),
-        "engine": "nix_cli",
+        "engine": "orion_cli",
         "cli_conversation_id": res.get("cli_conv_id", ""),
     })
     cog.record_episodic_trace(
@@ -4930,7 +4930,7 @@ def run_nix_cli_main_agent(
         verified=True, steps_count=int(res.get("turns") or 1), tool_errors=0,
     )
     KI_STORE.distill_conversation_async(cid, message or "(goal)", reply, res.get("tools_history") or [])
-    # --- Agentic Intelligence Brain: record turn for continuous learning (Nix CLI) ---
+    # --- Agentic Intelligence Brain: record turn for continuous learning (Orion CLI) ---
     try:
         if _brain_loop is not None:
             errs = []
@@ -4998,7 +4998,7 @@ def scheduler_loop() -> None:
         time.sleep(20)
 
 # --------------------------------------------------------------------------- #
-# Models & Nix Engine account health
+# Models & Orion Engine account health
 # --------------------------------------------------------------------------- #
 def list_models(force_refresh: bool = False) -> list[dict]:
     if not force_refresh and now() - _model_cache["at"] < 300 and _model_cache["models"]:
@@ -5007,10 +5007,10 @@ def list_models(force_refresh: bool = False) -> list[dict]:
     cli_models_list: list[dict] = []
     seen: set[str] = set()
 
-    # 1. Live Antigravity / Pro AI account catalog — load ALL 27+ live models whenever agy/nix_cli is authenticated!
-    cli_ready = bool(nix_cli.nix_cli_status(live=force_refresh).get("authenticated"))
+    # 1. Live Antigravity / Pro AI account catalog — load ALL 27+ live models whenever agy/orion_cli is authenticated!
+    cli_ready = bool(orion_cli.orion_cli_status(live=force_refresh).get("authenticated"))
     try:
-        cli_models = nix_cli.list_nix_cli_models(force_refresh=force_refresh) if (cli_ready or providers_mod.antigravity_signed_in()) else []
+        cli_models = orion_cli.list_orion_cli_models(force_refresh=force_refresh) if (cli_ready or providers_mod.antigravity_signed_in()) else []
         for m in cli_models:
             mid = m.get("id")
             if mid and mid not in seen and "orchestrator" not in str(mid).lower():
@@ -5019,35 +5019,12 @@ def list_models(force_refresh: bool = False) -> list[dict]:
                 item["usable"] = True
                 item["provider"] = "antigravity"
                 item["provider_group"] = "antigravity"
-                item["engine"] = "nix_cli"
+                item["engine"] = "orion_cli"
                 item["auth_source"] = "antigravity_session"
                 item["requires_api_key"] = False
                 cli_models_list.append(item)
     except Exception:  # noqa: BLE001
         pass
-
-    # 1a. Google Gemini (Account OAuth via Gemini CLI — separate higher quota tier, no API key)
-    GEMINI_ACCOUNT_MODELS = [
-        {"id": "gemini-cli/gemini-2.5-pro", "name": "Gemini 2.5 Pro", "efforts": ["Low", "Medium", "High"], "role": "Google Account · High Quota Pro"},
-        {"id": "gemini-cli/gemini-2.5-flash", "name": "Gemini 2.5 Flash", "efforts": ["Low", "Medium", "High"], "role": "Google Account · High Quota Fast"},
-        {"id": "gemini-cli/gemini-3.1-pro", "name": "Gemini 3.1 Pro", "efforts": ["Low", "Medium", "High", "Extra High"], "role": "Google Account · Flagship Reasoning"},
-    ]
-    for gm in GEMINI_ACCOUNT_MODELS:
-        mid = gm["id"]
-        if mid not in seen:
-            seen.add(mid)
-            cli_models_list.append({
-                "id": mid,
-                "name": gm["name"],
-                "provider": "gemini_account",
-                "provider_group": "gemini",
-                "engine": "gemini_cli",
-                "auth_source": "google_gemini_oauth",
-                "requires_api_key": False,
-                "efforts": gm["efforts"],
-                "role": gm["role"],
-                "usable": True,
-            })
 
     for gdesk_id, gdesk_mode in GEMINI_APP_MODELS.items():
         if gdesk_id in seen:
@@ -5090,7 +5067,7 @@ def list_models(force_refresh: bool = False) -> list[dict]:
                 seen.add(gm["id"])
                 cli_models_list.append({
                     "id": gm["id"], "name": gm["name"], "provider": "antigravity",
-                    "provider_group": "antigravity", "engine": "nix_cli",
+                    "provider_group": "antigravity", "engine": "orion_cli",
                     "auth_source": "antigravity_session", "requires_api_key": False, "usable": True,
                 })
 
@@ -5239,7 +5216,7 @@ def list_models(force_refresh: bool = False) -> list[dict]:
                 "name": m,
                 "provider": "gemini" if _is_gemini_model(m) else "antigravity",
                 "provider_group": "gemini" if _is_gemini_model(m) else "antigravity",
-                "engine": "nix_cli",
+                "engine": "orion_cli",
                 "usable": _is_model_usable(m),
                 "efforts": model_efforts(m),
             }
@@ -5277,7 +5254,7 @@ def effective_default_model(models: list[dict] | None = None) -> str:
             return pref
     return ids[0] if ids else (DEFAULT_MODEL or "gemini-4-neon-medium")
 
-_nix_health_cache: dict = {"at": 0.0, "data": None}
+_orion_health_cache: dict = {"at": 0.0, "data": None}
 _last_seen_auth_email: dict = {"email": ""}
 
 
@@ -5285,9 +5262,9 @@ def reset_all_auth_and_quota_caches(*, clear_cli_token: bool = False) -> dict:
     """Clear all local OAuth sessions, daemon caches, and model/quota caches for clean account switching."""
     out: dict = {"ok": True}
     try:
-        out["nix_client"] = get_nix_client().sign_out(clear_cli_token=clear_cli_token)
+        out["orion_client"] = get_orion_client().sign_out(clear_cli_token=clear_cli_token)
     except Exception as e:  # noqa: BLE001
-        out["nix_client_error"] = str(e)
+        out["orion_client_error"] = str(e)
     try:
         out["gemini_cli"] = gcli_brain.signout_gemini_cli()
     except Exception as e:  # noqa: BLE001
@@ -5297,13 +5274,13 @@ def reset_all_auth_and_quota_caches(*, clear_cli_token: bool = False) -> dict:
     except Exception as e:  # noqa: BLE001
         out["provider_error"] = str(e)
     try:
-        out["cli_caches"] = nix_cli.reset_cli_caches(clear_oauth_token=clear_cli_token)
+        out["cli_caches"] = orion_cli.reset_cli_caches(clear_oauth_token=clear_cli_token)
     except Exception as e:  # noqa: BLE001
         out["cli_caches_error"] = str(e)
     _model_cache.update(at=0.0, models=[])
     with _db_lock:
-        _nix_health_cache["at"] = 0.0
-        _nix_health_cache["data"] = None
+        _orion_health_cache["at"] = 0.0
+        _orion_health_cache["data"] = None
     _last_seen_auth_email["email"] = ""
     return out
 
@@ -5311,10 +5288,10 @@ def reset_all_auth_and_quota_caches(*, clear_cli_token: bool = False) -> dict:
 def unified_auth_status(*, live: bool = False) -> dict:
     """Return combined Google / Antigravity / Gemini CLI auth state and auto-flush stale quota on account change."""
     gcli = gcli_brain.gemini_cli_status()
-    eng = nix_engine_health(live=live) if live else nix_engine_health_cached()
+    eng = orion_engine_health(live=live) if live else orion_engine_health_cached()
     if not eng.get("authenticated") and not live:
         try:
-            eng = nix_engine_health(live=False)
+            eng = orion_engine_health(live=False)
         except Exception:  # noqa: BLE001
             pass
 
@@ -5328,15 +5305,15 @@ def unified_auth_status(*, live: bool = False) -> dict:
     if email and prev_email and email.lower() != prev_email.lower():
         # Account switched externally -> automatically flush model & quota caches!
         try:
-            get_nix_client()._models_cache = []
-            get_nix_client()._models_cached_at = 0.0
+            get_orion_client()._models_cache = []
+            get_orion_client()._models_cached_at = 0.0
         except Exception:  # noqa: BLE001
             pass
-        nix_cli.reset_cli_caches(clear_oauth_token=False)
+        orion_cli.reset_cli_caches(clear_oauth_token=False)
         _model_cache.update(at=0.0, models=[])
         with _db_lock:
-            _nix_health_cache["at"] = 0.0
-            _nix_health_cache["data"] = None
+            _orion_health_cache["at"] = 0.0
+            _orion_health_cache["data"] = None
         quota_refreshed = True
     if email:
         _last_seen_auth_email["email"] = email
@@ -5367,43 +5344,43 @@ def unified_auth_status(*, live: bool = False) -> dict:
         ),
     }
 
-def refresh_nix_engine_health_async() -> None:
-    """Populate the cached Nix Engine status without blocking /api/health."""
+def refresh_orion_engine_health_async() -> None:
+    """Populate the cached Orion Engine status without blocking /api/health."""
     try:
-        d = nix_engine_health(live=False)
+        d = orion_engine_health(live=False)
     except Exception:  # noqa: BLE001
         d = {"status": "unknown", "authenticated": False}
     with _db_lock:
-        _nix_health_cache["data"] = d
-        _nix_health_cache["at"] = now()
+        _orion_health_cache["data"] = d
+        _orion_health_cache["at"] = now()
 
-def nix_engine_health_cached() -> dict:
-    """Fast, cached Nix Engine status; never blocks or spawns extra ports."""
-    d = _nix_health_cache.get("data")
-    if d is not None and now() - _nix_health_cache["at"] < 600:
+def orion_engine_health_cached() -> dict:
+    """Fast, cached Orion Engine status; never blocks or spawns extra ports."""
+    d = _orion_health_cache.get("data")
+    if d is not None and now() - _orion_health_cache["at"] < 600:
         return d
-    if now() - _nix_health_cache["at"] > 600:
-        _nix_health_cache["at"] = now()
-        threading.Thread(target=refresh_nix_engine_health_async, daemon=True).start()
+    if now() - _orion_health_cache["at"] > 600:
+        _orion_health_cache["at"] = now()
+        threading.Thread(target=refresh_orion_engine_health_async, daemon=True).start()
     return d or {"status": "starting", "authenticated": False, "available": True}
 
-def nix_engine_health(live: bool = False) -> dict:
-    # 1. Native Nix CLI is the primary backend agent engine.
+def orion_engine_health(live: bool = False) -> dict:
+    # 1. Native Orion CLI is the primary backend agent engine.
     try:
-        cli_st = nix_cli.nix_cli_status(live=live)
+        cli_st = orion_cli.orion_cli_status(live=live)
         if cli_st.get("available") and cli_st.get("authenticated"):
             return cli_st
     except Exception:  # noqa: BLE001
         cli_st = None
 
-    if NIX_ENGINE_PROXY_URL:
+    if ORION_ENGINE_PROXY_URL:
         try:
-            r = urllib.request.urlopen(NIX_ENGINE_PROXY_URL + "/health", timeout=6)
+            r = urllib.request.urlopen(ORION_ENGINE_PROXY_URL + "/health", timeout=6)
             return json.loads(r.read())
         except Exception as e:  # noqa: BLE001
             return {"status": "down", "authenticated": False, "error": str(e)}
     try:
-        cli = get_nix_client()
+        cli = get_orion_client()
         st = cli.auth_status()
         ok = bool(st.get("authenticated"))
         if ok:
@@ -5413,17 +5390,17 @@ def nix_engine_health(live: bool = False) -> dict:
             cnt = 0
         return {
             "status": "ok" if ok else "auth_required",
-            "service": "nix-mcp",
+            "service": "orion-mcp",
             "available": True,
             "authenticated": ok,
             "mode": st.get("mode"),
             "email": st.get("email") or "",
             "name": st.get("name") or "",
             "plan": st.get("plan") or "",
-            "credential_store": st.get("email") or st.get("mode") or "nix-agent",
+            "credential_store": st.get("email") or st.get("mode") or "orion",
             "models_count": cnt,
             "detail": (
-                f"{st.get('email') or 'signed in'} ({st.get('plan') or 'Nix Agent'}) · {cnt} models"
+                f"{st.get('email') or 'signed in'} ({st.get('plan') or 'Orion'}) · {cnt} models"
                 if ok
                 else (cli_st.get("detail") if cli_st and cli_st.get("available") else (st.get("message") or "not signed in"))
             ),
@@ -5433,7 +5410,7 @@ def nix_engine_health(live: bool = False) -> dict:
             return cli_st
         return {
             "status": "unavailable",
-            "service": "nix-mcp",
+            "service": "orion-mcp",
             "available": False,
             "authenticated": False,
             "models_count": 0,
@@ -5628,7 +5605,7 @@ def _compute_live_usage_snapshot(epochs: dict | None = None, depleted_overrides:
 
     gcli_st = gcli_brain.gemini_cli_status()
     gdesk_st = gdesk_bridge.gemini_desktop_status()
-    ga_p = _build_provider("gemini_account", "Gemini CLI (Google OAuth)", "geminicli.com · Headless OAuth", "gemini_cli")
+    ga_p = _build_provider("gemini_account", "Gemini (other)", "Gemini models outside the desktop app", "gemini_desktop")
     gd_p = _build_provider("gemini_desktop", "Gemini Desktop App", "Gemini.exe Quota Bridge", "gemini_desktop")
     cg_p = _build_provider("claude_gpt", "Claude & ChatGPT", "Provider Quota", "auto")
     ot_p = _build_provider("other", "Nous / Local", "Nous Free / Local", "auto")
@@ -5866,7 +5843,7 @@ def _get_goals_payload() -> dict:
                     "created_at": t.get("created_at") or 0,
                     "updated_at": t.get("updated_at") or t.get("created_at") or 0,
                 })
-    cdir = Path(WORKSPACE) / ".nix_adk_checkpoints"
+    cdir = Path(WORKSPACE) / ".orion_adk_checkpoints"
     if cdir.is_dir():
         for p in sorted(cdir.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True)[:25]:
             try:
@@ -6270,14 +6247,14 @@ def _na2_try_handle_get(handler, path, qs):
         return True
     if path == "/api/sdk/status":
         try:
-            from agent.nix_sdk.legacy import legacy_root, LEGACY_TOOLS
-            from agent.nix_sdk.packs.video import VIDEO_TOOLS
-            from agent.nix_sdk.packs.motion import MOTION_TOOLS
-            from agent.nix_sdk.packs.art3d import ART3D_TOOLS
-            from agent.nix_sdk.tools import BUILTIN
+            from agent.orion_sdk.legacy import legacy_root, LEGACY_TOOLS
+            from agent.orion_sdk.packs.video import VIDEO_TOOLS
+            from agent.orion_sdk.packs.motion import MOTION_TOOLS
+            from agent.orion_sdk.packs.art3d import ART3D_TOOLS
+            from agent.orion_sdk.tools import BUILTIN
             handler._json({
                 "ok": True,
-                "sdk": "nix_sdk_v4",
+                "sdk": "orion_sdk_v4",
                 "builtin_tools": [t.name for t in BUILTIN],
                 "video_tools": [t.name for t in VIDEO_TOOLS],
                 "motion_tools": [t.name for t in MOTION_TOOLS],
@@ -6593,7 +6570,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Credentials", "true")
             self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Accept, Authorization, X-Nix-Token")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Accept, Authorization, X-Orion-Token")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "SAMEORIGIN")
         if extra_headers:
@@ -6613,7 +6590,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Credentials", "true")
             self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Accept, Authorization, X-Nix-Token")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Accept, Authorization, X-Orion-Token")
         self.send_header("Access-Control-Max-Age", "86400")
         self.end_headers()
 
@@ -6631,14 +6608,14 @@ class Handler(BaseHTTPRequestHandler):
         _model_cache.update(at=0.0, models=[])
         ok = "true" if res.get("ok") else "false"
         message = "Gemini models connected" if res.get("ok") else str(res.get("error") or "Sign-in failed")
-        page = f"""<!doctype html><html><head><meta charset="utf-8"><title>Axon — Gemini sign-in</title>
+        page = f"""<!doctype html><html><head><meta charset="utf-8"><title>Orion — Gemini sign-in</title>
 <style>body{{background:#0b0b0f;color:#e8e8ef;font:15px system-ui,sans-serif;display:grid;place-items:center;height:100vh;margin:0}}
 .card{{background:#17171d;border:1px solid #2a2a33;border-radius:16px;padding:28px 34px;text-align:center;max-width:420px}}
 b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;border:1px solid #333;background:#222;color:inherit;cursor:pointer}}</style></head>
 <body><div class="card"><h2>{'Connected' if res.get('ok') else 'Sign-in failed'}</h2><p>{html.escape(message)}</p>
-<p style="opacity:.7;font-size:13px">You can close this tab and return to Axon.</p>
+<p style="opacity:.7;font-size:13px">You can close this tab and return to Orion.</p>
 <button onclick="window.close()">Close tab</button></div>
-<script>localStorage.setItem('nix2.gemini.signin',JSON.stringify({{ok:{ok}}}));</script>
+<script>localStorage.setItem('orion2.gemini.signin',JSON.stringify({{ok:{ok}}}));</script>
 </body></html>"""
         self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
 
@@ -6802,7 +6779,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             "authenticated": False,
             "auth_required": True,
             "error": "google_auth_required",
-            "message": "Sign in with your Google Account to access Axon.",
+            "message": "Sign in with your Google Account to access Orion.",
         }, 401)
         return True
 
@@ -6830,7 +6807,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         oauth_pub = gauth.public_oauth_config(base_url)
         accounts = gauth.list_accounts(active_sub=active_sub)
 
-        eng = nix_engine_health(live=live) if live else nix_engine_health_cached()
+        eng = orion_engine_health(live=live) if live else orion_engine_health_cached()
         models_cnt = int(eng.get("models_count") or 0)
         if not models_cnt and authenticated:
             try:
@@ -6870,7 +6847,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             "models_count": models_cnt,
             "next_hint": (
                 f"Signed in as {email}" if authenticated
-                else "Sign in with Google OAuth 2.0 to unlock Nix Agent."
+                else "Sign in with Google OAuth 2.0 to unlock Orion."
             ),
         }
 
@@ -6949,7 +6926,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 "<h3 style='margin-top:0'>Google OAuth 2.0 Not Configured</h3>"
                 f"<p>{msg}</p>"
                 f"<p style='color:#a1a1aa;font-size:12px'>Authorized Redirect URI: <code>{redirect_uri}</code></p>"
-                "<p><a href='/' style='color:#60a5fa'>Return to Nix Agent Sign-In</a></p>"
+                "<p><a href='/' style='color:#60a5fa'>Return to Orion Sign-In</a></p>"
                 "</div></body></html>"
             )
             return self._send(400, page.encode("utf-8"), "text/html; charset=utf-8")
@@ -6966,7 +6943,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         if err:
             page = (
                 "<!doctype html><html><body style='background:#0b0b0e;color:#f4f4f6;font:14px system-ui;display:grid;place-items:center;height:100vh'>"
-                f"<div><h3>Google Sign-In Cancelled</h3><p>{err}</p><script>try{{window.opener&&window.opener.postMessage({{type:'nix:google-auth-error',error:{json.dumps(err)}}},location.origin);}}catch(e){{}}</script></div></body></html>"
+                f"<div><h3>Google Sign-In Cancelled</h3><p>{err}</p><script>try{{window.opener&&window.opener.postMessage({{type:'orion:google-auth-error',error:{json.dumps(err)}}},location.origin);}}catch(e){{}}</script></div></body></html>"
             )
             return self._send(400, page.encode("utf-8"), "text/html; charset=utf-8")
         code = (qs.get("code") or [""])[0]
@@ -6984,8 +6961,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         if res.get("popup"):
             page = (
                 "<!doctype html><html><body style='background:#0b0b0e;color:#f4f4f6;font:14px system-ui;display:grid;place-items:center;height:100vh'>"
-                "<div><h3>Signed in with Google</h3><p>Returning to Nix Agent…</p>"
-                "<script>try{if(window.opener){window.opener.postMessage({type:'nix:google-auth-complete'},location.origin);window.close();}else{location.replace('/');}}catch(e){location.replace('/');}</script>"
+                "<div><h3>Signed in with Google</h3><p>Returning to Orion…</p>"
+                "<script>try{if(window.opener){window.opener.postMessage({type:'orion:google-auth-complete'},location.origin);window.close();}else{location.replace('/');}}catch(e){location.replace('/');}</script>"
                 "</div></body></html>"
             )
             return self._send(200, page.encode("utf-8"), "text/html; charset=utf-8", extra_headers=[("Set-Cookie", cookie_hdr)])
@@ -7023,11 +7000,11 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     "status": self._build_google_auth_payload(live=False),
                 }, 200, headers=[("Set-Cookie", cookie_hdr)])
 
-        eng = nix_engine_health_cached()
-        cli_st = nix_cli.nix_cli_status(live=False)
+        eng = orion_engine_health_cached()
+        cli_st = orion_cli.orion_cli_status(live=False)
         if not cli_st.get("authenticated"):
             try:
-                cli_st = nix_cli.nix_cli_status(live=True)
+                cli_st = orion_cli.orion_cli_status(live=True)
             except Exception:  # noqa: BLE001
                 pass
         if cli_st.get("authenticated") and not eng.get("authenticated"):
@@ -7042,7 +7019,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             # Launch interactive Google OAuth in a non-blocking background thread so HTTP never hangs
             def _bg_cli_google_signin():
                 try:
-                    res_cli = get_nix_client().sign_in(force=force, mode="auto")
+                    res_cli = get_orion_client().sign_in(force=force, mode="auto")
                     if res_cli.get("ok", True):
                         providers_mod.set_antigravity_signed_in(True)
                     _model_cache.update(at=0.0, models=[])
@@ -7141,6 +7118,14 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             # Browser dropped: keep the agent running so the UI can reattach
             # via /events. Only explicit /stop cancels the run now.
             self._sse_detached = True
+        stuck = None
+        if cid and (run := run_get(cid)) and run.get("guard"):
+            with _runs_lock:
+                stuck = run["guard"].see(kind, data)
+        if stuck:   # every engine checks this flag and stops
+            _cancel[cid] = True
+            run["stuck"] = stuck.strip()   # saved after the run, so tool call and result rows stay paired
+            self._sse("delta", {"text": stuck})
         work = getattr(self, "_task", None)
         if kind == "start" and work and work["kind"] != "chat":
             self._task = None
@@ -7157,7 +7142,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         if path == "/.well-known/agent-card.json":
             agents = ca.list_all_agent_types(db)
             return self._json({
-                "name": "Axon",
+                "name": "Orion",
                 "description": "Autonomous software engineering and cognitive AI workbench.",
                 "version": "2.35.2",
                 "protocolVersion": "1.0",
@@ -7169,29 +7154,29 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     for a in agents
                 ],
             })
-        if path in ("/Nix-Agent.apk", "/api/update/apk"):
-            for cand in (ROOT / "Nix-Agent.apk", ROOT / "updates" / "latest" / "Nix-Agent.apk", ROOT / "setup" / "Nix-Agent.apk"):
+        if path in ("/Orion.apk", "/api/update/apk"):
+            for cand in (ROOT / "Orion.apk", ROOT / "updates" / "latest" / "Orion.apk", ROOT / "setup" / "Orion.apk"):
                 if cand.is_file():
                     return self._send(200, cand.read_bytes(), "application/vnd.android.package-archive")
-            return self._json({"error": "Nix-Agent.apk not found"}, 404)
+            return self._json({"error": "Orion.apk not found"}, 404)
         if path in ("/installer", "/setup"):
-            inst = ROOT / "Nix-Agent-Installer.html"
+            inst = ROOT / "Orion-Installer.html"
             if not inst.is_file():
-                inst = ROOT / "setup" / "Nix-Agent-Installer.html"
+                inst = ROOT / "setup" / "Orion-Installer.html"
             if inst.is_file():
                 return self._send(200, inst.read_bytes(), "text/html; charset=utf-8")
         if path == "/manifest.webmanifest":
             manifest = {
-                "name": "Axon",
-                "short_name": "Axon",
+                "name": "Orion",
+                "short_name": "Orion",
                 "description": "Self-contained Autonomous AI Workbench with built-in Terminal, Browser, Editor, Swarm & Security Center",
                 "start_url": "/",
                 "display": "standalone",
                 "background_color": "#111114",
                 "theme_color": "#111114",
                 "icons": [
-                    {"src": "/assets/nix-logo-mark.png", "sizes": "512x512", "type": "image/png"},
-                    {"src": "/assets/nix-logo-mark.svg", "sizes": "any", "type": "image/svg+xml"},
+                    {"src": "/assets/orion-logo-mark.png", "sizes": "512x512", "type": "image/png"},
+                    {"src": "/assets/orion-logo-mark.svg", "sizes": "any", "type": "image/svg+xml"},
                 ],
             }
             data = json.dumps(manifest).encode("utf-8")
@@ -7218,7 +7203,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         return self.static(path)
 
     def _handle_file_upload(self):
-        """Stream raw binary or multipart/form-data video/file uploads into WORKSPACE/.nix_uploads."""
+        """Stream raw binary or multipart/form-data video/file uploads into WORKSPACE/.orion_uploads."""
         import re as _re
         max_bytes = 500 * 1024 * 1024  # 500 MB
         try:
@@ -7238,7 +7223,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             or "upload.bin"
         )
 
-        uploads_dir = Path(WORKSPACE) / ".nix_uploads"
+        uploads_dir = Path(WORKSPACE) / ".orion_uploads"
         uploads_dir.mkdir(parents=True, exist_ok=True)
 
         def _safe_filename(name: str) -> str:
@@ -7322,7 +7307,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             except Exception:
                 pass
 
-        rel_path = f".nix_uploads/{saved_path.name}"
+        rel_path = f".orion_uploads/{saved_path.name}"
         return self._json({
             "ok": True,
             "path": str(saved_path),
@@ -7607,7 +7592,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
     STATIC_DIRS = ("Frontend", "assets")
 
     LEGACY_UI_REDIRECTS = {
-        "/nix_ui.html", "/newui", "/newui/", "/newui/index.html",
+        "/orion_ui.html", "/newui", "/newui/", "/newui/index.html",
         "/frontend", "/frontend/", "/frontend/index.html",
     }
 
@@ -7652,12 +7637,12 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
 
     def api_get(self, path: str):
         if path == "/api/health":
-            eng_h = nix_engine_health_cached()
+            eng_h = orion_engine_health_cached()
             return self._json({
                 "server": "ok",
                 "build_version": _RUNTIME_BUILD_VERSION,
-                "nix_engine": eng_h,
-                "nix_cli": nix_cli.nix_cli_status(live=False),
+                "orion_engine": eng_h,
+                "orion_cli": orion_cli.orion_cli_status(live=False),
                 "default_engine": CLAUDE_AGENT_SDK_ENGINE if CLAUDE_ONLY_AGENT else DEFAULT_ENGINE,
                 "workspace": str(WORKSPACE),
                 "seasonal_touches_supported": True,
@@ -7712,7 +7697,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         if path == "/api/cli/status":
             return self._json({
                 "ok": True,
-                "nix_cli": nix_cli.nix_cli_status(live=True),
+                "orion_cli": orion_cli.orion_cli_status(live=True),
                 "default_engine": CLAUDE_AGENT_SDK_ENGINE if CLAUDE_ONLY_AGENT else DEFAULT_ENGINE,
             })
         if path == "/api/saver":
@@ -7783,7 +7768,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 from adk_engine import MODEL_ROUTING, STUDIO_PROTOCOL_SPEC
                 return self._json({
                     "ok": True,
-                    "engine": "nix-adk-v1",
+                    "engine": "orion-adk-v1",
                     "model_routing": MODEL_ROUTING,
                     "protocol": STUDIO_PROTOCOL_SPEC,
                     "subagents": ["code", "video", "design", "research"],
@@ -7820,7 +7805,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 from adk_engine.autonomous_reel_pipeline import detect_gpu_acceleration
                 return self._json({
                     "ok": True,
-                    "local_first": os.environ.get("NIX_LOCAL_FIRST", "1") == "1",
+                    "local_first": os.environ.get("ORION_LOCAL_FIRST", "1") == "1",
                     "cpu_cores": os.cpu_count() or 1,
                     "parallel_workers": min(8, os.cpu_count() or 2),
                     "gpu": detect_gpu_acceleration(),
@@ -7881,7 +7866,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if path == "/api/adk/checkpoints":
             try:
-                cdir = Path(WORKSPACE) / ".nix_adk_checkpoints"
+                cdir = Path(WORKSPACE) / ".orion_adk_checkpoints"
                 items = []
                 if cdir.exists():
                     for p in sorted(cdir.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True)[:25]:
@@ -7901,7 +7886,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if path.startswith("/api/adk/checkpoints/"):
             tid = path.rsplit("/", 1)[-1].strip()
-            p = Path(WORKSPACE) / ".nix_adk_checkpoints" / f"{tid}.json"
+            p = Path(WORKSPACE) / ".orion_adk_checkpoints" / f"{tid}.json"
             if not p.exists():
                 return self._json({"ok": False, "error": "checkpoint not found"}, 404)
             try:
@@ -7959,14 +7944,14 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if path == "/api/uploads":
-            uploads_dir = Path(WORKSPACE) / ".nix_uploads"
+            uploads_dir = Path(WORKSPACE) / ".orion_uploads"
             items = []
             if uploads_dir.exists():
                 for fp in sorted(uploads_dir.iterdir(), key=lambda x: x.stat().st_mtime, reverse=True)[:50]:
                     if fp.is_file():
                         items.append({
                             "name": fp.name,
-                            "rel_path": f".nix_uploads/{fp.name}",
+                            "rel_path": f".orion_uploads/{fp.name}",
                             "path": str(fp),
                             "size": fp.stat().st_size,
                             "url": "/api/adk/artifact?path=" + urllib.parse.quote(str(fp)),
@@ -7989,8 +7974,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             except Exception as exc:
                 return self._json({"ok": False, "error": str(exc)}, 500)
         if path == "/api/gemini/account":
-            cli_st = nix_cli.nix_cli_status(live=False)
-            eng_st = nix_engine_health_cached()
+            cli_st = orion_cli.orion_cli_status(live=False)
+            eng_st = orion_engine_health_cached()
             authed = bool(cli_st.get("authenticated") or eng_st.get("authenticated"))
             gem_models = [m for m in list_models() if _is_gemini_model(m.get("id", ""))]
             return self._json({
@@ -8012,7 +7997,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 "default": default_m,
                 "default_model": default_m,
                 "default_engine": CLAUDE_AGENT_SDK_ENGINE if CLAUDE_ONLY_AGENT else DEFAULT_ENGINE,
-                "nix_cli_ready": bool(nix_cli.nix_cli_status(live=False).get("authenticated")),
+                "orion_cli_ready": bool(orion_cli.orion_cli_status(live=False).get("authenticated")),
             })
         if path == "/api/providers":
             models = list_models()
@@ -8044,20 +8029,20 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             return self._json({"ok": True, **st})
         if path == "/api/brain/patterns":
             domain = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("domain") or ["general"])[0]
-            bl = _brain_loop if _brain_loop else nix_brain_mod.get_brain_loop()
+            bl = _brain_loop if _brain_loop else orion_brain_mod.get_brain_loop()
             return self._json({"ok": True, "patterns": bl.learner.get_patterns(domain, limit=30)})
         if path == "/api/brain/failures":
             domain = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("domain") or ["general"])[0]
             unresolved = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("unresolved") or ["1"])[0] == "1"
-            bl = _brain_loop if _brain_loop else nix_brain_mod.get_brain_loop()
+            bl = _brain_loop if _brain_loop else orion_brain_mod.get_brain_loop()
             return self._json({"ok": True, "failures": bl.failures.get_failures(domain, unresolved_only=unresolved, limit=30)})
         if path == "/api/brain/learnings":
             topic = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("topic") or [""])[0]
-            bl = _brain_loop if _brain_loop else nix_brain_mod.get_brain_loop()
+            bl = _brain_loop if _brain_loop else orion_brain_mod.get_brain_loop()
             return self._json({"ok": True, "learnings": bl.researcher.get_learnings(topic, limit=30) if topic else []})
         if path == "/api/brain/procedures":
             domain = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("domain") or ["general"])[0]
-            bl = _brain_loop if _brain_loop else nix_brain_mod.get_brain_loop()
+            bl = _brain_loop if _brain_loop else orion_brain_mod.get_brain_loop()
             return self._json({"ok": True, "procedures": bl.distiller.get_procedures(domain, limit=30)})
         if path == "/api/agent/gemini-cli/status":
             return self._json(gcli_brain.gemini_cli_status())
@@ -8093,7 +8078,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             return self._json(_get_firebase().firestore_list(col))
         if path == "/api/firebase/rtdb":
             qs = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
-            rpath = qs.get("path", ["nix"])[0]
+            rpath = qs.get("path", ["orion"])[0]
             return self._json(_get_firebase().rtdb_get(rpath))
         if path == "/api/storage/info":
             return self._json(json.loads(tool_storage_info({})))
@@ -8140,7 +8125,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     "three_js_3d_engine",
                     "cognitive_core",
                     "core_agents_9",
-                    "nix_mcp",
+                    "orion_mcp",
                     "package_updater",
                 ],
                 "shells": {
@@ -8148,7 +8133,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     "powershell": bool(shutil.which("pwsh") or shutil.which("powershell")),
                     "python": True,
                 },
-                "launcher": str(ROOT / "tools" / "nix_app.py"),
+                "launcher": str(ROOT / "tools" / "orion_app.py"),
             })
         if path == "/api/update/state":
             try:
@@ -8330,7 +8315,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     "five_h_turns": st["turns_5h"],
                 }
 
-            cli_st = nix_cli.nix_cli_status(live=False)
+            cli_st = orion_cli.orion_cli_status(live=False)
             gcli_st = gcli_brain.gemini_cli_status()
             providers_usage = {
                 "gemini_account": _build_provider_usage("gemini_account", "Google Gemini (Account)", "Google OAuth · Higher Quota Tier (No API Key)", "gemini_cli"),
@@ -8582,11 +8567,12 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             return self._json(_get_permissions_payload())
         if path == "/api/vision/status":
             return self._json(_get_vision_status())
-        if path == "/api/studio/video":
-            import video_studio
+        if path.startswith("/api/studio/"):
+            import studio_routes
 
-            return self._json({**video_studio.load(run_folder()),
-                               "media": video_studio.media(run_folder(), Path(WORKSPACE) / ".nix_uploads")})
+            out = studio_routes.get(path, _studio_context())
+            if out:
+                return self._json(*out)
         if path == "/api/files/modified":
             q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
             diff_path = (q.get("path") or [""])[0].strip()
@@ -8624,7 +8610,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 if (resolved is None or not resolved.is_file()) and not Path(raw_p).is_absolute():
                     # Bare names refer to published artifacts.
                     resolved = resolve_served_path(
-                        f".nix_adk_outputs/artifacts/{raw_p}", workspace=False)
+                        f".orion_adk_outputs/artifacts/{raw_p}", workspace=False)
                 if resolved is None:
                     raise PermissionError
             except PermissionError:
@@ -9049,10 +9035,10 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             base = f"http://{self.headers.get('Host') or f'{HOST}:{PORT}'}"
             info = providers_mod.begin_signin(p, base)
             if info.get("mode") == "existing-oauth":
-                # Antigravity: reuse the existing nix_mcp browser / PKCE login so
-                # the credential persists in ~/.nix-mcp/auth.json.
+                # Antigravity: reuse the existing orion_mcp browser / PKCE login so
+                # the credential persists in ~/.orion-mcp/auth.json.
                 try:
-                    res = get_nix_client().sign_in(
+                    res = get_orion_client().sign_in(
                         force=bool(body.get("force", True)),
                         mode=str(body.get("mode") or "auto"),
                     )
@@ -9138,7 +9124,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     "jsonrpc": "2.0", "id": req_id,
                     "result": {
                         "protocolVersion": "2025-03-26",
-                        "serverInfo": {"name": "nix-agent-mcp", "version": "2.35.2"},
+                        "serverInfo": {"name": "orion-mcp", "version": "2.35.2"},
                         "capabilities": {"tools": {}},
                     },
                 })
@@ -9261,8 +9247,6 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             if act == "record_reflection":
                 return self._json(mb.record_reflection(str(body.get("domain") or "general"), str(body.get("pattern") or ""), str(body.get("fix_recipe") or "")))
             return self._json(mb.set_fact(str(body.get("namespace") or "global"), str(body.get("key") or ""), str(body.get("value") or "")))
-        if path == "/api/agent/gemini-cli/signin":
-            return self._json(gcli_brain.launch_gemini_cli_signin(fresh_account=bool(body.get("fresh_account", False))))
         if path == "/api/agent/gemini-cli/signout":
             return self._json(gcli_brain.signout_gemini_cli())
         if path == "/api/agent/gemini-cli/verify":
@@ -9553,14 +9537,14 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             r = _get_firebase().firestore_set(col, doc, data)
             return self._json(r, 200 if r.get("ok") else 400)
         if path == "/api/firebase/rtdb":
-            rpath = str(body.get("path") or "nix").strip()
+            rpath = str(body.get("path") or "orion").strip()
             r = _get_firebase().rtdb_put(rpath, body.get("data"))
             return self._json(r, 200 if r.get("ok") else 400)
         if path == "/api/firebase/sync":
             with db() as c:
                 convs = [dict(r) for r in c.execute("SELECT id,title,model,engine,updated FROM conversations ORDER BY updated DESC LIMIT 50").fetchall()]
             tasks = _heavy_tasks.list_tasks(limit=50) if _heavy_tasks else []
-            return self._json(_get_firebase().sync_nix_state(convs, tasks), 200)
+            return self._json(_get_firebase().sync_orion_state(convs, tasks), 200)
         if path == "/api/heavy-tasks":
             if not _heavy_tasks:
                 return self._json({"ok": False, "error": "heavy tasks manager not initialized"}, 500)
@@ -9591,7 +9575,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     return self._json({"ok": False, "error": str(e)}, 400)
             mdl = str(body.get("model") or "").strip()
             if not _is_gemini_model(mdl):
-                mdl = nix_cli.pick_default_nix_cli_model()
+                mdl = orion_cli.pick_default_orion_cli_model()
             res = _heavy_tasks.submit(
                 title=str(body.get("title") or ""),
                 goal=str(body.get("goal") or ""),
@@ -9607,8 +9591,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             tid = parts[3] if len(parts) == 5 else ""
             return self._json(_heavy_tasks.cancel_task(tid) if _heavy_tasks else {"ok": False, "error": "not initialized"})
         if path == "/api/maintenance/compact":
-            db_path = DATA / "nix.db"
-            wal_path = DATA / "nix.db-wal"
+            db_path = DATA / "orion.db"
+            wal_path = DATA / "orion.db-wal"
             before = (db_path.stat().st_size if db_path.is_file() else 0) + (wal_path.stat().st_size if wal_path.is_file() else 0)
             with _db_lock, db() as c:
                 c.execute("VACUUM")
@@ -9666,8 +9650,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             m = str(body.get("model") or "").strip()
             if not m:
                 return self._json({"ok": False, "error": "missing model"}, 400)
-            if nix_cli.is_nix_cli_model(m) and nix_cli.nix_cli_status(live=False).get("authenticated"):
-                ok_v, out_v, _ = nix_cli.nix_cli_complete(
+            if orion_cli.is_orion_cli_model(m) and orion_cli.orion_cli_status(live=False).get("authenticated"):
+                ok_v, out_v, _ = orion_cli.orion_cli_complete(
                     "Reply with exactly: ok",
                     model=m,
                     effort="Low",
@@ -9675,7 +9659,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     timeout=45.0,
                 )
                 if ok_v:
-                    return self._json({"ok": True, "model": m, "engine": "nix_cli"})
+                    return self._json({"ok": True, "model": m, "engine": "orion_cli"})
                 usable, _ = _pick_usable_model(FALLBACK_MODELS[0])
                 return self._json({"ok": False, "model": m, "suggested": usable, "error": out_v[:200]}, 200)
             if not _is_model_usable(m):
@@ -9694,7 +9678,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                                        "error": str(err)[:200]}, 200)
             except Exception as e:  # noqa: BLE001
                 return self._json({"ok": False, "model": m, "error": str(e)[:200]}, 200)
-            return self._json({"ok": True, "model": m, "engine": "nix_native"})
+            return self._json({"ok": True, "model": m, "engine": "orion_native"})
         if path == "/api/update/create":
             changes = body.get("changes")
             if not changes and body.get("path") and "content" in body:
@@ -9743,7 +9727,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
 
                 src = body.get("source")
                 if not src:
-                    setup_zip = ROOT / "setup" / "Nix-Agent-Latest-Setup.zip"
+                    setup_zip = ROOT / "setup" / "Orion-Latest-Setup.zip"
                     if setup_zip.is_file():
                         src = str(setup_zip)
                 res = upd.apply(
@@ -9774,8 +9758,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
 
             try:
                 if body.get("pack_latest"):
-                    _send_sse("progress", {"stage": "packing", "percent": 6, "message": "Packing latest Nix Agent updates into updates/latest…"})
-                    upd.build_package(release_name="Nix Agent — Latest Auto-Update", make_latest=True)
+                    _send_sse("progress", {"stage": "packing", "percent": 6, "message": "Packing latest Orion updates into updates/latest…"})
+                    upd.build_package(release_name="Orion — Latest Auto-Update", make_latest=True)
 
                 src = body.get("package_id") or body.get("source")
                 res = upd.apply(
@@ -9795,16 +9779,16 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             apk_script = ROOT / "android" / "build_apk.py"
             if body.get("build_apk") and apk_script.is_file():
                 try:
-                    _send_sse("progress", {"stage": "apk", "percent": 92, "message": "Building signed Nix-Agent.apk installer…"})
+                    _send_sse("progress", {"stage": "apk", "percent": 92, "message": "Building signed Orion.apk installer…"})
                     subprocess.run([sys.executable, str(apk_script)], cwd=str(ROOT), capture_output=True, text=True, timeout=180, check=True)
                     apk_updated = True
-                    _send_sse("progress", {"stage": "apk", "percent": 98, "message": "Signed Nix-Agent.apk ready for installation."})
+                    _send_sse("progress", {"stage": "apk", "percent": 98, "message": "Signed Orion.apk ready for installation."})
                 except Exception as e:  # noqa: BLE001
-                    _send_sse("progress", {"stage": "apk", "percent": 95, "message": f"Using existing Nix-Agent.apk ({e})"})
+                    _send_sse("progress", {"stage": "apk", "percent": 95, "message": f"Using existing Orion.apk ({e})"})
 
-            apk_available = (ROOT / "Nix-Agent.apk").is_file() or (ROOT / "updates" / "latest" / "Nix-Agent.apk").is_file()
+            apk_available = (ROOT / "Orion.apk").is_file() or (ROOT / "updates" / "latest" / "Orion.apk").is_file()
             restarting = bool(res.get("restart_required") and body.get("restart", True))
-            _send_sse("done", dict(res, restarting=restarting, apk_updated=apk_updated, apk_url="/Nix-Agent.apk" if apk_available else ""))
+            _send_sse("done", dict(res, restarting=restarting, apk_updated=apk_updated, apk_url="/Orion.apk" if apk_available else ""))
             if restarting:
                 threading.Thread(target=self._restart_after_response, daemon=True).start()
             return
@@ -9863,7 +9847,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             return
         if path == "/api/shutdown":
             # Desktop-only graceful shutdown, requested by the Go supervisor.
-            if os.environ.get("NIX_DESKTOP") != "1":
+            if os.environ.get("ORION_DESKTOP") != "1":
                 return self._json({"error": "desktop only"}, 403)
             threading.Thread(target=_http_server.shutdown, daemon=True).start()
             return self._json({"ok": True})
@@ -9892,7 +9876,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         if path == "/api/projects/pick" and not patch:
             # the window opens on this computer, so only a browser on this computer may ask for it
             if not self._is_loopback_client():
-                return self._json({"error": "Choose the folder on the computer Nix Agent runs on"}, 403)
+                return self._json({"error": "Choose the folder on the computer Orion runs on"}, 403)
             try:
                 return self._json({"ok": True, "path": project_folder.pick(str(body.get("start") or ""))})
             except (ValueError, OSError) as e:
@@ -9998,7 +9982,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     _cancel[tcid] = True
                     set_paused(tcid, False)
                     stopped_cids.append(tcid)
-                nix_cli.stop_all_procs()
+                orion_cli.stop_all_procs()
                 kill_active_procs(None)
                 with _approval_lock:
                     for (_acid, _call), entry in _approvals.items():
@@ -10012,7 +9996,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 _cancel[cid] = True
                 set_paused(cid, False)
                 stopped_cids.append(cid)
-                nix_cli.stop_nix_cli_proc(cid)
+                orion_cli.stop_orion_cli_proc(cid)
                 kill_active_procs(cid)
                 with _approval_lock:
                     for (acid, _call), entry in _approvals.items():
@@ -10028,14 +10012,13 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         if path == "/api/chat":
             with project_folder.using(project_folder.of_project(_projects(), str(body.get("project") or ""))):
                 return self.handle_chat(body)
-        if path == "/api/studio/video" and not patch:
-            import video_studio
+        if path.startswith("/api/studio/") and not patch:
+            import studio_routes
 
             with project_folder.using(project_folder.of_project(_projects(), str(body.get("project") or ""))):
-                try:
-                    return self._json(video_studio.save(run_folder(), body.get("timeline")))
-                except (ValueError, OSError) as exc:
-                    return self._json({"error": str(exc)[:300]}, 400)
+                out = studio_routes.post(path, body, _studio_context())
+                if out:
+                    return self._json(*out)
         if path == "/api/drive-bus/enhance" and not patch:
             raw_p = str(body.get("prompt") or body.get("goal") or "").strip()
             if not raw_p:
@@ -10579,7 +10562,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         gemini_mode = str(body.get("gemini_mode") or "").strip().lower()
         read_only_req = bool(body.get("read_only") is True)
         engine = str(body.get("engine") or DEFAULT_ENGINE or "auto").strip().lower()
-        if engine not in ("auto", "nix_cli", "nix_native", "gemini_cli", "gemini_desktop", "claude_sdk", "claude_agent_sdk"):
+        if engine not in ("auto", "orion_cli", "orion_native", "gemini_cli", "gemini_desktop", "claude_sdk", "claude_agent_sdk"):
             engine = "auto"
         if profile not in AGENT_PROFILES:
             profile = "pro"
@@ -10601,9 +10584,9 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         # Check usability before starting the turn and fall back cleanly if needed.
         fallback_reason: str | None = None
         if not _is_model_usable(model):
-            if engine == "nix_native":
-                usable_model, _ = _pick_usable_model(model, engine="nix_native")
-                if _is_model_usable(usable_model) and not nix_cli.is_nix_cli_model(usable_model):
+            if engine == "orion_native":
+                usable_model, _ = _pick_usable_model(model, engine="orion_native")
+                if _is_model_usable(usable_model) and not orion_cli.is_orion_cli_model(usable_model):
                     fallback_reason = f"selected model '{model}' is unavailable"
                     model = usable_model
                 else:
@@ -10615,7 +10598,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     add_message(cid, "user", message)
                     run_begin(cid)
                     self._sse_begin()
-                    self._sse("start", {"conversation_id": cid, "model": model, "preset": preset, "effort": effort, "profile": profile, "engine": "nix_native"})
+                    self._sse("start", {"conversation_id": cid, "model": model, "preset": preset, "effort": effort, "profile": profile, "engine": "orion_native"})
                     self._sse("error", {"message": "No Direct/Native model is configured. Sign in with Google Gemini or add a Gemini API key in Settings."})
                     self._sse("close", {})
                     return
@@ -10660,7 +10643,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             run_begin(cid)
             self._sse_begin()
             self._sse("start", {"conversation_id": cid, "model": model, "preset": preset, "effort": effort, "profile": profile, "engine": "gemini_desktop"})
-            ok_d, txt_d, err_d, st_d = _gemini_desktop_chat(called_message, cid, model, effort, self._sse,
+            ok_d, txt_d, err_d, st_d = _gemini_desktop_chat(f"{called_message}\n\n{loop_guard.GROUND_RULES}", cid, model, effort, self._sse,
                                                              read_only=read_only_req or str(body.get("perm_mode") or "").lower() == "plan")
             if ok_d:
                 in_t = int(st_d.get("input_tokens") or 0)
@@ -10677,47 +10660,6 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             run_end(cid)
             return
 
-        if model.startswith("gemini-cli/") or engine == "gemini_cli":
-            self._sse_cid = cid
-            self._sse_detached = False
-            run_begin(cid)
-            self._sse_begin()
-            self._sse("start", {"conversation_id": cid, "model": model, "preset": preset, "effort": effort, "profile": profile, "engine": "gemini_cli"})
-            def _on_gcli_ev(ev):
-                t = ev.get("type")
-                if t == "delta" and ev.get("text"):
-                    self._sse("delta", {"text": ev["text"]})
-                elif t == "tool_use":
-                    self._sse("tool", ev.get("data") or {})
-                elif t == "tool_result":
-                    self._sse("tool_result", ev.get("data") or {})
-                elif t == "error":
-                    self._sse("error", {"message": ev.get("error") or "Gemini CLI error"})
-            blocker = _gemini_cli_blocker()
-            if blocker:
-                add_message(cid, "assistant", f"[failed] {blocker}")
-                self._sse("error", {"message": blocker})
-                self._sse("close", {})
-                run_end(cid)
-                return
-            asked_mode = str(body.get("perm_mode") or "").strip().lower()
-            ok_c, txt_c, err_c, st_c = gcli_brain.stream_with_gemini_cli(
-                called_message, model=model, workspace=run_folder(), on_event=_on_gcli_ev,
-                approve_all=asked_mode in ("turbo", "auto") and not read_only_req)
-            if ok_c:
-                in_t = int(st_c.get("input_tokens") or 0)
-                out_t = int(st_c.get("output_tokens") or 0)
-                c_t = int(st_c.get("cached_tokens") or 0)
-                add_message(cid, "assistant", txt_c, prompt_tokens=in_t, completion_tokens=out_t)
-                _record_usage_event("gemini_cli", model, in_t, out_t, cached_tokens=c_t, source="chat_gemini_cli", session_id=str(st_c.get("session_id") or ""))
-                self._sse("usage", st_c)
-                self._sse("done", {"conversation_id": cid, "model": model, "engine": "gemini_cli"})
-            else:
-                self._sse("error", {"message": err_c or "Gemini CLI failed"})
-            self._sse("close", {})
-            run_end(cid)
-            return
-
         slash = ag.parse_slash_command(message, workspace=WORKSPACE)
         slash_spec = slash.get("spec")
         if read_only_req and not slash_spec:
@@ -10726,7 +10668,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 "label": "Gemini Research Chat",
                 "directive": (
                     "[GEMINI RESEARCH MODE — READ-ONLY]\n"
-                    "You are in Nix Agent's Gemini Research Chat. Perform deep web/codebase research, analysis, "
+                    "You are in Orion's Gemini Research Chat. Perform deep web/codebase research, analysis, "
                     "and architecture planning WITHOUT modifying or writing files on disk. When you propose code or "
                     "an implementation plan, structure it cleanly so the user can send it directly to Gemini Tasks to build internally on storage."
                 ),
@@ -10750,15 +10692,15 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         exact_eng = get_exact_engine() if callable(get_exact_engine) else None
         use_exact_engine = bool(
             exact_eng is not None
-            and engine not in ("nix_native",)
+            and engine not in ("orion_native",)
             and exact_eng.discover_binary()
             and not (slash.get("command") == "/boost" and slash.get("body"))
         )
-        use_nix_cli = _should_use_nix_cli(model, engine)
-        active_engine = "antigravity_exact" if use_exact_engine else ("nix_cli" if use_nix_cli else "nix_native")
+        use_orion_cli = _should_use_orion_cli(model, engine)
+        active_engine = "antigravity_exact" if use_exact_engine else ("orion_cli" if use_orion_cli else "orion_native")
         if engine in ("claude_sdk", "claude_agent_sdk"):
             use_exact_engine = False
-            use_nix_cli = False
+            use_orion_cli = False
             active_engine = "claude_agent_sdk"
 
         self._sse_cid = cid
@@ -10870,7 +10812,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                         "add_message": add_message,
                         "upsert_memory": upsert_memory,
                         "cancel": lambda c: bool(_cancel.get(c)),
-                        "max_turns": (slash_spec.get("max_turns_override") if slash_spec else None) or int(os.environ.get("NIX_AGENT_MAX_TURNS", "80")),  # a full site build takes 40+
+                        "max_turns": (slash_spec.get("max_turns_override") if slash_spec else None) or int(os.environ.get("ORION_AGENT_MAX_TURNS", "80")),  # a full site build takes 40+
                         "system_prompt": _sys_prompt,
                         "read_only": read_only_req,
                         "swarm_runner": _make_swarm_worker_runner(orchestra.get("partner", "")),
@@ -10904,6 +10846,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     if ctx_lines:
                         prompt_for_exact += "\n\n[Attached Context Files]\n" + "\n".join(ctx_lines)
 
+                prompt_for_exact += "\n\n" + loop_guard.GROUND_RULES
                 studio_brief = studios.brief(message)  # the same specialist knowledge as the local agent
                 if studio_brief:
                     prompt_for_exact += "\n\n[Studio specialist brief]\n" + studio_brief
@@ -11009,8 +10952,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                         add_message(cid, "assistant", final_resp)
                         touch_conversation(cid)
                     self._sse("done", {"conversation_id": cid, "model": model, "engine": "antigravity_exact", "elapsed": 0, "turns": 1, "tools": 0})
-            elif use_nix_cli:
-                run_nix_cli_main_agent(
+            elif use_orion_cli:
+                run_orion_cli_main_agent(
                     cid, message, model, preset, self._sse,
                     read_only=read_only_req,
                     effort=effort, profile=profile,
@@ -11086,7 +11029,7 @@ def build_tree(base: Path, depth: int) -> list:
     return out
 
 class SinglePortHTTPServer(ThreadingHTTPServer):
-    """Single-port HTTP server with SO_REUSEADDR so Nix Agent always stays on one port."""
+    """Single-port HTTP server with SO_REUSEADDR so Orion always stays on one port."""
     allow_reuse_address = True
     daemon_threads = True
 
@@ -11106,7 +11049,7 @@ _firebase: fb.FirebaseBackend | None = None
 _ag_storage: ag_storage.StorageManager | None = None
 _ag_settings: ag_storage.SettingsService | None = None
 # Agentic Intelligence Brain
-_brain_loop: nix_brain_mod.BrainLoop | None = None
+_brain_loop: orion_brain_mod.BrainLoop | None = None
 
 
 def _get_firebase() -> fb.FirebaseBackend:
@@ -11133,7 +11076,7 @@ def _run_heavy_job(
     When running a Gemini task (`engine == 'gemini_bridge'` or a Gemini model),
     runs the Gemini subscription backend process to generate a concrete blueprint,
     grips the files/assets/commands from Gemini's output, and builds + verifies
-    everything internally on real system storage via Nix Agent's internal builder.
+    everything internally on real system storage via Orion's internal builder.
     """
     target_dir = safe_path(workspace_dir) if workspace_dir else WORKSPACE
     target_dir.mkdir(parents=True, exist_ok=True)
@@ -11185,16 +11128,16 @@ def main() -> None:
     )
     _ag_settings = ag_storage.SettingsService(_ag_storage)
     # Agentic Intelligence Brain — deep learning, continuous learning
-    _brain_loop = nix_brain_mod.get_brain_loop(
+    _brain_loop = orion_brain_mod.get_brain_loop(
         fetch_url_fn=tool_fetch_url,
         web_search_fn=tool_web_search,
     )
-    nix_brain_mod.init_agent_brain()
+    orion_brain_mod.init_agent_brain()
     _auto_researcher = ares.AutoIntelligenceUpdater(
         db_fn=db, db_lock=_db_lock,
         curate_ace_fn=cog.curate_ace_insight,
         record_fact_fn=cog.record_semantic_fact,
-        interval_sec=int(os.environ.get("NIX_RESEARCH_INTERVAL", str(ares.WEEKLY_INTERVAL_SEC))),
+        interval_sec=int(os.environ.get("ORION_RESEARCH_INTERVAL", str(ares.WEEKLY_INTERVAL_SEC))),
         workspace=WORKSPACE,
         build_update_fn=upd.build_staged_package,
     )
@@ -11211,7 +11154,7 @@ def main() -> None:
         except Exception as e:  # noqa: BLE001
             print(f"Provider refresh failed: {e}")
     threading.Thread(target=_restore_providers, daemon=True).start()
-    if os.environ.get("NIX_NOUS_KEEPALIVE", "1").strip() != "0":
+    if os.environ.get("ORION_NOUS_KEEPALIVE", "1").strip() != "0":
         try:
             sys.path.insert(0, str(ROOT))
             from plugins import nous_keepalive
@@ -11226,29 +11169,29 @@ def main() -> None:
         try:
             from adk_engine import AutomatedVisualFeeder
             af = AutomatedVisualFeeder(WORKSPACE)
-            hrs = float(os.environ.get('NIX_VISUAL_FEED_HOURS', '6.0'))
+            hrs = float(os.environ.get('ORION_VISUAL_FEED_HOURS', '6.0'))
             af.start_background_scheduler(interval_hours=hrs)
             print(f'Automated Visual Feeder: started (every {hrs:.1f}h)')
         except Exception as e:  # noqa: BLE001
             print(f'Automated Visual Feeder init skipped: {e}')
-    if os.environ.get("NIX_ENABLE_VISUAL_FEEDER", "0").strip() == "1":
+    if os.environ.get("ORION_ENABLE_VISUAL_FEEDER", "0").strip() == "1":
         threading.Thread(target=_start_visual_feeder, daemon=True).start()
     else:
-        print("Automated Visual Feeder: DISABLED by default (set NIX_ENABLE_VISUAL_FEEDER=1 to enable)")
+        print("Automated Visual Feeder: DISABLED by default (set ORION_ENABLE_VISUAL_FEEDER=1 to enable)")
     server = SinglePortHTTPServer((HOST, PORT), Handler)
     _http_server = server
-    print(f"Nix Agent server on http://{HOST}:{PORT}  (single-port mode, workspace {WORKSPACE})")
-    cli_h = nix_cli.nix_cli_status(live=False)
-    print(f"Nix CLI Main Agent: {cli_h.get('status')}  ({cli_h.get('detail')})")
+    print(f"Orion server on http://{HOST}:{PORT}  (single-port mode, workspace {WORKSPACE})")
+    cli_h = orion_cli.orion_cli_status(live=False)
+    print(f"Orion CLI Main Agent: {cli_h.get('status')}  ({cli_h.get('detail')})")
     with _db_lock:
-        _nix_health_cache["data"] = cli_h
-        _nix_health_cache["at"] = now()
+        _orion_health_cache["data"] = cli_h
+        _orion_health_cache["at"] = now()
     fb_st = _firebase.status() if _firebase else {"configured": False}
     print(f"Firebase Backend: {'configured (' + fb_st.get('project_id', '') + ')' if fb_st.get('configured') else 'local-mirror (not configured)'}")
-    if os.environ.get("NIX_AUTO_PULL_UPDATES", "0").strip() == "1":
-        threading.Thread(target=_boot_auto_update_sync, name='nix-auto-update', daemon=True).start()
+    if os.environ.get("ORION_AUTO_PULL_UPDATES", "0").strip() == "1":
+        threading.Thread(target=_boot_auto_update_sync, name='orion-auto-update', daemon=True).start()
     else:
-        print("Background Google Drive Auto-Sync: DISABLED by default (set NIX_AUTO_PULL_UPDATES=1 to enable)")
+        print("Background Google Drive Auto-Sync: DISABLED by default (set ORION_AUTO_PULL_UPDATES=1 to enable)")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -5,10 +5,10 @@ review and revision rounds in `tools/task_board.py` (`AUTO_ROUNDS = 2`), lessons
 the Tasks page. Still open: the real-reel run and the "Other improvements" list below.
 
 **Why:** the test reel needed three versions, and every problem was found by someone looking at frames by hand
-(stray shapes, an empty frame, small type, overlapping text at cuts). Nix should find these itself.
+(stray shapes, an empty frame, small type, overlapping text at cuts). Orion should find these itself.
 
 ## What it does
-1. After the build phase, Nix cuts a contact sheet from `final.mp4`: regular frames plus several around each cut.
+1. After the build phase, Orion cuts a contact sheet from `final.mp4`: regular frames plus several around each cut.
 2. A plain script flags what a script can judge: near-empty frames, missing file, wrong size or length.
 3. A reviewer agent on a cheap model reads the sheet with a fixed checklist (overlapping text, small type, weak
    hierarchy, off-template colors) and returns timestamped problems.

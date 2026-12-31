@@ -1,7 +1,7 @@
 """Antigravity-compatible Storage Manager (port of Electron dist/storage.js).
 
 Key-value persistent storage with change notification, size caps, and
-atomic writes. Mirrors Antigravity's StorageManager API so the Nix Agent
+atomic writes. Mirrors Antigravity's StorageManager API so the Orion
 backend can replicate the exact desktop-app storage behavior.
 """
 from __future__ import annotations

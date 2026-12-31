@@ -1,4 +1,4 @@
-"""Closed-Loop Self-Improvement & Reflexion Engine for Nix-Agent-2 (CoALA FTS5 + Claude Code Learned Rules)."""
+"""Closed-Loop Self-Improvement & Reflexion Engine for Orion (CoALA FTS5 + Claude Code Learned Rules)."""
 
 from __future__ import annotations
 
@@ -23,11 +23,11 @@ MAX_LEARNED_BYTES = 25_000
 
 class SelfImprovementEngine:
     """
-    Teaches Nix-Agent-2 to correct and enhance itself after every run:
+    Teaches Orion to correct and enhance itself after every run:
     1. Evaluates trajectory & CriticSubagent findings (visual, acoustic, code, timing).
     2. Distills verified root-cause lessons into UnifiedCoalaMemory (SQLite WAL + FTS5)
        across Episodic (what failed) and Procedural (actionable rule) tiers.
-    3. Syncs verified procedural rules to `.nix/rules/learned.md` (Claude Code's
+    3. Syncs verified procedural rules to `.orion/rules/learned.md` (Claude Code's
        bounded 200-line / 25 KB auto-memory contract) for cache-stable prompt injection.
     4. Recalls domain-matched guardrails BEFORE every new run so mistakes never repeat.
     """
@@ -35,7 +35,7 @@ class SelfImprovementEngine:
     def __init__(self, workspace: str | Path) -> None:
         self.workspace = Path(workspace).resolve()
         self.db_path = self.workspace / "data" / "adk" / "memory" / "coala_fts.db"
-        self.learned_md = self.workspace / ".nix" / "rules" / "learned.md"
+        self.learned_md = self.workspace / ".orion" / "rules" / "learned.md"
         self.history_jsonl = self.workspace / "data" / "adk" / "memory" / "reflexion_log.jsonl"
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.learned_md.parent.mkdir(parents=True, exist_ok=True)
@@ -50,7 +50,7 @@ class SelfImprovementEngine:
         verified: bool = True,
         confidence: float = 0.92,
     ) -> Dict[str, Any]:
-        """Persist a verified self-correction lesson into CoALA FTS5 memory and `.nix/rules/learned.md`."""
+        """Persist a verified self-correction lesson into CoALA FTS5 memory and `.orion/rules/learned.md`."""
         ts = time.time()
         lesson_id = hashlib.sha256(f"{domain}:{rule.strip().lower()}".encode("utf-8")).hexdigest()[:12]
         entry = {
@@ -92,8 +92,8 @@ class SelfImprovementEngine:
         return entry
 
     def _sync_learned_md(self, domain: str, rule: str, lesson_id: str) -> None:
-        """Atomically append deduplicated rule to `.nix/rules/learned.md`, enforcing Claude Code's 200-line / 25 KB cap."""
-        header = "# Nix-Agent-2 Learned Procedural Rules (Auto-Maintained)\n"
+        """Atomically append deduplicated rule to `.orion/rules/learned.md`, enforcing Claude Code's 200-line / 25 KB cap."""
+        header = "# Orion Learned Procedural Rules (Auto-Maintained)\n"
         bullet = f"- [{domain}][{lesson_id}] {rule}"
         existing_lines: List[str] = []
         if self.learned_md.exists():

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Nix-Agent-2 Windows PC Backend v2.0 Wiring, Verification & Auto-Start Script
+    Orion Windows PC Backend v2.0 Wiring, Verification & Auto-Start Script
 .DESCRIPTION
     Verifies all 42+ ADK 2.0 backend modules mirrored via Google Drive for Desktop,
     rebuilds the local updater manifest, restarts tools/server.py on port 8081
@@ -11,7 +11,7 @@ $ErrorActionPreference = "Stop"
 
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 Set-Location $Root
-Write-Host "=== Nix-Agent-2 PC Backend v2.0 Wiring ===" -ForegroundColor Cyan
+Write-Host "=== Orion PC Backend v2.0 Wiring ===" -ForegroundColor Cyan
 Write-Host "Project Root: $Root"
 
 # 1. Verify Python 3 availability
@@ -59,15 +59,15 @@ try {
 }
 
 # 5. Restart tools/server.py on port 8081 (Electron desktop app port)
-Write-Host "`n[4/5] Starting Nix-Agent-2 Backend Server on http://127.0.0.1:8081 ..." -ForegroundColor Yellow
+Write-Host "`n[4/5] Starting Orion Backend Server on http://127.0.0.1:8081 ..." -ForegroundColor Yellow
 $Existing = Get-CimInstance Win32_Process -Filter "Name LIKE 'python%'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match "tools[\\/]+server\.py" }
 foreach ($p in $Existing) {
     try { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue } catch {}
 }
-$env:NIX_HOST = "0.0.0.0"
-$env:NIX_PORT = "8081"
-$env:NIX_WORKSPACE = $Root
-$env:NIX_AUTO_PULL_UPDATES = "1"
+$env:ORION_HOST = "0.0.0.0"
+$env:ORION_PORT = "8081"
+$env:ORION_WORKSPACE = $Root
+$env:ORION_AUTO_PULL_UPDATES = "1"
 Start-Process -FilePath "python" -ArgumentList "-u", "`"$Root\tools\server.py`"" -WorkingDirectory $Root -WindowStyle Hidden
 
 # Wait for /api/health
@@ -90,5 +90,5 @@ foreach ($ep in @("/api/health", "/api/adk/status", "/api/adk/brain/status", "/a
     Write-Host ("  OK  {0}" -f $ep) -ForegroundColor Green
 }
 
-Write-Host "`n=== Nix-Agent-2 PC Backend v2.0 is LIVE & WIRED on http://127.0.0.1:8081 ===" -ForegroundColor Cyan
+Write-Host "`n=== Orion PC Backend v2.0 is LIVE & WIRED on http://127.0.0.1:8081 ===" -ForegroundColor Cyan
 Write-Host "You can now launch your Electron desktop app; it will attach automatically and auto-reload on future backend updates."

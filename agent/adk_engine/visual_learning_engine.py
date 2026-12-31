@@ -1,6 +1,6 @@
-"""Automated Visual Learning, Memory & Video Comparison Engine for Nix-Agent-2 (v3.2).
+"""Automated Visual Learning, Memory & Video Comparison Engine for Orion (v3.2).
 
-Upgrades Nix Agent from reading code/metadata to visually seeing, decomposing,
+Upgrades Orion from reading code/metadata to visually seeing, decomposing,
 memorizing, creatively recombining, and comparing videos, templates, and tutorials:
   1. Visual Decomposition (`decompose_video`):
      - Auto-compresses >10 MB inputs via `MediaCompressorEngine` when available.
@@ -812,7 +812,7 @@ def analyze_with_vision_model(
 ) -> Dict[str, Any]:
     """Send contact sheet PNG + Visual DNA to Gemini Vision API; fallback cleanly if offline."""
     api_key = _get_gemini_api_key()
-    live_disabled = os.environ.get("NIX_ADK_LIVE_LLM", "1").strip() == "0"
+    live_disabled = os.environ.get("ORION_ADK_LIVE_LLM", "1").strip() == "0"
     sheet_p = Path(contact_sheet_path)
 
     if api_key and not live_disabled and sheet_p.is_file():
@@ -897,7 +897,7 @@ def critique_comparison_with_vision_model(
 ) -> Dict[str, Any]:
     """Send side-by-side contact sheet PNG to Gemini Vision for director critique; honest offline fallback."""
     api_key = _get_gemini_api_key()
-    live_disabled = os.environ.get("NIX_ADK_LIVE_LLM", "1").strip() == "0"
+    live_disabled = os.environ.get("ORION_ADK_LIVE_LLM", "1").strip() == "0"
     sbs_p = Path(side_by_side_path)
     fallback_reason = ""
 

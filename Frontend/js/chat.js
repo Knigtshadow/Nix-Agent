@@ -348,7 +348,7 @@
           await pump(run, res);
         }
       } catch (e) {
-        if (!run.abort.signal.aborted && !run.cid) { run.finished = true; run.turn.card(errorBox('Could not reach Axon: ' + e.message)); }
+        if (!run.abort.signal.aborted && !run.cid) { run.finished = true; run.turn.card(errorBox('Could not reach Orion: ' + e.message)); }
       }
       if (!run.finished && !run.stopped) await followEvents(run);
       if (!run.finished && !run.stopped) run.turn.card(errorBox('The reply ended unexpectedly. Reopen the conversation to check on it.'));

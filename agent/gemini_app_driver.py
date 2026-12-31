@@ -145,7 +145,7 @@ def radio_matches(name: str, wanted: str) -> bool:
 
 
 def with_history(prompt: str, history: list) -> str:
-    """A new Gemini chat knows nothing: give it the last turns of the Nix chat."""
+    """A new Gemini chat knows nothing: give it the last turns of the Orion chat."""
     turns = []
     for item in (history or [])[-6:]:
         role = "Me" if item.get("role") == "user" else "You"
@@ -271,7 +271,7 @@ class RenderingWindow:
     process can put it back even if this one is killed half way.
     """
 
-    SAVED, MINIMIZED = "NixSavedStyle", "NixWasMinimized"
+    SAVED, MINIMIZED = "OrionSavedStyle", "OrionWasMinimized"
     EXSTYLE, LAYERED, CLICK_THROUGH = -20, 0x00080000, 0x00000020
     NO_MOVE_SIZE_ACTIVATE = 0x0013
 
@@ -310,9 +310,10 @@ class RenderingWindow:
     def keep_drawing(self) -> None:
         """Call often: hides a covered window on top, hands it back the moment the user picks it."""
         if self.foreground() == self.hwnd:
-            if not self.settle():
+            if not self.settle() and self.user_chose():
                 self.restore(user_wants_it=True)
             return
+        self.remember()                                   # whoever has the keyboard now gets it back
         if self.hidden_by_us() or not self.covered():
             return
         style = self.user.GetWindowLongW(self.hwnd, self.EXSTYLE)
@@ -336,12 +337,28 @@ class RenderingWindow:
             self.owner = current
 
     def settle(self) -> bool:
-        """Undo a focus grab caused by our own action. False: the user chose Gemini."""
-        if not self.owner or time.time() - self.acted_at > STEAL_SECONDS:
+        """Give the keyboard back when Gemini takes it. False: the user chose Gemini, or we cannot."""
+        if not self.owner:
+            return False
+        # Hidden, it is see-through and click-through, so only the taskbar or Alt+Tab can pick it,
+        # however long after our action Gemini grabs the keyboard.
+        if not self.hidden_by_us() and time.time() - self.acted_at > STEAL_SECONDS:
+            return False
+        if self.foreground() == self.hwnd and self.user_chose():
             return False
         if self.foreground() == self.hwnd:
             self.give_focus(self.owner)
         return True
+
+    def user_chose(self) -> bool:
+        """Alt held (Alt+Tab) or the pointer on a taskbar: the user is switching windows."""
+        if self.user.GetAsyncKeyState(0x12) & 0x8000:
+            return True
+        point, name = wintypes.POINT(), ctypes.create_unicode_buffer(64)
+        self.user.GetCursorPos(ctypes.byref(point))
+        under = self.user.GetAncestor(self.user.WindowFromPoint(point), 2)
+        self.user.GetClassNameW(wintypes.HWND(under), name, 64)
+        return name.value in ("Shell_TrayWnd", "Shell_SecondaryTrayWnd")
 
     def give_focus(self, to: int) -> None:
         kernel = ctypes.windll.kernel32
@@ -428,12 +445,12 @@ class GeminiApp:
         self.screen.acted_at = time.time()
         finished = threading.Event()
 
-        def guard():                                # the action itself can take seconds
+        def watch():                                # the action itself can take seconds
             while not finished.wait(0.05):
                 self.screen.acted_at = time.time()
                 self.screen.settle()
 
-        watcher = threading.Thread(target=guard, daemon=True)
+        watcher = threading.Thread(target=watch, daemon=True)
         if guard:                                   # not for menus: they close without focus
             watcher.start()
         try:
@@ -639,6 +656,7 @@ def run(request: dict) -> None:
         time.sleep(0.4)
         _exchange(app, request)
     finally:
+        app.screen.settle()       # never finish with Gemini holding the keyboard
         app.screen.restore()
 
 

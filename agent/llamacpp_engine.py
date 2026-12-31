@@ -1,4 +1,4 @@
-"""Local llama.cpp runtime engine for Nix-Agent-2.
+"""Local llama.cpp runtime engine for Orion.
 
 Manages local GGUF model discovery, resumable HuggingFace downloads, silent
 ``llama-server`` process lifecycle with automatic GPU device selection
@@ -52,7 +52,7 @@ _AETHER_LOCAL = _load_aether_local_defaults()
 DEFAULT_PORT = int(_AETHER_LOCAL.get("port") or 11435)
 # the agent's own instructions and tools take about 25k tokens, so a small context cannot run it
 DEFAULT_CTX_SIZE = max(49152, int(_AETHER_LOCAL.get("ctx_size") or 0))
-IDLE_SECONDS = int(os.environ.get("NIX_LOCAL_IDLE", "900"))  # then the graphics card is given back
+IDLE_SECONDS = int(os.environ.get("ORION_LOCAL_IDLE", "900"))  # then the graphics card is given back
 DEFAULT_NGL = int((_AETHER_LOCAL.get("gpu_layer_rules") or {}).get("le_6_2gb") or 99)
 
 _CREATE_NO_WINDOW = 0x08000000 if os.name == "nt" else 0
@@ -112,8 +112,8 @@ _DEVICE_RE = re.compile(
 
 
 def _find_llama_server() -> str | None:
-    """Nix's own copy, then a CUDA build LM Studio holds, then PATH and WinGet, then any other build."""
-    env = (os.environ.get("NIX_LLAMA_SERVER_BIN") or "").strip()
+    """Orion's own copy, then a CUDA build LM Studio holds, then PATH and WinGet, then any other build."""
+    env = (os.environ.get("ORION_LLAMA_SERVER_BIN") or "").strip()
     if env and Path(env).is_file():
         return env
     ready = local_runtime.server_candidates() if os.name == "nt" else []
@@ -244,7 +244,7 @@ class LlamaCppEngine:
         self._shared = models_dir is None   # also list the models other apps on this PC hold
         self.shared_dirs = local_runtime.model_dirs
         self._runtime_install: dict[str, Any] = {"status": "", "percent": 0.0, "error": None}
-        env_dirs = (os.environ.get("NIX_LLAMA_MODELS_DIRS") or "").strip()
+        env_dirs = (os.environ.get("ORION_LLAMA_MODELS_DIRS") or "").strip()
         if env_dirs:
             for item in env_dirs.split(os.pathsep):
                 p = Path(item.strip())
@@ -640,7 +640,7 @@ class LlamaCppEngine:
         return {"ok": True, "model_id": key, "started": True, "path": str(dest)}
 
     def install_runtime(self) -> dict[str, Any]:
-        """Fetch the official llama.cpp build for this PC into Nix's own folder."""
+        """Fetch the official llama.cpp build for this PC into Orion's own folder."""
         with self._lock:
             if self._runtime_install["status"] in ("downloading", "checking"):
                 return {"ok": True, "already_running": True}
@@ -679,7 +679,7 @@ class LlamaCppEngine:
         for m in s["installed_models"]:
             m["fit"], m["fit_text"] = local_runtime.fit(m["size_bytes"], vram, ram)
         where = Path(self._binary) if self._binary else None
-        source = "" if not where else "nix" if where.is_relative_to(local_runtime.RUNTIME_DIR) else (
+        source = "" if not where else "orion" if where.is_relative_to(local_runtime.RUNTIME_DIR) else (
             "lmstudio" if ".lmstudio" in where.parts else "system")
         version = where.parent.name.rsplit("-", 1)[-1] if source == "lmstudio" and where else s["version"]
         try:
@@ -713,7 +713,7 @@ class LlamaCppEngine:
 
         try:
             existing_bytes = part.stat().st_size if part.is_file() else 0
-            headers = {"User-Agent": "Nix-Agent-2/1.0"}
+            headers = {"User-Agent": "Orion/1.0"}
             if existing_bytes > 0:
                 headers["Range"] = f"bytes={existing_bytes}-"
 
@@ -724,7 +724,7 @@ class LlamaCppEngine:
                 if e.code == 416 and existing_bytes > 0:
                     # Existing .part may already be complete or mismatched; restart clean
                     existing_bytes = 0
-                    req = urllib.request.Request(url, headers={"User-Agent": "Nix-Agent-2/1.0"})
+                    req = urllib.request.Request(url, headers={"User-Agent": "Orion/1.0"})
                     resp = urllib.request.urlopen(req, timeout=60)
                 else:
                     raise
@@ -938,7 +938,7 @@ class LlamaCppEngine:
                 return {"ok": False, "error": self._last_error}
 
             self._proc = proc
-            self._job = local_runtime.die_with_nix(proc)
+            self._job = local_runtime.die_with_orion(proc)
             self._active_model_id = resolved_id
             self._active_model_path = str(model_path)
             threading.Thread(

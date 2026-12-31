@@ -4,7 +4,7 @@ katana_bridge.py — Katana_Agent_Bridge v1.0 (Dedicated On-Demand PC Bridge).
 Role:
 - Connects ONLY the Tasks Agent and Gemini Agent to Katana271 across authorized Google accounts:
   meta.nix1@gmail.com, metanix2pro@gmail.com / metaai2pro@gmail.com, amr220896@gmail.com.
-- Never syncs project directories or touches Nix-Agent-2/frontend/.
+- Never syncs project directories or touches Orion/frontend/.
 - Strict on-demand behavior: defaults to DORMANT mode until explicitly awakened by a user
   command ("start_bridge" / "wake"), then switches to TURBO (~350ms Drive API v3 Keep-Alive)
   with instant local HTTP webhooks + SSE callbacks, and auto-sleeps after idle timeout.
@@ -54,7 +54,7 @@ UNSAFE_SHELL_RE = re.compile(
     r"(?i)\b(format|diskpart|bcdedit|cipher\s+/w|vssadmin\s+delete|rm\s+-rf\s+/|del\s+/s\s+/q\s+[a-z]:\\$)"
 )
 
-PROTECTED_PATHS = ("nix-agent-2\\frontend", "nix-agent-2/frontend")
+PROTECTED_PATHS = ("orion\\frontend", "orion/frontend")
 
 
 def utc_now() -> str:
@@ -174,7 +174,7 @@ class KatanaBridgeEngine:
     def _validate_path(self, raw_path: str, write: bool = False) -> Path:
         norm_lower = raw_path.replace("/", "\\").lower()
         if write and any(p.replace("/", "\\") in norm_lower for p in PROTECTED_PATHS):
-            raise PermissionError("Write blocked: Nix-Agent-2/frontend/ is strictly protected.")
+            raise PermissionError("Write blocked: Orion/frontend/ is strictly protected.")
         target = Path(raw_path).resolve()
         if not self.allowed_roots:
             return target

@@ -1,6 +1,6 @@
-"""Nix Agent 2 — Real Persistent Firebase Auth + Google OAuth 2.0 Engine (stdlib only).
+"""Orion — Real Persistent Firebase Auth + Google OAuth 2.0 Engine (stdlib only).
 
-Provides real authentication and persistent desktop sessions for Nix Agent 2:
+Provides real authentication and persistent desktop sessions for Orion:
   1. Real Firebase Authentication REST API:
        - identitytoolkit.googleapis.com/v1/accounts:signInWithPassword
        - identitytoolkit.googleapis.com/v1/accounts:signUp
@@ -50,7 +50,7 @@ GOOGLE_SCOPES = "openid email profile"
 FIREBASE_IDP_BASE = "https://identitytoolkit.googleapis.com/v1/accounts"
 FIREBASE_TOKEN_URL = "https://securetoken.googleapis.com/v1/token"
 
-SESSION_COOKIE_NAME = "nix_session"
+SESSION_COOKIE_NAME = "orion_session"
 SESSION_TTL_SEC = 365 * 24 * 3600  # 31536000 seconds (1 year)
 OAUTH_STATE_TTL_SEC = 600  # 10 minutes
 
@@ -96,7 +96,7 @@ def _http_request_json(
     """Perform an HTTPS JSON/form request using stdlib urllib."""
     hdrs: dict[str, str] = {
         "Accept": "application/json",
-        "User-Agent": "NixAgent-Auth/2.0",
+        "User-Agent": "OrionAgent-Auth/2.0",
     }
     if headers:
         hdrs.update(headers)

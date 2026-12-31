@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Continue"
-$Root = "D:\AI projects\Nix-Agent-2"
+$Root = "D:\AI projects\Orion"
 $BridgePy = Join-Path $Root "scripts\pc_drive_bridge.py"
 $DriveId = "1q2hczmoS6X6pP8F39yHborrO44XGIUdK"
 $RcloneConf = (Get-ChildItem "C:\Users\*\AppData\Roaming\rclone\rclone.conf" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName

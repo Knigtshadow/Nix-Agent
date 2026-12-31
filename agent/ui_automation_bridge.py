@@ -1,4 +1,4 @@
-"""Dual-Layer OS/UI Automation Bridge for Nix-Agent-2 (stdlib only, NO API keys).
+"""Dual-Layer OS/UI Automation Bridge for Orion (stdlib only, NO API keys).
 
 Combines Option 2 (OS-level / Browser UI Automation) with Option 3 (Extended
 Local MCP Workers) so the user can drive their signed-in Gemini Pro desktop/web
@@ -146,7 +146,7 @@ def ingest_gemini_response(
     *,
     dry_run: bool = False,
 ) -> dict[str, Any]:
-    """Parse Gemini UI output (<nix_file>/<nix_edit>/<nix_cmd>) and apply locally."""
+    """Parse Gemini UI output (<orion_file>/<orion_edit>/<orion_cmd>) and apply locally."""
     root = Path(target_dir)
     bp = parse_gemini_blueprint(response_text or "")
     counts = {

@@ -43,7 +43,7 @@ def inventory(support_files: Path) -> str:
 
 def knowledge(root: Path, support_files: Path | None, limit: int = 4000) -> str:
     """Return recent reel lessons, append instructions, and optional AE inventory."""
-    lessons_path = root / ".nix" / "lessons" / "reel.md"
+    lessons_path = root / ".orion" / "lessons" / "reel.md"
     if lessons_path.is_file():
         raw = lessons_path.read_text(encoding="utf-8", errors="replace")
         body = raw[-limit:] if limit > 0 else ""

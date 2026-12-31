@@ -1,5 +1,5 @@
 @echo off
-REM Nix Agent — Windows Manual Setup (Uninstalls old app & installs new Nix Agent)
+REM Orion — Windows Manual Setup (Uninstalls old app & installs new Orion)
 setlocal
 cd /d "%~dp0"
 python setup.py %*

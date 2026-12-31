@@ -4,10 +4,10 @@
 
   const SUFFIX = /\s*\((Low|Medium|High|XHigh|Extra High)\)\s*$/i;
   const LEVELS = { low: 'Low', medium: 'Medium', high: 'High', xhigh: 'Extra High' };
-  const baseName = m => m.name.replace(/\s*\(Nix CLI\)\s*$/i, '').replace(SUFFIX, '');
+  const baseName = m => m.name.replace(/\s*\(Orion CLI\)\s*$/i, '').replace(SUFFIX, '');
   /* Antigravity lists one model id per thinking level, e.g. ...-xhigh */
   const idEffort = m => LEVELS[(/-(low|medium|high|xhigh)$/.exec(m.id) || [])[1]] || '';
-  const effortMap = () => store.json('nix.efforts', {});
+  const effortMap = () => store.json('orion.efforts', {});
   const realEfforts = m => (m.efforts || []).filter(e => e !== 'Default');
   const RANK = ['Low', 'Medium', 'High', 'Extra High'];
 
@@ -68,11 +68,11 @@
     const wanted = effort || effortFor(row);
     const model = variant(row, wanted);
     state.model = model.id;
-    store.set('nix.model', model.id);
+    store.set('orion.model', model.id);
     if (wanted) {
       state.effort = wanted;
-      store.set('nix.effort', wanted);
-      store.setJson('nix.efforts', { ...effortMap(), [row.name]: wanted });
+      store.set('orion.effort', wanted);
+      store.setJson('orion.efforts', { ...effortMap(), [row.name]: wanted });
     }
     close();
     N.composer.paintPills();
@@ -140,11 +140,11 @@
   }
 
   /* ---------- Orchestrator: a Lead that plans and checks, a Partner that does the parts ---------- */
-  const ORCH = 'nix-orchestrator';
+  const ORCH = 'orion-orchestrator';
   const ROLES = [['lead', 'Lead', 'Plans and checks'], ['partner', 'Partner', 'Does the parts']];
   /* what the server offers; false when it has no such route, null until it has answered */
   let orch = null;
-  const savedDuo = () => { const d = store.json('nix.orchestra', {}); return { lead: String(d.lead || ''), partner: String(d.partner || '') }; };
+  const savedDuo = () => { const d = store.json('orion.orchestra', {}); return { lead: String(d.lead || ''), partner: String(d.partner || '') }; };
 
   async function loadOrchestra() {
     const before = JSON.stringify([orch, savedDuo()]);
@@ -158,7 +158,7 @@
       /* a model that is gone falls back to Automatic */
       const duo = savedDuo(), kept = { ...duo };
       ROLES.forEach(([k]) => { if (!orch[k].some(m => m.id === duo[k])) kept[k] = ''; });
-      if (kept.lead !== duo.lead || kept.partner !== duo.partner) store.setJson('nix.orchestra', kept);
+      if (kept.lead !== duo.lead || kept.partner !== duo.partner) store.setJson('orion.orchestra', kept);
     }
     if (JSON.stringify([orch, savedDuo()]) === before) return;
     N.composer.paintPills();
@@ -185,9 +185,9 @@
   }
 
   function pickDuo(role, id) {
-    store.setJson('nix.orchestra', { ...savedDuo(), [role]: id });
+    store.setJson('orion.orchestra', { ...savedDuo(), [role]: id });
     state.model = ORCH;
-    store.set('nix.model', ORCH);
+    store.set('orion.model', ORCH);
     N.composer.paintPills();
     paint(true);
   }
@@ -241,7 +241,7 @@
   }
 
   /* ---------- collapsible model sections; open until the user folds one ---------- */
-  const openSections = () => store.json('nix.sections', {});
+  const openSections = () => store.json('orion.sections', {});
   function section(key, title, note, openByDefault) {
     const open = openSections()[key] ?? openByDefault;
     const el = document.createElement('div');
@@ -253,7 +253,7 @@
       const now = el.classList.toggle('open');
       head.setAttribute('aria-expanded', String(now));
       body.inert = !now;
-      store.setJson('nix.sections', { ...openSections(), [key]: now });
+      store.setJson('orion.sections', { ...openSections(), [key]: now });
       if (!now) closeFly();
     };
     return { el, body: body.firstElementChild };
@@ -290,7 +290,7 @@
           (typeof p.weekly_pct_left === 'number' ? limit('Weekly limit', p.weekly_pct_left, p.weekly_reset_in) : '') +
           (typeof p.five_h_pct_left === 'number' ? limit('5h limit', p.five_h_pct_left, p.five_h_reset_in) : '') + '</div>');
       });
-      box.insertAdjacentHTML('beforeend', `<div class="mp-note">${saver.saved_tokens ? `Token saver: ~${saver.saved_tokens.toLocaleString()} tokens kept out of this chat.<br>` : ''}Estimated by Nix from its own token counts, not your provider's meter.</div>`);
+      box.insertAdjacentHTML('beforeend', `<div class="mp-note">${saver.saved_tokens ? `Token saver: ~${saver.saved_tokens.toLocaleString()} tokens kept out of this chat.<br>` : ''}Estimated by Orion from its own token counts, not your provider's meter.</div>`);
       place();
     }).catch(e => { if (el.isConnected) $('.mp-usage', el).innerHTML = `<div class="mp-note">${esc(e.message)}</div>`; });
   }
@@ -321,7 +321,7 @@
     if (!kept && !(keep && fly)) closeFly();
     const list = $('.mp-list', pop), top = list.scrollTop, held = keep && list.contains(document.activeElement) ? $$('button', list).indexOf(document.activeElement) : -1;
     list.replaceChildren();
-    const family = row => row.model.id === 'nix-orchestrator' ? 'Orchestrator' : /claude/i.test(row.name) ? 'Claude' : /^gemini-(cli|desktop)\//.test(row.model.id) ? 'Gemini app and CLI' : /gemini|gemma/i.test(row.name) ? 'Gemini' : /free|local/i.test(row.model.id + ' ' + row.model.name) ? 'Free and local' : 'Other';
+    const family = row => row.model.id === 'orion-orchestrator' ? 'Orchestrator' : /claude/i.test(row.name) ? 'Claude' : /^gemini-(cli|desktop)\//.test(row.model.id) ? 'Gemini app and CLI' : /gemini|gemma/i.test(row.name) ? 'Gemini' : /free|local/i.test(row.model.id + ' ' + row.model.name) ? 'Free and local' : 'Other';
     const groups = new Map(['Gemini', 'Orchestrator', 'Claude', 'Gemini app and CLI', 'Free and local', 'Other'].map(k => [k, []]));
     rows().forEach(row => groups.get(family(row)).push(row));
     groups.forEach((members, title) => {

@@ -24,9 +24,9 @@ import time
 from types import SimpleNamespace
 from typing import Any, Awaitable, Callable, Iterable
 
-DEFAULT_HANDSHAKE_TIMEOUT = float(os.environ.get("NIX_MCP_HANDSHAKE_TIMEOUT", "12"))
-DEFAULT_TOOL_TIMEOUT = float(os.environ.get("NIX_MCP_TIMEOUT", "60"))
-DEFAULT_IDLE_TTL = float(os.environ.get("NIX_MCP_IDLE_TTL", "300"))
+DEFAULT_HANDSHAKE_TIMEOUT = float(os.environ.get("ORION_MCP_HANDSHAKE_TIMEOUT", "12"))
+DEFAULT_TOOL_TIMEOUT = float(os.environ.get("ORION_MCP_TIMEOUT", "60"))
+DEFAULT_IDLE_TTL = float(os.environ.get("ORION_MCP_IDLE_TTL", "300"))
 
 
 @dataclass(frozen=True)
@@ -166,7 +166,7 @@ class _StdioJsonRpcSession:
             {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {},
-                "clientInfo": {"name": "nix-agent-2", "version": "2.0.0"},
+                "clientInfo": {"name": "orion", "version": "2.0.0"},
             },
         )
         await self._notify("notifications/initialized")
@@ -339,7 +339,7 @@ class MCPConnectionPool:
 
             self._thread = threading.Thread(
                 target=_runner,
-                name="nix-mcp-pool-loop",
+                name="orion-mcp-pool-loop",
                 daemon=True,
             )
             self._thread.start()

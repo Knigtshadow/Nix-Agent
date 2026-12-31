@@ -1,4 +1,4 @@
-"""Adaptive animation controller for Nix-Agent-2.
+"""Adaptive animation controller for Orion.
 
 A tiny online learner that maps interaction events (task type, phase, source
 app, tool) to simple visual parameters. The Three.js layer only *renders* the
@@ -73,7 +73,7 @@ def record(event: dict) -> dict:
     """Learn from one interaction event and return the new animation state."""
     data = _load()
     mood, target = _target_from(event)
-    source = str(event.get("source") or event.get("app") or "nix-agent-2").lower()
+    source = str(event.get("source") or event.get("app") or "orion").lower()
     key = f"{source}:{mood}"
     ctx = data["contexts"].get(key, dict(BASE))
     ctx["n"] = int(ctx.get("n", 0)) + 1
@@ -93,7 +93,7 @@ def state() -> dict:
     data = _load()
     recent = list(data.get("recent") or [])
     last = recent[0] if recent else {}
-    key = f"{last.get('source', 'nix-agent-2')}:{last.get('mood', 'idle')}"
+    key = f"{last.get('source', 'orion')}:{last.get('mood', 'idle')}"
     ctx = data["contexts"].get(key, dict(BASE))
     mood = str(last.get("mood") or "idle")
     params = {k: float(ctx.get(k, BASE[k])) for k in ("speed", "amplitude", "hue", "wobble")}
@@ -102,7 +102,7 @@ def state() -> dict:
         "ok": True,
         "params": params,
         "mood": mood,
-        "source": str(last.get("source") or "nix-agent-2"),
+        "source": str(last.get("source") or "orion"),
         "confidence": round(min(1.0, int(ctx.get("n", 0)) / 12), 2),
         "learned_events": int(data.get("events", 0)),
         "reason": ("learned from your interactions — "

@@ -52,7 +52,7 @@ class DriverTests(unittest.TestCase):
         self.assertIn("Me: one\nYou: two", full)
         self.assertTrue(full.endswith("and now?"))
 
-    def screen(self, front, acted_ago):
+    def screen(self, front, acted_ago, switching=False):
         """A window 1 (Gemini) on a fake desktop; `front` is who has the keyboard."""
         screen = object.__new__(g.RenderingWindow)
         screen.hwnd, screen.owner, screen.acted_at = 1, 0, 0.0
@@ -61,6 +61,7 @@ class DriverTests(unittest.TestCase):
         screen.give_focus = lambda to: (screen.returned.append(to), setattr(screen, "front", to))
         screen.restore = lambda user_wants_it=False: screen.restored.append(user_wants_it)
         screen.hidden_by_us = lambda: True
+        screen.user_chose = lambda: switching      # Alt held or pointer on the taskbar
         screen.remember()
         screen.acted_at = g.time.time() - acted_ago
         return screen
@@ -73,10 +74,16 @@ class DriverTests(unittest.TestCase):
         self.assertEqual((screen.returned, screen.restored), ([7], []))
 
     def test_user_picking_gemini_later_keeps_it(self):
-        screen = self.screen(front=7, acted_ago=60)
+        screen = self.screen(front=7, acted_ago=60, switching=True)
         screen.front = 1
         screen.keep_drawing()
         self.assertEqual((screen.returned, screen.restored), ([], [True]))
+
+    def test_late_grab_while_hidden_still_goes_back(self):
+        screen = self.screen(front=7, acted_ago=60)
+        screen.front = 1                       # Gemini took the keyboard on its own, e.g. as its reply ended
+        screen.keep_drawing()
+        self.assertEqual((screen.returned, screen.restored), ([7], []))
 
 
 if __name__ == "__main__":

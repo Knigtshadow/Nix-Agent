@@ -8,7 +8,7 @@ Phone and Tablet devices, mirroring Windows `GeminiAgentService`:
 - Polls its dedicated Google Drive bridge (`Gemini_Phone_Bridge` or
   `Gemini_Tablet_Bridge`) every 4s via `rclone`
 - Publishes live `heartbeat.json` (Android model, battery %, storage, Shizuku,
-  Termux:API, and local `Nix-Agent-2` port 8081 health)
+  Termux:API, and local `Orion` port 8081 health)
 - Executes policy-guarded device actions (`device_diagnostics`, `fs_*`,
   `shell_exec`, `termux_api`, `shizuku_exec`, `drive_sync_path`,
   `sync_backend`, `restart_backend`, `pipeline_batch`,
@@ -52,21 +52,21 @@ DEVICE_BRIDGES: Dict[str, Dict[str, str]] = {
     },
 }
 
-NIX_DRIVE_ROOT_ID = os.environ.get("NIX_DRIVE_ROOT_ID", "1q2hczmoS6X6pP8F39yHborrO44XGIUdK")
-RCLONE_REMOTE = os.environ.get("NIX_RCLONE_REMOTE", "gdrive:")
+ORION_DRIVE_ROOT_ID = os.environ.get("ORION_DRIVE_ROOT_ID", "1q2hczmoS6X6pP8F39yHborrO44XGIUdK")
+RCLONE_REMOTE = os.environ.get("ORION_RCLONE_REMOTE", "gdrive:")
 DEVICE_ROLE = os.environ.get("GEMINI_DEVICE_ROLE", "phone").strip().lower()
 if DEVICE_ROLE not in DEVICE_BRIDGES:
     DEVICE_ROLE = "phone"
 
 HOME = Path.home()
-ROOT = Path(os.environ.get("NIX_ROOT") or (HOME / "Nix-Agent-2")).resolve()
+ROOT = Path(os.environ.get("ORION_ROOT") or (HOME / "Orion")).resolve()
 BRIDGE_DIR = HOME / ".gemini_android_bridge"
 INBOX_LOCAL = BRIDGE_DIR / "inbox"
 OUTBOX_LOCAL = BRIDGE_DIR / "outbox"
 POLICY_FILE = BRIDGE_DIR / "android_bridge_policy.json"
 LOCK_FILE = BRIDGE_DIR / f"bridge_{DEVICE_ROLE}.lock"
 
-PORT = int(os.environ.get("NIX_PORT", "8081"))
+PORT = int(os.environ.get("ORION_PORT", "8081"))
 POLL_SEC = float(os.environ.get("GEMINI_ANDROID_POLL_SEC", "4.0"))
 HEARTBEAT_EVERY_SEC = 45.0
 
@@ -154,7 +154,7 @@ def _default_policy() -> Dict[str, Any]:
             "/sdcard/Download",
             "/sdcard/Documents",
             "/sdcard/DCIM",
-            "/sdcard/Nix-Agent-2",
+            "/sdcard/Orion",
             "/storage/emulated/0/Download",
             "/storage/emulated/0/Documents",
         ],
@@ -345,7 +345,7 @@ def _action_drive_sync_path(args: Dict[str, Any]) -> Dict[str, Any]:
         pr = _run(cmd, timeout=180)
         return {"ok": pr.returncode == 0, "direction": direction, "drive_file_id": drive_file_id, "local_path": str(local_target), "stderr": (pr.stderr or "")[-600:]}
     remote_rel = str(args.get("remote_path") or "").strip().replace("\\", "/").lstrip("/")
-    folder_id = str(args.get("drive_folder_id") or NIX_DRIVE_ROOT_ID).strip()
+    folder_id = str(args.get("drive_folder_id") or ORION_DRIVE_ROOT_ID).strip()
     if not remote_rel or "\x00" in remote_rel or remote_rel.startswith("-") or ":" in remote_rel or ".." in remote_rel.split("/"):
         return {"ok": False, "error": "Invalid remote_path"}
     if not _DRIVE_ID_RE.fullmatch(folder_id):
@@ -368,7 +368,7 @@ def _action_sync_backend() -> Dict[str, Any]:
     ROOT.mkdir(parents=True, exist_ok=True)
     cmd = [
         "rclone", "copy", RCLONE_REMOTE, str(ROOT),
-        "--drive-root-folder-id", NIX_DRIVE_ROOT_ID,
+        "--drive-root-folder-id", ORION_DRIVE_ROOT_ID,
         "--include", "/agent/adk_engine/**",
         "--include", "/agent/Task Agent pro/**",
         "--include", "/tools/server.py",
@@ -715,10 +715,10 @@ def _load_drive_bus(workspace: Path, *, sync_to_drive: bool = True) -> Any:
     ]
     for cand in candidates:
         if cand.is_file():
-            spec = importlib.util.spec_from_file_location("nix_drive_bus", str(cand))
+            spec = importlib.util.spec_from_file_location("orion_drive_bus", str(cand))
             if spec and spec.loader:
                 mod = importlib.util.module_from_spec(spec)
-                sys.modules.setdefault("nix_drive_bus", mod)
+                sys.modules.setdefault("orion_drive_bus", mod)
                 cand_dir = str(cand.parent)
                 if cand_dir not in sys.path:
                     sys.path.insert(0, cand_dir)
@@ -736,10 +736,10 @@ def _load_media_compressor(cache_dir: Path) -> Any:
     ]
     for cand in candidates:
         if cand.is_file():
-            spec = importlib.util.spec_from_file_location("nix_media_compressor", str(cand))
+            spec = importlib.util.spec_from_file_location("orion_media_compressor", str(cand))
             if spec and spec.loader:
                 mod = importlib.util.module_from_spec(spec)
-                sys.modules.setdefault("nix_media_compressor", mod)
+                sys.modules.setdefault("orion_media_compressor", mod)
                 spec.loader.exec_module(mod)
                 return mod.get_media_compressor(cache_dir), mod.CompressionPolicy
     raise ImportError("media_compressor.py not found")
@@ -790,7 +790,7 @@ def _action_video_prepare_drive(args: Dict[str, Any]) -> Dict[str, Any]:
         return {"ok": False, "error": f"Unsupported video extension for {safe_name!r}"}
 
     ws = _resolve_allowed_path(str(args.get("workspace") or ROOT))
-    cache_dir = ws / ".nix_media_cache"
+    cache_dir = ws / ".orion_media_cache"
     local_in = cache_dir / "drive_inputs" / f"{vid_id}_{safe_name}"
     local_in.parent.mkdir(parents=True, exist_ok=True)
 

@@ -1,4 +1,4 @@
-"""Provider registry, durable sign-in and real model discovery for Nix-Agent-2.
+"""Provider registry, durable sign-in and real model discovery for Orion.
 
 Focused on two clean, uncluttered built-in providers:
 
@@ -132,7 +132,7 @@ def clear_token(provider: str) -> None:
 # model discovery
 # --------------------------------------------------------------------------- #
 def _agy_binary() -> str | None:
-    env = (os.environ.get("NIX_AGY_BIN") or "").strip()
+    env = (os.environ.get("ORION_AGY_BIN") or "").strip()
     if env and Path(env).is_file():
         return env
     found = shutil.which("agy")
@@ -270,7 +270,7 @@ def begin_signin(provider: str, base_url: str) -> dict:
     if provider not in PROVIDER_IDS:
         return {"ok": False, "error": "unknown provider"}
     if provider == "antigravity":
-        # Reuse the app's existing nix_mcp browser OAuth / daemon login.
+        # Reuse the app's existing orion_mcp browser OAuth / daemon login.
         return {
             "ok": True, "provider": provider,
             "url": "https://antigravity.google.com/",

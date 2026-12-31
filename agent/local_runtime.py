@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RUNTIME_DIR = ROOT / "runtime" / "llama.cpp"
 HF = "https://huggingface.co"
 RELEASES = "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=12"
-UA = {"User-Agent": "nix-local-models/1.0"}
+UA = {"User-Agent": "orion-local-models/1.0"}
 GB = 1024 ** 3
 # people and teams who publish careful GGUF builds; the raw trending list is mostly re-uploads
 PUBLISHERS = ("unsloth", "bartowski", "lmstudio-community", "ggml-org", "Qwen", "google", "ibm-granite", "mistralai")
@@ -312,8 +312,8 @@ def install(nvidia: bool, fetch: Callable[[dict, Path], None]) -> str:
     return str(final / "llama-server.exe")
 
 
-def die_with_nix(proc) -> object | None:
-    """Tie a child to this process, so a crash or a forced stop of Nix never leaves a model in video memory.
+def die_with_orion(proc) -> object | None:
+    """Tie a child to this process, so a crash or a forced stop of Orion never leaves a model in video memory.
 
     Keep the returned handle for as long as the child should live.
     """
@@ -359,7 +359,7 @@ def clear_port(port: int) -> str:
             if not name.startswith("llama-server") or str(port) not in args:
                 return f"Port {port} is already in use by {owner.name()}."
             if owner.parent() is not None:
-                return "Another copy of Nix is running a local model. Stop that model first."
+                return "Another copy of Orion is running a local model. Stop that model first."
             owner.terminate()
             owner.wait(10)
         except psutil.NoSuchProcess:

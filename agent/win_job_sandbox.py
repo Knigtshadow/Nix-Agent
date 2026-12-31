@@ -1,4 +1,4 @@
-"""Windows Job Object Process Containment for Nix Agent.
+"""Windows Job Object Process Containment for Orion.
 
 Attaches spawned subprocesses to a kernel-enforced Windows Job Object with:
   - JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE (no orphan processes survive)

@@ -1,4 +1,4 @@
-"""Unified Nix Agent 2 Agent Package — MasterAgent + Orchestrator + All Subagents."""
+"""Unified Orion Agent Package — MasterAgent + Orchestrator + All Subagents."""
 
 from .master_agent import MasterAgent, get_master_agent
 from .orchestrator import OrchestratorAgent
