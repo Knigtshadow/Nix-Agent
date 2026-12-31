@@ -139,6 +139,24 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(le.pieces("Good question, because", first=True)[0], ["Good question,"])
         self.assertEqual(le.pieces("Good question, because")[0], [])
 
+    def test_words_said_before_a_tool_call_do_not_wait_for_it(self):
+        def reply():
+            yield "text", "On it."
+            yield "calling", None
+            time.sleep(.5)
+            yield "tool", {"id": "a", "name": "task_status", "args": {}}
+        parts, s = self.open([])
+        parts.replies = [reply(), [("text", "Done.")]]
+        began = time.time()
+        s.audio(LOUD * 5 + QUIET * 20)
+        self.assertEqual(self.until(s, "said")[-1][1]["text"].strip(), "On it.")
+        self.assertLess(time.time() - began, .45)
+
+    def test_a_stuttered_transcript_is_kept_once(self):
+        from live_parts import once
+        self.assertEqual(once("Hello, can you hear me? Hello, can you hear me? Hello, c"), "Hello, can you hear me?")
+        self.assertEqual(once("open the file and then open the log"), "open the file and then open the log")
+
     def test_cutting_speech(self):
         self.assertEqual(le.pieces("Hello there. How are"), (["Hello there."], " How are"))
         self.assertEqual(le.pieces("Version 3.5 is out"), ([], "Version 3.5 is out"))

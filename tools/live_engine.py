@@ -238,7 +238,12 @@ class Talk:
         for kind, value in self.parts.think([self.system, *self.history], tools, stop):
             if stop.is_set():
                 break
-            if kind == "text":
+            if kind == "calling":          # a tool call is being written: say what came before it now
+                for p in pieces(buf, True)[0]:
+                    cut = True
+                    lines.put(p)
+                buf = ""
+            elif kind == "text":
                 times.setdefault("thought", time.time())
                 said += value
                 done, buf = pieces(buf + value, first=not cut)

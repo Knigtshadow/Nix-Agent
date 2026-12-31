@@ -63,7 +63,8 @@ def once(text: str) -> str:
     words = text.split()
     plain = [re.sub(r"\W", "", w).replace("ة", "ه").lower() for w in words]
     for n in range(3, len(words) // 2 + 1):
-        if all(w == plain[i % n] for i, w in enumerate(plain)):
+        cut_off = plain[(len(plain) - 1) % n].startswith(plain[-1])      # the loop may stop in the middle of a word
+        if cut_off and all(w == plain[i % n] for i, w in enumerate(plain[:-1])):
             return " ".join(words[:n])
     return text
 
@@ -115,13 +116,15 @@ class Whisper:
                                                                 sample_len=min(200, 16 + int(len(audio) / 16000 * 14))))
                 task._get_audio_features = lambda _: heard
                 r = task.run(mel)[0]
-                bad = r.avg_logprob < NOISE or r.compression_ratio > 2.4 or not r.text.strip()
+                said = once(r.text.strip())
+                stuck = r.compression_ratio > 2.4 and said == r.text.strip()      # a loop that could not be cut back to one phrase
+                bad = r.avg_logprob < NOISE or stuck or not said
                 if not bad:
                     break
         if bad:
             log(f"not used: {r.avg_logprob:.2f} {r.compression_ratio:.1f} {len(audio) / 16000:.1f}s {r.text[:80]}")
             return "", False              # noise, or a loop
-        return once(r.text.strip()), r.avg_logprob < UNSURE
+        return said, r.avg_logprob < UNSURE
 
 
 class Ear:
@@ -271,6 +274,8 @@ class Brain:
                 d = (json.loads(line[6:]).get("choices") or [{}])[0].get("delta") or {}
                 if d.get("content"):
                     yield "text", d["content"]
+                if d.get("tool_calls") and not calls:
+                    yield "calling", None
                 for c in d.get("tool_calls") or []:
                     t = calls.setdefault(c.get("index", 0), {"id": "", "name": "", "args": ""})
                     f = c.get("function") or {}
