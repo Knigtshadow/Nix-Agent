@@ -157,6 +157,18 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(once("Hello, can you hear me? Hello, can you hear me? Hello, c"), "Hello, can you hear me?")
         self.assertEqual(once("open the file and then open the log"), "open the file and then open the log")
 
+    def test_history_keeps_only_what_was_heard(self):
+        words = " ".join(["word"] * 40) + "."
+        parts, s = self.open([("text", words)], [("text", "Yes.")], speech_seconds=4)
+        s.audio(LOUD * 5 + QUIET * 20)
+        self.until(s, "turn")
+        s.played(1.0)
+        s.audio(LOUD * 10 + QUIET * 20)
+        self.until(s, "turn")
+        kept = [m["content"] for m in parts.asked[1][0] if m["role"] == "assistant"][0]
+        self.assertTrue(kept.endswith("(interrupted)"), kept)
+        self.assertTrue(8 <= kept.count("word") <= 12, kept)
+
     def test_cutting_speech(self):
         self.assertEqual(le.pieces("Hello there. How are"), (["Hello there."], " How are"))
         self.assertEqual(le.pieces("Version 3.5 is out"), ([], "Version 3.5 is out"))

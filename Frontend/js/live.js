@@ -271,7 +271,7 @@
     if (starting) return;
     starting = true;
     let mic;
-    try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+    try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, voiceIsolation: true } }); }
     catch { return toast('Microphone is not available'); }
     finally { starting = false; }
     const mine = s = { log: [], muted: false, quiet: false, audio: null, busy: false, at: Date.now(), last: Date.now(), you: '', said: '' };

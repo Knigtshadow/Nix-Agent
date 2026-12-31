@@ -93,6 +93,9 @@ class Talk:
         self.stop = threading.Event()
         self.turn = None
         self.playing_until = 0.0
+        self.voiced_lines: list = []       # [sentence, seconds of sound] of the latest reply
+        self.asked_at = None               # the user entry that reply answers
+        self.heard_for = None              # seconds of it the user heard, when they cut it off
         self.answers: queue.Queue = queue.Queue()
         self.lock = threading.Lock()
         self.timing: dict = {}
@@ -113,6 +116,8 @@ class Talk:
                 rt = m.get("realtimeInput") or {}
                 if "audio" in rt:
                     self.hear(base64.b64decode(rt["audio"]["data"]))
+                if "played" in rt:
+                    self.heard_for = float(rt["played"])
                 if rt.get("text"):
                     self.note(str(rt["text"]))
                 for r in (m.get("toolResponse") or {}).get("functionResponses") or []:
@@ -177,6 +182,24 @@ class Talk:
         self.playing_until = 0.0
         self.say({"serverContent": {"interrupted": True}})
 
+    def _forget_unheard(self) -> None:
+        """After an interruption the talk so far holds only what was actually heard."""
+        left, self.heard_for = self.heard_for, None
+        start = next((i for i, m in enumerate(self.history) if m is self.asked_at), None)
+        if left is None or start is None or left >= sum(sec for _, sec in self.voiced_lines) - .2:
+            return
+        kept = []
+        for line, seconds in self.voiced_lines:
+            words = line.split()
+            kept += words[:round(len(words) * max(0.0, min(1.0, left / seconds)))] if seconds else []
+            left -= seconds
+        said = [m for m in self.history[start + 1:] if m["role"] == "assistant" and m["content"]]
+        for m in said:
+            m["content"] = ""
+        if said:
+            said[0]["content"] = " ".join([*kept, "(interrupted)"])
+        self.history[:] = [m for m in self.history if m["role"] != "assistant" or m["content"] or m.get("tool_calls")]
+
     def note(self, text: str) -> None:
         if self.ear is None:           # a note from the app never talks over the user
             last = next((m["content"] for m in reversed(self.history) if m["role"] == "user" and not m["content"].startswith("[")), "")
@@ -192,6 +215,7 @@ class Talk:
     def _answer(self, words, stop, old, ended, heard, ear=None) -> None:
         if old:
             old.join(20)
+        self._forget_unheard()
         text = words().strip()
         times = {"ended": ended, "text": time.time()}
         if not text:
@@ -203,7 +227,9 @@ class Talk:
         if heard:
             self.say({"serverContent": {"inputTranscription": {"text": text}}})
         unsure = text.startswith(LOST) or bool(getattr(ear, "unsure", False))
+        self.voiced_lines = []
         self.history.append({"role": "user", "content": text + HARD * unsure + (EGYPTIAN if is_arabic(text) else ENGLISH) * heard})
+        self.asked_at = self.history[-1]
         lines: queue.Queue = queue.Queue()
         voice = threading.Thread(target=self._voice, args=(lines, stop, times), daemon=True)
         voice.start()
@@ -304,10 +330,13 @@ class Talk:
             if is_arabic(text) and not self.online:
                 continue               # its voice is online; the words stay on screen
             try:
+                sounded = [text, 0.0]
+                self.voiced_lines.append(sounded)
                 for pcm in self.parts.speak(text, self.voice, stop):
                     if stop.is_set():
                         break
                     times.setdefault("sound", time.time())
+                    sounded[1] += len(pcm) / 2 / RATE_OUT
                     self.playing_until = max(self.playing_until, time.time()) + len(pcm) / 2 / RATE_OUT
                     self.say({"serverContent": {"modelTurn": {"parts": [{"inlineData": {"mimeType": f"audio/pcm;rate={RATE_OUT}", "data": base64.b64encode(pcm).decode()}}]}}})
             except Exception as exc:  # noqa: BLE001 - the words are still on screen

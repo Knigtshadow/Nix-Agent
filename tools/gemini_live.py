@@ -274,6 +274,10 @@ class LiveSession:
         return self._send({"toolResponse": {"functionResponses": [
             {"id": call.get("id"), "name": call.get("name"), "response": {"result": call.get("result")}}]}})
 
+    def played(self, seconds: float) -> bool:
+        """How much of the reply was heard before the user cut in. Only Orion's engine understands this."""
+        return self.model.startswith("orion-local") and self._send({"realtimeInput": {"played": seconds}})
+
     def change(self, voice: str = "", pace: str = "") -> None:
         self.voice, self.pace = voice_id(voice, self.voices) if voice else self.voice, pace if pace in PACES else self.pace
         self._swap = "[The user just changed your voice settings. Say one very short sentence so they can hear it.]"
@@ -423,6 +427,8 @@ def route(h, method: str, path: str, query: dict, *, key: str, offline: bool, fo
             return h._json({"ok": s.tool_result(body["tool"])})
         if body.get("text"):
             return h._json({"ok": s.text(str(body["text"]))})
+        if isinstance(body.get("played"), (int, float)):
+            return h._json({"ok": s.played(float(body["played"]))})
         s.change(str(body.get("voice") or ""), str(body.get("pace") or ""))
         return h._json({"ok": True})
     if s and name == "end":
