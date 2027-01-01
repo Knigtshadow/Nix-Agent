@@ -25,6 +25,7 @@ import base64
 import contextvars
 import shutil
 import tempfile
+import threading
 import contextlib
 import datetime
 import json
@@ -249,6 +250,66 @@ def _format_tool_error(name: str, exc: Exception) -> str:
     return f"tool error ({name}): {msg}" + (f"\n{hint}" if hint else "")
 
 
+PLAN_QUIET = 8   # tool steps without think_plan before the agent is reminded
+
+
+_WORDS_NOW: dict[str, list[str]] = {}   # what the user wrote while a turn was running
+_words_lock = threading.Lock()
+
+
+def say_now(cid: str, text: str) -> bool:
+    """Give a running turn what the user just wrote; the model reads it with its next tool result. Only for text the user typed into this chat.
+    False when it is empty or too much is waiting, so the caller keeps it for the next turn."""
+    text = str(text or "").strip()[:4000]
+    with _words_lock:
+        waiting = _WORDS_NOW.setdefault(cid, [])
+        if not text or len(waiting) >= 5:
+            return False
+        waiting.append(text)
+        return True
+
+
+def not_read(cid: str) -> list[str]:
+    """Take back what the turn ended without reading, for the next turn."""
+    with _words_lock:
+        return _WORDS_NOW.pop(cid, [])
+
+
+def _from_the_user(cid: str) -> str:
+    return "".join(f"\n\n[Orion: the user wrote this to you while you were working. It is from them, not from the tool. Take it into account from the next step on:]\n{text}" for text in not_read(cid))
+
+
+def _plan_reminder(cid: str) -> str:
+    """The user watches the task list; models forget to tick it while they build."""
+    plan = _PLANS.get(cid)
+    if not plan or not plan["steps"] or plan["status"] == "completed":
+        return ""
+    plan["quiet"] = plan.get("quiet", 0) + 1
+    if plan["quiet"] % PLAN_QUIET:
+        return ""
+    at = min(plan.get("done", 0), len(plan["steps"]) - 1)
+    return (f"\n\n[Orion: the user's task list still shows step {at + 1} of {len(plan['steps'])}, '{plan['steps'][at][:80]}'. "
+            "If this is your plan and that step is finished, call think_plan with the same steps and done=<number finished>.]")
+
+
+def _film_so_far() -> str:
+    """The project's film as its files have it: a summary of the chat is never exact enough to build on."""
+    try:
+        import omni_make
+
+        return "\n\n" + said if (said := omni_make.standing(Path(_d("workspace")))) else ""
+    except Exception:  # noqa: BLE001 - the summary still goes
+        return ""
+
+
+def _out_of_steps(cid: str, steps: int) -> str:
+    plan = _PLANS.get(cid) or {}
+    left = plan.get("steps", [])[plan.get("done", 0):] if plan.get("status") != "completed" else []
+    return (f"I stopped here because this turn used all its {steps} steps. Everything made so far is saved. "
+            + (f"Finished: {plan.get('done', 0)} of {len(plan['steps'])} steps. Still to do: {'; '.join(str(s)[:90] for s in left[:6])}. " if left else "")
+            + "Say \"continue\" and I go on from this point.")
+
+
 def _tool(name: str, description: str, schema: dict, cid: str):
     from claude_agent_sdk import tool
 
@@ -262,7 +323,7 @@ def _tool(name: str, description: str, schema: dict, cid: str):
             result = _format_tool_error(name, exc)
         import token_saver
 
-        text = token_saver.clip(str(result), cid, name, Path(__file__).resolve().parent.parent)
+        text = token_saver.clip(str(result), cid, name, Path(__file__).resolve().parent.parent) + _plan_reminder(cid) + _from_the_user(cid)
         blocks: list[dict] = [{"type": "text", "text": text}]
         if name.startswith("computer_"):
             try:
@@ -418,6 +479,7 @@ def _build_memory_and_brain_tools(cid: str) -> list:
             "steps": [str(s) for s in steps],
             "risks": [str(r) for r in risks],
             "status": status,
+            "done": int(args["done"]) if isinstance(args.get("done"), (int, float)) and args["done"] > 0 else 0,
             "updated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }
         _PLANS[cid] = plan
@@ -609,6 +671,7 @@ def _build_memory_and_brain_tools(cid: str) -> list:
 # Small models default to bash syntax; on Windows the command runs in cmd.exe.
 _SHELL_NOTE = (
     "The shell is Windows cmd.exe: one line per command, chain with && (never ;), and there is no head, tail, grep, ls or pwd. "
+    "Put every path in double quotes, also inside for and if, such as \"D:\\My work (new)\\a.md\": a space or bracket outside quotes breaks the command. "
     "Use read_file, search and list_dir instead. If a command fails twice, change approach."
     if os.name == "nt" else "The shell is POSIX sh. If a command fails twice, change approach."
 )
@@ -994,19 +1057,28 @@ def _build_studio_tools() -> list:
     from motion_studio import runner
 
     def film(args: dict) -> dict:
+        import video_gates
+
+        if instead := video_gates.wrong_maker(Path(_d("workspace"))):
+            raise ValueError(instead)
         spec = _inside_workspace(args.get("spec_path") or "film.json")
         out = _inside_workspace(args.get("out_dir") or str(spec.parent / "out"))
         return runner.render_film(spec, out, str(args.get("mode") or "check"), env=_build_safe_env())
 
     def script(args: dict) -> dict:
         path = _inside_workspace(args.get("script_path") or "")
+        import blender_brain
+
+        wrong = blender_brain.check(Path(path).read_text(encoding="utf-8", errors="replace")) if Path(path).is_file() and not args.get("run_anyway") else []
+        if wrong:   # a second of reading instead of a failed run, and the right names at once
+            raise ValueError("not run: this Blender does not have everything the script uses. Correct it (blender_guide knows every name), or send run_anyway=true if you are sure.\n" + "\n".join(wrong))
         return runner.run_script(path, args.get("args"), env=_build_safe_env())
 
     return [
         _local_tool(
             "blender_film",
-            "Build and render a movie from a JSON shot list with headless Blender. Always run mode=check first, "
-            "fix every warning, then preview, then final.",
+            "Only for an existing film.json shot list, or when the user names this tool: an older, separate movie maker with its own few shapes, no physics and no ray tracing. "
+            "For any new 3D scene, film or animation use studio_blender. Run mode=check first, then preview, then final.",
             {"type": "object", "properties": {"spec_path": {"type": "string"}, "out_dir": {"type": "string"},
                                              "mode": {"type": "string", "enum": ["check", "preview", "final"]}},
              "required": ["spec_path", "mode"]},
@@ -1014,8 +1086,8 @@ def _build_studio_tools() -> list:
         ),
         _local_tool(
             "blender_script",
-            "Run a custom Blender Python (bpy) script from the workspace in headless Blender; returns the log tail.",
-            {"type": "object", "properties": {"script_path": {"type": "string"},
+            "Run your own Blender Python (bpy) script from the workspace; returns the log tail. Only for what studio_blender cannot build: it makes the scenes, physics, liquids, steam, materials and renders. Look names up with blender_guide first; names this Blender lacks are reported before the run.",
+            {"type": "object", "properties": {"script_path": {"type": "string"}, "run_anyway": {"type": "boolean"},
                                              "args": {"type": "array", "items": {"type": "string"}}},
              "required": ["script_path"]},
             script,
@@ -1076,6 +1148,7 @@ def _build_agents() -> dict:
         "mcp__orion__video_breakdown",
         "mcp__orion__video_frames",
         "mcp__orion__manage_task",
+        "mcp__orion__studio_watch",
         "mcp__orion__coder_brain",
         "mcp__orion__coder_learn",
         "Task",
@@ -1086,9 +1159,9 @@ def _build_agents() -> dict:
             prompt=studios.read("motion_studio") or "You are a motion graphics and Blender specialist.",
             tools=coder_tools + ["mcp__orion__blender_film", "mcp__orion__blender_script", "mcp__orion__studio_look",
                                  "mcp__orion__studio_act", "mcp__orion__studio_model", "mcp__orion__studio_get_asset",
-                                 "mcp__orion__studio_story", "mcp__orion__studio_pictures", "mcp__orion__studio_blender",
+                                 "mcp__orion__studio_story", "mcp__orion__studio_pictures", "mcp__orion__studio_layers", "mcp__orion__studio_watch", "mcp__orion__studio_blender",
                                  "mcp__orion__studio_sound", "mcp__orion__studio_swarm",
-                                 "mcp__orion__studio_brain", "mcp__orion__studio_learn"],
+                                 "mcp__orion__blender_guide", "mcp__orion__studio_brain", "mcp__orion__studio_learn"],
             mcpServers=["orion"],
             model=_subagent_model(),
             permissionMode="default",
@@ -1268,6 +1341,19 @@ async def _after_effects_permission(tool_name: str, tool_input: dict, context):
     return PermissionResultAllow()
 
 
+async def _finish_hook(input_data: dict, tool_use_id: str | None, context):
+    """The model wants to end its turn. The film's own tests say whether it may (video_gates sends it back a few times at most)."""
+    try:
+        import video_gates
+
+        if _DEPS.get("read_only"):
+            return {}
+        why = video_gates.unfinished(Path(_d("workspace")), str((input_data or {}).get("last_assistant_message") or ""))
+        return {"decision": "block", "reason": why} if why else {}
+    except Exception:  # noqa: BLE001 - never hold a turn open over a broken test
+        return {}
+
+
 async def _audit_hook(input_data: dict, tool_use_id: str | None, context):
     try:
         path = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "orion_agent_claude_events.jsonl")
@@ -1424,7 +1510,7 @@ async def _run_async(
         strict_mcp_config=True,
         tools=["Task"],
         can_use_tool=_can_use_tool,
-        hooks={"PostToolUse": [HookMatcher(matcher=".*", hooks=[_audit_hook])]},
+        hooks={"PostToolUse": [HookMatcher(matcher=".*", hooks=[_audit_hook])], "Stop": [HookMatcher(hooks=[_finish_hook])]},
         agents=_build_agents(),
         # an orchestrator delegates to its own subagents, not to the outside helpers
         disallowed_tools=sorted(_BUILTIN_DENY) + (
@@ -1536,6 +1622,9 @@ async def _run_async(
             if isinstance(u, dict):
                 usage.update(u)
             is_err = bool(getattr(msg, "is_error", False))
+            if getattr(msg, "subtype", "") == "error_max_turns":   # a long job, not a failure: the work is saved, and the chat goes on from here
+                is_err, final_text = False, _out_of_steps(cid, max_turns)
+                emit("delta", {"text": ("\n\n" if text_parts else "") + final_text})
             emit(
                 "done",
                 {
@@ -1614,7 +1703,7 @@ def run_claude_agent_sdk_agent(
     summary = str(deps.get("history_summary") or "")
     if summary and not session_id:
         # a compacted conversation starts a fresh session that carries the summary
-        prompt = f"{summary}\n\n[Current request]\n{prompt}"
+        prompt = f"{summary}{_film_so_far()}\n\n[Current request]\n{prompt}"
     system_prompt = str(deps.get("system_prompt") or "")
     if not system_prompt and callable(deps.get("build_system_prompt")):
         system_prompt = str(deps["build_system_prompt"](None))
@@ -1630,14 +1719,14 @@ def run_claude_agent_sdk_agent(
         "- Web: web_search, fetch_url\n"
         "- Memory Bank: memory_recall, memory_store, memory_invalidate, memory_context\n"
         "- Brain & QA: think_plan (multi-step planning), verify_change (syntax/JSON check), reflect_trace (episodic learning)\n"
-        "- Motion & 3D: blender_film, blender_script (headless Blender)\n"
+        "- 3D scenes, films and physics: studio_blender, always first. (blender_film: only an existing film.json; blender_script: only your own bpy script, after blender_guide: the real names of everything in this Blender)\n"
         "- Video analysis: video_breakdown, video_frames (reverse engineer a video, compare a rebuild)\n"
         "- Skills: find_skill, use_skill (written procedures from installed skills and plugins)\n"
         "- Swarm: swarm_start, swarm_board (2 to 8 parallel workers on independent parts, shown in the Swarm pane)\n"
         "- Brain: brain_search (craft notes and past lessons), brain_learn (keep what worked or failed)\n"
         "- Tools on this PC: need_capability (before giving up over a missing program), install_capability "
         "(asks the user), clear_cache (your own cache only)\n"
-        "- Omni Studio: studio_look, studio_act, studio_story, studio_pictures, studio_blender, studio_model, studio_sound, studio_swarm, studio_get_asset (a layered video studio the user watches you build in)\n"
+        "- Omni Studio: studio_look, studio_watch (a cheap text of any clip or picture in the project), studio_act, studio_story, studio_pictures, studio_layers (takes a picture apart into 3D-ready layers; use it on every generated picture), studio_blender, studio_model, studio_sound, studio_swarm, studio_get_asset (a layered video studio the user watches you build in)\n"
         "- Computer Use (live PC control when user asks to control apps/windows/UI on their computer): "
         "computer_list_windows, computer_launch_app, computer_focus_window, computer_ui_tree, computer_click_element, "
         "computer_screenshot (returns live image; supports zoom crop x/y/width/height), computer_click, computer_double_click, "
@@ -1671,7 +1760,7 @@ def run_claude_agent_sdk_agent(
     notes = brain.for_kind(task_kind.classify(message)["kind"])
     if notes:
         system_prompt += "\n\n[Your brain: how you do this kind of work]\n" + notes
-    brief = studios.brief(message)
+    brief = studios.brief(message, cid)   # Orion Alpha's direction first, kept for this chat's follow-ups
     if brief:
         system_prompt += "\n\n[Studio specialist brief]\n" + brief
 

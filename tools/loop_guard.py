@@ -19,6 +19,11 @@ WINDOW = 20      # recent finished calls that are compared
 REPEATS = 4      # this many identical calls, or identical errors, inside the window
 BUDGET = int(os.environ.get("ORION_MAX_TOOL_CALLS") or 300)   # calls in one reply before checking in
 
+# what differs each time although nothing new is said: names of saved pictures, ids, times taken, a count of looks
+_ALWAYS_NEW = re.compile(r"blob-\d+-\w+|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f-]{20,}\b|\b(?=\w*\d)[0-9a-f]{12,}\b|\b\d{10,}\b|"
+                         r"\b\d+(?:\.\d+)? ?(?:ms|milliseconds|seconds elapsed)\b|\(look \d+ at", re.IGNORECASE)
+_STOPPED = "ORION STOP: "   # video_gates: the film's own tests saw no progress
+
 _POLLING = re.compile(r"status|wait|poll|read_terminal|manage_task|sleep|board", re.IGNORECASE)
 
 GROUND_RULES = """## Ground rules (always)
@@ -54,6 +59,8 @@ class LoopGuard:
         if not reason:
             return None
         self.tripped = True
+        if reason.startswith("READY: "):   # not a circle: the work is done and the model did not notice
+            return f"\n\n**The film is ready:** {reason[7:]}"
         return (f"\n\n**I stopped because I was going round in circles:** {reason} "
                 "Tell me how you want to go on: try a different approach, skip this step, "
                 "or give me the detail I am missing.")
@@ -65,9 +72,11 @@ class LoopGuard:
         name, args = self.pending[call]
         if len(self.finished) > BUDGET:
             return f"this reply has used {BUDGET} tool calls without finishing."
+        if "studio_" in name and _text(output).startswith(_STOPPED):
+            return _text(output)[len(_STOPPED):].partition("\n")[0][:500]
         if _POLLING.search(name):    # checking on long work is expected to repeat
             return None
-        result = _text(output)[:2000]
+        result = _ALWAYS_NEW.sub("_", _text(output)[:4000])[:2000]
         same = (name, args, result, _files(args))
         error = (name, result) if ok is False else None
         self.recent.append((same, error))

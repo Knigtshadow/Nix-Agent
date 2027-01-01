@@ -697,6 +697,13 @@ def run_orion_cli_agent(
         profile_hint=profile_note,
         has_existing_session=bool(cli_conv_id),
     )
+    try:
+        import studios   # in tools/, beside the server
+
+        if direction := studios.first_direction(message, cid):   # a video or a design: Orion Alpha thinks before the agent's first step
+            full_prompt += f"\n\n[Orion Alpha's direction]\n{direction}"
+    except Exception:  # noqa: BLE001
+        pass   # the agent still works without it
 
     cmd = [
         cli_bin,

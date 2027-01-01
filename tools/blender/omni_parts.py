@@ -16,6 +16,17 @@ FACING = {"top": Matrix.Identity(4), "front": Matrix.Rotation(math.pi / 2, 4, "X
           "side": Matrix.Rotation(math.pi / 2, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X")}
 
 
+def plain(where, key, usual):
+    """The number under this key. Models also write "soft" or "0.1": a word gives the usual value and a note, never a failed scene."""
+    value = where.get(key, usual)
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        if value is not None:
+            print(f"ORION note {key} must be a number, not {str(value)[:40]!r}; {usual} was used", flush=True)
+        return float(usual)
+
+
 def rounded(points, corner):
     """The outline with every corner replaced by an arc. corner: one radius, or one for each point."""
     made, n = [], len(points)
@@ -54,8 +65,8 @@ def outline(o):
 
 def panel(o, add):
     curve = bpy.data.curves.new("panel", "CURVE")
-    edge = max(0.0, float(o.get("edge", .02)))
-    thick = max(.002, float(o.get("depth", .1)))
+    edge = max(0.0, plain(o, "edge", .02))
+    thick = max(.002, plain(o, "depth", .1))
     edge = min(edge, thick / 2 - 1e-4)
     curve.dimensions, curve.fill_mode = "2D", "BOTH"
     curve.extrude, curve.bevel_depth, curve.bevel_resolution, curve.offset = thick / 2 - edge, edge, 4, -edge
@@ -113,7 +124,7 @@ def heart(add):
 
 def cyc(o, add):
     """Floor and wall in one sweep, so there is no horizon line."""
-    wide, deep, high, bend = float(o.get("width", 60)), float(o.get("deep", 9)), float(o.get("high", 26)), float(o.get("bend", 5))
+    wide, deep, high, bend = plain(o, "width", 60), plain(o, "deep", 9), plain(o, "high", 26), plain(o, "bend", 5)
     side = [(-40.0, 0.0), (deep - bend, 0.0)]
     side += [(deep - bend + bend * math.sin(a), bend - bend * math.cos(a)) for a in [k / 24 * math.pi / 2 for k in range(1, 25)]] + [(deep, high)]
     verts = [(x, y, z) for x in (-wide / 2, wide / 2) for y, z in side]
@@ -141,7 +152,7 @@ def measure(nodes, links, low, high, how):
         return node.outputs[0]
 
     place = nodes.new("ShaderNodeNewGeometry").outputs["Position"]
-    size = max(.005, float(how.get("size") or .16))
+    size = max(.005, (plain(how, "size", .16) or .16))
     if how.get("type") in ("blocks", "voxels"):
         snap = nodes.new("ShaderNodeVectorMath")
         snap.operation = "SNAP"
@@ -208,8 +219,8 @@ def mask(material, now, low, high, how, rgb):
     tick.node_tree = now
     gap = maths("SUBTRACT", tick.outputs[0], where)
     shown = maths("GREATER_THAN", gap, 0.0)
-    band = float(how.get("edge") or .045)
-    rim = maths("MULTIPLY", maths("SUBTRACT", 1.0, maths("MINIMUM", maths("DIVIDE", maths("ABSOLUTE", gap), band), 1.0)), float(how.get("glow") or 9))
+    band = (plain(how, "edge", .045) or .045)
+    rim = maths("MULTIPLY", maths("SUBTRACT", 1.0, maths("MINIMUM", maths("DIVIDE", maths("ABSOLUTE", gap), band), 1.0)), (plain(how, "glow", 9) or 9))
     light, add, clear, mix = nodes.new("ShaderNodeEmission"), nodes.new("ShaderNodeAddShader"), nodes.new("ShaderNodeBsdfTransparent"), nodes.new("ShaderNodeMixShader")
     light.inputs[0].default_value = [*rgb(how.get("color"), "#7ac2c9"), 1]
     links.new(rim, light.inputs[1])
@@ -234,7 +245,7 @@ def light_up(material, now, low, high, how, rgb):
     gap = maths("DIVIDE", maths("SUBTRACT", tick.outputs[0], where), .12)
     on = maths("MINIMUM", maths("MAXIMUM", gap, 0.0), 1.0)
     crest = maths("MAXIMUM", maths("SUBTRACT", 1.0, maths("ABSOLUTE", maths("SUBTRACT", gap, 1.0))), 0.0)
-    power = maths("MULTIPLY", maths("ADD", on, maths("MULTIPLY", crest, 1.5)), float(how.get("glow") or 4))
+    power = maths("MULTIPLY", maths("ADD", on, maths("MULTIPLY", crest, 1.5)), (plain(how, "glow", 4) or 4))
     light, add, ramp = nodes.new("ShaderNodeEmission"), nodes.new("ShaderNodeAddShader"), nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].color = [*rgb(how.get("color"), "#a173c4"), 1]
     ramp.color_ramp.elements[1].color = [*rgb(how.get("color2") or how.get("color"), "#7ac2c9"), 1]
@@ -274,8 +285,8 @@ def cells(meshes, size, most):
 
 def voxels(meshes, how, low, high, fps, holder, copy):
     """Cubes swirl in, lock into the object's shape from one side to the other, and shrink away as the real surface appears."""
-    start, end = float(how.get("from") or 0), float(how.get("to") or 1.4)
-    found, size = cells(meshes, float(how.get("size") or .16), int(min(2600, max(60, how.get("count") or 1500))))
+    start, end = plain(how, "from", 0), (plain(how, "to", 1.4) or 1.4)
+    found, size = cells(meshes, (plain(how, "size", .16) or .16), int(min(2600, max(60, how.get("count") or 1500))))
     axis, middle, blocks = str(how.get("axis") or "z")[-1], (low + high) / 2, {}
     i = "xyz".index(axis) if axis in "xyz" else 2
     span, fly = end - start, min(.7, (end - start) * .5)

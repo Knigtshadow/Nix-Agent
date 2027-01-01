@@ -54,6 +54,41 @@ def needs_compaction(messages: list[tuple[str, str]], budget: int | None = None)
     return len(messages) > 2 and tokens >= int((budget or CONTEXT_TOKENS) * HISTORY_SHARE)
 
 
+WORDS_HEAD, WORDS_END = "## What the user asked, in their own words", "## Summary of the work"
+LATER = "\n\nLater wishes and files written, oldest first:"
+FIRST_WORDS, LATER_WORDS, ALL_LATER = 4000, 700, 6000   # characters of the first request, of one later message, of all later ones
+
+
+def user_words(rows) -> str:
+    """What a summary must never lose: the first request whole, every later wish, and the files written. It goes in front of the summary.
+    rows: messages with role, content and tool_calls, oldest first. The same part of an earlier compaction is carried on."""
+    first, later = "", []
+    for r in rows:
+        text = str(r["content"] or "").strip()
+        if r["role"] == "assistant" and text.startswith("[Compacted Context]") and WORDS_HEAD in text:
+            first, _, old = text.split(WORDS_HEAD, 1)[1].split(WORDS_END, 1)[0].strip().partition(LATER)
+            later = old.strip().removeprefix("- ").split("\n- ") if old.strip() else []
+        elif r["role"] == "user" and text:
+            short = " ".join(text.split())[:LATER_WORDS]
+            if not first:
+                first = text[:FIRST_WORDS] + (" …" if len(text) > FIRST_WORDS else "")
+            elif text[:FIRST_WORDS] != first and short not in later:
+                later.append(short)
+        elif r["role"] == "assistant" and r["tool_calls"]:
+            try:
+                calls = [c.get("function") or {} for c in json.loads(r["tool_calls"])]
+                for call in calls:
+                    made = json.loads(call.get("arguments") or "{}")
+                    path = made.get("path") or made.get("file_path")
+                    if path and "write" in str(call.get("name")).lower() and (line := f"[file written] {path}"[:300]) not in later:
+                        later.append(line)
+            except (ValueError, TypeError, AttributeError):
+                continue
+    while later and sum(map(len, later)) > ALL_LATER:
+        later.pop(0)   # the newest wishes count most; the first request always stays
+    return f"{WORDS_HEAD}\n{first}" + (LATER + "".join(f"\n- {x}" for x in later) if later else "") + f"\n\n{WORDS_END}\n" if first else ""
+
+
 def context_budget(window: int = 0) -> int:
     """Tokens of messages to send a model with this context window (0: unknown)."""
     return min(CONTEXT_TOKENS, int(window * WINDOW_SHARE)) if window > 0 else CONTEXT_TOKENS

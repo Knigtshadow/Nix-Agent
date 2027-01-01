@@ -46,7 +46,8 @@ def _level(layer: dict) -> str:
     if not keys:
         return f"{layer['volume'] / 100:.3f}"
     out = f"{keys[-1][1] / 100:.3f}"
-    for (a, va), (b, vb) in reversed(list(zip(keys, keys[1:]))):
+    for (a, va, *ease), (b, vb, *_) in reversed(list(zip(keys, keys[1:]))):
+        vb = va if ease == ["hold"] else vb
         out = f"if(lt(t,{b - layer['start']:.3f}),{va / 100:.3f}+{(vb - va) / 100:.4f}*(t-{a - layer['start']:.3f})/{max(b - a, .001):.3f},{out})"
     return f"if(lt(t,{keys[0][0] - layer['start']:.3f}),{keys[0][1] / 100:.3f},{out})"
 
@@ -61,7 +62,7 @@ def finish(folder: Path, comp, job: str, resolve) -> dict:
         args = ["-v", "error", "-y", "-framerate", str(comp["fps"]), "-i", str(work / "%06d.jpg")]
         graph, sounds = [], []
         for layer in comp["layers"]:
-            if layer["type"] not in ("audio", "video") or not layer["visible"]:
+            if layer["type"] not in ("audio", "video") or not layer["visible"] or layer["keys"].get("in"):   # a clip with its own time has no usable sound
                 continue
             src = resolve(layer["src"])
             if not video_render._has_sound(src):
@@ -104,16 +105,36 @@ def snapshot(folder: Path, image: str, problems=None) -> dict:
 
 def _at(layer: dict, prop: str, t: float) -> float:
     keys = layer["keys"].get(prop)
-    if not keys:
-        return layer[prop]
-    if t <= keys[0][0]:
-        return keys[0][1]
-    for (a, va), (b, vb) in zip(keys, keys[1:]):
-        if t < b:
-            q = (t - a) / max(b - a, 1e-6)
-            q = q * q * (3 - 2 * q)
-            return va + (vb - va) * q
-    return keys[-1][1]
+    return omni.along(keys, t) if keys else layer[prop]
+
+
+def _ae_ease(key: list):
+    """The ease that leaves a key, as four Bezier numbers or "hold"; None when After Effects has no single curve for it."""
+    ease = key[2] if len(key) > 2 else None
+    if ease is None:
+        return [1 / 3, 0, 2 / 3, 1]
+    if ease in ("spring", "bounce"):
+        return None
+    return list(omni.EASES[ease]) if isinstance(ease, str) and ease != "hold" else ease
+
+
+def _ae_keys(layer: dict, props: list[str], single: bool) -> list:
+    """Keys as After Effects can take them: [time, value, ease]. What it has no curve for becomes a row of close, straight keys."""
+    tracks = {p: layer["keys"][p] for p in props if layer["keys"].get(p)}
+    value = lambda t: _at(layer, props[0], t) if single else [_at(layer, p, t) for p in props]
+    first = next(iter(tracks.values()))
+    together = all([(k[0], k[2:]) for k in keys] == [(k[0], k[2:]) for k in first] for keys in tracks.values())
+    times, out = sorted({k[0] for keys in tracks.values() for k in keys}), []
+    for a, b in zip(times, times[1:]):
+        ease = _ae_ease(next(k for k in first if k[0] == a)) if together else None
+        if ease and ease != "hold" and "x" in props and not (0 <= ease[1] <= 1 and 0 <= ease[3] <= 1):
+            ease = None   # a position cannot pass its own goal on a path in After Effects
+        if ease:
+            out.append([a, value(a), ease])
+            continue
+        steps = max(1, min(400, round((b - a) * 15)))
+        out += [[round(a + (b - a) * i / steps, 4), value(a + (b - a) * i / steps), list(omni.EASES["linear"])] for i in range(steps)]
+    return [*out, [times[-1], value(times[-1]), [1 / 3, 0, 2 / 3, 1]]]
 
 
 def _for_ae(path: Path) -> Path:
@@ -139,19 +160,22 @@ def to_after_effects(comp: dict, resolve) -> tuple[dict, list[str]]:
         if kind == "model":
             lost.add(f"3D model “{layer['name']}”")
             continue
-        out = {"type": kind, "name": layer["name"], "start": layer["start"], "end": layer["end"], "blend": layer["blend"],
+        out = {"id": layer["id"], "type": kind, "name": layer["name"], "start": layer["start"], "end": layer["end"], "blend": layer["blend"],
                "three": layer["three"], "opacity": layer["opacity"], "effects": []}
+        if layer.get("matte"):
+            out |= {"matte": layer["matte"], "matteBy": layer["matteBy"]}
+        if comp["blur"]:
+            out["motionBlur"] = True
         flat = {} if layer["three"] else {"z"}
         for group, props in (("position", ("x", "y", "z")), ("spin", ("rx", "ry", "rz"))):
-            times = sorted({k[0] for p in props for k in layer["keys"].get(p, [])})
             use = [p for p in props if p not in flat]
             out[group] = [_at(layer, p, 0) for p in use]
-            if times:
-                out.setdefault("keys", {})[group] = [[t, [_at(layer, p, t) for p in use]] for t in times]
+            if any(layer["keys"].get(p) for p in use):
+                out.setdefault("keys", {})[group] = _ae_keys(layer, use, False)
         for prop in ("scale", "opacity"):
             out[prop] = layer[prop]
             if layer["keys"].get(prop):
-                out.setdefault("keys", {})[prop] = layer["keys"][prop]
+                out.setdefault("keys", {})[prop] = _ae_keys(layer, [prop], True)
         for key in ("text", "size", "color", "font", "align", "kind", "width", "height", "radius", "sides", "stroke", "strokeWidth",
                     "points", "closed", "light", "intensity", "in", "speed", "volume"):
             if key in layer:
@@ -160,6 +184,8 @@ def to_after_effects(comp: dict, resolve) -> tuple[dict, list[str]]:
             out["font"] = layer["font"].replace(" ", "") + ("-Bold" if layer["weight"] >= 600 else "")
         if kind in ("image", "video", "audio"):
             out["src"] = str(_for_ae(resolve(layer["src"])))
+        if kind == "video" and layer["keys"].get("in"):
+            lost.add(f"time remapping of “{layer['name']}”")
         if kind == "camera":
             out["lens"] = comp["height"] / 2 / 0.36397 * layer["zoom"] / 100
         for fx in layer["fx"]:
@@ -173,4 +199,4 @@ def to_after_effects(comp: dict, resolve) -> tuple[dict, list[str]]:
                                           ("parent", "parent links")) if layer.get(key, "none") not in ("none", "")}
         layers.append(out)
     return {"width": comp["width"], "height": comp["height"], "fps": comp["fps"], "seconds": comp["seconds"],
-            "background": comp["background"], "layers": layers}, sorted(lost)
+            "background": comp["background"], "blur": comp["blur"], "layers": layers}, sorted(lost)

@@ -35,7 +35,7 @@ except ImportError:
 MODEL = schema.FOLDER / "model.npz"
 LEARNED = Path(os.environ.get("ORION_CODER_LEARNED") or schema.ROOT / "data" / "coder_brain" / "learned.jsonl")
 READER, READER_TOKENS, MANIFEST = (schema.FOLDER / n for n in ("reader.onnx", "reader_tokens.json", "manifest.json"))
-TRAINING = ("briefs_a",)
+TRAINING = ("briefs_a", "briefs_b", "briefs_none")   # briefs_none: greetings, everyday questions and video wishes, which are not code
 TESTS = ("briefs_test",)
 WIDE, HIDDEN, SEEDS = 1 << 14, 96, 3
 LONGEST = 4000
@@ -50,12 +50,14 @@ HEADS = {
     "tool": schema.TOOLS,
 }
 SURE = 0.45
+CODE = 0.35         # under this chance of being about code, Orion Coder says nothing; a missed request costs more than a needless plan
 _ARABIC = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي", "ئ": "ي", "ؤ": "و", "ة": "ه", "ـ": None})
 _TOKEN = re.compile(r"[a-z0-9_+#.\u0621-\u064a]+")
 _PREFIX = re.compile(r"^(?:وال|بال|كال|فال|لل|ال)(?=.{3})")
 _lock, _reader_lock = threading.Lock(), threading.Lock()
 _loaded: tuple[float, dict] | None = None
 _reader: tuple | None = None
+_door: tuple | None = None
 _ideas: tuple[Path, dict[str, list[str]]] | None = None
 
 
@@ -158,6 +160,9 @@ def _model() -> dict | None:
     with _lock:
         if _loaded is None or _loaded[0] != stamp:
             try:
+                if (want := manifest().get(MODEL.name)) and want != digest(MODEL):
+                    print("coder brain: the light reader does not match its manifest, so it is not used", file=sys.stderr)
+                    return None
                 with np.load(MODEL, allow_pickle=False) as data:
                     found = {k: data[k].astype(np.float32) for k in data.files}
             except (OSError, ValueError, EOFError, zipfile.BadZipFile):
@@ -238,6 +243,69 @@ def mix(a: dict[str, np.ndarray], b: dict[str, np.ndarray], share: float) -> dic
     return {h: x / x.sum() for h, x in out.items()}
 
 
+def _gate() -> tuple[np.ndarray, float] | None:
+    """What tells code from other talk by its meaning. It belongs to one reader: with another one it would be nonsense."""
+    global _door
+    path = MODEL.with_name("code_gate.npz")
+    try:
+        stamp = (path, path.stat().st_mtime, manifest().get(READER.name))
+        if _door is None or _door[0] != stamp:
+            with np.load(path, allow_pickle=False) as data:
+                right = str(data["reader"]) == stamp[2] and np.isfinite(data["weight"]).all()
+                _door = (stamp, (data["weight"].astype(np.float32), float(data["bias"])) if right else None)
+        return _door[1]
+    except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile):
+        return None
+
+
+def train_gate() -> dict:
+    """Teach code from other talk on what the deep reader makes of each message. Run again whenever the reader changes."""
+    if not reader():
+        raise ValueError("the deep reader is not in use")
+    rows = [r for r in examples() if r.get("lang")]
+    seen = [deep(r["text"])[0] for r in rows]
+    X, y = np.stack(seen).astype(np.float64), np.array([float(r.get("code", True)) for r in rows])
+    learn = np.array([not watched(r) for r in rows])
+    if not 0 < y[learn].sum() < learn.sum():
+        raise ValueError("both messages about code and others are needed")
+    middle = X[learn].mean(0)
+    A, t = X[learn] - middle, y[learn]
+    each = np.where(t > 0, .5 / t.sum(), .5 / (1 - t).sum())   # both sides count the same
+    w, b, pull = np.zeros(A.shape[1]), 0.0, 1e-4
+    for _ in range(60):   # Newton's way: the answer is the same every time
+        p = 1 / (1 + np.exp(-np.clip(A @ w + b, -30, 30)))
+        err, curve = each * (p - t), each * p * (1 - p) + 1e-9
+        full = np.hstack([A, np.ones((len(A), 1))])
+        step = np.linalg.solve(full.T @ (full * curve[:, None]) + np.diag([pull] * len(w) + [1e-9]), np.append(A.T @ err + pull * w, err.sum()))
+        w, b = w - step[:-1], b - step[-1]
+        if abs(step).max() < 1e-7:
+            break
+    path = MODEL.with_name("code_gate.npz")
+    temp = path.with_suffix(f".{os.getpid()}.tmp.npz")
+    np.savez_compressed(temp, weight=w.astype(np.float32), bias=np.array(b - middle @ w, np.float32), reader=np.array(manifest()[READER.name]))
+    os.replace(temp, path)
+    out = {"examples": int(learn.sum())}
+    for name, side in (("code_heard", 1), ("other_talk_left_alone", 0)):
+        part = [r for r, k, c in zip(rows, learn, y) if not k and c == side]
+        out[name] = f"{sum((about_code(r['text']) >= CODE) == bool(side) for r in part)} of {len(part)}"
+    return out
+
+
+def about_code(text: str, model: dict | None = None) -> float:
+    """The chance that this is about code at all. 1 when the model in use was made before it was taught that."""
+    if model is None and (door := _gate()) and (read := deep(text)):
+        return float(1 / (1 + np.exp(-np.clip(read[0] @ door[0] + door[1], -30, 30))))
+    model = model or _model()
+    if not model or "code0" not in model:
+        return 1.0
+    x = vector(tidy(text), model["rare"])
+    on = np.flatnonzero(x)
+    if not len(on):
+        return 0.0
+    said = [np.maximum(x[on] @ model[f"in{s}"][on] + model[f"inb{s}"], 0) @ model[f"code{s}"][:, 0] + model[f"codeb{s}"][0] for s in range(int(model["seeds"]))]
+    return float(1 / (1 + np.exp(-np.clip(np.mean(said), -30, 30))))
+
+
 def predict(text: str, model: dict | None = None) -> dict[str, list[tuple[str, float]]]:
     chance = light(text, model)
     if model is None and (read := deep(text)):
@@ -285,16 +353,19 @@ def fit(rows: list[dict], rounds: int = 45) -> dict:
     ys = {h: torch.from_numpy(y) for h, y in _targets(rows).items()}
     w = torch.tensor([float(r.get("weight", 1.0)) for r in rows])
     Xt = torch.from_numpy(X)
+    code = torch.tensor([float(r.get("code", True)) for r in rows])
+    even = (len(rows) - code.sum()) / code.sum() if 0 < code.sum() < len(rows) else None   # both sides count the same
 
     saved: dict[str, np.ndarray] = {"rare": rare, "seeds": np.array(SEEDS, np.float32), "heat": np.array(1.0, np.float32)}
     for s in range(SEEDS):
         torch.manual_seed(s + 7)
         lin = torch.nn.Linear(WIDE, HIDDEN)
         heads = torch.nn.ModuleDict({h: torch.nn.Linear(HIDDEN, len(labels)) for h, labels in HEADS.items()})
-        opt = torch.optim.AdamW(list(lin.parameters()) + list(heads.parameters()), lr=1.5e-2, weight_decay=1e-4)
+        gate = torch.nn.Linear(HIDDEN, 1)
+        opt = torch.optim.AdamW([*lin.parameters(), *heads.parameters(), *gate.parameters()], lr=1.5e-2, weight_decay=1e-4)
         for _ in range(rounds):
             h_act = torch.relu(lin(Xt))
-            loss = torch.zeros(())
+            loss = torch.nn.functional.binary_cross_entropy_with_logits(gate(h_act)[:, 0], code, pos_weight=even) if even else torch.zeros(())
             for h_name in HEADS:
                 y = ys[h_name]
                 mask = y.sum(1) > 0
@@ -309,18 +380,44 @@ def fit(rows: list[dict], rounds: int = 45) -> dict:
         for h_name in HEADS:
             saved[f"{h_name}{s}"] = heads[h_name].weight.detach().numpy().T.astype(np.float16)
             saved[f"{h_name}b{s}"] = heads[h_name].bias.detach().numpy().astype(np.float16)
+        if even is not None:
+            saved[f"code{s}"], saved[f"codeb{s}"] = (x.detach().numpy().T.astype(np.float16) for x in (gate.weight, gate.bias))
     return saved
 
 
+def watched(row: dict) -> bool:
+    """One fresh brief in six is never taught, so a new model can be compared with the old one without touching the exam.
+
+    briefs_a says each thing three times in nearly the same words, so its briefs cannot be used to judge."""
+    return bool(row.get("fresh")) and zlib.crc32(row["text"].encode()) % 6 == 0
+
+
+def right(rows: list[dict], model: dict) -> float:
+    """The share of labels the light reader gets right."""
+    said = [(r, predict(r["text"], model)) for r in rows]
+    marks = [p[h][0][0] == r[h] for r, p in said for h in HEADS if r.get(h) and p.get(h)]
+    return round(sum(marks) / len(marks), 3) if marks else 0.0
+
+
 def train() -> dict:
-    rows = examples()
-    saved = fit(rows)
-    temp = MODEL.with_suffix(".tmp.npz")
-    np.savez_compressed(temp, **saved)
-    os.replace(temp, MODEL)
+    """Train and save. A new model that is clearly worse on the watched briefs than the one in use is thrown away."""
     global _loaded
+    rows = examples()
+    watch, rows = [r for r in rows if watched(r)], [r for r in rows if not watched(r)]
+    if not rows:
+        raise ValueError("there are no training briefs in .orion/brain/coder")
+    saved = fit(rows) | {"watched": np.array(1)}
+    report = {"examples": len(rows), "watched": len(watch), "right": right(watch, saved)}
+    old = _model()
+    report["compared"] = bool(watch and old and "watched" in old)   # an older model had been taught these, so it cannot be compared
+    if report["compared"] and (before := right(watch, old)) > report["right"] + 0.04:
+        return {**report, "saved": False, "why": f"the model in use gets {before} of the watched briefs right"}
+    temp = MODEL.with_suffix(f".{os.getpid()}.tmp.npz")
+    np.savez_compressed(temp, **saved)
+    write_manifest({MODEL.name: digest(temp)})   # first, so a stop in between leaves a model that is refused, never one that is unchecked
+    os.replace(temp, MODEL)
     _loaded = None
-    return {"examples": len(rows), "model_mb": round(MODEL.stat().st_size / 1e6, 2)}
+    return {**report, "saved": True, "model_mb": round(MODEL.stat().st_size / 1e6, 2)}
 
 
 def test() -> dict:
@@ -367,13 +464,16 @@ def find(query: str) -> str:
 
 
 def advise(text: str) -> str:
+    """A plan for a coding message; nothing for one that is not about code."""
+    if about_code(text) < CODE:
+        return ""
     p = predict(text)
     if not p:
         return "Orion Coder model not trained yet. Run: python tools/coder_brain.py train"
     best = {h: p[h][0] for h in HEADS}
     job, job_c = best["job"]
     kind, kind_c = best["kind"]
-    stack, _ = best["stack"]
+    stack, stack_c = best["stack"]
     pattern, _ = best["pattern"]
     risk, _ = best["risk"]
     verify, _ = best["verify"]
@@ -382,7 +482,7 @@ def advise(text: str) -> str:
         "## Orion Coder: engineering plan",
         f"- **Job:** `{job}` ({job_c:.0%}) — {schema.JOBS[job]}",
         f"- **Kind:** `{kind}` ({kind_c:.0%}) — {schema.KINDS[kind]}",
-        f"- **Stack:** `{stack}` — {schema.STACKS[stack]}",
+        f"- **Stack:** `{stack}` — {schema.STACKS[stack]}" if stack_c >= SURE else "- **Stack:** not clear from the message; go by the project's own files.",
         f"- **Primary Pattern:** `{pattern}` — {schema.PATTERNS[pattern]}",
         f"- **Risk:** `{risk}` | **Verify:** `{verify}` | **Tool Chain:** `{tool}`",
         "### Dependency-Node Protocol",
@@ -392,13 +492,20 @@ def advise(text: str) -> str:
     ])
 
 
-SECRET = re.compile(r"(?i)\b(?:sk|pk|ghp|xox[a-z]|AIza|AKIA)[-_A-Za-z0-9]{12,}|(?:password|passwd|api[ _-]?key|token|باسورد|كلمة السر)\s*[:=]\s*\S+|(?:\d[ -]?){13,19}")
+def holds_secret(text: str) -> bool:
+    try:
+        from security_fortress import spans
+    except ImportError:
+        from tools.security_fortress import spans
+    return bool(spans(text))
+
+
 
 
 def learn(job: str, brief: str, **extra) -> str:
     clean = tidy(brief)
     all_vals = [str(job), clean] + [str(v) for v in extra.values() if v]
-    if any(SECRET.search(v) for v in all_vals):
+    if any(holds_secret(v) for v in all_vals):
         return "Refused to save correction: possible secret or credential detected."
     LEARNED.parent.mkdir(parents=True, exist_ok=True)
     rec = {"text": clean, "job": job, **{k: v for k, v in extra.items() if v}}
@@ -414,6 +521,8 @@ if __name__ == "__main__":
     rest = sys.argv[2:]
     if cmd == "train":
         print(json.dumps(train(), indent=2))
+    elif cmd == "gate":
+        print(json.dumps(train_gate(), indent=2))
     elif cmd == "test":
         print(json.dumps(test(), indent=2))
     elif cmd == "advise" and rest:
@@ -421,7 +530,6 @@ if __name__ == "__main__":
     elif cmd == "find" and rest:
         print(find(" ".join(rest)))
     elif cmd == "learn" and len(rest) >= 2:
-        learn(rest[0], " ".join(rest[1:]))
-        print("saved correction")
+        print(learn(rest[0], " ".join(rest[1:])))
     else:
         print(__doc__)

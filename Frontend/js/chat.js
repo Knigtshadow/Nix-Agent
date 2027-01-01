@@ -113,7 +113,7 @@
       if (ask) {
         /* a later message from the user means the question was answered or dropped */
         if ((d.messages || []).some(m => m.role === 'user' && m.created > ask.at)) { N.asks.clear(cid); N.sidebar.render(); }
-        else thread().appendChild(questionCard({ cid }, ask.d));
+        else { const back = { cid }; [].concat(ask.d).forEach(d => thread().appendChild(questionCard(back, d))); }
       }
       /* a stored final answer means the run is over; replaying it would repeat old cards */
       if (last && !(last.role === 'assistant' && last.content && !last.tool_calls)) reattach(cid);
@@ -185,12 +185,18 @@
       /* the run that asked is already over: the answer goes as the next message */
       if (d.followup) {
         if (state.run) return toast('Wait for the current task to finish');
+        const near = el.parentElement;
         el.replaceWith(h(`<div class="note">Answered: ${esc(answer)}</div>`));
+        /* several questions at once: the answers go together, or the work would start with one still open */
+        const said = (run.answers = run.answers || []);
+        said.push(`My answer to "${q.question}": ${answer}`);
+        if (near && $('[data-followup]', run.container && run.container.contains(near) ? run.container : near)) return;
+        const message = said.splice(0).join('\n');
         const turbo = state.permMode === 'turbo' || state.permMode === 'auto';
         return N.chat.send({
-          conversation_id: state.cid, message: `My answer to "${q.question}": ${answer}`,
+          conversation_id: state.cid, message,
           model: state.model, engine: state.engine, effort: state.effort, profile: 'pro',
-          preset: turbo ? 'turbo' : 'review', perm_mode: state.permMode, auto_approve: turbo, project: N.sidebar.active()
+          preset: turbo ? 'turbo' : 'review', perm_mode: state.permMode, auto_approve: turbo, project: N.sidebar.active(), orchestra: N.picker.orchestra()
         });
       }
       try {
@@ -277,7 +283,7 @@
       case 'focus': if (d.focus) { t.label = String(d.focus); t.tick(); } break;
       case 'steps': t.plan(d.steps || [], d.title); break;
       case 'approval': t.card(approvalCard(run, d)); break;
-      case 'question': if (d.followup && run.cid) { N.asks.set(run.cid, d); N.sidebar.render(); } t.card(questionCard(run, d)); break;
+      case 'question': if (d.followup && run.cid) { N.asks.set(run.cid, run.asked = [...(run.asked || []), d]); N.sidebar.render(); } t.card(questionCard(run, d)); break;
       case 'auto_approved': t.note(`Auto-approved ${d.name || 'action'}`); break;
       case 'auto_decided': t.note(`Auto-${d.allowed ? 'allowed' : 'rejected'} ${d.name || 'action'}`); break;
       case 'subagent':
@@ -288,6 +294,7 @@
       case 'swarm':
       case 'swarm_message': t.note(`${d.agent || 'Swarm'}: ${d.text || d.summary || d.title || ''}`); break;
       case 'browser': t.note(`${d.action || 'Browser'} ${d.url || d.title || ''}`); break;
+      case 'router': t.card(h('<div class="note">' + esc(d.text || '') + '</div>')); break;
       case 'model_fallback': toast(`Model unavailable — switching to ${d.model}`); break;
       case 'mode': toast(`${d.command}: ${d.label}`); break;
       case 'artifact': t.artifacts.push(d); if (run.cid) refreshArtifacts(run.cid); break;

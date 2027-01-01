@@ -52,7 +52,6 @@ RETRAIN_AFTER = 5   # corrections
 _ARABIC = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي", "ئ": "ي", "ؤ": "و", "ة": "ه", "ـ": None})
 _TOKEN = re.compile(r"[a-z0-9\u0621-\u064a]+")
 _PREFIX = re.compile(r"^(?:وال|بال|كال|فال|لل|ال)(?=.{3})")
-SECRET = re.compile(r"(?i)\b(?:sk|pk|ghp|xox[a-z]|AIza|AKIA)[-_A-Za-z0-9]{12,}|(?:password|passwd|api[ _-]?key|token|باسورد|كلمة السر)\s*[:=]\s*\S+|(?:\d[ -]?){13,19}")
 _lock, _reader_lock = threading.Lock(), threading.Lock()
 _loaded: tuple[float, dict] | None = None
 
@@ -128,6 +127,9 @@ def _model() -> dict | None:
     with _lock:
         if _loaded is None or _loaded[0] != stamp:
             try:
+                if (want := manifest().get(MODEL.name)) and want != digest(MODEL):
+                    print("motion brain: the light reader does not match its manifest, so it is not used", file=sys.stderr)
+                    return None
                 with np.load(MODEL, allow_pickle=False) as data:
                     found = {k: data[k].astype(np.float32) for k in data.files}
             except (OSError, ValueError, EOFError, zipfile.BadZipFile):
@@ -361,8 +363,19 @@ def _area_words(words: list[str]) -> set[str]:
     return {a for a, terms in found.items() if a in schema.AREAS and any(" " + " ".join(tokens(t)) in text for t in terms)}
 
 
-def nearest(query: str, items: list[dict], count: int) -> list[dict]:
-    """The items closest in meaning: by the deep reader when there is one, else by shared words."""
+def _shared(query: str, items: list[dict]) -> list[float]:
+    """0 to 1 for each item: how much of the question's own words its name and use hold, rare words counting most."""
+    asked = {t for t in tokens(query) if len(t) > 2}
+    have = [set(tokens(" ".join(str(x.get(k) or "") for k in ("id", "name", "name_ar", "when")).replace("_", " "))) for x in items]
+    near = lambda a, b: a == b or min(len(a), len(b)) > 3 and (a.startswith(b) or b.startswith(a))   # pan stutters, a pan that stutters
+    hits = {a: {i for i, words in enumerate(have) if any(near(a, w) for w in words)} for a in asked}
+    weight = {a: np.log(len(items) / len(h)) for a, h in hits.items() if h}
+    total = sum(weight.values()) or 1.0
+    return [sum(w for a, w in weight.items() if i in hits[a]) / total for i in range(len(items))]
+
+
+def nearest(query: str, items: list[dict], count: int, words: float = 0.0) -> list[dict]:
+    """The items closest in meaning: by the deep reader when there is one, else by shared words. words: how much the question's exact words add."""
     asked = deep(query)
     if asked:
         _load_meanings()
@@ -377,7 +390,8 @@ def nearest(query: str, items: list[dict], count: int) -> list[dict]:
         named = _area_words(tokens(query))
         if named and any(x.get("area") in named for x in items):   # the user named the field: stay inside it
             items = [x for x in items if x.get("area") in named or not x.get("area")]
-        ranked = sorted(((float(asked[0] @ m) + .2 * area.get(x.get("area"), 0), i) for i, x in enumerate(items) if (m := meaning(x)) is not None),
+        also = _shared(query, items) if words else [0.0] * len(items)
+        ranked = sorted(((float(asked[0] @ m) + .2 * area.get(x.get("area"), 0) + words * also[i], i) for i, x in enumerate(items) if (m := meaning(x)) is not None),
                         key=lambda p: (-p[0], p[1]))
         if len(_meanings) > before:
             _save_meanings()
@@ -432,15 +446,168 @@ def _kind_lines(k: dict) -> list[str]:
 _ORDER = re.compile(
     r"\b(?:do not|don'?t|without) (?:\w+ ){0,2}?(?:execut\w*|implement\w*|(?:chang|edit|touch|modify|writ|creat)\w* (?:\w+ )?files?|build\w* (?:anything|it|yet)|start\w* yet|us\w* (?:any )?tools?)"
     r"|\b(?:just|only) (?:tell me|answer|reply)\b|\b(?:tell me|mention|say) (?:what|which|that)? ?orion\b|\bplan only\b|\borion alpha\b"
+    r"|\b(?:and )?(?:run|use|using|with|by|in|via|through) (?:\w+ ){0,3}?(?:sub-?agents?|computer use|orion (?:agent|coder))\b"
     r"|(?:متنفذش|ما تنفذش|لا تنفذ|متعملش حاجة|متغيرش (?:أي |اي )?(?:ملف|حاجة)|ما تغيرش (?:أي |اي )?ملف|لا تغير (?:أي |اي )?ملف|من غير تنفيذ|بدون تنفيذ|قولي بس|قول لي بس|بس قولي)",
     re.IGNORECASE)
 
 
+# In one long sentence the user goes back from the agent to the video itself: "... with orion alpha as the brain, the video will be 4k"
+_BACK = re.compile(
+    r"\b(?:the|this|my|our) (?:video|reel|film|promo|advert|ad|clip|animation) (?:will|should|must|needs?|has to|have to|is|lasts?)\b"
+    r"|(?:^|(?<=[\s،,]))و?(?:الفيديو|الريل|الفيلم|الإعلان|الاعلان|البرومو) (?:يكون|هيكون|سيكون|لازم|مدته|عايزه|بيحكي|يحكي)", re.IGNORECASE)
+_TELL = re.compile(r"(?:just|only|tell|mention|say|plan)\b|قول|بس قول", re.IGNORECASE)   # what follows is the question, not the video
+
+
+def _without_orders(part: str) -> str:
+    m = _ORDER.search(part)
+    if not m:
+        return part.strip()
+    back = None if _TELL.match(m.group(0)) else _BACK.search(part, m.end())
+    return f"{part[:m.start()].rstrip(' ,،:;-')}{', ' + _without_orders(part[back.start():]) if back else ''}".lstrip(" ,")
+
+
 def brief_only(text: str) -> str:
-    """The message without orders about how the agent should work, each cut to the end of its sentence; all of it when nothing else is there."""
+    """The message without orders about how the agent should work, each cut to the end of its sentence or to where the user speaks of the video again; all of it when nothing else is there."""
     parts = re.split(r"(?<=[.!?؟])\s+|\n+", str(text)[:LONGEST])
-    kept = (p[:m.start()].rstrip(" ,،:;-") if (m := _ORDER.search(p)) else p.strip() for p in parts)
-    return " ".join(p for p in kept if p) or str(text)
+    return " ".join(p for p in map(_without_orders, parts) if p) or str(text)
+
+
+# What the user says outright is not for the model to guess.
+_SAYS_3D = re.compile(r"(?<!no )(?<!not )(?<!without )(?<!non-)(?<![\w.])3[- ]?d(?![\w.])|\bthree[- ]dimensional\b|(?<!بدون )(?<!مش )(?<!غير )(?:ثري ?دي|ثلاثي[ةه]? ال[أا]بعاد|٣ ?دي|3 ?دي)", re.IGNORECASE)
+# looks that are drawn, filmed or laid out flat: after the 3D ones when the user asks for 3D, unless the brain is sure of them
+NOT_3D = ("kinetic_type", "swiss_editorial", "saas_ui", "glassmorphism", "retro_vhs", "paper_collage", "hand_drawn", "flat_explainer", "data_infographic", "listicle_cards",
+          "documentary_news", "gradient_aura", "eye_guide_flow", "anime_cel", "pixel_8bit", "comic_halftone", "watercolor_ink", "mixed_media_live", "ugc_lofi", "clean_corporate",
+          "photo_parallax", "op_art_pattern", "cinematic_live_action")
+_STORY = re.compile(r"\bstor(?:y|ies|ytell\w*)\b|\b(?:brand|short) films?\b|\bcinematic\b|قص[ةه]|حكاي[ةه]|[يبت]حكي|سينمائي|فيلم", re.IGNORECASE)
+# what a story in pictures needs, one each: three topics on the same thing leave the rest to chance
+DIRECTING = (("storytelling",), ("filmmaking_camera", "three_d_film"), ("lighting", "three_d_motion"))
+_SAYS_4K = re.compile(r"\b4 ?k\b|\buhd\b|\b2160p?\b|\b3840\b|فور ?كي|٤ ?[كk]|4 ?كي", re.IGNORECASE)
+
+
+_COLOURS = re.compile(
+    r"\b(?:black|white|gold(?:en)?|silver|bronze|copper|navy|teal|turquoise|aqua|cyan|blue|indigo|violet|purple|magenta|pink|crimson|maroon|red|orange|amber|yellow|"
+    r"cream|ivory|beige|brown|olive|lime|emerald|mint|sage|green|charcoal|graphite|gr[ae]y|burgundy|coral|peach|lavender|champagne|sand|taupe|rust|khaki)\b"
+    r"|(?<![\u0621-\u064a])(?:وال|بال|ال|و|ب)?(?:أسود|اسود|أبيض|ابيض|ذهبي|دهبي|فضي|نحاسي|كحلي|تركواز|أزرق|ازرق|بنفسجي|موف|وردي|بمبي|أحمر|احمر|برتقالي|أصفر|اصفر|كريمي|بيج|بني|زيتي|أخضر|اخضر|رمادي|عنابي)(?![\u0621-\u064a])",
+    re.IGNORECASE)
+_COLOUR_TALK = re.compile(r"\b(?:colou?rs?|palette)\b|ألوان|الوان|لون|باليت", re.IGNORECASE)
+_BRAND_FILES = re.compile(r"\b(?:brand|logo|identity|guidelines?)\b|براند|لوجو|شعار|هوية|العلامة", re.IGNORECASE)
+
+
+def _light(colour: str) -> float:
+    """Relative luminance, as WCAG counts it."""
+    c = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return sum(w * (x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4) for w, x in zip((.2126, .7152, .0722), c))
+
+
+def _own_colours(text: str) -> str:
+    """The user's colours with the part each can play, or ''. They win over the style's palette, so that one is then not shown at all."""
+    given = [c if len(c) == 7 else "#" + "".join(x * 2 for x in c[1:]) for c in re.findall(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-zA-Z])", text)]
+    given = list(dict.fromkeys(c.upper() for c in given))[:8]
+    if given:
+        ranked = sorted(given, key=_light)
+        dark, pale = ranked[0], ranked[-1]
+        ground = f"background {dark}" if _light(dark) < .08 else "background: none of them is dark enough, so a near-black or white tinted with the main one"
+        words = f"text {pale}" if _light(pale) > .5 and pale != dark else "text: none of them is light enough, so off-white on dark"
+        rest = [c for c in given if not (c == dark and _light(dark) < .08) and not (c == pale and _light(pale) > .5)]
+        if _light(dark) < .08 and _light(pale) > .5:
+            words += f" ({(_light(pale) + .05) / (_light(dark) + .05):.0f}:1)"
+        return (f"Colour: the user's own, and only these: {', '.join(given)}. On a dark look: {ground}; {words}; "
+                f"{'accents and coloured light ' + ', '.join(rest) if rest else 'no accent of theirs, so use light and shadow instead of a new colour'}. Tints and shades of them are fine, other hues are not.")
+    # "our colours are black and sand", or two colours joined: "gold on black", "ذهبي على أسود"
+    for part in re.split(r"(?<=[.!?؟;؛])\s+|\n+", text):
+        found = list(_COLOURS.finditer(part))
+        joined = any(re.fullmatch(r"\s*(?:on|and|&|\+|/|,|with|على|و|مع|،)?\s*", part[a.end():b.start()], re.IGNORECASE) for a, b in zip(found, found[1:]))
+        if found and (joined or _COLOUR_TALK.search(part)):
+            words = part[max(0, found[0].start() - 40):found[-1].end() + 40].strip()
+            return f'Colour: the user said "{words}". Build only from those colours and take the exact values from the brand files or logo; tints and shades are fine, other hues are not.'
+    return ""
+
+
+_SECONDS = re.compile(r"(?<!first )(?<!last )(?<!every )(?<!أول )(?<!اول )(?<!آخر )(?<!اخر )(?<![\d.])(\d{1,3})[ -]?(?:(s|secs?|seconds?|ثاني[ةه]|ثواني|ثوان)|(m|mins?|minutes?|دقيق[ةه]|دقايق|دقائق))(?![a-z\u0621-\u064a])", re.IGNORECASE)
+
+
+def _own_length(text: str) -> float:
+    """The seconds the user asked for, 0 when not said."""
+    return max((float(m[1]) * (60 if m[3] else 1) for m in _SECONDS.finditer(text)), default=0)
+
+
+_SIZE = re.compile(r"(?<!\d)(\d{3,4})\s*[x×*]\s*(\d{3,4})(?!\d)")
+_SHAPES = ((re.compile(r"\b9\s*[:x]\s*16\b|\bvertical\b|\bupright\b|\bportrait (?:video|format|frame)\b|(?<![\u0621-\u064a])(?:رأسي|راسي|طولي|بالطول)", re.IGNORECASE), 1080, 1920),
+           (re.compile(r"\b16\s*[:x]\s*9\b|\blandscape (?:video|format|frame)\b|\bhorizontal\b|\bwidescreen\b|(?<![\u0621-\u064a])(?:عرضي|أفقي|افقي|بالعرض)", re.IGNORECASE), 1920, 1080),
+           (re.compile(r"\b1\s*:\s*1\b|\bsquare (?:video|format|frame)\b|(?<![\u0621-\u064a])مربع", re.IGNORECASE), 1080, 1080), (re.compile(r"\b4\s*:\s*5\b"), 1080, 1350))
+
+
+def _own_frame(text: str, still: str = "") -> str:
+    """The frame the user asked for, to be set before anything is drawn in the wrong shape."""
+    big = 2 if _SAYS_4K.search(text) else 1
+    size = _SIZE.search(text)
+    wide, high = map(int, size.groups()) if size else next(((w * big, h * big) for words, w, h in _SHAPES if words.search(text)), (0, 0))
+    if still:
+        return f" The user's size is {wide}x{high}: make it exactly that." if wide else ""
+    if not wide:
+        return " The user wants 4K: 2160x3840 upright or 3840x2160 wide, and every pixel size here times 2." if big == 2 else ""
+    times = min(wide, high) / 1080
+    return (f" The user's frame is {wide}x{high}: give it to studio_story as width and height before any picture or 3D is made"
+            + (f"; every pixel size here times {times:.3g}." if abs(times - 1) > .05 else "."))
+
+
+
+
+_MADE = re.compile(r"\b(?:promos?|reels?|teasers?)\b|(?<![\u0621-\u064a])و?(?:ال)?(?:برومو|ريلز?|تيزر)(?![\u0621-\u064a])", re.IGNORECASE)
+
+
+def _plainly_video(text: str) -> bool:
+    """A short "برومو 9:16 للبراند" is about a video whatever the readers say, unless it also talks of code."""
+    import unified_brain_router as router
+
+    return bool(_MADE.search(text)) and not router.CODE.search(router._plain(text))
+
+
+# looks that are only movement: after the others for a design that stands still
+MOVING_LOOKS = ("logo_reveal", "kinetic_type", "eye_guide_flow", "ugc_lofi", "mixed_media_live", "documentary_news", "stop_motion", "cinematic_trailer", "cinematic_live_action")
+MARK_LOOKS = ("swiss_editorial", "luxury_minimal", "flat_explainer", "hand_drawn", "arabic_calligraphic", "product_hero_3d", "soft_clay_3d", "y2k_chrome", "op_art_pattern",
+              "gradient_aura", "neon_cyber", "cartoon_character", "pixel_8bit", "low_poly", "glassmorphism", "clean_corporate")   # what a logo or card can be drawn in
+STILL_CRAFT = ("type_hierarchy", "type_kerning_tracking", "type_leading_line_length", "type_font_pairing", "type_contrast_legibility", "type_arabic_sizing_pairing")
+
+
+def _still(text: str) -> str:
+    import alpha_design
+
+    return alpha_design.asked(text)
+
+
+def _look_lines(text: str, style: str, kind: str) -> list[str]:
+    """More lines on material, light and render from tools/alpha_look.py. Without that file, or with a broken one, the advice stays as it is."""
+    try:
+        import alpha_look
+
+        return [str(x) for x in alpha_look.look_lines(text, style, kind)]
+    except Exception:  # noqa: BLE001
+        return []
+
+
+CHARACTER_LOOKS = ("soft_clay_3d", "cartoon_character", "stop_motion")
+_CHARACTER = re.compile(r"\b(?:characters?|mascots?|cute|clay|cartoons?|kids?|children|toys?|playful|claymation|stop[- ]?motion|handmade|puppets?|funny)\b|شخصي|كرتون|اطفال|أطفال|لعب|لطيف|صلصال|مضحك", re.I)
+
+
+def _blueprint(still: str, shots: int, sound: str) -> str:
+    """The agent's whole path in order, so it knows from the first step how the work ends."""
+    if still:
+        steps = ("read the user's files, the brand ones first, and write the one thing a viewer must take away",
+                 "set the exact size, the words, and one grid; when the brief is open, show two or three directions in a line each",
+                 "make the picture or shape that carries it, with no text or logo inside a generated picture; for a 3D look split it into layers and rebuild the main ones as real 3D with PBR materials",
+                 "place the real logo file and real, editable text",
+                 "look at the result at full size and small, compare it with this plan, correct the weakest thing",
+                 "export the size asked for, and keep the editable file")
+    else:
+        steps = ("read the user's files, the brand ones first, and write the one sentence this film must leave behind",
+                 f"settle the frame, the words on screen and about {shots} shots, each with one job; when the brief is open, show that plan first",
+                 "make the pictures with no text or logo inside them; each one is a guide only: split it into layers and rebuild the main ones as real 3D with PBR materials (flat layers only when the user wants a flat look)",
+                 "animate one clear move in each shot, with the real logo file and titles as real text",
+                 f"add the sound ({sound}) and put the cuts on it",
+                 "look at a frame of every shot, compare it with this plan, correct the weakest one",
+                 "export, then check the file's size, length and loudness")
+    return "Blueprint, the whole path in order: " + "; ".join(f"({i}) {s}" for i, s in enumerate(steps, 1)) + "."
 
 
 def advise(text: str) -> str:
@@ -450,40 +617,80 @@ def advise(text: str) -> str:
     if not chosen or not known:
         return ""
     (job, job_sure), (kind, kind_sure) = chosen["job"][0], chosen["kind"][0]
-    if job == "not_video" and job_sure >= SURE:
+    still = _still(text)
+    if job == "not_video" and job_sure >= SURE and not still and not _plainly_video(text):
         return ""
     if job_sure < SURE or job not in JOB_HOW:
         job = "create"
-    k = kinds().get(kind) if kind_sure >= SURE else None
-    head = ["## Orion Alpha: suggested direction",
-            "From Orion Alpha, Orion's own trained video model. The user's words, brand files and saved corrections always win over it.",
-            f"Job: {job}. {JOB_HOW[job]}"]
+    finished = still if job in ("fix_change", "export_convert", "ask_question") else ""   # a change to a finished design is not a new one
+    still = "" if finished else still
+    job = "create" if still else job
+    k = kinds().get(kind) if kind_sure >= SURE and not still else None
+    head = ["## Orion Alpha: the starting plan",
+            "Orion Alpha, Orion's own trained design brain, thought first: begin from this plan. The user's words, brand files and saved corrections always win over it.",
+            f"Job: {job}. " + ("Make a still design. Settle the message, size and look before building." if still else JOB_HOW[job].replace("video", "design") if finished else JOB_HOW[job])]
     about = _kind_lines(k) if k else []
-    know = [f"Craft ({t['level']}), {t['name']}: {_short(t['how'], 260)} Numbers: {_short(t['numbers'], 160)}" for t in nearest(text, topics(), 3)]
+    directing = not still and job in LOOKS_NEEDED and bool(_SAYS_3D.search(text) or _STORY.search(text))
+    everything = topics()
+    chosen_topics = [t for areas in DIRECTING for t in nearest(text, [x for x in everything if x["area"] in areas], 1)] if directing else nearest(text, everything, 3)
+    arabic = bool(re.search(r"[\u0600-\u06ff]", text))
+    if still or finished:
+        chosen_topics = nearest(text, [x for x in everything if x["id"] in STILL_CRAFT and (arabic or "arabic" not in x["id"])], 2) + ([] if (still or finished) not in ("picture", "poster", "thumbnail", "packaging") else nearest(text, [x for x in everything if x["area"] == "lighting"], 1))
+    know = [f"Craft ({t['level']}), {t['name']}: {_short(t['how'], 420 if directing else 260)} Numbers: {_short(t['numbers'], 260 if directing else 160)}" for t in chosen_topics]
     if job not in LOOKS_NEEDED:
         return "\n".join(head + (about if job in ("edit_footage", "ask_question") else []) + know + ["More: studio_brain with find (any editing, colour, light, keyframe, 3D or film question, a kind of video, style, recipe, 3D, film, transition or sound idea)."])
-    if not k:
+    if still:
+        import alpha_design
+
+        frame, way = alpha_design.lines(still)
+        about = [f"Design: {still}. Size: {frame} How: {way}"]
+    elif not k:
         few = [n for n, _ in chosen["kind"][:3]]
         about = [f"Kind: not clear yet; possibly {', '.join(f'{n} ({schema.KINDS[n]})' for n in few)}."]
     ranked = [(name, chance) for name, chance in chosen["style"] if name in known]
+    if _SAYS_3D.search(text):   # the user's word, so the first choice is a real 3D look
+        chosen = {**chosen, "depth": [("full_3d", 1.0)]}
+        ranked.sort(key=lambda x: x[0] in NOT_3D and x[1] < SURE)
     if not ranked:
         return ""
+    if still:
+        ranked.sort(key=lambda x: x[0] in MOVING_LOOKS or still in ("logo", "business_card", "brand_identity") and x[0] not in MARK_LOOKS)
+    long = 0 if still else _own_length(text)
+    import alpha_story
+
+    told = [] if still or job not in ("create", "animate_asset") else alpha_story.events(text)
+    if not still and not _CHARACTER.search(text):   # beans that fall are beans: a clay figure only when the user wants one
+        ranked.sort(key=lambda x: x[0] in CHARACTER_LOOKS and (len(told) > 1 or x[1] < .7))
+    ranked.sort(key=lambda x: -most if long > 2 * (most := known[x[0]]["seconds"][1]) else -10 ** 6)   # a look made for 5 seconds cannot carry 30
     best, sure = ranked[0]
     s, p, t, m = known[best], known[best]["palette"], known[best]["type"], known[best]["motion"]
     top = {head: chosen[head][0][0] for head in HEADS}
     others = ", ".join(f"{n} ({known[n]['summary'].rstrip('.')})" for n, _ in ranked[1:3])
-    out = [*head, *about,
+    shots = max(2, round(2 * long / sum(s["shot_seconds"]))) if long else len(s["shots"])
+    asked_for = ""
+    if job == "create" and not still:
+        import brief_questions
+
+        asked_for = brief_questions.lines(text, long, bool(_own_frame(text, "")))
+    out = [*head, *about, *([asked_for] if asked_for else []), _blueprint(still, shots, top["sound"]),
            f"Style: {best}, {s['name']}: {s['summary']}" + (f" (confidence {sure:.0%})" if sure >= SURE else ""),
            f"{'Also possible' if sure >= SURE else 'NOT SURE: the brief is open. Show the user these with one line each and let them pick before building: ' + best + ' or'}: {others}",
-           f"Frame: {_short(s['layout'])}. Hero type about {t['hero_px']:g} px, support {t['support_px']:g} px on a 1080 wide frame; fill the frame, no small text in empty space.",
+           f"Frame: {_short(s['layout'])}. Hero type about {t['hero_px']:g} px, support {t['support_px']:g} px on a 1080 wide frame; fill the frame, no small text in empty space."
+           + _own_frame(text, still),
            f"Fonts: {_short(t['families'])}; Arabic: {_short(t['arabic_families'])}. {_short(t.get('note'), 140)}",
-           f"Colour (only when the brand has none): background {p['background']}, text {p['text']}, accents {_short(p['accents'])}. {_short(p.get('note'), 140)}"
+           _own_colours(text) or f"Colour ({'only if the brand files and logo really give none: read them first' if _BRAND_FILES.search(text) else 'only when the brand has none'}): background {p['background']}, text {p['text']}, accents {_short(p['accents'])}. {_short(p.get('note'), 140)}"
            + (f" The brief leans to {top['palette']}." if top["palette"] != p["mood"] else ""),
-           f"Pace: {top['pace']}, shots {s['shot_seconds'][0]:g}-{s['shot_seconds'][1]:g} s, whole video {s['seconds'][0]:g}-{s['seconds'][1]:g} s. Ease: {_short(m['ease'], 140)}. Stagger {m['stagger_frames']:g} frames. Cuts: {_short(m['transitions'])}.",
+           *_look_lines(text.replace(alpha_story.brand(text) or "\0", " "), best, still or kind)]   # material, light and render look; "Ember & Oak" is a name, not wood
+    if still:
+        return "\n".join([*out, f"Depth: {top['depth']}.", *know, "More: studio_brain with find (type, colour, light, 3D or style questions). When the user corrects or picks another style, call studio_learn."])
+    out += [f"Pace: {top['pace']}, shots {s['shot_seconds'][0]:g}-{s['shot_seconds'][1]:g} s, whole video {s['seconds'][0]:g}-{s['seconds'][1]:g} s. Ease: {_short(m['ease'], 140)}. Stagger {m['stagger_frames']:g} frames. Cuts: {_short(m['transitions'])}."
+           + (f" The user wants {long:g} s: about {shots} shots, so repeat the middle ones with new content." if long > s["seconds"][1] or long > 1.3 * sum(x["seconds"] for x in s["shots"])
+              else f" The user wants {long:g} s." if long else ""),
            f"Depth: {top['depth']}. Sound: {top['sound']}.",
-           "Shots: " + " | ".join(f"{x['purpose']} {x['seconds']:g}s: {_short(x['what'], 130)}" for x in s["shots"])]
+           *(alpha_story.direct(text, long) if job in ("create", "animate_asset") else []),
+           *([] if len(told) > 1 else ["The style's rhythm (its timing and kind of move; what is seen comes from the brief): " + " | ".join(f"{x['purpose']} {x['seconds']:g}s: {_short(x['what'], 130)}" for x in s["shots"])]),
+           *([line] if (line := alpha_story.tools_line(text)) else [])]
     book = recipes()
-    arabic = bool(re.search(r"[\u0600-\u06ff]", text))
     ranked_types = [r for r, _ in chosen["recipe"]]
     sure_type = chosen["recipe"][0][1] >= SURE   # an unsure guess is only used when nothing of the style's own fits
 
@@ -494,7 +701,9 @@ def advise(text: str) -> str:
     if wanted:
         out += ["Type animation:", *(_recipe_line(book[r]) for r in wanted)]
     pool = [c for c in craft() if c["part"] != "three_d" or top["depth"] == "full_3d"]
-    for c in nearest(f"{text} {s['name']} {s['summary']} {top['sound']}", pool, 3):
+    asked = f"{text} {s['name']} {s['summary']} {top['sound']}"
+    parts = (("three_d",), ("film", "transitions"), ("sound",)) if directing else (("three_d", "film", "transitions", "sound"),)
+    for c in [c for part in parts for c in nearest(asked, [x for x in pool if x["part"] in part], 3 // len(parts))]:
         out.append(f"Craft, {c['name']}: {_short(c['how'], 300)}")
     out += know
     out.append(f"Avoid: {_short(s['pitfalls'], 260)}")
@@ -502,10 +711,19 @@ def advise(text: str) -> str:
     return "\n".join(out)
 
 
+def tips(text: str, count: int = 2) -> str:
+    """The craft closest to one shot, in a line each: for helpers that cannot ask."""
+    items = [*(t for t in topics() if t["area"] in ("lighting", "three_d_motion", "three_d_film", "filmmaking_camera", "keyframes_graphs", "typography_text", "effects_compositing")), *craft()]
+    return "\n".join(f"- {x['name']}: {_short(x['how'], 300)}" + (f" Numbers: {_short(x['numbers'], 160)}" if x.get("numbers") else "") for x in nearest(text, items, count)) if text.strip() else ""
+
+
+WORDS = .35   # in a short question the words themselves say much
+
+
 def find(query: str, count: int = 4) -> str:
     items = [*topics(), *({**k, "part": "kind"} for k in kinds().values()), *({**s, "part": "style"} for s in styles().values()), *({**r, "part": "type"} for r in recipes().values()), *craft()]
     exact = [x for x in items if x["id"] == query.strip().lower().replace(" ", "_")]
-    found = exact or nearest(query, items, count)
+    found = exact or nearest(query, items, count, WORDS)
     drop = {"sources"} if len(found) > 1 else set()
     return "\n\n".join(json.dumps({k: v for k, v in x.items() if k not in drop}, ensure_ascii=False) for x in found) or "Nothing in the motion brain matches that."
 
@@ -529,10 +747,18 @@ def learned() -> list[dict]:
     return out
 
 
+def holds_secret(text: str) -> bool:
+    try:
+        from security_fortress import spans
+    except ImportError:
+        from tools.security_fortress import spans
+    return bool(spans(text))
+
+
 def learn(text: str, style: str = "", **more) -> str:
     """Remember what the user really wanted for a brief: a style, a kind of video or a job. Counts at once; the light reader trains again after a few."""
     text = tidy(text or "")[:600]
-    if SECRET.search(text):
+    if holds_secret(text):
         raise ValueError("the brief seems to hold a password, key or card number; remember it without that")
     more = {k: v for k, v in more.items() if k in HEADS and v}
     for head, value in more.items():
@@ -709,6 +935,7 @@ def train() -> dict:
     MODEL.parent.mkdir(parents=True, exist_ok=True)
     temp = MODEL.with_suffix(f".{os.getpid()}.tmp.npz")
     np.savez_compressed(temp, **{k: v.astype(np.float16) if v.ndim == 2 else v for k, v in new.items()})
+    write_manifest({MODEL.name: digest(temp)})   # first, so a stop in between leaves a model that is refused, never one that is unchecked
     os.replace(temp, MODEL)
     return {**report, "saved": True, "megabytes": round(MODEL.stat().st_size / 1e6, 1)}
 

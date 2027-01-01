@@ -91,6 +91,7 @@ import task_board  # queued agent tasks
 import recommend  # model suggestion card
 import ae_approvals  # one After Effects approval per chat
 import loop_guard  # stops a run that goes in circles
+import orion_router  # picks the level of model for a request
 import desktop_history  # read-only Antigravity desktop chats
 # Antigravity desktop backend port (key-value storage, computer actuator, script jail, notifications)
 import antigravity_storage as ag_storage  # noqa: E402
@@ -1013,6 +1014,38 @@ _BLOCKED_SYSTEM_PREFIXES = ("/etc", "/proc", "/sys", "/dev", "/boot", "/usr", "/
 def run_folder() -> Path:
     """The workspace of the current run: the chat's project folder, or the default one."""
     return project_folder.current(WORKSPACE)
+
+
+def _film_unfinished(last_words: str) -> str:
+    """The film's own tests (video_gates) on whether the agent may end its turn: what is still open, or ''."""
+    try:
+        import video_gates
+
+        return video_gates.unfinished(run_folder(), last_words or "")
+    except Exception:  # noqa: BLE001 - never hold a turn open over a broken test
+        return ""
+
+
+def _until_the_film_is_done(one_turn, ask: str, pictures, over):
+    """The events of an engine with a loop of its own. When it ends a turn while the film's tests say a step is open, it is sent back (video_gates limits how often)."""
+    while True:
+        asked = False
+        for ev in one_turn(ask, pictures):
+            kind = ev.get("type")
+            asked = asked or kind in ("question", "error")
+            if kind != "done":
+                yield ev
+                continue
+            words = str(ev.get("response") or "")
+            why = "" if asked or over() or not ev.get("ok", True) else _film_unfinished(words)
+            if not why:
+                yield ev
+                return
+            yield {**ev, "type": "lap"}
+            break
+        else:
+            return
+        ask, pictures = f"[Orion, the program you work in, not the user] {why}", None
 
 
 def _studio_context():
@@ -2490,6 +2523,14 @@ def _chat_engine(engine: str, model: str) -> str:
     return engine
 
 
+def _builds_a_film(message: str, body: dict) -> bool:
+    """Is this a whole video to make, not a question, a part of one or a plan?"""
+    import video_gates
+
+    plan = str(body.get("perm_mode") or body.get("permission_mode") or "").strip().lower() == "plan" or message.startswith("/")
+    return not plan and video_gates.whole_film(message) and bool(video_gates._FILM.search(message))
+
+
 GEMINI_APP_MODELS = {"gemini-desktop/neon": "Neon", "gemini-desktop/helium": "Helium"}
 _GEMINI_LEVELS = {"low": "Low", "medium": "Medium", "high": "High", "xhigh": "High", "extra high": "High"}
 
@@ -2528,8 +2569,8 @@ def _gemini_surface(message: str, saved, read_only: bool) -> tuple[str, str]:
 
 
 def _gemini_desktop_chat(message: str, cid: str, model: str, effort: str, send,
-                         read_only: bool = False) -> tuple[bool, str, str, dict]:
-    """One chat turn in the Gemini app, in the background, streamed through `send(kind, data)`."""
+                         read_only: bool = False, ask: str = "") -> tuple[bool, str, str, dict]:
+    """One chat turn in the Gemini app, in the background, streamed through `send(kind, data)`. ask: the user's own words, without added rules."""
     chats = _gemini_chats()
     reply, failure = "", ""
     surface, chat_url = _gemini_surface(message, chats.get(cid), read_only)
@@ -2539,6 +2580,8 @@ def _gemini_desktop_chat(message: str, cid: str, model: str, effort: str, send,
     notes = brain.note_files(task_kind.classify(message)["kind"]) if task and not chat_url else []
     if notes:     # Gemini has the folder open, so it can read the craft notes itself
         prompt = f"First read {' and '.join(notes)} and work by those notes.\n\n{message}"
+    if direction := studios.first_direction(ask or message, cid):   # Orion Alpha thinks first on any video or design
+        prompt = f"{prompt}\n\n[Studio specialist brief]\n{direction}"
     for event in gemini_app_driver.stream_reply(
             prompt, mode=GEMINI_APP_MODELS.get(model, ""), level=_GEMINI_LEVELS.get((effort or "").lower(), ""),
             chat_url=chat_url, history=_gemini_history(cid) if cid else [],
@@ -3384,6 +3427,8 @@ def run_boost_pipeline(cid: str, task: str, model: str, emit) -> None:
     Runs as a background thread; progress is emitted to the SSE/event stream so
     the UI can show each phase. Workers are isolated subagents (clean context).
     """
+    if direction := studios.first_direction(task, cid):   # so every helper starts from Orion Alpha's plan
+        task = f"{task}\n\n[Orion Alpha's direction]\n{direction}"
     emit("phase", {"phase": "planning", "tool": "boost", "label": "Boost: strategy"})
     strategy = run_subagent(
         "Orchestrator",
@@ -3727,6 +3772,54 @@ def _orchestrator_model_entry() -> dict:
     }
 
 
+ROUTER_MODEL = "orion-router"
+
+
+def _router_model_entry() -> dict:
+    return {
+        **_claude_agent_sdk_model_entry(),
+        "id": ROUTER_MODEL,
+        "name": "Orion Router",
+        "provider_group": "orion",
+        "role": "Orion Alpha and Orion Coder read the request and send it to your Moderate or Advanced model",
+        "default": False,
+    }
+
+
+ORION_READERS = {   # Orion's trained models. They label a message; they cannot do the work, and the chat says so
+    "orion-alpha": ("Orion Alpha", "Orion's trained video and design model. Shows how it reads your message"),
+    "orion-coder": ("Orion Coder", "Orion's trained coding model. Shows how it reads your message"),
+    "orion-blender": ("Orion Blender", "Orion's trained Blender model. Finds the right node, modifier or setting for what you ask"),
+}
+
+
+def _reader_model_entries() -> list[dict]:
+    return [{**_router_model_entry(), "id": mid, "name": name, "role": role, "efforts": []} for mid, (name, role) in ORION_READERS.items()]
+
+
+def _pick_router(raw: dict)-> tuple[dict, dict, list[dict]]:
+    """(model ids, names to show, model_fallback notes) for the user's Moderate ("lead") and Advanced ("partner") choice."""
+    offered, picks, names, notes = _orchestra_models(), {"app": False}, {}, []
+    for level, key in (("moderate", "lead"), ("advanced", "partner")):
+        mid = str(raw.get(key) or "").strip()
+        row = next((r for r in offered[key] if r["id"] == mid), None)
+        if row is None:
+            row = offered[key][0]
+            notes.append({"model": "Automatic", "reason": f"{mid[:80]} is not available as the {level} model"})
+        picks[level], names[level] = row["id"], row["name"]
+        if level == "advanced":   # runs on the Orion CLI, outside the agent loop
+            picks["app"] = row["group"] == "Antigravity"
+    return picks, names, notes
+
+
+def _router_orchestra(picks: dict, level: str) -> dict:
+    """Who leads and who does the parts. Only one local model fits in memory, so two of them never share a turn."""
+    lead, helper = picks[level], picks["moderate"]
+    if lead.startswith("local:") and helper.startswith("local:"):
+        helper = lead
+    return {"lead": lead, "partner": helper, "ask": ""}
+
+
 def _claude_agent_sdk_model_entry() -> dict:
     return {
         "id": CLAUDE_AGENT_SDK_PUBLIC_MODEL,
@@ -3890,6 +3983,8 @@ def run_claude_sdk_agent(cid: str, message: str, model: str, preset: str, emit,
     if prof:
         sys_prompt += prof["hint"]
     sys_prompt += EFFORT_HINT.get(effort, "")
+    if studio_brief := studios.brief(message, cid):
+        sys_prompt += "\n\n[Studio specialist brief]\n" + studio_brief
 
     upstream_model = CLAUDE_SDK_UPSTREAM_MODEL or "upstage/solar-mini4:free"
     if not _ensure_anthropic_bridge():
@@ -4106,6 +4201,9 @@ def agent_loop(cid: str, model: str, preset: str, emit, read_only: bool = False,
             pass
     if prof:
         sys_prompt += prof["hint"]
+    asked = next((str(m.get("content") or "") for m in reversed(get_messages(cid)) if m.get("role") == "user"), "")
+    if studio_brief := studios.brief(asked, cid):   # this loop has the studio_ tools
+        sys_prompt += "\n\n[Studio specialist brief]\n" + studio_brief
     msgs = [{"role": "system", "content": sys_prompt}] + get_messages(cid)
     msgs = _inject_context_files(msgs, context_files)
     # --- lifecycle: SessionStart hook ---
@@ -4269,6 +4367,10 @@ def agent_loop(cid: str, model: str, preset: str, emit, read_only: bool = False,
                     emit("phase", {"phase": "verifying", "tool": "hook"})
                     msgs.append({"role": "user", "content":
                                  "[hook] Continue and verify the work before finishing."})
+                    continue
+                if not read_only and turn < max_turns - 1 and (open_film := _film_unfinished(content)):
+                    emit("phase", {"phase": "verifying", "tool": "film steps"})
+                    msgs += [{"role": "assistant", "content": content or "(no words)"}, {"role": "user", "content": f"[Orion] {open_film}"}]
                     continue
                 add_message(cid, "assistant", content or "(no response)",
                             reasoning=reasoning, prompt_tokens=pt, completion_tokens=ct)
@@ -4794,6 +4896,9 @@ def compact_conversation(cid: str, model: str | None = None) -> dict | None:
 
     if not summary:
         summary = _local_compact_summary(older)
+    import token_saver
+
+    summary = token_saver.user_words(older) + summary   # the user's own words stay whole, whatever the model left out
 
     ts = now()
     with _db_lock, db() as c:
@@ -5312,6 +5417,10 @@ def list_models(force_refresh: bool = False) -> list[dict]:
     if ORCHESTRATOR_MODEL not in seen:
         seen.add(ORCHESTRATOR_MODEL)
         models.append(_orchestrator_model_entry())
+    if ROUTER_MODEL not in seen:
+        seen.add(ROUTER_MODEL)
+        models.append(_router_model_entry())
+        models.extend(_reader_model_entries())
     if not models:
         models = [claude_entry] + [
             {
@@ -7302,6 +7411,49 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             self._task = None
             self._sse("task_kind", work)
 
+    def _run_routed(self, cid: str, message: str, decision, picks: dict, names: dict, turn, read_only: bool) -> str:
+        """One Orion Router turn: run it, ask whether it passed, and try once more on the Advanced model when it did not.
+        Returns what to ask next when the Advanced model runs on the Orion CLI, which the caller starts; otherwise ''."""
+        level, moved_up = decision.level, False
+
+        def attempt(text: str):
+            watch = orion_router.Watch(self._sse, hold=True)
+            turn(text, watch, _router_orchestra(picks, level), level == "advanced")
+            stuck = (run_get(cid) or {}).get("stuck", "")
+            return watch, stuck, watch.failure(stuck, "" if read_only else orion_router.open_step(run_folder()))
+
+        watch, stuck, why = attempt(message)
+        by_user = bool(_cancel.get(cid)) and not stuck
+        if why and not by_user and level == "moderate" and picks["moderate"] != picks["advanced"] and not read_only:
+            watch.drop()
+            if run := run_get(cid):
+                run.pop("stuck", None)
+                run["guard"] = loop_guard.LoopGuard()
+            if stuck:
+                _cancel[cid] = False   # set by the loop guard, not by the user
+            level, moved_up = "advanced", True
+            self._sse("router", {"level": level, "model": names[level], "text": f"Moving up to Advanced · {names[level]} · {why[:200]}"})
+            again = (f"The previous attempt at this request did not pass: {why}\nSome of the work may already be done: check it, "
+                     f"fix what failed and verify.\n\n[Request]\n{message}")
+            if picks.get("app"):
+                return again
+            try:
+                if picks[level].startswith("local:"):
+                    _ensure_local_model(picks[level])
+                watch, stuck, why = attempt(again)
+            except RuntimeError as exc:   # the local model would not load
+                watch, stuck, why = orion_router.Watch(self._sse), "", str(exc)
+                watch("error", {"message": why})
+                watch("done", {"elapsed": 0, "turns": 0, "tools": 0, "engine": "claude_agent_sdk", "ok": False})
+        if why and not stuck and not watch.told:
+            note = f"Not passed: {why[:600]}"
+            self._sse("delta", {"text": "\n\n" + note})
+            add_message(cid, "assistant", note)
+        watch.flush()
+        outcome = "stopped" if watch.stopped and not stuck else f"failed: {why}" if why else "passed"
+        orion_router.record(cid, message, orion_router.Decision(level, decision.reasons, decision.brains), names[level], outcome, moved_up)
+        return ""
+
     # -- routing ----------------------------------------------------------- #
     def do_GET(self):
         name = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("project", [""])[0]
@@ -9000,7 +9152,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         body = self._body()
         if body is None:
             return
-        if path != "/api/chat" and isinstance(body, dict) and body.get("model") == ORCHESTRATOR_MODEL:
+        if path != "/api/chat" and isinstance(body, dict) and body.get("model") in (ORCHESTRATOR_MODEL, ROUTER_MODEL, *ORION_READERS):
             body["model"] = CLAUDE_AGENT_SDK_PUBLIC_MODEL
         if _na2_try_handle_post(self, path, locals()):
             return
@@ -10814,7 +10966,23 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         model, orchestrate = _split_orchestrator(model)
         orchestra, orchestra_names, orchestra_notes = (
             _pick_orchestra(body["orchestra"]) if orchestrate and isinstance(body.get("orchestra"), dict) else ({}, {}, []))
+        routed, reader = None, model if model in ORION_READERS else ""
+        if reader:
+            engine, model = "claude_agent_sdk", CLAUDE_AGENT_SDK_PUBLIC_MODEL
+        if model == ROUTER_MODEL:
+            engine, model = "claude_agent_sdk", CLAUDE_AGENT_SDK_PUBLIC_MODEL
+            picks, orchestra_names, orchestra_notes = _pick_router(body["orchestra"] if isinstance(body.get("orchestra"), dict) else {})
+            files = body.get("context_files")
+            routed = orion_router.decide(message, files if isinstance(files, list) else (), orion_router.last_level(str(cid or "")))
+            if routed.level == "advanced" and picks["app"]:
+                engine, model = "auto", picks["advanced"]
+            else:
+                orchestra, orchestrate = _router_orchestra(picks, routed.level), routed.level == "advanced"
+        asked, moved_up = message, False
         engine = _chat_engine(engine, model)
+        if engine == "gemini_desktop" and not read_only_req and _builds_a_film(message, body):
+            engine = "claude_agent_sdk"   # one loop builds films: the Gemini app has no studio tools, here it draws and advises
+            orchestra_notes.append({"model": "Orion's agent", "reason": "the Gemini app cannot use the studio tools. Orion builds the film and uses Gemini for pictures and advice"})
         if engine == "claude_agent_sdk" and not model.startswith((gemini_model_auth.PREFIX, "local:")):
             model = CLAUDE_AGENT_SDK_PUBLIC_MODEL
         context_files = body.get("context_files") or []
@@ -10864,6 +11032,23 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         else:
             touch_conversation(cid)
 
+        if reader:   # no agent run: the trained model answers by itself
+            self._sse_cid, self._sse_detached = cid, False
+            run_begin(cid)
+            self._sse_begin()
+            self._sse("start", {"conversation_id": cid, "model": reader, "preset": preset, "effort": effort, "profile": profile, "engine": "orion_brain"})
+            ok = True
+            try:
+                said = orion_router.reading(reader, message)
+            except Exception as exc:  # noqa: BLE001
+                ok, said = False, f"{ORION_READERS[reader][0]} could not be read: {exc}"
+            self._sse("delta", {"text": said})
+            add_message(cid, "assistant", said)
+            self._sse("done", {"elapsed": 0, "turns": 1, "tools": 0, "engine": "orion_brain", "ok": ok})
+            run_end(cid)
+            self._sse("close", {})
+            return
+
         # what the message calls with "@" or "/plugin:skill"
         try:
             import mentions
@@ -10893,7 +11078,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             self._sse_begin()
             self._sse("start", {"conversation_id": cid, "model": model, "preset": preset, "effort": effort, "profile": profile, "engine": "gemini_desktop"})
             ok_d, txt_d, err_d, st_d = _gemini_desktop_chat(f"{called_message}\n\n{loop_guard.GROUND_RULES}", cid, model, effort, self._sse,
-                                                             read_only=read_only_req)
+                                                             read_only=read_only_req, ask=message)
             if ok_d:
                 in_t = int(st_d.get("input_tokens") or 0)
                 out_t = int(st_d.get("output_tokens") or 0)
@@ -10963,6 +11148,9 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
         })
         for note in orchestra_notes:
             self._sse("model_fallback", note)
+        if routed:
+            self._sse("router", {"level": routed.level, "model": orchestra_names[routed.level],
+                                 "text": f"{routed.level.capitalize()} · {orchestra_names[routed.level]} · {', '.join(routed.reasons)}"})
         if fallback_reason:
             self._sse("model_fallback", {"model": model, "reason": fallback_reason})
         if mode_spec:
@@ -10987,6 +11175,10 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 self._sse("done", {"elapsed": 0, "turns": 1, "tools": 0, "subagents": 0})
                 return
             if engine == "claude_agent_sdk":
+                if routed and not _agent_sdk_ready():
+                    self._sse("error", {"message": "Orion Router needs the Claude Agent SDK, which is not ready."})
+                    self._sse("done", {"elapsed": 0, "turns": 0, "tools": 0, "engine": "claude_agent_sdk", "ok": False})
+                    return
                 if not _agent_sdk_ready():
                     run_claude_sdk_agent(
                         cid, message, model, preset, self._sse,
@@ -11040,8 +11232,8 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 _perm = effective_perm_mode if effective_perm_mode in ("review", "default", "auto", "turbo") else _get_permission_mode()
                 if _perm not in ("review", "default", "auto", "turbo"):
                     _perm = "review" if read_only_req else "default"
-                run_claude_agent_sdk_agent(
-                    cid, message, model, preset, self._sse,
+                turn = lambda text, emit, who, leads: run_claude_agent_sdk_agent(  # noqa: E731 - Orion Router may run it twice
+                    cid, text, model, preset, emit,
                     read_only=read_only_req,
                     effort=effort,
                     context_files=context_files,
@@ -11062,16 +11254,25 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                         "max_turns": (slash_spec.get("max_turns_override") if slash_spec else None) or int(os.environ.get("ORION_AGENT_MAX_TURNS", "80")),  # a full site build takes 40+
                         "system_prompt": _sys_prompt,
                         "read_only": read_only_req,
-                        "swarm_runner": _make_swarm_worker_runner(orchestra.get("partner", "")),
+                        "swarm_runner": _make_swarm_worker_runner(who.get("partner", "")),
                         # a swarm can outlive its chat turn; then nobody sees its questions
                         "run_live": lambda: bool(agent_run) and run_get(cid) is agent_run and not agent_run["done"],
                         "history_summary": _history_summary(cid),
-                        "orchestrate": orchestrate,
-                        "orchestra": orchestra,
+                        "orchestrate": leads,
+                        "orchestra": who,
                     },
                 )
-                threading.Thread(target=auto_compact, args=(cid, model), daemon=True).start()
-                return
+                again = ""
+                if routed:
+                    again = self._run_routed(cid, message, routed, picks, orchestra_names, turn, read_only_req)
+                else:
+                    turn(message, self._sse, orchestra, orchestrate)
+                if not again:
+                    threading.Thread(target=auto_compact, args=(cid, model), daemon=True).start()
+                    return
+                message, model, moved_up = again, picks["advanced"], True   # goes on below, on the Orion CLI
+                use_exact_engine = bool(exact_eng is not None and exact_eng.discover_binary())
+                use_orion_cli = not use_exact_engine
             if engine == "claude_sdk":
                 run_claude_sdk_agent(
                     cid, message, model, preset, self._sse,
@@ -11096,14 +11297,15 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 prompt_for_exact += "\n\n" + loop_guard.GROUND_RULES
                 prompt_for_exact += ("\nIf you call ask_question, no answer comes back in this turn: end your turn at once. "
                                      "The user's answer arrives as their next message.")
-                studio_brief = studios.brief(message)  # the same specialist knowledge as the local agent
+                studio_brief = studios.brief(message, cid)  # the same specialist knowledge as the local agent
                 if studio_brief:
                     prompt_for_exact += "\n\n[Studio specialist brief]\n" + studio_brief
 
                 acc_tokens: list[str] = []
                 saved_steps: set = set()
                 done_emitted = False
-                refused = False
+                refused = asking = False
+                wrong = ""
                 ae_asked: dict = {}  # call id -> arguments of the After Effects steps being asked about
                 ae_auto: set = set()
 
@@ -11115,29 +11317,32 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                         ae_approvals.remember(cid, ae_asked[call_id], bool(ok))
                     return ok
 
-                if _wants_approvals(effective_perm_mode, images):
-                    events = antigravity_acp.stream_turn(
+                def one_turn(ask, pictures):
+                    if _wants_approvals(effective_perm_mode, images):
+                        return antigravity_acp.stream_turn(
+                            cid,
+                            ask,
+                            binary=exact_eng.discover_binary(),
+                            model=model,
+                            cwd=run_folder(),
+                            approve=approve_step,
+                            sandbox=sandbox_enabled,
+                            is_cancelled=lambda: bool(_cancel.get(cid)),
+                        )
+                    return exact_eng.stream_turn(
                         cid,
-                        prompt_for_exact,
-                        binary=exact_eng.discover_binary(),
-                        model=model,
-                        cwd=run_folder(),
-                        approve=approve_step,
-                        sandbox=sandbox_enabled,
-                        is_cancelled=lambda: bool(_cancel.get(cid)),
-                    )
-                else:
-                    events = exact_eng.stream_turn(
-                        cid,
-                        prompt_for_exact,
+                        ask,
                         model=model,
                         cwd=run_folder(),
                         sandbox_enabled=sandbox_enabled,
                         permission_mode=effective_perm_mode,
-                        images=images if isinstance(images, list) else None,
+                        images=pictures,
                         effort=effort,
                         is_cancelled=lambda: bool(_cancel.get(cid)),
                     )
+
+                events = _until_the_film_is_done(one_turn, prompt_for_exact, images if isinstance(images, list) else None,
+                                                 lambda: read_only_req or bool(_cancel.get(cid)))
                 if omni_tools.BRIEF in studio_brief and not read_only_req:
                     def desk_rules(name: str, args: dict) -> str:
                         """The same permission as when Orion calls the tool itself."""
@@ -11170,6 +11375,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                             self._sse("approval", {k: ev[k] for k in ("id", "name", "args", "summary")})
                             self._sse("phase", {"phase": "pausing", "tool": "approval"})
                     elif et == "question":   # the headless run is over by now: the answer is the next message
+                        asking = True
                         self._sse("question", {"id": ev["id"], "questions": ev["questions"], "followup": True})
                     elif et == "token":
                         txt_tok = str(ev.get("text") or "")
@@ -11177,9 +11383,23 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                             acc_tokens.append(txt_tok)
                             self._sse("delta", {"text": txt_tok})
                     elif et == "error":
-                        self._sse("error", {"message": str(ev.get("error") or "Antigravity exact engine error")})
+                        wrong = str(ev.get("error") or "Antigravity exact engine error")
+                        self._sse("error", {"message": wrong})
+                    elif et == "lap":   # it wanted to stop before the film was done and was sent back
+                        said = str(ev.get("response") or "".join(acc_tokens)).strip()
+                        acc_tokens.clear()
+                        if said:
+                            add_message(cid, "assistant", said)
+                            self._sse("delta", {"text": "\n\n"})
+                        used = ev.get("usage") if isinstance(ev.get("usage"), dict) else {}
+                        if used:
+                            _record_usage_event("antigravity_exact", str(ev.get("model") or model), int(used.get("input_tokens") or used.get("prompt_tokens") or 0),
+                                                int(used.get("output_tokens") or used.get("completion_tokens") or 0), cached_tokens=int(used.get("cached_tokens") or 0),
+                                                source="chat_antigravity_exact", session_id=str(ev.get("conversation_id") or ""))
+                        self._sse("phase", {"phase": "verifying", "tool": "film steps"})
                     elif et == "done":
                         done_emitted = True
+                        wrong = wrong or ("" if ev.get("ok", True) else "the run ended in an error")
                         final_resp = str(ev.get("response") or "".join(acc_tokens))
                         if not final_resp.strip():
                             final_resp = _refused_reply(refused, read_only_req)
@@ -11220,6 +11440,10 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                         add_message(cid, "assistant", final_resp)
                         touch_conversation(cid)
                     self._sse("done", {"conversation_id": cid, "model": model, "engine": "antigravity_exact", "elapsed": 0, "turns": 1, "tools": 0})
+                if routed:
+                    wrong = wrong or ("" if read_only_req else orion_router.open_step(run_folder()))
+                    orion_router.record(cid, asked, orion_router.Decision("advanced", routed.reasons, routed.brains), orchestra_names["advanced"],
+                                        "stopped" if _cancel.get(cid) else "asked the user" if asking else f"failed: {wrong}" if wrong else "passed", moved_up)
             elif use_orion_cli:
                 run_orion_cli_main_agent(
                     cid, message, model, preset, self._sse,

@@ -33,9 +33,26 @@ House rules:
 - Vary how things arrive. Use what fits the idea: the effects pixels, scan, slices, dots, iris, wipe with keys on "done" (1 hidden, 0 shown), or the text anims decode, rise, spread. Never the same one twice in a shot.
 - Eases: keys are [second, value]; use 3 or more keys to overshoot by 3 to 6 percent and settle. Nothing moves at constant speed, nothing spins without a reason.
 - Real 3D (a "model" layer) can turn (ry, rx), come apart (explode 0 to 100), open (open 0 to 100) and build from cubes (build 0 to 100).
-- Text: at least 34 px, inside x 80 to 1000 and y 230 to 1600 of a 1080x1920 frame, strong contrast, brand colours only.
+- Text: {text}, strong contrast, brand colours only.
 - Backgrounds, films and watermarks drift one way, slowly. No wobble on them, and at most one overshoot on anything.
 - Do not delete work that is good. Change only what makes the shot better. If the shot is already right, call done at once and say so."""
+
+
+def taste(comp: dict) -> str:
+    """The house rules, with sizes for this video's own frame."""
+    w, h = comp["width"], comp["height"]
+    top, bottom = (.12, .833) if h > w * 1.2 else (.07, .93)   # upright: the app's own buttons lie over both ends
+    return TASTE.replace("{text}", f"at least {round(min(w, h) * .0315)} px, inside x {round(w * .074)} to {round(w * .926)} and y {round(h * top)} to {round(h * bottom)} of this {w}x{h} frame")
+
+
+def craft(shot: dict) -> str:
+    """Two pieces of Orion Alpha's craft that fit this shot. Free models know little of it; without the brain the work goes on."""
+    try:
+        import motion_brain
+
+        return motion_brain.tips(" ".join(str(shot.get(k) or "") for k in ("purpose", "visual", "animation", "lighting"))[:800])
+    except Exception:  # noqa: BLE001
+        return ""
 
 
 # ---------- models that cost nothing ----------
@@ -220,7 +237,8 @@ def work(folder: Path, name: str, shot: dict, window: tuple[float, float], notes
     comp = omni.load(folder)
     seen = lambda: json.dumps([_short(x, comp["width"]) for x in shot_layers(omni.load(folder), window)], ensure_ascii=False)
     plan = {k: shot.get(k) for k in ("id", "purpose", "script", "on_screen", "visual", "animation", "lighting") if shot.get(k)}
-    talk = [{"role": "system", "content": TASTE + "\n\n" + omni.guide()},
+    learned = craft(shot)
+    talk = [{"role": "system", "content": "\n\n".join(filter(None, (taste(comp), learned and "Craft from Orion Alpha, Orion's trained video brain; use what fits your shot:\n" + learned, omni.guide())))},
             {"role": "user", "content": f"Your name is {name}. The film is {comp['width']}x{comp['height']}, {comp['seconds']:g} s. Your shot runs from {window[0]:g} to {window[1]:g} seconds (all times are seconds of the whole film).\n"
                                         f"The plan for it: {json.dumps(plan, ensure_ascii=False)}\nIts layers now (first is on top): {seen()}\n\nYour job: {notes}\nYou have {TURNS} turns: aim for two or three groups of actions, then done."}]
     omni.act(folder, [{"op": "say", "text": f"Taking shot {shot['id']}"}], name)
@@ -259,11 +277,20 @@ def work(folder: Path, name: str, shot: dict, window: tuple[float, float], notes
 
 
 # ---------- judging ----------
-JUDGE = """These are frames of a vertical video ad, in order, each marked with its time. Judge like a strict art director for a premium medical technology brand.
+JUDGE = """These are frames of a {shape} video, in order, each marked with its time. Judge like a strict art director of the brand it is for.
+The film's plan, as data: {film}
 For every shot give a score from 0 to 10 (10 = could run as a paid campaign by a top studio; 6 = fine; 3 = amateur) and the ONE thing to fix first, concrete (what, where, which direction).
-Look for: words readable and not over busy areas, nothing cut off or overlapping, one clear focus, real depth and light, brand colours (aqua, orchid, navy, white), variety between shots.
+Look for: words readable and not over busy areas, nothing cut off or overlapping, one clear focus, real depth and light, only the colours and the look the plan names, variety between shots.
 Shots: {shots}
 Answer with JSON only: {{"shots":[{{"id":"s1","score":7,"fix":"..."}}]}}"""
+
+
+def _question(folder: Path, begins: dict) -> str:
+    """What the art director is asked: about this film's own frame, look and brand, not any other's."""
+    board, comp = omni._read(folder / "video" / "storyboard.json", {}), omni.load(folder)
+    film = {k: str(board[k])[:400] for k in ("title", "concept", "audience", "style") if isinstance(board, dict) and board.get(k)}
+    shape = "vertical" if comp["height"] > comp["width"] else "square" if comp["height"] == comp["width"] else "wide"
+    return JUDGE.format(shape=shape, film=json.dumps(film, ensure_ascii=False), shots=", ".join(f"{k} = {a:g} to {b:g} s" for k, (a, b) in begins.items()))
 
 
 def judge(folder: Path, begins: dict, eyes: Eyes) -> dict:
@@ -280,8 +307,7 @@ def judge(folder: Path, begins: dict, eyes: Eyes) -> dict:
         out["why"] = eyes.why
         return out
     picture = "data:image/jpeg;base64," + base64.b64encode(sheet.read_bytes()).decode()
-    times = ", ".join(f"{k} = {a:g} to {b:g} s" for k, (a, b) in begins.items())
-    said = eyes.chat([{"role": "user", "content": [{"type": "image_url", "image_url": {"url": picture}}, {"type": "text", "text": JUDGE.format(shots=times)}]}])
+    said = eyes.chat([{"role": "user", "content": [{"type": "image_url", "image_url": {"url": picture}}, {"type": "text", "text": _question(folder, begins)}]}])
     found = re.search(r"\{.*\}", said.get("content") or "", re.S)
     try:
         for s in json.loads(found[0])["shots"] if found else []:
@@ -378,5 +404,6 @@ def put_back(folder: Path, old: dict, window: tuple[float, float]) -> None:
         omni.act(folder, [{"op": "say", "text": "Putting the better version back"}, *steps], "Checker")
 
 
-GUIDE = """studio_swarm: many designers at once, one per shot, each with its own cursor, on free and local models (no paid tokens). {"goal":"what to improve","jobs":[{"shot":"s2","job":"..."}] (leave out for every shot),"rounds":1-4,"crew":1-12}.
+GUIDE = """studio_swarm {"task":"ideas","goal":"the whole brief","seconds":20,"crew":6}: writers from different angles, judged, one finished script back, before the storyboard.
+studio_swarm: many designers at once, one per shot, each with its own cursor, on free and local models (no paid tokens). {"goal":"what to improve","jobs":[{"shot":"s2","job":"..."}] (leave out for every shot),"rounds":1-4,"crew":1-12}.
 A local model that can see scores every shot before and after; a shot that got worse is put back. Runs in the background: go on with something else, then studio_look with wait=true. Needs a storyboard; the more exact each shot's visual and animation text is, the better the crew works."""

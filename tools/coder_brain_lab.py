@@ -6,7 +6,7 @@ and installs one only if it beats the reader in use on held-out briefs and passe
     .cache/train-env/Scripts/python tools/coder_brain_lab.py train_and_install NAME
     .cache/train-env/Scripts/python tools/coder_brain_lab.py deep_tune NAME [rounds] [max_seconds]    continues where it was stopped
 
-One brief in eight (data/models/coder-runs/held.json) is never trained on here; every choice is made on those.
+One fresh brief in six (data/models/coder-runs/held.json) is never trained on here; every choice is made on those.
 briefs_test is only read for the final score of what is in use.
 """
 from __future__ import annotations
@@ -52,10 +52,13 @@ def network():
 # ---------- rows and marks ----------
 def rows() -> tuple[list[dict], list[dict]]:
     """(to learn from, held out). The held-out briefs are chosen once and written down."""
-    every, path = brain.examples(), RUNS / "held.json"
+    every, path = [r for r in brain.examples() if r.get("code", True)], RUNS / "held.json"   # this reader is only asked about code
     if not path.is_file():
-        texts = sorted({r["text"] for r in every if r.get("lang")})
-        mlab.put_json(path, [texts[i] for i in np.random.default_rng(11).permutation(len(texts))[:len(texts) // 8]], None)
+        texts = sorted({r["text"] for r in every if brain.watched(r)})   # the same ones the light reader is judged on
+        if not texts:
+            texts = sorted({r["text"] for r in every if r.get("lang")})
+            texts = [texts[i] for i in np.random.default_rng(11).permutation(len(texts))[:len(texts) // 8]]
+        mlab.put_json(path, texts, None)
     held = set(json.loads(path.read_text(encoding="utf-8")))
     return [r for r in every if r["text"] not in held], [r for r in every if r.get("lang") and r["text"] in held]
 

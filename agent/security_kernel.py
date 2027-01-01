@@ -148,10 +148,22 @@ SENSITIVE_PATH_PATTERNS: tuple[re.Pattern[str], ...] = (
 )
 
 # Outbound DLP secret patterns
+def _fortress():
+    """tools/security_fortress.py, which knows more kinds of secrets and orders; None leaves the patterns below to work alone."""
+    try:
+        import security_fortress
+    except ImportError:
+        try:
+            from tools import security_fortress
+        except ImportError:
+            return None
+    return security_fortress
+
+
 DLP_SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("google_api_key", re.compile(r"AIza[0-9A-Za-z\-_]{30,}")),
-    ("openai_key", re.compile(r"sk-(?:proj-)?[0-9A-Za-z\-_]{20,}")),
-    ("anthropic_key", re.compile(r"sk-ant-[0-9A-Za-z\-_]{20,}")),
+    ("openai_key", re.compile(r"(?<![A-Za-z0-9_-])sk-(?:proj-)?[0-9A-Za-z\-_]{20,}")),
+    ("anthropic_key", re.compile(r"(?<![A-Za-z0-9_-])sk-ant-[0-9A-Za-z\-_]{20,}")),
     ("aws_access_key", re.compile(r"AKIA[0-9A-Z]{16}")),
     ("github_token", re.compile(r"gh[pousr]_[0-9A-Za-z]{30,}")),
     ("jwt_token", re.compile(r"eyJ[A-Za-z0-9\-_]{10,}\.eyJ[A-Za-z0-9\-_]{10,}\.[A-Za-z0-9\-_]{10,}")),
@@ -444,6 +456,8 @@ class SecurityKernel:
         for label, pat in DLP_SECRET_PATTERNS:
             if pat.search(text):
                 return label
+        if (more := _fortress()) and (found := more.spans(text)):
+            return found[0][2]
         # Also block exfiltration of our own runtime session token
         if self._session_token and self._session_token in text:
             return "orion_session_token"
@@ -512,11 +526,16 @@ class SecurityKernel:
 
     def quarantine_untrusted_text(self, text: str, source: str = "internet", cid: str = "") -> str:
         """Sanitize web/external content, detect IPI, wrap as untrusted data, and taint conversation."""
-        cleaned = _UNSAFE_CTRL_RE.sub("", text or "")
+        more = _fortress()
+        cleaned = _UNSAFE_CTRL_RE.sub("", more._clean(text or "") if more else text or "")
+        cleaned = re.sub(r"(?i)UNTRUSTED_WEB_DATA", "UNTRUSTED-WEB-DATA", cleaned)   # a page cannot close its own quarantine
+        source = re.sub(r"[\s<>\"'\[\]]+", " ", source or "").strip() or "unknown"
         ipi_hits: list[str] = []
         for pat in IPI_PATTERNS:
             if pat.search(cleaned):
                 ipi_hits.append(pat.pattern[:48])
+        if more:
+            ipi_hits += [o["kind"] for o in more.orders(cleaned)]
         if cid and self._policy.get("ipi_quarantine", True):
             with self._lock:
                 self._tainted_conversations[cid] = {

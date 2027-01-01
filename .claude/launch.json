@@ -24,7 +24,7 @@
       "runtimeExecutable": "cmd",
       "runtimeArgs": [
         "/c",
-        "set PYTHONUTF8=1&& set ORION_HOST=127.0.0.1&& set ORION_PORT=8097&& set ORION_CLAUDE_ONLY=0&& set ORION_ENGINE_PROXY=http://127.0.0.1:8645&& (if not exist data\\benchmarks\\work mkdir data\\benchmarks\\work)&& set ORION_WORKSPACE=%CD%\\data\\benchmarks\\work&& python tools\\server.py"
+        "set PYTHONUTF8=1&& set ORION_HOST=127.0.0.1&& set ORION_PORT=8097&& set ORION_CLAUDE_ONLY=0&& set ORION_ENGINE_PROXY=http://127.0.0.1:8645&& (if not exist bench_work mkdir bench_work)&& set ORION_WORKSPACE=%CD%\\bench_work&& python tools\\server.py"
       ],
       "port": 8097
     }

@@ -30,6 +30,7 @@ GEMINI_URL = "https://gemini.google.com"
 MODES = ("Auto", "Helium", "Neon", "Carbon")
 LEVELS = ("Low", "Medium", "High")
 POLL_SECONDS = 0.35
+LOST_TRIES = 8     # times Windows may drop the connection to the page during one answer
 STEAL_SECONDS = 3.0      # Gemini taking the keyboard this soon after our action is not the user
 _NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 _one_at_a_time = threading.Lock()  # there is only one Gemini window to type into
@@ -420,22 +421,67 @@ def first(control, predicate, max_depth: int = 40):
     return next((c for c in walk(control, max_depth) if predicate(c)), None)
 
 
+OPEN_SECONDS = 45      # a cold start of the app
+PAGE_SECONDS = 30      # its page, which a window that was just opened or minimized shows late
+
+
+def _open_app() -> None:
+    """Start the Gemini app the user picked as this chat's model."""
+    import gemini_desktop_bridge
+
+    exe = gemini_desktop_bridge.find_gemini_desktop_exe()
+    if not exe:
+        raise GeminiError("The Gemini app is not installed on this PC. Install it, or pick another model.")
+    emit(type="status", text="Starting the Gemini app")
+    quiet = subprocess.STARTUPINFO()
+    quiet.dwFlags, quiet.wShowWindow = subprocess.STARTF_USESHOWWINDOW, 7      # minimized, not focused
+    subprocess.Popen([exe], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True,
+                     startupinfo=quiet, creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP)
+
+
 class GeminiApp:
-    def __init__(self):
+    def __init__(self, may_open: bool = False):
         import uiautomation as auto
         self.auto = auto
         auto.SetGlobalSearchTimeout(1)
-        self.window = self._find_window()
+        before = ctypes.windll.user32.GetForegroundWindow() or 0
+        self.window, opened = self._find_window(may_open)
         self.screen = RenderingWindow(self.window.NativeWindowHandle)
+        if opened:      # the keyboard goes back to where it was
+            self.screen.owner, self.screen.acted_at = before, time.time()
+            self.screen.settle()
         self._doc = None
 
-    def _find_window(self):
+    def _find_window(self, may_open: bool = False):
+        """(its window, whether it had to be started)"""
+        window = self._window_now()
+        if window is not None or not may_open:
+            if window is None:
+                raise GeminiError("The Gemini app window was not found. Open Gemini and try again.")
+            return window, False
+        _open_app()
+        until = time.time() + OPEN_SECONDS
+        while time.time() < until:
+            time.sleep(0.5)
+            window = self._window_now()
+            if window is not None:
+                return window, True
+        raise GeminiError("The Gemini app was started but showed no window. Open it once yourself, then try again.")
+
+    def attach_again(self) -> None:
+        """Take hold of the same window afresh after Windows dropped the connection to it."""
+        self._doc = None
+        window = self._window_now()
+        if window is not None and window.NativeWindowHandle == self.screen.hwnd:
+            self.window = window
+
+    def _window_now(self):
         for window in self.auto.GetRootControl().GetChildren():
             if window.ClassName != "Chrome_WidgetWin_1" or window.Name != "Gemini":
                 continue
             if _process_name(window.NativeWindowHandle) == "gemini.exe":
                 return window
-        raise GeminiError("The Gemini app window was not found. Open Gemini and try again.")
+        return None
 
     def _value(self, control) -> str:
         try:
@@ -446,7 +492,8 @@ class GeminiApp:
     def document(self):
         if self._doc is not None and self._value(self._doc).startswith(GEMINI_URL):
             return self._doc
-        for _ in range(20):
+        until = time.time() + PAGE_SECONDS
+        while time.time() < until:
             self._doc = first(
                 self.window,
                 lambda c: c.ControlTypeName == "DocumentControl" and self._value(c).startswith(GEMINI_URL),
@@ -454,8 +501,11 @@ class GeminiApp:
             )
             if self._doc is not None:
                 return self._doc
+            if first(self.window, lambda c: c.ControlTypeName == "DocumentControl" and "accounts.google.com" in self._value(c), max_depth=14):
+                raise GeminiError("The Gemini app is waiting for you to sign in. Sign in there, then try again.")
+            self.screen.keep_drawing()      # minimized, it has no page: shown without taking the keyboard
             time.sleep(0.3)
-        raise GeminiError("Gemini is open but its chat page is not readable yet. Sign in there, then try again.")
+        raise GeminiError("The Gemini app is open but its chat page did not load in time. Check the internet connection, then try again.")
 
     def url(self) -> str:
         return self._value(self.document())
@@ -728,7 +778,7 @@ ASK_SECONDS = 300      # how long the user has to answer a permission question i
 
 
 def run(request: dict) -> None:
-    app = GeminiApp()
+    app = GeminiApp(may_open=True)
     app.screen.restore()          # a killed earlier run may have left it see-through
     try:
         app.screen.keep_drawing()
@@ -807,43 +857,52 @@ def _ask(app: "GeminiApp", request: dict) -> dict:
     turn = None
     last_change = time.time()
     warned = False
+    lost = 0
     settle_quiet, give_up_quiet = (5.0, 30.0) if task else (0.8, 6.0)   # a task pauses between steps
     while time.time() < deadline:
         time.sleep(POLL_SECONDS)
         app.screen.keep_drawing()
-        if turn is None:
-            turn = next((t for t in app.turns() if t.AutomationId not in before), None)
-            continue
         try:
-            text, finished = app.reply_of(turn)
-        except Exception:
-            turn = None          # the page re-rendered; find the turn again
-            continue
-        question = app.asking(turn)
-        if question:         # its box has a Copy button too, so it looks like a finished answer
-            if not asked:
-                asked = question
-                emit(type="status", text=f"Gemini asks in its own window: {question}")
-                deadline = max(deadline, time.time() + ASK_SECONDS)
-            last_change = time.time()
-            continue
-        asked = ""
-        step = app.step_of(turn) if task and not finished else ""
-        if step and step != shown_step:
-            shown_step, last_change = step, time.time()
-            emit(type="status", text=step)
-        event = stream_event(sent, text)
-        if event:
-            emit(**event)
-            sent, last_change = text, time.time()
-            continue
-        quiet = time.time() - last_change
-        generating = app.button("stop") is not None
-        if sent and not generating and ((finished and quiet > settle_quiet) or quiet > give_up_quiet):
-            break
-        if not generating and quiet > 8 and not warned and app.button("allow") is not None:
-            warned = True
-            emit(type="status", text="Gemini is waiting for your permission in its own window")
+            if turn is None:
+                turn = next((t for t in app.turns() if t.AutomationId not in before), None)
+                continue
+            try:
+                text, finished = app.reply_of(turn)
+            except Exception:
+                turn = None          # the page re-rendered; find the turn again
+                continue
+            question = app.asking(turn)
+            if question:         # its box has a Copy button too, so it looks like a finished answer
+                if not asked:
+                    asked = question
+                    emit(type="status", text=f"Gemini asks in its own window: {question}")
+                    deadline = max(deadline, time.time() + ASK_SECONDS)
+                last_change = time.time()
+                continue
+            asked = ""
+            step = app.step_of(turn) if task and not finished else ""
+            if step and step != shown_step:
+                shown_step, last_change = step, time.time()
+                emit(type="status", text=step)
+            event = stream_event(sent, text)
+            if event:
+                emit(**event)
+                sent, last_change = text, time.time()
+                continue
+            quiet = time.time() - last_change
+            generating = app.button("stop") is not None
+            if sent and not generating and ((finished and quiet > settle_quiet) or quiet > give_up_quiet):
+                break
+            if not generating and quiet > 8 and not warned and app.button("allow") is not None:
+                warned = True
+                emit(type="status", text="Gemini is waiting for your permission in its own window")
+        except Exception as exc:  # noqa: BLE001
+            # Windows lost its hold on the page ("unable to invoke any of the subscribers"); the reply itself goes on
+            lost += 1
+            if exc.__class__.__name__ != "COMError" or lost > LOST_TRIES:
+                raise
+            app.attach_again()
+            turn = None
     if asked:
         raise GeminiError(f"Gemini is waiting for your answer in its own window: {asked}")
     if not sent:

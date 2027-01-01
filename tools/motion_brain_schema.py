@@ -6,7 +6,7 @@
 Files
   styles_a/b/c.json              {"styles": [STYLE, ...]}
   kinds_a.json, kinds_b.json     {"kinds": [KIND, ...]}     what each type of video needs
-  know_a ... know_d, know_g.json {"topics": [TOPIC, ...]}   the editor's and director's craft, basic to pro (g by Gemini)
+  know_a ... know_d, know_g.json {"topics": [TOPIC, ...]}   the editor's and director's craft, basic to pro (g by Gemini, h: brand films in 3D, i: materials, light and render)
   typography.json                {"recipes": [RECIPE, ...]}
   craft.json                     {"three_d": [CRAFT, ...], "film": [...], "transitions": [...], "sound": [...]}
   briefs_a ... briefs_g.json     {"briefs": [BRIEF, ...]}   what the model learns from (g was written by Gemini)
@@ -162,7 +162,7 @@ DEPTHS = ("flat", "layered", "full_3d")
 SOUNDS = ("cinematic_rise", "minimal_pulse", "trap_hits", "lofi_warm", "electronic_drive", "orchestral", "playful_pluck", "ambient_air")
 FILES = ("styles_a", "styles_b", "typography", "craft", "briefs_a", "briefs_b", "briefs_test",
          "styles_c", "kinds_a", "kinds_b", "briefs_c", "briefs_d", "briefs_e", "briefs_f", "briefs_g", "briefs_test2")
-KNOW = ("know_a", "know_b", "know_c", "know_d", "know_e", "know_g", "know_n")
+KNOW = ("know_a", "know_b", "know_c", "know_d", "know_e", "know_g", "know_h", "know_i", "know_n")
 FILES += KNOW
 OLD_BRIEFS = ("briefs_a", "briefs_b", "briefs_test")   # written before kinds and jobs existed
 _HEX = re.compile(r"#[0-9a-fA-F]{6}")

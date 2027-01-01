@@ -1,5 +1,6 @@
 """The pure parts of the Gemini app driver: no window needed."""
 import sys
+import types
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -72,6 +73,29 @@ class DriverTests(unittest.TestCase):
         app.invoke = lambda c: (app.clicked.append(c.Name), setattr(app, "at", c.value or app.at))
         return app
 
+    def test_a_dropped_connection_to_the_page_is_taken_up_again(self):
+        COMError = type("COMError", (Exception,), {})
+        reply, drops = types.SimpleNamespace(AutomationId="r1"), [1, 1]
+        app = self.app([])
+        app.attach_again = unittest.mock.Mock()
+        app.open_chat = lambda url: True
+        app.select_mode = lambda mode, level: ("Fast", "")
+        app.sent = False
+        app.send = lambda prompt: setattr(app, "sent", True)
+
+        def turns():
+            if app.sent and drops:
+                raise COMError(drops.pop(), "An event was unable to invoke any of the subscribers")
+            return [reply] if app.sent else []
+        app.turns, app.reply_of, app.asking, app.button = turns, lambda turn: ("done", True), lambda turn: "", lambda name: None
+        with unittest.mock.patch.object(g, "POLL_SECONDS", .01), unittest.mock.patch.object(g, "emit", lambda **k: None):
+            self.assertEqual(g._ask(app, {"prompt": "hi"})["text"], "done")
+            self.assertEqual(app.attach_again.call_count, 2)
+            drops.extend([1] * 50)
+            app.sent = False
+            with self.assertRaises(COMError):   # it does not go on for ever
+                g._ask(app, {"prompt": "hi"})
+
     def test_a_permission_question_is_not_an_answer(self):
         app = self.app([("TextControl", "Let Gemini run this task on a remote computer?"), ("ButtonControl", "Copy"),
                         ("ButtonControl", "Don't allow"), ("ButtonControl", "Allow once")])
@@ -94,6 +118,56 @@ class DriverTests(unittest.TestCase):
         with unittest.mock.patch.object(g.time, "sleep"):
             self.assertFalse(app.open_chat(""))
         self.assertEqual(app.clicked, ["ignored", "New chat"])
+
+    def opening(self, windows, exe="C:/Gemini.exe"):
+        """An app object whose window search gives `windows` one after another, and what it started."""
+        app, left, started = object.__new__(g.GeminiApp), list(windows), []
+        app._window_now = lambda: left.pop(0) if left else None
+        bridge = unittest.mock.Mock(find_gemini_desktop_exe=lambda: exe)
+        for item in (unittest.mock.patch.dict(sys.modules, gemini_desktop_bridge=bridge), unittest.mock.patch.object(g, "emit"), unittest.mock.patch.object(g.time, "sleep"),
+                     unittest.mock.patch.object(g.subprocess, "Popen", lambda args, **how: started.append(args)), unittest.mock.patch.object(g, "OPEN_SECONDS", .05)):
+            item.start()
+            self.addCleanup(item.stop)
+        return app, started
+
+    def test_a_closed_app_is_started_and_waited_for(self):
+        app, started = self.opening([None, None, "window"])
+        self.assertEqual(app._find_window(may_open=True), ("window", True))
+        self.assertEqual(started, [["C:/Gemini.exe"]])
+        app, started = self.opening(["window"])
+        self.assertEqual((app._find_window(may_open=True), started), (("window", False), []))      # already open
+
+    def test_stopping_or_a_missing_app_never_starts_anything(self):
+        app, started = self.opening([None])
+        with self.assertRaisesRegex(g.GeminiError, "was not found"):
+            app._find_window()
+        app, started = self.opening([None], exe="")
+        with self.assertRaisesRegex(g.GeminiError, "not installed"):
+            app._find_window(may_open=True)
+        self.assertEqual(started, [])
+
+    def page(self, *tries):
+        """An app whose window shows one list of (kind, address) after another."""
+        app, left = object.__new__(g.GeminiApp), list(tries)
+        app._doc, app.window, app.screen = None, None, unittest.mock.Mock()
+        app._value = lambda c: c.address
+        for item in (unittest.mock.patch.object(g.time, "sleep", lambda s: left.pop(0) if len(left) > 1 else None), unittest.mock.patch.object(g, "PAGE_SECONDS", .05),
+                     unittest.mock.patch.object(g, "first", lambda w, test, max_depth=0: next((c for c in left[0] if test(c)), None))):
+            item.start()
+            self.addCleanup(item.stop)
+        return app
+
+    def test_a_page_that_comes_late_is_waited_for_and_sign_in_is_only_named_when_seen(self):
+        doc = lambda address: unittest.mock.Mock(ControlTypeName="DocumentControl", address=address)
+        ready = doc("https://gemini.google.com/app")
+        app = self.page([], [], [ready])
+        self.assertIs(app.document(), ready)
+        self.assertEqual(app.screen.keep_drawing.call_count, 2)      # which shows a minimized window without focus
+        with self.assertRaisesRegex(g.GeminiError, "sign in"):
+            self.page([doc("https://accounts.google.com/signin")]).document()
+        with self.assertRaises(g.GeminiError) as never:
+            self.page([]).document()
+        self.assertNotIn("sign in", str(never.exception).lower())
 
     def test_a_chat_that_never_opens_is_an_error(self):
         app = self.app([("HyperlinkControl", "New chat", "https://gemini.google.com/app")])

@@ -7,8 +7,8 @@
   Phase C: the full security, compression and unit test suites.
 
 Each brain goes into use only if it beats the one in use on its held-out briefs and passes the security suite (the labs'
-`promote`). briefs_test and briefs_test2 choose nothing: the light readers are not trained here, because
-`motion_brain.py train` keeps or drops a model by its marks on them. They still train after corrections, as before.
+`promote`). briefs_test and briefs_test2 choose nothing. The light readers are not trained here: `coder_brain.py train`
+puts its model in use without judging it, and both still train by their own commands and after corrections.
 
 Start it again after a crash, a closed window or a restart: finished steps are skipped, and a training that was under
 way goes on from its last whole round. Time limits only catch a step that hangs.

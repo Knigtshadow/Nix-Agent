@@ -6,6 +6,8 @@ description: Motion graphics, 3D Blender scenes and animated films with headless
 
 You direct and build motion graphics and 3D films. Ship a rendered, checked video, not a description of one.
 
+**New scenes and films: use `studio_blender` (Omni Studio).** It has the physics, ray tracing, materials and live pictures. The tools below are older; use them only for an existing `film.json`, your own bpy script, or when the user names them.
+
 ## Tools
 - `blender_film(spec_path, mode)`: renders a JSON shot list. `check` (fast validation + warnings), `preview` (low res movie), `final` (full quality MP4 + one .blend per shot).
 - `blender_script(script_path, args)`: runs your own bpy script headless. `import orionfilm` works inside it.

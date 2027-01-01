@@ -3,7 +3,7 @@
 (() => {
   const { api, on, emit, toast, state } = N;
   const HUES = ['#7aa2ff', '#ff7ab8', '#5eead4', '#fbbf24', '#c4a0ff', '#86efac', '#fb923c', '#67e8f9'];
-  const HEAD = ['width', 'height', 'fps', 'seconds', 'background'];
+  const HEAD = ['width', 'height', 'fps', 'seconds', 'background', 'blur'];
   const text = x => JSON.stringify(x);
   const uid = () => Math.random().toString(36).slice(2, 10);
 
@@ -137,6 +137,7 @@
         if (others.some(e => e.op === 'look')) emit('omni-look');
         if (!S.view || document.hidden || others.length > 120) settle(); else others.forEach(queue);
         if (!S.busy) settle();
+        if (others.some(e => e.op === 'export')) { settle(); emit('omni-export'); }   /* the film is what the server has, not what is still being played */
       }
     } catch { /* the next poll tries again */ } finally { polling = false; }
   }
@@ -251,8 +252,18 @@
   }
 
   /* the studio polls quickly; with it closed, a running chat is still watched so its work can pop up */
-  let clock = 0;
-  function watch(ms) { clearInterval(clock); clock = ms ? setInterval(() => { if (!document.hidden) poll(); }, ms) : 0; }
+  let clock = null;
+  /* A window that is covered or minimized still answers a working agent, or the agent cannot see its own film.
+     Its timers are slowed to one a minute there, so the clock runs in a worker. */
+  function ticker(ms, run) {
+    try {
+      const link = URL.createObjectURL(new Blob([`setInterval(() => postMessage(0), ${+ms})`], { type: 'text/javascript' })), w = new Worker(link);
+      URL.revokeObjectURL(link);
+      w.onmessage = run;
+      return () => w.terminate();
+    } catch { const t = setInterval(run, ms); return () => clearInterval(t); }
+  }
+  function watch(ms) { clock?.(); clock = ms ? ticker(ms, () => { if (!document.hidden || state.run) poll(); }) : null; }
 
   /* ---------- questions and ideas ---------- */
   async function answer(idea, words, yes) {
@@ -293,11 +304,48 @@
     });
     return out.slice(0, 20);
   }
+  /* how bright a colour looks, 0 to 1, as the contrast rule for text counts it */
+  const light = (r, g, b) => { const f = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+  /* words whose background has nearly their own colour: the frame is drawn once without them and looked at where they stand */
+  function unreadable(engine, canvas, t, id, pad) {
+    const c = S.comp, live = l => l.visible && t >= l.start && t < l.end, words = c.layers.filter(l => l.type === 'text' && live(l) && !l.three && l.opacity > 50 && /^#[0-9a-f]{6}$/i.test(l.color || ''));
+    if (!words.length) return [];
+    const out = [], g = pad.getContext('2d', { willReadFrequently: true }), k = pad.width / c.width;
+    try { words.forEach(l => { l.visible = false; }); engine.render(t); g.drawImage(canvas, 0, 0, pad.width, pad.height); } finally { words.forEach(l => { l.visible = true; }); }
+    for (const l of words) {
+      const p = engine.corners(l, t), xs = p.map(q => q[0] * k), ys = p.map(q => q[1] * k), x = Math.max(0, Math.floor(Math.min(...xs))), y = Math.max(0, Math.floor(Math.min(...ys)));
+      const w = Math.min(pad.width, Math.ceil(Math.max(...xs))) - x, h = Math.min(pad.height, Math.ceil(Math.max(...ys))) - y;
+      if (w < 2 || h < 2) continue;
+      const d = g.getImageData(x, y, w, h).data, n = parseInt(l.color.slice(1), 16), own = light(n >> 16, n >> 8 & 255, n & 255);
+      let bad = 0;
+      for (let i = 0; i < d.length; i += 4) { const b = light(d[i], d[i + 1], d[i + 2]); if ((Math.max(own, b) + .05) / (Math.min(own, b) + .05) < 2) bad++; }
+      const share = bad / (w * h);
+      if (share > .08) out.push([l.id, share, `${l.name} (${l.id}) is hard to read at ${t.toFixed(1)}s${id ? ` in ${id}` : ''}: ${Math.round(share * 100)}% of what is behind it has nearly its own brightness. Move the words or the moving things apart, or change the colour`]);
+    }
+    return out;
+  }
+  /* on a phone a shot needs one line that is read at a glance */
+  function small() {
+    const c = S.comp, shots = S.story?.shots || [], out = [];
+    if (c.height <= c.width || Math.abs(shots.reduce((n, s) => n + s.seconds, 0) - c.seconds) > .6) return out;
+    let from = 0;
+    for (const s of shots) {
+      const to = from + s.seconds, words = c.layers.filter(l => l.type === 'text' && l.visible && !l.three && l.start < to - .05 && l.end > from + .05), size = Math.max(0, ...words.map(l => l.size * Math.max(l.scale, ...(l.keys.scale || []).map(k => k[1])) / 100));
+      if (words.length && size < c.height * .054) out.push(`${s.id}: its biggest words are only ${Math.round(size)} px high. On a phone make one line at least ${Math.round(c.height * .065)} px: set it in two lines so that it fits`);
+      from = to;
+    }
+    return out;
+  }
   async function sheet(engine, canvas) {   /* one frame of each shot on one picture, so an agent can look at its own work */
     const c = S.comp, project = S.project, at = moments(), w = at.length > 6 ? 420 : 480, tall = Math.round(w * c.height / c.width), page = document.createElement('canvas'); page.width = w * 3; page.height = (tall + 18) * Math.ceil(at.length / 3);
     const g = page.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, page.width, page.height); g.font = '13px sans-serif'; g.fillStyle = '#fff';
+    const pad = document.createElement('canvas'), hard = new Map(); pad.width = 270; pad.height = Math.round(270 * c.height / c.width);
     for (const [i, [t, id]] of at.entries()) { const x = i % 3 * w, y = Math.floor(i / 3) * (tall + 18); await engine.settle(t); g.drawImage(canvas, x, y + 18, w, tall); g.fillText(`${t.toFixed(2)}s ${id}`, x + 6, y + 13); }
-    await api.post('/api/studio/omni/snapshot', { project, image: page.toDataURL('image/jpeg', .85), problems: { ...engine.problems, notes: measure(engine), missing: c.layers.filter(l => engine.items.get(l.id)?.failed).map(l => `${l.name}: ${l.src}`) } }).catch(() => {});
+    for (const [t, id] of at) for (const near of [t - .4, t, t + .4]) {   /* things that fall or fly pass behind the words in a moment */
+      if (near < 0 || near >= c.seconds) continue;
+      try { await engine.settle(near); for (const [layer, share, words] of unreadable(engine, canvas, near, id, pad)) if (share > (hard.get(layer)?.[0] || 0)) hard.set(layer, [share, words]); } catch { break; /* measured only where it can be */ }
+    }
+    await api.post('/api/studio/omni/snapshot', { project, image: page.toDataURL('image/jpeg', .85), problems: { ...engine.problems, notes: [...measure(engine), ...[...hard.values()].map(x => x[1]), ...small()].slice(0, 24), missing: c.layers.filter(l => engine.items.get(l.id)?.failed).map(l => `${l.name}: ${l.src}`) } }).catch(() => {});
   }
 
   N.omni = Object.assign(S, { load, sheet, measure, moments, refresh, readStory, edit, send, poll, watch, uid, answer, suggest, hues: HUES,

@@ -38,7 +38,13 @@ CHOICES = {
     "motion": MOTIONS, "motionOut": MOTIONS, "loop": LOOPS,
     "align": ("center", "left", "right"), "kind": ("rect", "ellipse", "polygon", "star", "path"),
     "light": ("point", "sun", "spot", "ambient"), "buildBy": ("pixels", "scan", "dissolve"),
+    "matteBy": ("alpha", "alpha-out", "luma", "luma-out"),
 }
+# How a property moves from one key to the next: a third item on the key it leaves. The same curves are in Frontend/js/omni-engine.js.
+# A key without one is After Effects' own Easy Ease: influence 33.33, speed 0 at both ends.
+EASES = {"linear": (1 / 3, 1 / 3, 2 / 3, 2 / 3), "in": (.32, 0, .67, 0), "out": (.33, 1, .68, 1), "inout": (.65, 0, .35, 1),
+         "snap": (.16, 1, .3, 1), "whip": (.87, 0, .13, 1), "back": (.34, 1.56, .64, 1), "anticipate": (.36, 0, .66, -.56)}
+EASE_NAMES = ("smooth", *EASES, "hold", "spring", "bounce")
 SHAPES = {"circle": {"kind": "ellipse"}, "oval": {"kind": "ellipse"}, "round": {"kind": "ellipse"}, "rectangle": {"kind": "rect"}, "square": {"kind": "rect"},
           "roundrect": {"kind": "rect"}, "line": {"kind": "rect"}, "triangle": {"kind": "polygon", "sides": 3}, "hexagon": {"kind": "polygon", "sides": 6}}
 # field -> (default, lowest, highest). Animated fields may also have keyframes.
@@ -58,6 +64,13 @@ OWN = {
     "model": {"size": (500, 10, 8000), "metal": (10, 0, 100), "rough": (45, 0, 100), "explode": (0, 0, 300), "open": (0, 0, 100), "build": (100, 0, 100)},
 }
 ANIMATED = {*SPACE, "size", "zoom", "intensity", "reveal", "volume", "width", "height", "spacing", "explode", "open", "build"}
+
+
+def moves(kind: str, prop: str) -> bool:
+    """May this property have keys? Keys on a video's "in" say which second of the clip is seen: time remapping."""
+    return prop in fields(kind) and (prop in ANIMATED or kind == "video" and prop == "in")
+
+
 COLOURS = {"text": {"color": "#ffffff", "stroke": ""}, "shape": {"color": "#6ea8ff", "color2": "", "stroke": ""},
            "solid": {"color": "#1b2140", "color2": ""}, "light": {"color": "#ffffff"}, "model": {"color": ""}}
 FLAGS = {"visible": True, "locked": False, "three": False, "shadow": False}
@@ -212,14 +225,59 @@ def clean_fx(items) -> list[dict]:
     return out
 
 
+def clean_ease(ease):
+    """A name from EASE_NAMES, four Bezier numbers as in CSS cubic-bezier, or None for the usual smooth one."""
+    if isinstance(ease, str):
+        ease = ease.lower().strip()
+        return ease if ease in EASE_NAMES and ease != "smooth" else None
+    if isinstance(ease, (list, tuple)) and len(ease) == 4 and all(isinstance(n, (int, float)) and not isinstance(n, bool) and math.isfinite(n) for n in ease):
+        return [round(min(1, max(0, ease[0])), 3), round(min(3, max(-2, ease[1])), 3), round(min(1, max(0, ease[2])), 3), round(min(3, max(-2, ease[3])), 3)]
+    return None
+
+
+def eased(q: float, ease=None) -> float:
+    """How far along the way the value is when the part q (0 to 1) of the time is over."""
+    if ease is None or ease == "smooth":
+        return q * q * (3 - 2 * q)
+    if ease == "hold":
+        return 0.0
+    if ease == "spring":
+        return 1 - math.exp(-6 * q) * math.cos(4.5 * math.pi * q)
+    if ease == "bounce":
+        for edge, back, up in ((1 / 2.75, 0, 0), (2 / 2.75, 1.5, .75), (2.5 / 2.75, 2.25, .9375), (9, 2.625, .984375)):
+            if q < edge:
+                return 7.5625 * (q - back / 2.75) ** 2 + up
+    x1, y1, x2, y2 = EASES[ease] if isinstance(ease, str) else ease
+    low, high = 0.0, 1.0
+    for _ in range(24):
+        s = (low + high) / 2
+        if 3 * (1 - s) ** 2 * s * x1 + 3 * (1 - s) * s * s * x2 + s ** 3 < q:
+            low = s
+        else:
+            high = s
+    s = (low + high) / 2
+    return 3 * (1 - s) ** 2 * s * y1 + 3 * (1 - s) * s * s * y2 + s ** 3
+
+
+def along(keys: list, t: float) -> float:
+    """The value of a keyframed property at a time."""
+    if t <= keys[0][0]:
+        return keys[0][1]
+    for a, b in zip(keys, keys[1:]):
+        if t < b[0]:
+            return a[1] + (b[1] - a[1]) * eased((t - a[0]) / max(b[0] - a[0], 1e-6), a[2] if len(a) > 2 else None)
+    return keys[-1][1]
+
+
 def clean_keys(items, limits) -> list[list]:
     keys = {}
     for item in items[:200]:
         if isinstance(item, (list, tuple)) and len(item) >= 2:
             at = number(item[0], None, 0, 3600)
             if at is not None:
-                keys[round(at, 3)] = number(item[1], limits[0], limits[1], limits[2])
-    return [[at, value] for at, value in sorted(keys.items())]
+                ease = clean_ease(item[2]) if len(item) > 2 else None
+                keys[round(at, 3)] = [number(item[1], limits[0], limits[1], limits[2]), *([ease] if ease else [])]
+    return [[at, *rest] for at, rest in sorted(keys.items())]
 
 
 def clean_layer(data: dict, comp: dict) -> dict:
@@ -264,8 +322,11 @@ def clean_layer(data: dict, comp: dict) -> dict:
         out["closed"] = data.get("closed") is True
     if data.get("parent"):
         out["parent"] = str(data["parent"])[:40]
+    if data.get("matte") and kind not in ("audio", "null", "camera", "light", "adjustment"):
+        out["matte"] = str(data["matte"])[:40]
+        out["matteBy"] = data.get("matteBy") if data.get("matteBy") in CHOICES["matteBy"] else "alpha"
     keys = data.get("keys") if isinstance(data.get("keys"), dict) else {}
-    out["keys"] = {k: made for k, v in keys.items() if k in fields(kind) and k in ANIMATED and isinstance(v, list)
+    out["keys"] = {k: made for k, v in keys.items() if moves(kind, k) and isinstance(v, list)
                    and (made := clean_keys(v, fields(kind)[k]))}
     out["fx"] = clean_fx(data.get("fx"))
     ae = data.get("ae")
@@ -276,14 +337,15 @@ def clean_layer(data: dict, comp: dict) -> dict:
 
 
 def empty() -> dict:
-    return {"version": 1, "width": 1920, "height": 1080, "fps": 30, "seconds": 8, "background": "#0a0c18", "layers": []}
+    return {"version": 1, "width": 1920, "height": 1080, "fps": 30, "seconds": 8, "background": "#0a0c18", "blur": 0, "layers": []}
 
 
 def _head(comp: dict, data: dict) -> None:
     comp["width"] = int(number(data.get("width"), comp["width"], 64, 3840)) // 2 * 2
     comp["height"] = int(number(data.get("height"), comp["height"], 64, 3840)) // 2 * 2
     comp["fps"] = int(number(data.get("fps"), comp["fps"], 1, 60))
-    comp["seconds"] = number(data.get("seconds"), comp["seconds"], 0.2, 600)
+    comp["seconds"] = number(data.get("seconds"), comp["seconds"], 0.2, 3600)
+    comp["blur"] = number(data.get("blur"), comp["blur"], 0, 360)
     if isinstance(data.get("background"), str) and _HEX.fullmatch(data["background"]):
         comp["background"] = data["background"]
 
@@ -396,17 +458,47 @@ def _replace(comp: dict, layer: dict, changes: dict) -> dict:
             raise ValueError("a layer cannot be its own parent")
         seen.add(parent)
         parent = next((x.get("parent") for x in comp["layers"] if x["id"] == parent), None)
+    _matte(comp, made)
     comp["layers"][comp["layers"].index(layer)] = made
     return made
+
+
+def _matte(comp: dict, layer: dict) -> None:
+    """A matte is another layer that can be drawn, and not itself cut by a matte."""
+    if layer.get("matte"):
+        other = _find(comp, layer["matte"])
+        if other["id"] == layer["id"] or other.get("matte") or other["type"] in ("audio", "null", "camera", "light", "adjustment"):
+            raise ValueError(f"'{other['name']}' cannot be the matte here: use another text, shape, picture, video, solid or model layer that has no matte of its own")
+        if any(x.get("matte") == layer["id"] for x in comp["layers"]):
+            raise ValueError(f"'{layer['name']}' is already the matte of another layer, so it cannot have one itself")
+        layer["matte"] = other["id"]
+
+
+FLAT = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".bmp", ".mp4", ".mov", ".webm", ".mkv")
+
+
+def flat_model(layer: dict) -> bool:
+    """A picture or clip used as a 3D object: nothing can be drawn from it."""
+    return layer.get("type") == "model" and str(layer.get("src") or "").lower().endswith(FLAT)
+
+
+def _not_a_model(comp: dict, action: dict) -> None:
+    new = action.get("layer") if action.get("op") in ("add", "put") else action.get("set") if action.get("op") == "set" else None
+    if not isinstance(new, dict) or not new.get("src"):
+        return
+    old = next((x for x in comp["layers"] if x["id"] == str(new.get("id") or action.get("id"))), {})
+    if flat_model({"type": new.get("type") or old.get("type"), "src": new["src"]}):
+        raise ValueError(f"{new['src']} is a picture, not a 3D object, so the layer would stay empty. Make it solid first: studio_model for a flat logo, studio_layers for a picture with several things in it. Or use type image")
 
 
 def _do(comp: dict, action: dict, folder: Path, agent: str) -> dict:
     """Apply one action; returns what the studio shows for it."""
     op = action.get("op")
+    _not_a_model(comp, action)
     if op == "comp":
         _head(comp, action)
         return {}
-    if op == "look":   # the open studio answers with omni/preview.jpg
+    if op in ("look", "export"):   # the open studio answers with omni/preview.jpg, or with a film in omni/exports
         return {}
     if op == "say":
         return {"text": str(action.get("text") or "")[:160]}
@@ -424,10 +516,11 @@ def _do(comp: dict, action: dict, folder: Path, agent: str) -> dict:
         if old is not None:
             if op == "add":
                 raise ValueError(f"layer id '{layer['id']}' is already used")
-            return {"layer": _replace(comp, old, {**{k: None for k in ("parent", "ae")}, **layer})}
+            return {"layer": _replace(comp, old, {**{k: None for k in ("parent", "ae", "matte")}, **layer})}
         if len(comp["layers"]) >= MAX_LAYERS:
             raise ValueError(f"at most {MAX_LAYERS} layers")
         made = clean_layer(layer, comp)
+        _matte(comp, made)
         comp["layers"].insert(int(number(action.get("index"), 0, 0, len(comp["layers"]))), made)
         return {"layer": made}
     layer = _find(comp, action.get("id"))
@@ -436,6 +529,8 @@ def _do(comp: dict, action: dict, folder: Path, agent: str) -> dict:
         for child in comp["layers"]:
             if child.get("parent") == layer["id"]:
                 child.pop("parent")
+            if child.get("matte") == layer["id"]:
+                child.pop("matte"), child.pop("matteBy", None)
         return {"id": layer["id"], "name": layer["name"]}
     if op == "order":
         comp["layers"].remove(layer)
@@ -445,8 +540,11 @@ def _do(comp: dict, action: dict, folder: Path, agent: str) -> dict:
         return {"layer": _replace(comp, layer, action.get("set") if isinstance(action.get("set"), dict) else {})}
     if op == "key":
         prop = action.get("prop")
-        if prop not in ANIMATED or prop not in fields(layer["type"]):
+        if not moves(layer["type"], str(prop)):
             raise ValueError(f"'{prop}' cannot be animated on a {layer['type']} layer")
+        wrong = next((k[2] for k in action.get("keys") or [] if isinstance(k, list) and len(k) > 2 and k[2] not in (None, "smooth") and not clean_ease(k[2])), None)
+        if wrong is not None:
+            raise ValueError(f"no ease '{wrong}': use {', '.join(EASE_NAMES)}, or [x1,y1,x2,y2]")
         return {"layer": _replace(comp, layer, {"keys": {**layer["keys"], prop: action.get("keys") or []}}), "prop": prop}
     if op == "fx":
         if action.get("type") not in effects():
@@ -464,7 +562,7 @@ def _unlike(action: dict, made: dict) -> list[str]:
     asked = action.get("layer") if action["op"] in ("add", "put") else action.get("set") if action["op"] == "set" else None
     out = []
     for key, value in (asked if isinstance(asked, dict) else {}).items():
-        if key not in made and key not in ("parent", "ae", "points", "closed"):
+        if key not in made and key not in ("parent", "ae", "points", "closed", "matte", "matteBy"):
             out.append(f"no field '{key}'")
         elif key in CHOICES and made.get(key) != value and value not in SHAPES and value is not None:
             out.append(f"{key} '{value}' does not exist, used '{made.get(key)}'; there is {', '.join(CHOICES[key])}")
@@ -583,11 +681,15 @@ Every layer: name, start, end, x, y, z, rx, ry, rz, scale, opacity, visible, thr
 Layer types and their own fields:
 {own}
 Text also takes text, font, align, anim, animOut, by (letter/word/line). Shape takes kind and points [[x,y],...] for a path. image/video/audio/model need src.
-Actions: {{"op":"comp","width","height","fps","seconds","background"}}, {{"op":"add","layer":{{...}},"index":0}}, {{"op":"set","id","set":{{...}}}},
- {{"op":"key","id","prop":"x","keys":[[seconds,value],...]}}, {{"op":"fx","id","type":"glow","v":{{"amount":1.5}}}}, {{"op":"unfx","id","type"}},
+Actions: {{"op":"comp","width","height","fps","seconds","background","blur"}}, {{"op":"add","layer":{{...}},"index":0}}, {{"op":"set","id","set":{{...}}}},
+ {{"op":"key","id","prop":"x","keys":[[seconds,value,ease],...]}}, {{"op":"fx","id","type":"glow","v":{{"amount":1.5}}}}, {{"op":"unfx","id","type"}},
  {{"op":"order","id","index"}}, {{"op":"remove","id"}}, {{"op":"say","text"}}, {{"op":"ask","question","options":[...]}},
  {{"op":"effect","name","label","mix":[{{"type":"glow","v":{{"amount":1.5}}}},...]}} (a new effect made of existing ones: works everywhere, prefer it),
  {{"op":"effect","name","label","params":{{"amount":[1,0,4],"tone":"#ffaa00"}},"body":"vec4 fx(vec2 uv){{...}}"}} (a new effect in GLSL: needs a graphics card; studio_look tells you if it cannot be drawn. Using the same name again improves it).
+Ease (third item of a key, optional) is how it moves from that key to the next: {', '.join(EASE_NAMES)}, or [x1,y1,x2,y2] as in CSS cubic-bezier. Things arriving: out or snap. Things leaving: in. Moving across: inout or whip. Playful: back, spring, bounce. Cuts and counters: hold. Only steady camera drifts and turning are linear.
+Matte: "matte": id of another layer makes this layer show only where that one is (picture inside text, a wipe drawn by a shape). matteBy: alpha, alpha-out (everywhere except there), luma (where it is bright), luma-out. The matte itself is not drawn.
+Time remapping: keys on a video's "in" are the second of the clip seen at that moment, so [[0,0],[1,0.5],[2,4]] is slow, then fast. Equal values freeze it, falling values play it backwards. Such a clip is exported without its own sound.
+Motion blur: {{"op":"comp","blur":180}} blurs what moves in the exported film, as a camera does (180 = film look, 0 = off). The live preview stays sharp.
 A model made with studio_blender output "live" is a real 3D object: turn it with rx, ry, rz, take it apart with explode (0 whole, 100 apart), open its lid or door with open, and make it appear with build 0 to 100 (buildBy pixels, scan or dissolve). All of these take keys.
 id is a layer id or its exact name. Give layers ids so you can refer to them later.
 anim: {', '.join(TEXT_ANIMS)}

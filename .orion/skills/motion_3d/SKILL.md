@@ -50,3 +50,7 @@ Write exact `visual` and `animation` text for each shot, place backgrounds and 3
 ## 7. Score honestly, fix the lowest number, repeat
 Give 0 to 10 for: hook in the first second · recognisable product · light and material · motion with meaning · readable words · variety between shots · brand · sound in sync · clean finish (nothing cut off, no flicker, no empty frame).
 Compare with real work of the same kind, not with the last version. 10 means a top studio could have delivered it. Never raise a score without a change you can point to. Stop when nothing is under 8 or three rounds bring no gain, and tell the user what is still weak.
+
+## Review the render
+
+After each render run `python tools/frame_review.py video.mp4`: measured checks plus a local vision model on 8 frames. Fix only what it lists and render again. Stop when the verdict is `pass` or `stop` (three rounds); on `stop`, tell the user what is left. If it says an earlier version was better, go back to the `.best` copy.

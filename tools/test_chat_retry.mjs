@@ -35,4 +35,30 @@ const between = (text, from, to) => { const a = text.indexOf(from), b = text.ind
   assert.deepEqual([state.attachments, waiting()], [['a', 'b'], null]);
   assert.match(code, /#stopBtn'\)\.onclick = \(\) => \{ unqueue\(\); N\.chat\.stop\(\); \}/);
 }
+/* Two questions at once: nothing is sent until both are answered, then one message with the chosen models. */
+{
+  const code = source('chat.js'), sent = [], open = new Set();
+  const card = () => {
+    const opt = { dataset: { i: '0' }, classList: { toggle() {} } }, input = { value: '' }, button = {};
+    const el = { dataset: {}, parentElement: { any: true }, replaceWith: () => open.delete(el), opt, input, button };
+    open.add(el);
+    return el;
+  };
+  const world = {
+    h: html => html.includes('class="ask"') ? card() : {}, esc: x => x, toast() {}, api: {},
+    $: (what, el) => what === 'input' ? el.input : what === '.btn.primary' ? el.button : [...open].find(x => x.dataset.followup),
+    $$: (_, el) => [el.opt],
+    state: { run: null, permMode: 'turbo', cid: 'c1', model: 'orion-router' },
+    N: { chat: { send: m => sent.push(m) }, sidebar: { active: () => '' }, picker: { orchestra: () => ({ lead: '', partner: 'big' }) } }
+  };
+  const questionCard = new Function(...Object.keys(world), between(code, '  function questionCard(run, d) {', '  /* ---------- live run') + 'return questionCard;')(...Object.values(world));
+  const run = { cid: 'c1' }, ask = question => questionCard(run, { followup: true, questions: [{ question, options: ['yes'] }] });
+  const a = ask('style?'), b = ask('logo?');
+  await a.opt.onclick();
+  assert.equal(sent.length, 0);
+  await b.opt.onclick();
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].message, 'My answer to "style?": yes\nMy answer to "logo?": yes');
+  assert.deepEqual(sent[0].orchestra, { lead: '', partner: 'big' });
+}
 console.log('chat retry: OK');

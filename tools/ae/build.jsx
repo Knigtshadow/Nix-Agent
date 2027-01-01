@@ -1,6 +1,6 @@
 orionRun(function () {
     var s = ARGS.scene, W = s.width || 1080, H = s.height || 1920, fps = s.fps || 30, dur = s.seconds || 6;
-    var skipped = [];
+    var skipped = [], made = {}, mattes = [];
     var SPIN = ["ADBE Rotate X", "ADBE Rotate Y", "ADBE Rotate Z"];
     var LIGHTS = { point: LightType.POINT, sun: LightType.PARALLEL, spot: LightType.SPOT, ambient: LightType.AMBIENT };
     var TRANSFORM = { position: "ADBE Position", scale: "ADBE Scale", rotation: "ADBE Rotate Z", opacity: "ADBE Opacity" };
@@ -16,12 +16,35 @@ orionRun(function () {
     }
     function animate(prop, keys) {
         var i, n, ease, dims;
+        if (keys.length && keys[0].length > 2) return curves(prop, keys);
         for (i = 0; i < keys.length; i++) prop.setValueAtTime(keys[i][0], fit(prop, keys[i][1]));
         dims = prop.propertyValueType === PropertyValueType.TwoD ? 2 : prop.propertyValueType === PropertyValueType.ThreeD ? 3 : 1;
         for (n = 1; n <= prop.numKeys; n++) {
             ease = [];
             for (i = 0; i < dims; i++) ease.push(new KeyframeEase(0, 75));
             try { prop.setTemporalEaseAtKey(n, ease, ease); } catch (e) {}
+        }
+    }
+    // keys with their own ease: four Bezier numbers, or "hold". Influence is the handle's length, speed its slope.
+    function curves(prop, keys) {
+        var i, d, at, a, b, c, dt, gap, before, after, flat = prop.isSpatial, dims, v = [];
+        for (i = 0; i < keys.length; i++) { prop.setValueAtTime(keys[i][0], fit(prop, keys[i][1])); v.push(fit(prop, keys[i][1])); }
+        dims = flat || !(v[0] instanceof Array) ? 1 : v[0].length;
+        function side(k, which, d) {   // which: 0 leaves key k, 1 arrives at key k + 1
+            var x, y;
+            if (k < 0 || k >= keys.length - 1 || keys[k][2] === "hold") return new KeyframeEase(0, 33.333);
+            c = keys[k][2]; dt = Math.max(keys[k + 1][0] - keys[k][0], .0001); a = v[k]; b = v[k + 1];
+            if (flat) { gap = 0; for (var n = 0; n < a.length; n++) gap += Math.pow(b[n] - a[n], 2); gap = Math.sqrt(gap); }
+            else gap = a instanceof Array ? b[d] - a[d] : b - a;
+            x = which ? 1 - c[2] : c[0]; y = which ? 1 - c[3] : c[1]; x = Math.max(x, .001);
+            return new KeyframeEase(y / x * gap / dt, Math.min(100, Math.max(.1, x * 100)));
+        }
+        for (i = 0; i < keys.length; i++) {
+            at = prop.nearestKeyIndex(keys[i][0]); before = []; after = [];
+            for (d = 0; d < dims; d++) { before.push(side(i - 1, 1, d)); after.push(side(i, 0, d)); }
+            if (flat) { var still = []; for (d = 0; d < v[i].length; d++) still.push(0); prop.setSpatialTangentsAtKey(at, still, still); }
+            prop.setTemporalEaseAtKey(at, before, after);
+            if (keys[i][2] === "hold") prop.setInterpolationTypeAtKey(at, KeyframeInterpolationType.BEZIER, KeyframeInterpolationType.HOLD);
         }
     }
     function fit(prop, value) {   // one number for scale means every axis
@@ -107,6 +130,8 @@ orionRun(function () {
         layer.inPoint = start;
         layer.outPoint = Math.min(dur, d.end || dur);
         if (d.name) layer.name = d.name;
+        if (d.id) made[d.id] = layer;
+        if (d.matte) mattes.push({ layer: layer, matte: d.matte, by: d.matteBy || "alpha" });
         if (d.type === "audio") continue;
         if (d.three && d.type !== "camera" && d.type !== "light") layer.threeDLayer = true;
         var t = layer.property("ADBE Transform Group"), key;
@@ -140,6 +165,12 @@ orionRun(function () {
             }
         }
     }
+    for (var q = 0; q < mattes.length; q++) {
+        var cutter = made[mattes[q].matte];
+        try { mattes[q].layer.setTrackMatte(cutter, { "alpha": TrackMatteType.ALPHA, "alpha-out": TrackMatteType.ALPHA_INVERTED, "luma": TrackMatteType.LUMA, "luma-out": TrackMatteType.LUMA_INVERTED }[mattes[q].by]); }
+        catch (e3) { skipped.push("matte of " + mattes[q].layer.name + ": " + e3.toString()); }
+    }
+    if (s.blur) { comp.motionBlur = true; comp.shutterAngle = s.blur; }
     app.project.save(new File(ARGS.project));
     return { skipped: skipped };
 });

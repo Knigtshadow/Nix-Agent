@@ -45,7 +45,7 @@
     const keys = l.keys?.[prop];
     if (!keys?.length) { l[prop] = value; return; }
     const t = +time.toFixed(3), i = keys.findIndex(k => Math.abs(k[0] - t) < .02);
-    if (i >= 0) keys[i] = [keys[i][0], value]; else { keys.push([t, value]); keys.sort((a, b) => a[0] - b[0]); }
+    if (i >= 0) keys[i] = [keys[i][0], value, ...keys[i].slice(2)]; else { keys.push([t, value]); keys.sort((a, b) => a[0] - b[0]); }
   }
   function toggleKey(l, prop) {
     S.edit(() => {
@@ -378,7 +378,14 @@
     const box = h('input', { type: 'number', step, value, 'aria-label': label }), range = h('input', { type: 'range', min, max, step, 'aria-label': label }); range.value = value;
     const id = S.uid(), set = v => { if (Number.isFinite(v)) S.edit(() => put(S.layer(l.id) || l, prop, v), id); };
     range.oninput = () => { box.value = range.value; set(+range.value); }; box.onchange = () => { range.value = box.value; set(+box.value); };
-    return h('div', { class: 'om-field' }, h('span', {}, label), box, STILL.includes(prop) ? '' : h('button', { class: 'om-key' + (keyed ? ' on' : many ? ' some' : ''), title: keyed ? 'Remove this key' : 'Animate: add a key at the playhead', onclick: () => { toggleKey(l, prop); drawSide(); } }, '◆'), range);
+    return h('div', { class: 'om-field' }, h('span', {}, label), box, STILL.includes(prop) ? '' : h('button', { class: 'om-key' + (keyed ? ' on' : many ? ' some' : ''), title: keyed ? 'Remove this key' : 'Animate: add a key at the playhead', onclick: () => { toggleKey(l, prop); drawSide(); } }, '◆'), range, keyed && many > 1 ? easeBox(l, prop) : '');
+  }
+  function easeBox(l, prop) {   /* how the value leaves the key under the playhead */
+    const key = () => (S.layer(l.id) || l).keys[prop]?.find(k => Math.abs(k[0] - time) < .02), now = key()?.[2], own = Array.isArray(now);
+    const label = { smooth: 'Smooth', linear: 'Steady', in: 'Slow start', out: 'Soft landing', inout: 'Slow both ends', snap: 'Snap', whip: 'Whip', back: 'Overshoot', anticipate: 'Pull back first', hold: 'Hold, then jump', spring: 'Spring', bounce: 'Bounce' };
+    const box = h('select', { class: 'om-ease', 'aria-label': 'Movement to the next key' }, ...(own ? [h('option', { value: 'own' }, 'Own curve')] : []), ...OmniEngine.EASES.map(v => h('option', { value: v }, label[v]))); box.value = own ? 'own' : now || 'smooth';
+    box.onchange = () => { if (box.value !== 'own') S.edit(() => { const k = key(); if (k) k.splice(2, 1, ...(box.value === 'smooth' ? [] : [box.value])); }); };
+    return h('label', { class: 'om-pick' }, h('span', {}, 'To the next key'), box);
   }
   function choice(l, prop, label, options) {
     const box = h('select', { 'aria-label': label }, ...options.map(o => Array.isArray(o) ? h('option', { value: o[0] }, o[1]) : h('option', { value: o }, cap(o)))); box.value = l[prop] ?? '';
@@ -394,9 +401,11 @@
     if (!root || el.side.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'range') return;
     const l = layer(), kids = [];
     if (!l) {
-      const c = S.comp, long = h('input', { type: 'number', min: 1, max: 600, step: .5, value: c.seconds, 'aria-label': 'Length in seconds' }), bg = h('input', { type: 'color', value: c.background, 'aria-label': 'Background' });
-      long.onchange = () => S.edit(() => { c.seconds = Math.min(600, Math.max(.5, +long.value || 8)); }); const id = S.uid(); bg.oninput = () => S.edit(() => { S.comp.background = bg.value; }, id);
-      kids.push(h('h3', {}, 'Video'), h('label', { class: 'om-pick' }, h('span', {}, 'Length (s)'), long), h('label', { class: 'om-swatch' }, bg, h('span', {}, 'Background')), h('p', { class: 'om-note' }, 'Click something in the preview to change it. Double-click text to rewrite it.'));
+      const c = S.comp, long = h('input', { type: 'number', min: 1, max: 3600, step: .5, value: c.seconds, 'aria-label': 'Length in seconds' }), bg = h('input', { type: 'color', value: c.background, 'aria-label': 'Background' });
+      long.onchange = () => S.edit(() => { c.seconds = Math.min(3600, Math.max(.5, +long.value || 8)); }); const id = S.uid(); bg.oninput = () => S.edit(() => { S.comp.background = bg.value; }, id);
+      const blurBox = h('select', { 'aria-label': 'Motion blur' }, ...[[0, 'Off'], [90, 'Light'], [180, 'Film'], [360, 'Strong']].map(o => h('option', { value: o[0] }, o[1]))), blur = h('label', { class: 'om-pick', title: 'Shown in the exported video, not in the live preview' }, h('span', {}, 'Motion blur'), blurBox);
+      blurBox.value = [0, 90, 180, 360].reduce((a, b) => Math.abs(b - (c.blur || 0)) < Math.abs(a - (c.blur || 0)) ? b : a); blurBox.onchange = () => S.edit(() => { S.comp.blur = +blurBox.value; });
+      kids.push(h('h3', {}, 'Video'), h('label', { class: 'om-pick' }, h('span', {}, 'Length (s)'), long), h('label', { class: 'om-swatch' }, bg, h('span', {}, 'Background')), blur, h('p', { class: 'om-note' }, 'Click something in the preview to change it. Double-click text to rewrite it.'));
       return el.side.replaceChildren(...kids);
     }
     const name = h('input', { class: 'om-name', value: l.name, 'aria-label': 'Layer name' }); name.onchange = () => S.edit(() => { l.name = name.value.slice(0, 60) || l.type; });
@@ -413,6 +422,12 @@
       more.append(choice(l, 'motion', 'Enters', ['none', ...OmniEngine.MOTION]), choice(l, 'motionOut', 'Leaves', ['none', ...OmniEngine.MOTION]), choice(l, 'loop', 'Keeps moving', ['none', ...OmniEngine.LOOP]), ...(l.type === 'model' ? [choice(l, 'buildBy', 'Builds as', ['pixels', 'scan', 'dissolve'])] : []), choice(l, 'blend', 'Blend', OmniEngine.BLENDS.map(v => [v, v === 'softlight' ? 'Soft light' : cap(v)])),
         ...(l.type === 'text' ? [choice(l, 'animOut', 'Text leaves', ['none', ...OmniEngine.TEXT]), choice(l, 'align', 'Align', ['center', 'left', 'right'])] : []), ...(MORE[l.type] || []).map(p => slider(l, p)),
         h('div', { class: 'om-chips' }, l.type === 'model' ? '' : toggleBox(l, 'three', '3D layer'), toggleBox(l, 'shadow', 'Casts shadow')));
+      const others = S.comp.layers.filter(x => x.id !== l.id && !x.matte && !['audio', 'null', 'camera', 'light', 'adjustment'].includes(x.type));
+      if (l.matte || others.length && !OmniEngine.mattes(S.comp).has(l.id)) {
+        const pickMatte = h('select', { 'aria-label': 'Show only inside' }, h('option', { value: '' }, 'Everywhere'), ...others.map(x => h('option', { value: x.id }, x.name))); pickMatte.value = l.matte || '';
+        pickMatte.onchange = () => { S.edit(() => { const n = S.layer(l.id) || l; if (pickMatte.value) { n.matte = pickMatte.value; n.matteBy ||= 'alpha'; } else { delete n.matte; delete n.matteBy; } }); drawSide(); };
+        more.append(h('label', { class: 'om-pick' }, h('span', {}, 'Show only inside'), pickMatte), ...(l.matte ? [choice(l, 'matteBy', 'Using its', [['alpha', 'Shape'], ['alpha-out', 'Outside'], ['luma', 'Bright parts'], ['luma-out', 'Dark parts']])] : []));
+      }
       kids.push(more);
     }
     if (l.fx.length || l.ae?.length) {
@@ -480,14 +495,14 @@
         if (side === 'r') { n.end = Math.max(n.start + .1, was.end + d); if (n.end > c.seconds) n.end = Math.abs(n.end - c.seconds) < 8 / pps ? c.seconds : n.end; return; }
         if (side === 'l') { d = Math.max(-was.start, Math.min(d, was.end - was.start - .1)); if ('in' in n) d = Math.max(d, -was.in / (n.speed || 1)); n.start = was.start + d; if ('in' in n) n.in = was.in + d * (n.speed || 1); return; }
         d = Math.max(-was.start, d); n.start = was.start + d; n.end = was.end + d;
-        for (const [k, list] of Object.entries(was.keys)) n.keys[k] = list.map(([t, v]) => [+Math.max(0, t + d).toFixed(3), v]);
+        for (const [k, list] of Object.entries(was.keys)) n.keys[k] = list.map(([t, ...rest]) => [+Math.max(0, t + d).toFixed(3), ...rest]);
       }, id);
     });
   }
   function slideKey(e, l, t) {
     const x = e.clientX, was = JSON.parse(JSON.stringify(l.keys)), id = S.uid();
     pick(l.id); seek(t);
-    drag(e, ev => { const to = +Math.max(0, t + (ev.clientX - x) / pps).toFixed(3); S.edit(() => { const n = layer(); for (const [k, list] of Object.entries(was)) n.keys[k] = list.map(p => p[0] === t ? [to, p[1]] : p).sort((a, b) => a[0] - b[0]); }, id); });
+    drag(e, ev => { const to = +Math.max(0, t + (ev.clientX - x) / pps).toFixed(3); S.edit(() => { const n = layer(); for (const [k, list] of Object.entries(was)) n.keys[k] = list.map(p => p[0] === t ? [to, ...p.slice(1)] : p).sort((a, b) => a[0] - b[0]); }, id); });
   }
   function reorder(e, l) {
     if (e.button) return;
@@ -576,20 +591,23 @@
   }
 
   /* ---------- out ---------- */
-  async function exportVideo() {
+  /* let clicks and painting through, without the one-second wait timers have in a covered window */
+  const breathe = () => new Promise(done => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); done(); }; c.port2.postMessage(0); });
+  async function exportVideo(forAgent) {
     if (exporting) { exporting.stop = true; return; }
     if (!S.comp.layers.length) return toast('Add a layer first.');
     pause(); stopTyping(); setOrbit(false);
     const run = exporting = { stop: false }, job = Array.from({ length: 16 }, () => Math.floor(Math.random() * 36).toString(36)).join(''), comp = JSON.parse(JSON.stringify(S.comp)), total = Math.max(1, Math.round(comp.seconds * comp.fps)), project = S.project;
     root.classList.add('om-exporting'); el.export.textContent = 'Cancel';
-    const quality = engine.quality; let batch = [], size = 0, first = 0;
+    const quality = engine.quality, shutter = document.createElement('canvas'); let batch = [], size = 0, first = 0;
     const flush = async () => { if (!batch.length) return; await api.post('/api/studio/omni/frames', { project, job, first, images: batch }); first += batch.length; batch = []; size = 0; };
     try {
+      await api.post('/api/studio/omni/frames', { project, job, first: 0, images: [] });   /* tells a waiting agent that the export has begun */
       engine.quality = 1; engine.setComp(comp);
       for (let i = 0; i < total && !run.stop; i++) {
-        await engine.settle(i / comp.fps);
-        const blob = await new Promise(done => el.canvas.toBlob(done, 'image/jpeg', .95));
-        const data = await new Promise(done => { const r = new FileReader(); r.onload = () => done(r.result.split(',')[1]); r.readAsDataURL(blob); });
+        const frame = await OmniEngine.blurred(engine, el.canvas, shutter, i / comp.fps);
+        const data = frame.toDataURL('image/jpeg', .95).split(',')[1];   /* toBlob waits a second per frame while the window is covered */
+        await breathe();
         if (size + data.length > 7_000_000 || batch.length >= 30) await flush();
         batch.push(data); size += data.length;
         if (i % 5 === 0) say(`Exporting ${Math.round(i / total * 100)}%`);
@@ -598,7 +616,7 @@
         await flush(); say('Adding sound and saving…');
         const res = await api.post('/api/studio/omni/export', { project, comp, job });
         say(`Saved ${res.path}`);
-        const link = h('a', { href: url(res.path), download: res.name }); link.click();
+        if (forAgent !== true) h('a', { href: url(res.path), download: res.name }).click();   /* an agent's film stays in the project */
       }
     } catch (e) { say('Export failed: ' + e.message); api.post('/api/studio/omni/cancel', { job }).catch(() => {}); }
     exporting = null;
@@ -635,7 +653,7 @@
     el.screen.addEventListener('wheel', e => { if (!orbit) return; e.preventDefault(); orbit.far = Math.min(8, Math.max(.3, orbit.far * (1 + e.deltaY / 900))); repaint(); }, { passive: false });
     el.tools = h('div', { class: 'om-tools', role: 'toolbar', 'aria-label': 'Tools' }, ...[['select', 'Select and move (V)'], ['text', 'Write text (T)'], ['rect', 'Rectangle (R)'], ['ellipse', 'Ellipse (O)'], ['star', 'Star'], ['pen', 'Draw (P)']].map(([name, title]) => h('button', { 'data-tool': name, title, 'aria-label': title, 'aria-pressed': String(name === 'select'), onclick: () => setTool(name) }, icon(name))));
     el.format = h('select', { 'aria-label': 'Frame format' }, ...FORMATS.map(([v, n]) => h('option', { value: v }, n)));
-    el.format.onchange = () => { const [w, t] = el.format.value.split('x').map(Number); S.edit(c => { const dx = w / c.width, dy = t / c.height; for (const l of c.layers) if (!l.parent) { l.x *= dx; l.y *= dy; for (const [k, m] of [['x', dx], ['y', dy]]) if (l.keys?.[k]) l.keys[k] = l.keys[k].map(([a, v]) => [a, v * m]); if (l.type === 'camera') { l.z *= dy; if (l.keys?.z) l.keys.z = l.keys.z.map(([a, v]) => [a, v * dy]); } } c.width = w; c.height = t; }); };
+    el.format.onchange = () => { const [w, t] = el.format.value.split('x').map(Number); S.edit(c => { const dx = w / c.width, dy = t / c.height; for (const l of c.layers) if (!l.parent) { l.x *= dx; l.y *= dy; for (const [k, m] of [['x', dx], ['y', dy]]) if (l.keys?.[k]) l.keys[k] = l.keys[k].map(([a, v, ...ease]) => [a, v * m, ...ease]); if (l.type === 'camera') { l.z *= dy; if (l.keys?.z) l.keys.z = l.keys.z.map(([a, v, ...ease]) => [a, v * dy, ...ease]); } } c.width = w; c.height = t; }); };
     el.ask = h('input', { class: 'om-prompt', placeholder: 'Tell Orion what to make or change…', 'aria-label': 'Tell Orion what to make or change' }); el.ask.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') askOrion(false); };
     el.status = h('span', { class: 'om-status', role: 'status' }); el.export = btn('Export', 'Export an MP4', exportVideo, 'om-go');
     el.space = h('button', { class: 'om-btn', 'aria-pressed': 'false', title: 'Look around the scene in 3D: drag to orbit, scroll to zoom', onclick: () => setOrbit(!orbit) }, '3D view');
@@ -693,6 +711,8 @@
   on('omni-status', e => say(e?.detail ?? e)); on('omni-ideas', drawIdeas);
   on('omni-story', () => { if (!root || !S.story?.shots.length) return; if (tab === 'Add' && !S.comp.layers.length) tab = 'Story'; if (tab === 'Story') drawLeft(); });
   on('omni-work', () => { if (!root) return; const busy = S.work.filter(w => /working/.test(w)); root.classList.toggle('om-working', !!busy.length); el.swarm.textContent = busy.some(w => w.startsWith('Swarm')) ? 'Stop swarm' : 'Swarm'; if (S.work.length) say(busy[0] || S.work.at(-1)); if (tab === 'Story' || tab === '3D' && !el.list.contains(document.activeElement)) drawLeft(); }); on('omni-look', sheet);
+  /* an agent finished a film: the studio opens by itself to draw it */
+  on('omni-export', async () => { if (exporting) return; if (!root) await open(); if (engine && !exporting) exportVideo(true); });
   on('studio-open', e => { if ((e?.detail ?? e) !== 'omni') close(false, true); });
   on('crumbs', () => { if (!root || (N.sidebar.active() || '') === S.project) return; close(false, true); open(); });
   on('route', e => { if ((e?.detail ?? e) !== 'chat') close(false); });

@@ -276,8 +276,8 @@ def events(comp: dict, folder: Path, cuts: list[float] | None = None) -> list[di
 
 
 # ---------- music ----------
-def pulse(x: np.ndarray) -> tuple[float, float, float, str]:
-    """(beats a minute, first beat, where the song lifts, key)"""
+def pulse(x: np.ndarray, after: float = 0) -> tuple[float, float, float, str]:
+    """(beats a minute, first beat, where the song lifts, key). With "after", the lift is looked for where at least so much of the song comes before it."""
     mono, hop, size = x.mean(axis=1)[::2], 512, 2048
     rate, n = RATE / 2, (len(mono) - size) // hop
     if n < 200:
@@ -296,10 +296,10 @@ def pulse(x: np.ndarray) -> tuple[float, float, float, str]:
     level = 10 * np.log10((spec ** 2).sum(0) + 1e-9)
     beat = 60 / bpm
     lifts = []
-    for bar in np.arange(first + 4 * beat, min(len(mono) / rate - 8 * beat, 70), beat):
+    for bar in np.arange(first + 4 * beat, min(len(mono) / rate - 8 * beat, 70 + after), beat):
         i, w = int(bar * frames), int(4 * beat * frames)
         lifts.append((level[i:i + w].mean() - level[max(0, i - w):i].mean(), bar))
-    lift = max(lifts)[1] if lifts else 0.0
+    lift = max([x for x in lifts if x[1] >= after] or lifts)[1] if lifts else 0.0
     tones, slow = np.zeros(12), np.convolve(mono, np.ones(3) / 3, "same")[::3]   # single notes only: long windows, and nothing but the peaks
     for i in range(0, min(len(slow), 90 * 8000) - 8192, 4096):
         s_ = np.abs(np.fft.rfft(slow[i:i + 8192] * np.hanning(8192)))
@@ -315,12 +315,15 @@ def pulse(x: np.ndarray) -> tuple[float, float, float, str]:
 def bed(path: Path, long: float, drop: float, tempo: float | None) -> tuple[np.ndarray, dict]:
     """The part of the song whose lift lands on the film's big moment, on the beat."""
     x = read(path, 150)
-    bpm, first, lift, key = pulse(x)
+    bpm, first, lift, key = pulse(x, drop * 1.06)   # a tempo change may shorten what comes before
     if tempo and .94 < tempo / bpm < 1.06:   # a small stretch puts the beats exactly on the cuts
         made_ = subprocess.run([media_tools.find("ffmpeg"), "-v", "error", "-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", "-", "-af", f"atempo={tempo / bpm:.6f}", "-f", "f32le", "-"],
                                input=x.astype(np.float32).tobytes(), capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), timeout=120)
         x, lift = np.frombuffer(made_.stdout, np.float32).reshape(-1, 2).astype(np.float64), lift * bpm / tempo
     start = lift - drop
+    if start < 0:   # the song is too short before its lift: start it later on the same beat, never with silence
+        beat = 60 / (tempo if tempo and .94 < tempo / bpm < 1.06 else bpm)
+        start += math.ceil(-start / beat) * beat
     whole = np.zeros((int(long * RATE), 2))
     a, b = max(0, int(start * RATE)), max(0, int(-start * RATE))
     part = x[a:a + len(whole) - b]
@@ -387,7 +390,9 @@ def score(folder: Path, comp: dict, args: dict) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     path = out / f"score-{hashlib.md5(mix.tobytes()).hexdigest()[:6]}.wav"
     said = _master(mix, path)
-    return {"src": path.relative_to(folder).as_posix(), "sounds": used, "music": about, "drop": round(drop, 2), "loudness": said}
+    gaps = holes(path, long)
+    return {**({"warning": "No sound at all at " + ", ".join(f"{a:g}-{b:g} s" for a, b in gaps) + ". Fill it with music or a quiet sound, unless the silence is meant."} if gaps else {}),
+            "src": path.relative_to(folder).as_posix(), "sounds": used, "music": about, "drop": round(drop, 2), "loudness": said}
 
 
 def _music(folder: Path, name: str) -> Path:
@@ -400,6 +405,21 @@ def _music(folder: Path, name: str) -> Path:
             if p.suffix.lower() in ENDINGS and name.lower() in p.name.lower() and not NOT_OURS.search(p.name):
                 return p
     raise ValueError(f"no song called '{name}' in the project or the sound folders")
+
+
+def holes(path: Path, long: float) -> list[list[float]]:
+    """Where a soundtrack falls silent for more than .4 s before its last second: [[from, to]]."""
+    x, step = read(path), RATE // 10
+    level = np.sqrt((x[:len(x) // step * step].reshape(-1, step * 2) ** 2).mean(1))
+    still, out, began = level < 10 ** (-45 / 20), [], None
+    for i, quiet in enumerate([*still, False]):
+        if quiet and began is None:
+            began = i
+        elif not quiet and began is not None:
+            if i - began > 4 and began / 10 < long - 1:
+                out.append([round(began / 10, 1), round(i / 10, 1)])
+            began = None
+    return out
 
 
 def loud(path: Path) -> dict:

@@ -69,7 +69,7 @@
 .om-side{grid-area:side;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:7px;min-height:0}
 .om-head{display:flex;align-items:center;gap:7px}.om-head .ic{color:var(--om-a)}
 .om-side input:not([type=range],[type=color],[type=checkbox]),.om-side textarea,.om-asks input,.om-ideas textarea{background:var(--om-soft);border:0;border-radius:8px;padding:5px 8px;width:100%;min-width:0}.om-side textarea,.om-ideas textarea{resize:vertical}
-.om-side .om-name{font-weight:600}.om-pick{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:6px}.om-pick>span{color:var(--fg2)}
+.om-side .om-name{font-weight:600}.om-field>.om-pick{grid-column:1/-1}.om-pick{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:6px}.om-pick>span{color:var(--fg2)}
 .om-field{display:grid;grid-template-columns:minmax(0,1fr) 62px 20px;gap:2px 5px;align-items:center}.om-field>span{color:var(--fg2)}.om-side .om-field input[type=number]{padding:2px 5px;text-align:right;grid-column:2}
 .om-field input[type=range]{grid-column:1/-1;width:100%}.om-side input[type=range],.om-transport input{accent-color:var(--om-a);height:14px}
 .om-key{font-size:12px;opacity:.35;border-radius:5px}.om-key:hover{opacity:1}.om-key.some{opacity:.8;color:var(--om-a)}.om-key.on{opacity:1;color:#ffd24a;text-shadow:0 0 8px #ffd24a}

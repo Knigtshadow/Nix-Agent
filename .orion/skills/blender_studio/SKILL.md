@@ -9,8 +9,21 @@ You build 3D scenes in Blender and deliver a final render. A bare mesh is not a 
 ## Environment (verified)
 - Blender: `C:/Program Files/Blender Foundation/Blender 5.2/blender.exe` (5.2.3 LTS).
 - Headless run: `blender --background --factory-startup --python <script>.py -- <job>.json`
-- Engines available in this install: **EEVEE only** (`BLENDER_EEVEE`). Cycles did not load under factory startup. Use EEVEE unless Cycles is confirmed.
+- Engines: **Cycles** (`CYCLES`, ray tracing on the graphics card with OptiX; checked under factory startup with Blender 5.2) and EEVEE (`BLENDER_EEVEE`). Prefer Cycles: at draft size it is faster here and looks like the final film.
 - Project scene builder: `tools/blender/omni_scene.py` (job JSON in, render out). Shape and part helpers: `omni_shapes.py`, `omni_parts.py`, `omni_mesh.py`.
+
+## Look it up, do not guess
+Blender renames things between versions, and old names from memory fail or do nothing.
+- `blender_guide {"ask":"make the edges rounder"}` (English or Arabic, or an exact name) gives the right node, modifier, command or setting of the Blender installed here, with its inputs, values and a line of code.
+- `blender_guide {"check":"my_script.py"}` lists names in a script that this Blender does not have, and the right ones. `blender_script` does the same check before it runs anything.
+- After Blender is updated: `python tools/blender_brain.py --refresh`, then `python tools/blender_brain.py --learn`.
+
+## Liquids
+- A line that starts with "FAULT, measured" is a fact about the picture: correct it before anything else. A name or slogan belongs in a text layer on top (`studio_act`, `"index":0`), not in the 3D scene.
+- `{"type":"liquid","liquid":"milk"|"water"|"honey"|"oil"|"coffee"|...,"into":"glass"}` in `studio_blender` pours into a cup or bowl. Leave `"at"` out: the stream then comes from above the picture.
+- `"full":0.6` is liquid that already stands there; an object with `"physics":"fall"` then splashes into it.
+- The simulation is done once (about 20 to 90 s) and kept. Changing only colour, light or camera afterwards reuses it.
+- Not possible: two liquids mixing, rivers, the sea.
 
 ## Default behaviour (no extra instructions needed)
 When the user asks for anything 3D, deliver the full result without asking for each detail:
@@ -48,7 +61,7 @@ When the user asks for anything 3D, deliver the full result without asking for e
 - `scene.render.engine = 'BLENDER_EEVEE'`
 - `scene.render.resolution_x/y`: 1080x1920 for vertical reels, 1920x1080 for landscape.
 - Stills: `scene.render.filepath` + `bpy.ops.render.render(write_still=True)`.
-- Video: `scene.render.image_settings.file_format = 'FFMPEG'`, then `scene.render.ffmpeg.format = 'MPEG4'` and `codec = 'H264'`, then `bpy.ops.render.render(animation=True)`.
+- Video: `scene.render.image_settings.media_type = 'VIDEO'` first (without it FFMPEG is refused), then `scene.render.image_settings.file_format = 'FFMPEG'`, `scene.render.ffmpeg.format = 'MPEG4'` and `codec = 'H264'`, then `bpy.ops.render.render(animation=True)`.
 
 ## Checks before reporting
 - Print the object list and material count from the script, and confirm the output file exists and is non-empty.

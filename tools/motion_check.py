@@ -1,6 +1,6 @@
 """One strict list of what is wrong with a motion graphics video, from the finished MP4 or from its Omni layers.
 
-    python tools/motion_check.py video.mp4           size, opening, empty frames, stillness, sound
+    python tools/motion_check.py video.mp4           size, opening, empty frames, stillness, flashing, sound
     python tools/motion_check.py omni/comp.json      text size, position, cover, contrast, reading time, sound, stillness
 
 Each problem is {"at": seconds, "level": "reject" | "warn", "code", "text": what is wrong and the fix, "layer"?}.
@@ -176,6 +176,46 @@ def _sound_problems(video: Path) -> list[dict]:
     return found
 
 
+def _flashes(frames, fps: float) -> list[dict]:
+    """More than three flashes in any second can set off a seizure (WCAG 2.3.1). `frames` are small grey frames, every one
+    of the video. A change counts when a quarter of the picture moves 10% in brightness the same way, and the darker side
+    is below 80%. Red flashes are not measured."""
+    turns, held, way, last = [], None, None, 0
+    for index, grey in enumerate(frames):
+        light = ((grey.astype(np.float32) / 255 + 0.055) / 1.055) ** 2.4
+        if held is None:
+            held, way = light, np.zeros(light.shape, np.int8)
+            continue
+        step = light - held
+        dark = np.minimum(light, held) < 0.8
+        up, down = (step >= 0.1) & dark & (way != 1), (step <= -0.1) & dark & (way != -1)
+        # the held value follows a run to its far end, so a slow swing back is measured from the peak
+        held = np.where(up | down | (way == 1) & (step > 0) | (way == -1) & (step < 0), light, held)
+        way[up], way[down] = 1, -1
+        now = 1 if up.mean() >= 0.25 else -1 if down.mean() >= 0.25 else 0
+        if now and now != last:
+            turns.append(index / fps)
+            last = now
+    for first, seventh in zip(turns, turns[6:]):   # three flashes are six changes
+        if seventh - first < 1:
+            return [_problem(first, "reject", "flashing", f"The picture flashes more than 3 times a second from {first:.1f}s. This can "
+                             "cause seizures. Flash at most 3 times a second, over a smaller area, or with less contrast.")]
+    return []
+
+
+def _flash_problems(video: Path, fps: float, size) -> list[dict]:
+    exe = media_tools.find("ffmpeg")
+    if not exe or not all(size):
+        return []
+    width, height = (64, max(2, round(64 * size[1] / size[0])))
+    done = subprocess.run([exe, "-v", "error", "-i", str(video), "-map", "0:v:0", "-t", "600", "-vf", f"scale={width}:{height}",
+                           "-fps_mode", "passthrough", "-pix_fmt", "gray", "-f", "rawvideo", "-"], capture_output=True, timeout=300,
+                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    data = np.frombuffer(done.stdout, np.uint8)
+    count = len(data) // (width * height)
+    return _flashes(data[:count * width * height].reshape(count, height, width), fps)
+
+
 def _format_problems(expect: dict, size, length: float, fps: float) -> list[dict]:
     found = []
     want = expect.get("size") or (expect.get("width"), expect.get("height"))
@@ -205,7 +245,8 @@ def check_video(path, expect: dict | None = None) -> list[dict]:
             frames, length, fps, size = _frames(video)
         except (ValueError, cv2.error) as exc:
             return [_problem(0, "reject", "unreadable", f"The video cannot be read: {exc}. Export it again.")]
-        found = _format_problems(expect, size, length, fps) + _picture_problems(frames, length) + (sound.result() if sound else [])
+        found = (_format_problems(expect, size, length, fps) + _picture_problems(frames, length) + _flash_problems(video, fps, size)
+                 + (sound.result() if sound else []))
     return sorted(found, key=lambda p: p["at"])
 
 
@@ -242,13 +283,7 @@ _LOOP = {
 
 
 def _along(keys, t):
-    if t <= keys[0][0]:
-        return keys[0][1]
-    for (a, va), (b, vb) in zip(keys, keys[1:]):
-        if t < b:
-            q = (t - a) / max(b - a, 1e-6)
-            return va + (vb - va) * q * q * (3 - 2 * q)
-    return keys[-1][1]
+    return omni.along(keys, t)
 
 
 def _at(layer, prop, t):
@@ -389,7 +424,8 @@ def _outline(comp, layer, t, folder):
 
 def _solid_paint(comp, layer, t) -> bool:
     """True when the layer surely hides what is behind it."""
-    if layer["type"] not in ("shape", "solid", "video", "image") or layer["blend"] != "normal" or layer["fx"] or layer.get("ae"):
+    if layer["type"] not in ("shape", "solid", "video", "image") or layer["blend"] != "normal" or layer["fx"] or layer.get("ae") \
+            or layer.get("matte") or any(x.get("matte") == layer["id"] for x in comp["layers"]):
         return False
     if _pose(comp, layer, t)[1] < .98:
         return False
@@ -570,7 +606,7 @@ def _comp_still(comp) -> list[dict]:
 def _comp_sound(comp) -> list[dict]:
     def heard(layer):
         return (layer["visible"] and layer["src"] and layer["start"] < comp["seconds"]
-                and max([v for _, v in layer["keys"].get("volume", [])] or [layer["volume"]]) > 0)
+                and max([k[1] for k in layer["keys"].get("volume", [])] or [layer["volume"]]) > 0)
     if any(l["type"] == "audio" and heard(l) for l in comp["layers"]):
         return []
     if any(l["type"] == "video" and heard(l) for l in comp["layers"]):

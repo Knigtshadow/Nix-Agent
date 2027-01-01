@@ -100,6 +100,8 @@ def check(only: str | None = None) -> list[str]:
                     val = b.get(key)
                     if val and val not in allowed:
                         problems.append(f"{path.name}[{i}].{key}: unknown '{val}'")
+                if b.get("code") is False and any(b.get(h) for h in ("job", "kind", "stack", "pattern", "risk", "verify", "tool")):
+                    problems.append(f"{path.name}[{i}]: marked as not code, but it has coding labels")
                 if not b.get("text"):
                     problems.append(f"{path.name}[{i}]: missing text")
     return problems

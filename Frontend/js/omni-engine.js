@@ -20,13 +20,44 @@
     if (!keys?.length) return layer[prop];
     return along(keys, t);
   }
+  /* the same curves as tools/omni.py: a third item on a key is how the value leaves it */
+  const EASES = { linear: [1 / 3, 1 / 3, 2 / 3, 2 / 3], in: [.32, 0, .67, 0], out: [.33, 1, .68, 1], inout: [.65, 0, .35, 1],
+    snap: [.16, 1, .3, 1], whip: [.87, 0, .13, 1], back: [.34, 1.56, .64, 1], anticipate: [.36, 0, .66, -.56] };
+  function eased(q, ease) {
+    if (!ease || ease === 'smooth') return smooth(q);
+    if (ease === 'hold') return 0;
+    if (ease === 'spring') return 1 - Math.exp(-6 * q) * Math.cos(4.5 * Math.PI * q);
+    if (ease === 'bounce') { const [, b, up] = [[1 / 2.75, 0, 0], [2 / 2.75, 1.5, .75], [2.5 / 2.75, 2.25, .9375], [9, 2.625, .984375]].find(x => q < x[0]); return 7.5625 * (q - b / 2.75) ** 2 + up; }
+    const c = Array.isArray(ease) ? ease : EASES[ease];
+    if (!c) return smooth(q);
+    let low = 0, high = 1, s = .5;
+    for (let i = 0; i < 24; i++) { s = (low + high) / 2; if (3 * (1 - s) ** 2 * s * c[0] + 3 * (1 - s) * s * s * c[2] + s ** 3 < q) low = s; else high = s; }
+    s = (low + high) / 2;
+    return 3 * (1 - s) ** 2 * s * c[1] + 3 * (1 - s) * s * s * c[3] + s ** 3;
+  }
   function along(keys, t) {
     if (t <= keys[0][0]) return keys[0][1];
     for (let i = 1; i < keys.length; i++) {
-      const [a, va] = keys[i - 1], [b, vb] = keys[i];
-      if (t < b) return va + (vb - va) * smooth((t - a) / Math.max(b - a, 1e-6));
+      const [a, va, ease] = keys[i - 1], [b, vb] = keys[i];
+      if (t < b) return va + (vb - va) * eased((t - a) / Math.max(b - a, 1e-6), ease);
     }
     return keys[keys.length - 1][1];
+  }
+  /* which second of a clip is seen: keys on "in" remap its time, otherwise it just plays */
+  const seen = (l, t) => l.keys?.in?.length ? along(l.keys.in, t) : l.in + (t - l.start) * (l.speed || 1);
+  /* layers that only cut others are never drawn themselves */
+  const mattes = comp => new Set(comp.layers.map(l => l.matte).filter(Boolean));
+  /* one exported frame with the blur of a real shutter: the frame is the average of the moments the shutter was open */
+  async function blurred(engine, canvas, pad, t) {
+    await engine.settle(t);
+    const open = (engine.comp.blur || 0) / 360 / engine.comp.fps, many = 12;
+    if (!open) return canvas;
+    if (pad.width !== canvas.width || pad.height !== canvas.height) { pad.width = canvas.width; pad.height = canvas.height; }
+    const g = pad.getContext('2d');
+    g.globalAlpha = 1; g.drawImage(canvas, 0, 0);
+    engine.still = t;   /* a cut inside the open shutter must not mix two shots */
+    try { for (let i = 1; i < many; i++) { engine.render(t + open * i / many); g.globalAlpha = 1 / (i + 1); g.drawImage(canvas, 0, 0); } } finally { engine.still = null; }
+    return pad;
   }
   const shown = (l, t) => l.visible && t >= l.start && t < l.end;
 
@@ -175,8 +206,8 @@
       for (const t of this.targets || []) t.dispose();
       const smoothEdges = this.gl.capabilities.isWebGL2;
       const target = many => { const t = many && smoothEdges ? new T.WebGLMultisampleRenderTarget(w, h, { format: T.RGBAFormat }) : new T.WebGLRenderTarget(w, h, { format: T.RGBAFormat }); if (t.samples) t.samples = 4; return t; };
-      this.targets = [target(false), target(false), target(true), target(false), target(false), target(false)];
-      [this.sum, this.sum2, this.one, this.fxA, this.fxB, this.keep] = this.targets;
+      this.targets = [target(false), target(false), target(true), target(false), target(false), target(false), target(false), target(false)];
+      [this.sum, this.sum2, this.one, this.fxA, this.fxB, this.keep, this.held, this.cut] = this.targets;
     }
     dispose() {
       for (const id of [...this.items.keys()]) this.drop(id);
@@ -607,11 +638,11 @@
     render(t) {
       if (!this.comp) return;
       this.t = t;
-      const T = THREE, gl = this.gl, comp = this.comp, layers = comp.layers.filter(l => shown(l, t)).reverse();
+      const T = THREE, gl = this.gl, comp = this.comp, hidden = mattes(comp), now = this.still ?? t, layers = comp.layers.filter(l => shown(l, now) && !hidden.has(l.id)).reverse();
       const lamps = this.lamps(t, layers.some(l => l.type === 'model'));
       gl.setRenderTarget(this.sum);
       gl.setClearColor(new T.Color(comp.background), 1); gl.clear();
-      const plain = l => !l.fx.some(f => f.on !== false) && l.blend === 'normal';
+      const plain = l => !l.fx.some(f => f.on !== false) && l.blend === 'normal' && !l.matte;
       for (let i = 0; i < layers.length; i++) {
         const l = layers[i];
         if (['audio', 'null', 'camera', 'light'].includes(l.type)) continue;
@@ -623,14 +654,14 @@
         /* neighbouring plain 3D layers share one space, so they can cross and shade each other */
         const group = [l];
         if (l.three && plain(l)) while (i + 1 < layers.length && (layers[i + 1].three && plain(layers[i + 1]) || ['audio', 'null', 'camera', 'light'].includes(layers[i + 1].type))) { i++; if (!['audio', 'null', 'camera', 'light'].includes(layers[i].type)) group.push(layers[i]); }
-        const scene = this.scene;
+        const scene = this.scene, cam = this.aim(l, t);
         scene.clear();
         group.forEach((g, n) => { const o = this.object(g, t, !!lamps); if (o) { o.renderOrder = n; scene.add(o); } });
         if (!scene.children.length) continue;
         if (lamps && l.three) scene.add(...lamps, ...lamps.filter(x => x.target).map(x => x.target));
-        const cam = this.aim(l, t);
         gl.setClearColor(0, 0); gl.setRenderTarget(this.one); gl.clear(); gl.render(scene, cam);
-        const done = this.runEffects(l.fx, this.one, l, t);
+        let done = this.runEffects(l.fx, this.one, l, t);
+        if (l.matte) done = this.matted(done, l, t, now, lamps);
         this.stack(done, l.blend, 1);
       }
       if (this.orbit) {
@@ -642,6 +673,22 @@
       }
       this.copy.uniforms.tex.value = this.sum.texture;
       this.pass(this.copy, null);
+    }
+    /* keep only the part of a picture where another layer is */
+    matted(from, l, t, now, lamps) {
+      const m = this.comp.layers.find(x => x.id === l.matte), gl = this.gl, scene = this.scene;
+      if (!m) return from;
+      this.copy.uniforms.tex.value = from.texture; this.pass(this.copy, this.held);
+      const cam = this.aim(m, t), o = shown(m, now) && this.object(m, t, !!lamps);
+      scene.clear(); if (o) scene.add(o);
+      if (o && lamps && m.three) scene.add(...lamps, ...lamps.filter(x => x.target).map(x => x.target));
+      gl.setClearColor(0, 0); gl.setRenderTarget(this.one); gl.clear(); gl.render(scene, cam);
+      const mask = this.runEffects(m.fx, this.one, m, t);
+      this.masker ||= this.shader(FLAT, 'varying vec2 vUv; uniform sampler2D tex; uniform sampler2D mask; uniform float bright; uniform float flip; void main(){ vec4 m=texture2D(mask,vUv); float k=mix(m.a,dot(m.rgb,vec3(.2126,.7152,.0722)),bright); gl_FragColor=texture2D(tex,vUv)*clamp(mix(k,1.-k,flip),0.,1.); }', { tex: null, mask: null, bright: 0, flip: 0 });
+      const u = this.masker.uniforms, by = l.matteBy || 'alpha';
+      u.tex.value = this.held.texture; u.mask.value = mask.texture; u.bright.value = by.startsWith('luma') ? 1 : 0; u.flip.value = by.endsWith('-out') ? 1 : 0;
+      this.pass(this.masker, this.cut);
+      return this.cut;
     }
     stack(from, blend, opacity) {
       if (blend === 'normal' && opacity >= .999 && from !== this.sum) { this.lay.uniforms.tex.value = from.texture; return this.pass(this.lay, this.sum); }
@@ -671,12 +718,13 @@
         const live = shown(l, t), it = live || this.items.has(l.id) ? this.item(l) : null, m = it?.media;
         if (!m) continue;
         if (!live) { if (!m.paused) m.pause(); continue; }
-        const speed = l.speed || 1, want = l.in + (t - l.start) * speed;
+        const speed = l.speed || 1, own = l.type === 'video' && !!l.keys?.in?.length, want = own ? seen(l, t) : l.in + (t - l.start) * speed;
         let v = at(l, 'volume', t) / 100;
         if (l.fadeIn) v *= clamp((t - l.start) / l.fadeIn);
         if (l.fadeOut) v *= clamp((l.end - t) / l.fadeOut);
         if (this.audio && !it.node) { it.node = this.audio.createMediaElementSource(m); it.gain = this.audio.createGain(); it.node.connect(it.gain).connect(this.out); }
         if (it.gain) it.gain.gain.value = v; else m.volume = clamp(v);
+        if (own) { if (!m.paused) m.pause(); if (!m.seeking && Math.abs(m.currentTime - want) > .02) m.currentTime = Math.min(want, Math.max(0, (it.length || 1e9) - .03)); continue; }
         m.playbackRate = speed;
         if (Math.abs(m.currentTime - want) > (playing ? .3 : .02) && !m.seeking) m.currentTime = want;
         if (playing && m.paused) m.play().catch(() => {});
@@ -691,7 +739,7 @@
         const it = this.item(l);
         if (it.wait) await it.wait;
         if (l.type === 'video' && !it.failed) {
-          const want = Math.min(l.in + (t - l.start) * l.speed, Math.max(0, (it.length || 1e9) - .03));
+          const want = Math.min(seen(l, t), Math.max(0, (it.length || 1e9) - .03));
           if (Math.abs(it.media.currentTime - want) > .004) await new Promise(done => { const end = () => { clearTimeout(stop); it.media.removeEventListener('seeked', end); done(); }; const stop = setTimeout(end, 4000); it.media.addEventListener('seeked', end); it.media.currentTime = want; });
           if (it.tex) it.tex.needsUpdate = true;
         }
@@ -699,5 +747,5 @@
       this.render(t);
     }
   }
-  window.OmniEngine = { ready, Engine, at, along, shown, FOV, TEXT: Object.keys(TEXT), MOTION: Object.keys(MOTION), LOOP: Object.keys(LOOP), BLENDS };
+  window.OmniEngine = { ready, Engine, at, along, eased, EASES: ['smooth', ...Object.keys(EASES), 'hold', 'spring', 'bounce'], mattes, seen, blurred, shown, FOV, TEXT: Object.keys(TEXT), MOTION: Object.keys(MOTION), LOOP: Object.keys(LOOP), BLENDS };
 })();

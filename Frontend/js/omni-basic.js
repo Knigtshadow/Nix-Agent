@@ -190,9 +190,9 @@
       const began = performance.now();
       if (!this.playing && this.detail !== 1) this.detail = 1;
       this.resize(); this.t = t;
-      const comp = this.comp, layers = comp.layers.filter(l => shown(l, t)).reverse(), lamps = this.lamps(t, layers.some(l => l.type === 'model')), sum = this.ctx;
+      const comp = this.comp, hidden = OmniEngine.mattes(comp), now = this.still ?? t, layers = comp.layers.filter(l => shown(l, now) && !hidden.has(l.id)).reverse(), lamps = this.lamps(t, layers.some(l => l.type === 'model')), sum = this.ctx;
       this.plain(sum); sum.fillStyle = comp.background; sum.fillRect(0, 0, this.w, this.h);
-      const plain = l => !l.fx.some(f => f.on !== false) && l.blend === 'normal';
+      const plain = l => !l.fx.some(f => f.on !== false) && l.blend === 'normal' && !l.matte;
       for (let i = 0; i < layers.length; i++) {
         const l = layers[i];
         if (HIDDEN.includes(l.type)) continue;
@@ -210,11 +210,25 @@
         this.paint(one, ready, t, lamps);
         if (direct) continue;
         this.runEffects(l.fx, one, l, t);
+        if (l.matte) this.matted(one, l, t, now, lamps);
         sum.globalCompositeOperation = CSS[l.blend] || l.blend; sum.drawImage(one.c, 0, 0); this.plain(sum);
       }
       if (this.orbit) this.guides(sum, t);
       /* too slow to play smoothly: draw smaller while it moves, sharp again when it stops */
       if (this.playing) { this.slow = this.slow * .7 + (performance.now() - began) * .3; if (this.slow > 55 && this.detail > .45) { this.detail = max(.45, this.detail * .8); this.slow = 30; } }
+    }
+    /* keep only the part of a picture where another layer is */
+    matted(one, l, t, now, lamps) {
+      const m = this.comp.layers.find(x => x.id === l.matte), by = l.matteBy || 'alpha';
+      if (!m) return;
+      const mask = this.pad('matte'), it = shown(m, now) && this.ready(m, t);
+      if (it) { this.paint(mask, [[m, it]], t, lamps); this.runEffects(m.fx, mask, m, t); }
+      if (by.startsWith('luma')) {
+        const pic = mask.getImageData(0, 0, mask.c.width, mask.c.height), d = pic.data;
+        for (let i = 0; i < d.length; i += 4) d[i + 3] *= (d[i] * .2126 + d[i + 1] * .7152 + d[i + 2] * .0722) / 255;
+        mask.putImageData(pic, 0, 0);
+      }
+      one.globalCompositeOperation = by.endsWith('-out') ? 'destination-out' : 'destination-in'; one.drawImage(mask.c, 0, 0); this.plain(one);
     }
     paint(c, ready, t, lamps) {
       const flat = [];

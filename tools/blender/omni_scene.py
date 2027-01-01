@@ -8,18 +8,22 @@ import math
 import os
 import random
 import sys
+import time
 
 import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import omni_forms as forms  # noqa: E402
+import omni_looks as looks  # noqa: E402
 import omni_parts as pieces  # noqa: E402
+import omni_physics as physics  # noqa: E402
 import omni_shapes as shapes  # noqa: E402
 
 job = json.load(open(sys.argv[sys.argv.index("--") + 1], encoding="utf-8"))
 if job["output"] == "live":   # a live model stands whole and closed: the studio layer opens, explodes and builds it
     job.pop("explode", None)
-    job["objects"] = [{k: v for k, v in o.items() if k not in ("keys", "spin", "reveal", "light_up")} for o in job["objects"]]
+    job["objects"] = [{k: v for k, v in o.items() if k not in ("keys", "spin", "reveal", "light_up")} for o in job["objects"] if o.get("type") not in ("steam", "liquid")]
 random.seed(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -29,6 +33,28 @@ LAST = max(1, round(FPS * SECONDS))
 
 def say(kind, *words):
     print("ORION", kind, *words, flush=True)
+
+
+def ray_card():
+    """The kind of graphics card that can trace rays here, switched on for Cycles; '' when there is none."""
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    for kind in ("OPTIX", "CUDA", "HIP", "ONEAPI"):
+        try:
+            prefs.compute_device_type = kind
+            prefs.get_devices()
+        except TypeError:
+            continue
+        if any(d.type == kind for d in prefs.devices):
+            for d in prefs.devices:
+                d.use = d.type == kind
+            return kind
+    return ""
+
+
+CARD = ray_card()
+TOP = job.get("quality") == "studio"
+# measured on an RTX 5050 at draft size: 16 traced samples take .4 s and look like the final film; the quick engine takes 1.1 s and does not
+TRACED = TOP or job.get("quality") == "best" or bool(CARD) and job.get("engine") != "quick"
 
 
 def rgb(value, fallback="#cccccc"):
@@ -51,8 +77,13 @@ def three(value, fallback):
 KINDS = {"metal": (1, .2), "gold": (1, .18), "glass": (0, .04), "plastic": (0, .32), "glow": (0, .5), "matte": (0, .9), "holo": (1, .15), "skin": (0, .5), "brushed": (1, .32), "frosted": (0, .38), "screen": (0, .06), "paint": (0, .38)}
 
 
-def material(m, name):
+def material(m, name, size=1.0):
     m = m if isinstance(m, dict) else {"color": m} if isinstance(m, str) and m.startswith("#") else {"kind": m} if m else {}
+    if m.get("kind") in looks.LOOKS:
+        if looks.LOOKS[m["kind"]][4].get("glass") and not job.get("background") and not TRACED:
+            m = {"color": looks.LOOKS[m["kind"]][0], **m, "kind": "glass"}   # the quick engine cannot refract what is not there yet
+        else:
+            return looks.build(m, name, job, size)
     kind = m.get("kind") if m.get("kind") in KINDS else "plastic"
     metal, rough = KINDS[kind]
     colour = [*rgb(m.get("color"), "#ffc65c" if kind == "gold" else "#d9e4ff" if kind in ("glass", "frosted") else "#05070c" if kind == "screen" else "#c9ced6" if kind == "brushed" else "#cccccc"), 1]
@@ -86,6 +117,14 @@ def material(m, name):
         put("Transmission Weight", number(m.get("clear"), .86, 0, 1))
         put("Subsurface Weight", .08)
         made.use_raytrace_refraction = True
+    if m.get("fade") and kind not in ("glass", "frosted"):   # a plain floor melts into the background too, instead of ending in a hard line
+        spot, far, soft = nodes.new("ShaderNodeNewGeometry"), nodes.new("ShaderNodeVectorMath"), nodes.new("ShaderNodeMapRange")
+        far.operation, soft.interpolation_type, reach = "LENGTH", "SMOOTHERSTEP", number(m["fade"], 6, 1, 60)
+        links.new(spot.outputs["Position"], far.inputs[0])
+        links.new(far.outputs["Value"], soft.inputs["Value"])
+        for slot, value in (("From Min", reach * .35), ("From Max", reach), ("To Min", 1.0), ("To Max", 0.0)):
+            soft.inputs[slot].default_value = value
+        links.new(soft.outputs["Result"], shader.inputs["Alpha"])
     if kind == "screen":
         put("Coat Weight", 1.0)
         put("Coat Roughness", .03)
@@ -300,9 +339,30 @@ def shape(o, name):
         return dna(o, name)
     if kind == "scatter":
         return scatter(o, name)
+    if kind == "pour":
+        return physics.pour(o, name, shapes.add, empty, built, say)
+    if kind == "steam":
+        return (made := physics.steam(o, name, shapes.add, FPS, LAST, rgb)), [made]
+    if kind == "liquid":
+        import omni_liquid
+
+        made = omni_liquid.stand_in(name, shapes.add)
+        made.data.materials.append(omni_liquid.look(o, name, rgb))
+        return made, [made]
+    if kind in physics.PROFILES or kind == "lathe":
+        made = physics.turned(o, shapes.add, name)
+        return made, [made]
     if kind == "logo":   # a picture's outline as a solid shape
         shapes.job.update(src=o["src"], depth=number(o.get("depth"), .14, .01, 2), bevel=min(.02, number(o.get("bevel"), .012, 0, .1)))
         made = stand(shapes.extrude()[0])
+        return made, [made]
+    if kind == "form":   # one layer of a picture, rounded into a solid that keeps the picture's colours
+        fine = {"draft": 180, "best": 460, "studio": 560}.get(job.get("quality"), 320)
+        made = forms.form(o["maps"], shapes.add, number(o.get("depth"), .28, .02, 3), number(o.get("back"), .45, 0, 1), 130 if job["output"] == "live" else fine, name)
+        m = o.get("material")
+        m = m if isinstance(m, dict) else {"kind": m} if isinstance(m, str) and not m.startswith("#") else {}
+        kept = m.get("kind") if m.get("kind") in looks.LOOKS else {"metal": "steel", "gold": "satin_gold", "glass": "lacquer", "holo": "iridescent", "matte": "clay"}.get(m.get("kind"), "enamel")
+        o["material"] = {**m, "kind": kept, "maps": o["maps"]}
         return made, [made]
     if kind == "picture":
         made = stand(mesh_by("primitive_plane_add", size=1))
@@ -411,6 +471,16 @@ def repeat(made, parts, o, name):
         grid += [1] * (3 - len(grid))
         count = min(1200, grid[0] * grid[1] * grid[2])
     everything = []
+    bpy.context.view_layer.update()
+    corners = [x.matrix_world @ Vector(p) for x in parts for p in x.bound_box]
+    if corners and not c.get("ring"):   # say it when copies run into each other: in the picture they look like one block
+        factor = three(o.get("scale"), (1, 1, 1))
+        size = [(max(p[i] for p in corners) - min(p[i] for p in corners)) * factor[i] for i in range(3)]
+        step = three(c.get("offset"), (.2, .2, .2) if grid else (1.5, 0, 0))
+        hit = [i for i in range(3) if grid[i] > 1 and size[i] > abs(step[i]) + 1e-3] if grid else [i for i in range(3) if size[i] > abs(step[i]) + 1e-3] if count > 1 and all(size[i] > abs(step[i]) + 1e-3 for i in range(3)) and not c.get("turn") else []
+        if hit:
+            i = max(hit, key=lambda i: size[i] - abs(step[i]))
+            say("note", f"The copies of {name} overlap: each is {size[i]:.2f} along {'xyz'[i]}, but the step is {abs(step[i]):.2f}. Make the offset larger than the size, or the size smaller.")
     made.scale, o["scale"] = three(o.get("scale"), (1, 1, 1)), 1   # each copy is that size; the spacing stays as written
     for i in range(count):
         spot = empty(f"{name} {i + 1}")
@@ -441,22 +511,42 @@ def repeat(made, parts, o, name):
 built, order = {}, []
 for i, o in enumerate(job["objects"]):
     name = str(o.get("id") or f"object-{i + 1}")
-    made, parts = shape(o, name)
-    if o.get("type") not in ("dna", "scatter") and (o.get("material") or o.get("type") != "logo") and not (o.get("type") == "file" and not o.get("material")):
-        look = material(o.get("material"), name)
+    try:
+        made, parts = shape(o, name)
+    except (ValueError, TypeError, KeyError, IndexError, AttributeError) as exc:   # the agent can only mend what it can find
+        raise ValueError(f"object {o.get('id') or name} (type {o.get('type')}): {exc}") from exc
+    if o.get("type") not in ("dna", "scatter", "steam") and (o.get("material") or o.get("type") not in ("logo", "liquid")) and not (o.get("type") == "file" and not o.get("material")):
+        if o.get("type") == "floor" and job.get("background"):
+            m = o.get("material")
+            o["material"] = {"fade": 9, **(m if isinstance(m, dict) else {"color": m} if isinstance(m, str) and m.startswith("#") else {"kind": m} if m else {})}
+        if o.get("type") == "floor" and (o["material"].get("kind") if isinstance(o.get("material"), dict) else o.get("material")) == "wood":
+            o["material"] = {**(o["material"] if isinstance(o["material"], dict) else {"kind": "wood"}), "lies": True}
+        look = material(o.get("material"), name, max(abs(v) for v in three(o.get("scale"), (1, 1, 1))) or 1)
         for part in parts:
             part.data.materials.clear()
             part.data.materials.append(look)
     shapeup(parts, o, built)
+    if o.get("type") in ("form", "logo") and job["output"] != "live":
+        ease(o.get("ease"))
+        forms.bends(made, o, keys, number)
+        ease("")
     many, everything = repeat(made, parts, o, name)
     move(many, everything, o)
     many.name = name
     built[name] = (many, everything)
-    order.append((name, o, family(many)))
+    order.append((name, o, [*family(many), *(everything if o.get("type") == "pour" else ())]))
 for name, o, _ in order:
     if o.get("parent") in built and o["parent"] != name:
         built[name][0].parent = built[o["parent"]][0]
 bpy.context.view_layer.update()
+
+
+# ---------- physics: run once, then plain keys ----------
+ran = physics.simulate(job, order, built, FPS, LAST, say, pieces.curves, shapes.add)
+if ran and job["output"] != "film":   # one picture shows how it all came to rest
+    scene.frame_set(LAST)
+if ran:
+    say("physics", json.dumps(ran))
 
 
 # ---------- exploded views, reveals and waves of light ----------
@@ -468,6 +558,8 @@ def smooth_out(target):   # those curves start gently unless told otherwise; des
 
 
 for name, o, group in order:
+    if physics.kind_of(o) == "fall":
+        continue
     if o.get("ease") in ("expo", "quint", "cubic", "circ", "sine"):
         for x in group:
             smooth_out(x)
@@ -493,7 +585,7 @@ def bounds(things):
 
 
 def solid(names):
-    return [x for name, o, group in order if name in names and o.get("type") not in ("floor", "cyc", "scatter") for x in group if x.type in ("MESH", "CURVE") and not x.hide_render]
+    return [x for name, o, group in order if name in names and o.get("type") not in ("floor", "cyc", "scatter", "steam") for x in group if x.type in ("MESH", "CURVE") and not x.hide_render]
 
 
 def below(name):   # an object and everything carried by it
@@ -590,10 +682,14 @@ width, height = job["size"]
 cam = job.get("camera") if isinstance(job.get("camera"), dict) else {}
 scene.render.fps, scene.frame_start, scene.frame_end = FPS, 1, LAST
 target = empty("look at")
+if ran:   # framed for where things end up, not for where they are dropped from
+    scene.frame_set(LAST)
 graph = bpy.context.evaluated_depsgraph_get()
-points = [x.evaluated_get(graph).matrix_world @ Vector(c) for _, o, group in order if o.get("type") not in ("floor", "cyc", "scatter") for x in group if x.type in ("MESH", "CURVE") for c in x.bound_box]
+points = [x.evaluated_get(graph).matrix_world @ Vector(c) for _, o, group in order if o.get("type") not in ("floor", "cyc", "scatter", "steam", "liquid") for x in group if x.type in ("MESH", "CURVE") for c in x.bound_box]
 middle = Vector([(min(p[i] for p in points) + max(p[i] for p in points)) / 2 for i in range(3)]) if points else Vector()
 target.location = three(cam.get("look"), middle)
+if ran and FILM:
+    scene.frame_set(1)
 data = bpy.data.cameras.new("camera")
 data.lens, data.sensor_fit = number(cam.get("lens"), 50, 8, 400), "VERTICAL" if height > width else "HORIZONTAL"
 camera = shapes.add(data, "camera")
@@ -625,12 +721,25 @@ if cam.get("blur_background"):
     data.dof.use_dof, data.dof.focus_object, data.dof.aperture_fstop = True, target, number(cam["blur_background"], 2.0, .1, 64)
 scene.camera = camera
 ease("")
+if points and not cam.get("at"):
+    from bpy_extras.object_utils import world_to_camera_view
+
+    scene.render.resolution_x, scene.render.resolution_y = width, height
+    bpy.context.view_layer.update()
+    seen = [world_to_camera_view(scene, camera, p) for p in points]
+    across, up = (min(1.0, max(p[i] for p in seen)) - max(0.0, min(p[i] for p in seen)) for i in (0, 1))
+    if max(across, up) > 0 and min(across, up) < .34:
+        small = "height" if up < across else "width"
+        say("note", f"The subject fills {across:.0%} of the frame's width and {up:.0%} of its height. Use the empty {small}: stack or turn the objects, come closer with camera.at, or put words there.")
 
 palette = [c for c in job.get("palette") or [] if isinstance(c, str)] or ["#ffffff", "#8fb4ff", "#c08bff"]
 SETS = {"studio": [((-4, -5, 6), 900, "#ffffff", 4), ((6, -4, 2), 350, "#dfe8ff", 5), ((1, 6, 5), 700, "#ffffff", 3)],
         "neon": [((-5, -3, 2), 900, palette[0], 3), ((5, -3, 1), 900, palette[-1], 3), ((0, 6, 6), 900, palette[len(palette) // 2], 4)],
         "soft": [((0, -6, 7), 900, "#ffffff", 9), ((0, 5, 6), 300, "#ffffff", 8)],
         "dramatic": [((-6, 1, 5), 1600, "#ffffff", 1.5), ((6, 5, 2), 350, palette[-1], 2)]}
+hall = looks.sets(palette)
+light_set = job.get("lights") if isinstance(job.get("lights"), str) else ""
+SETS.update({name: listed for name, (listed, _, _) in hall.items()})
 lights = job.get("lights")
 if not isinstance(lights, list):
     lights = [{"at": list(at), "power": power, "color": colour, "size": size} for at, power, colour, size in SETS.get(lights, SETS["studio"])]
@@ -640,9 +749,16 @@ for i, item in enumerate(x for x in lights[:12] if isinstance(x, dict)):
     lamp = bpy.data.lights.new(f"light {i + 1}", kind if kind in ("AREA", "POINT", "SUN", "SPOT") else "AREA")
     lamp.energy = number(item.get("power"), 800, 0, 1e6) * reach ** 2
     lamp.color = rgb(item.get("color"), "#ffffff")
+    if light_set in hall:
+        lamp.energy *= .55
     if lamp.type == "AREA":
-        lamp.size = number(item.get("size"), 3, .01, 100) * reach
+        if isinstance(item.get("size"), list) and len(item["size"]) == 2:   # a long strip light gives metal its clean bright edge
+            lamp.shape = "RECTANGLE"
+            lamp.size, lamp.size_y = (number(v, 3, .01, 100) * reach for v in item["size"])
+        else:
+            lamp.size = number(item.get("size"), 3, .01, 100) * reach
     held = shapes.add(lamp, f"light {i + 1}")
+    held.visible_camera = False
     held.location = Vector(three(item.get("at"), (0, -4, 5))) * reach + (target.location if reach > 1 else Vector())
     aim = held.constraints.new("TRACK_TO")
     aim.target, aim.track_axis, aim.up_axis = target, "TRACK_NEGATIVE_Z", "UP_Y"
@@ -671,6 +787,9 @@ links.new(split.outputs["Z"], height_.inputs[0])
 links.new(height_.outputs[0], sky.inputs[0])
 links.new(sky.outputs["Color"], back.inputs[0])
 back.inputs[1].default_value = number(job.get("ambient_power"), .9, 0, 20)
+place = job.get("room") or (hall[light_set][1] if light_set in hall else "")
+if place:   # a real place in the reflections
+    looks.room(nodes, links, back, place, number(job.get("ambient_power"), hall[light_set][2] if light_set in hall else .5, 0, 20), number(job.get("room_turn"), 0, -360, 360))
 if job.get("background"):   # but the camera itself sees one plain colour, so it matches the brand exactly
     plain, ray, mix = nodes.new("ShaderNodeBackground"), nodes.new("ShaderNodeLightPath"), nodes.new("ShaderNodeMixShader")
     plain.inputs[0].default_value = [*rgb(job["background"]), 1]
@@ -684,40 +803,82 @@ render.resolution_x, render.resolution_y, render.film_transparent = width, heigh
 render.image_settings.file_format, render.image_settings.color_mode = "PNG", "RGBA"
 render.use_persistent_data = True
 render.use_motion_blur = job.get("motion_blur") is True and FILM
-scene.view_settings.view_transform = "AgX" if job.get("filmic") else "Standard"
-if job.get("quality") == "best":
-    render.engine = "CYCLES"
-    prefs = bpy.context.preferences.addons["cycles"].preferences
-    for kind in ("OPTIX", "CUDA", "HIP", "ONEAPI"):
-        try:
-            prefs.compute_device_type = kind
-            prefs.get_devices()
-        except TypeError:
-            continue
-        if any(d.type == kind for d in prefs.devices):
-            for d in prefs.devices:
-                d.use = d.type == kind
-            scene.cycles.device = "GPU"
-            break
-    scene.cycles.samples, scene.cycles.use_denoising = int(number(job.get("samples"), 32, 8, 1024)), True
-    scene.cycles.use_adaptive_sampling, scene.cycles.adaptive_threshold = True, .03
-    scene.cycles.max_bounces, scene.cycles.transmission_bounces, scene.cycles.transparent_max_bounces = 10, 8, 24
+if render.use_motion_blur:   # blur shows that something moves; longer than the thing itself it hides what it is
+    moving = [x for _, o, group in order if o.get("type") not in ("floor", "cyc", "steam", "liquid", "text") for x in group if x.type in ("MESH", "CURVE")][:400]
+    sizes = {x.name: max(x.matrix_world.to_scale()) * max(x.bound_box[6][i] - x.bound_box[0][i] for i in range(3)) for x in moving}
+    hurry, was, now_at = [], {}, scene.frame_current
+    for f in range(1, LAST + 1, max(1, LAST // 30)):
+        for part in (f, f + 1):
+            scene.frame_set(part)
+            here = {x.name: x.matrix_world.translation.copy() for x in moving if not x.hide_render}
+            if part == f + 1:
+                hurry += [(here[n] - was[n]).length / max(sizes[n], 1e-3) for n in here if n in was and sizes[n] > 0 and (here[n] - was[n]).length > .03 * sizes[n]]
+            was = here
+    scene.frame_set(now_at)
+    fast = sorted(hurry)[int(len(hurry) * .8)] if hurry else 0
+    render.motion_blur_shutter = number(job.get("shutter"), max(.04, min(.5, .3 / fast)) if fast else .5, .01, 2)
+top = TOP
+scene.view_settings.view_transform = "AgX" if job.get("filmic") else "Khronos PBR Neutral" if top and job.get("filmic") is None else "Standard"   # neutral keeps brand colours true; AgX looks like film
+if scene.view_settings.view_transform == "AgX" and top:
+    scene.view_settings.look = "AgX - Medium High Contrast"
+scene.view_settings.exposure = number(job.get("exposure"), 0, -5, 5)
+if job.get("background"):
+    plain.inputs[0].default_value = [*looks.true_colour(scene, job["background"]), 1]
+if number(job.get("haze"), 0, 0, 1) and job.get("background"):
+    looks.haze(number(job["haze"], 0, 0, 1), target.location, (camera.matrix_world.translation - target.location).length)
+if number(job.get("bloom"), .25 if top else 0, 0, 1):
+    looks.finish(scene, number(job.get("bloom"), .25, 0, 1))
+if TRACED:   # real rays: true reflections, soft shadows and light that bounces, at every quality
+    render.engine, scene.cycles.device = "CYCLES", "GPU" if CARD else "CPU"
+    big = max(width, height) > 2400   # four times the pixels hide noise: a third of the samples gives no more flicker than full HD
+    samples, loose = {"studio": (36, .035) if big else (96, .02), "best": (24, .05) if big else (48, .03), "good": (32, .04)}.get(job.get("quality"), (16, .08))
+    scene.cycles.samples, scene.cycles.use_denoising = int(number(job.get("samples"), samples, 8, 1024)), True
+    scene.cycles.use_adaptive_sampling, scene.cycles.adaptive_threshold = True, loose
+    scene.cycles.max_bounces, scene.cycles.transmission_bounces, scene.cycles.transparent_max_bounces = 16 if top else 10, 12 if top else 8, 24
+    scene.cycles.film_transparent_glass = True   # clear glass stays clear on a transparent layer
     scene.cycles.sample_clamp_indirect, scene.cycles.blur_glossy = 6, .6   # no white specks
     scene.cycles.denoising_use_gpu = True
+    if hasattr(scene.cycles, "volume_biased"):   # steam and haze: a third less time, no difference to see
+        scene.cycles.volume_biased, scene.cycles.volume_step_rate = True, 1 if top else 4
 else:
     render.engine = "BLENDER_EEVEE"
-    scene.eevee.taa_render_samples = 32
+    scene.eevee.taa_render_samples = 12 if job.get("quality") == "draft" else 32
     scene.eevee.use_raytracing = True
+quick = scene.eevee.taa_render_samples
+render.image_settings.compression = 0 if FILM else 15   # the frames are joined and thrown away
 
 bpy.ops.file.pack_all()
 bpy.ops.wm.save_as_mainfile(filepath=job["blend"])
 
+if FILM and not cam.get("exact"):   # what the film is about has to be in the picture: measured, because not every model can see
+    from bpy_extras.object_utils import world_to_camera_view
+
+    scene.render.resolution_x, scene.render.resolution_y = width, height
+    watched = {name: (o, [x for x in group if x.type in ("MESH", "CURVE", "FONT")]) for name, o, group in order if o.get("type") in ("text", "cup", "bowl", "plate", "vase") and not o.get("exact")}
+    inside = {name: [] for name in watched}
+    for part in (.05, .25, .45, .65, .85, .98):
+        scene.frame_set(max(1, round(LAST * part)))
+        bpy.context.view_layer.update()
+        graph = bpy.context.evaluated_depsgraph_get()
+        for name, (o, group) in watched.items():
+            if spots := [x.evaluated_get(graph).matrix_world @ Vector(c) for x in group for c in x.evaluated_get(graph).bound_box]:
+                seen = [world_to_camera_view(scene, camera, p) for p in spots]
+                inside[name].append(sum(-.02 <= p[0] <= 1.02 and -.02 <= p[1] <= 1.02 and p[2] > 0 for p in seen) / len(seen))
+    for name, found in inside.items():
+        if watched[name][0]["type"] == "text" and found and max(found) < 1:
+            say("fault", f"the words of {name} are never whole in the picture. Move them or the camera, or make them a text layer with studio_act.")
+        elif watched[name][0]["type"] != "text" and found and sorted(found)[len(found) // 2] < .6:
+            say("fault", f"{name} is mostly outside the picture. Point camera.look at it and go farther away.")
 if isinstance(job.get("only"), list):   # a few chosen moments at full quality, to judge a film before rendering it
+    took = []
     for t in job["only"][:24]:
+        began = time.time()
         scene.frame_set(int(1 + number(t, 0, 0, 3600) * FPS))
         render.filepath = f"{job['work']}/at-{number(t, 0, 0, 3600):06.2f}.png"
         bpy.ops.render.render(write_still=True)
+        took.append(time.time() - began)
         say("step", render.filepath, f"A look at {t}s")
+    say("speed", f"{min(took):.2f}")   # the first one also loads the scene
     sys.exit(0)
 
 # ---------- show each object as it is added, then the real thing ----------
@@ -725,7 +886,7 @@ engine = render.engine
 render.engine, render.resolution_percentage, scene.eevee.taa_render_samples = "BLENDER_EEVEE", 40, 6
 scene.frame_set(max(1, round(LAST * .45)))
 hidden = {x: x.hide_render for _, _, group in order for x in group}
-if len(order) > 1:
+if len(order) > 1 and job.get("show_building", True):   # the parts arriving one by one, worth seeing once
     for x in hidden:
         x.hide_render = True
     every = max(1, math.ceil(len(order) / 12))
@@ -736,12 +897,14 @@ if len(order) > 1:
             render.filepath = f"{job['work']}/step-{i:03d}.png"
             bpy.ops.render.render(write_still=True)
             say("step", render.filepath, f"Added {name} ({o.get('type')})")
-render.engine, render.resolution_percentage, scene.eevee.taa_render_samples = engine, 100, 32
+render.engine, render.resolution_percentage, scene.eevee.taa_render_samples = engine, 100, quick
 if FILM:
     render.filepath = f"{job['work']}/f-####"
     bpy.app.handlers.render_write.append(lambda s, *_: say("frame", s.frame_current, s.render.frame_path(frame=s.frame_current)))
     bpy.ops.render.render(animation=True)
 else:
+    if ran:
+        scene.frame_set(LAST)
     render.filepath = job["out"]
     bpy.ops.render.render(write_still=True)
 say("done")

@@ -57,7 +57,7 @@
     /* a variant id fixes the level; keep the request in step with the label */
     if (m && N.modelNames.idEffort(m)) state.effort = N.modelNames.idEffort(m);
     const efforts = (m && m.efforts) || [];
-    const duo = state.model === 'orion-orchestrator' ? N.picker.duoHtml() : '';
+    const duo = N.picker.duoHtml();   /* '' unless the model is a pair */
     $('#modelBtn').title = $('#modelBtn').dataset.title = duo ? N.picker.duoText() + ' (Ctrl+/)' : 'Select model (Ctrl+/)';
     $('#modelBtn').innerHTML = duo ? `<span class="name">${esc(name)}</span>${duo}${N.icon('chevDown')}` : `${N.modelNames.vendor(name, m && m.provider)}<span class="name">${esc(name)}</span>${efforts.length ? `<span class="sub">${esc(state.effort)}</span>` : ''}${N.icon('chevDown')}`;
     const perm = state.permModes.find(p => p.id === state.permMode);
