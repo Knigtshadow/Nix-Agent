@@ -75,6 +75,18 @@ def test_zero_trust_http_gateway() -> None:
     assert ok and code == 200, f"expected 200 with valid cookie token, got {(ok, code)}"
 
 
+def test_two_orions_on_one_computer_keep_their_own_cookie() -> None:
+    """Browsers share cookies between ports, so a second Orion must not replace the first one's."""
+    first, second = _make_kernel(), SecurityKernel(tempfile.mkdtemp(prefix="orion_sec_test_"), port=8097)
+    jar = dict(k.set_cookie_header()[1].split(";")[0].split("=", 1) for k in (first, second))
+    sent = "; ".join(f"{name}={value}" for name, value in jar.items())
+    for kernel, port in ((first, 8082), (second, 8097)):
+        ok, code, _ = kernel.validate_http_request({"Host": f"localhost:{port}", "Cookie": sent}, "127.0.0.1", "/api/settings", "POST")
+        assert ok and code == 200, (port, code)
+    stolen = f"orion_sec_token_8097={first.session_token}"
+    assert second.validate_http_request({"Host": "localhost:8097", "Cookie": stolen}, "127.0.0.1", "/api/settings", "POST")[1] == 401
+
+
 def test_internet_gate_ssrf_and_dlp() -> None:
     k = _make_kernel()
 

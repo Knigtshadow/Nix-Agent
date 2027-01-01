@@ -46,7 +46,7 @@ function attach(timeoutMs = 1500) {
       res.setEncoding('utf8');
       res.on('data', (part) => { page += part; });
       res.on('end', () => {
-        const found = /orion_sec_token=([^;]+)/.exec((res.headers['set-cookie'] || []).join(';'));
+        const found = /orion_sec_token(?:_\d+)?=([^;]+)/.exec((res.headers['set-cookie'] || []).join(';'));
         const ours = page.includes('<title>Orion</title>');
         if (ours && found) secToken = found[1];
         resolve(ours);
