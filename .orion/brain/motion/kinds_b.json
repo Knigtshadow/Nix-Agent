@@ -1,0 +1,1673 @@
+{
+ "kinds": [
+  {
+   "id": "lyric_video",
+   "name": "Lyric or recitation video",
+   "name_ar": "فيديو كلمات أغنية أو إلقاء",
+   "summary": "The words of a song, poem or recitation appear on screen in time with the voice, and carry the mood by themselves.",
+   "goal": "Let people read, sing or feel every line at the moment it is heard.",
+   "seconds": [
+    15,
+    300
+   ],
+   "frame": [
+    "16:9",
+    "9:16",
+    "1:1"
+   ],
+   "structure": [
+    {
+     "beat": "Title",
+     "share": 0.05,
+     "what": "Song or poem title and artist or reciter over the intro, in the same type family as the words."
+    },
+    {
+     "beat": "First verse",
+     "share": 0.25,
+     "what": "Plain, steady line-by-line text. One or two lines on screen, arriving a few frames before the voice."
+    },
+    {
+     "beat": "First chorus",
+     "share": 0.2,
+     "what": "The look opens up: bigger type, the key word gets the one strong effect, colour changes."
+    },
+    {
+     "beat": "Second verse",
+     "share": 0.2,
+     "what": "Return to the calm system with one new detail so it does not feel copied."
+    },
+    {
+     "beat": "Bridge and last chorus",
+     "share": 0.25,
+     "what": "Quietest screen first, then the largest type and fullest motion of the video."
+    },
+    {
+     "beat": "Outro",
+     "share": 0.05,
+     "what": "Last line holds and fades, then credit and where to listen."
+    }
+   ],
+   "needs": [
+    "The final audio file, not a demo that may change",
+    "The exact approved lyrics or poem as text, with diacritics where they matter",
+    "Artist or reciter name, title and cover art",
+    "Confirmation of the right to use the song"
+   ],
+   "ask": [
+    "Do you have the final audio and the exact words as text?",
+    "Whole song, or only the chorus as a short vertical clip?",
+    "Should the words be the whole picture, or sit over images or footage you have?"
+   ],
+   "styles": [
+    "kinetic_type",
+    "arabic_calligraphic",
+    "gradient_aura",
+    "hand_drawn",
+    "watercolor_ink"
+   ],
+   "recipes": [
+    "line_mask_rise",
+    "word_pop",
+    "highlight_swipe",
+    "blur_rise"
+   ],
+   "routes": [
+    "omni",
+    "timeline_editor",
+    "user_films"
+   ],
+   "route_note": "Omni does the whole job when type is the picture: place the audio, mark line times, then animate lines. Use the editor when words go over clips the user has. Singing performers must be filmed by the user.",
+   "captions": "The lyrics are the captions, so do not add a second subtitle track. Hold each line 0.6-1 s after it has settled, split long lines instead of shrinking them, and move Arabic by word or line only.",
+   "sound_note": "The song is the master clock: never stretch it, and add no effects over the vocal. A Quran recitation or plain poem gets no added music unless the client asks.",
+   "pitfalls": [
+    "Syncing to a rough mix that later changes length",
+    "A new effect on every line, so the chorus has nowhere to go",
+    "Breaking connected Arabic letters apart",
+    "Guessing unclear words instead of asking for the text"
+   ],
+   "sources": [
+    {
+     "title": "How to make lyric videos readable on a phone",
+     "url": "https://deadmod.com/news/lyric-video-readability-mobile-timing/"
+    },
+    {
+     "title": "8 Kinetic Typography Tips for Better Lyric Videos",
+     "url": "https://lyricsflowmvmaker.stream/blog/kinetic-typography-tips-for-lyric-videos/"
+    }
+   ]
+  },
+  {
+   "id": "visualizer",
+   "name": "Music visualizer",
+   "name_ar": "مؤثر بصري يتفاعل مع الصوت",
+   "summary": "Abstract shapes, cover art or particles pulse and change with a track; no story and hardly any words.",
+   "goal": "Give a track a picture that feels driven by the sound and keeps people listening.",
+   "seconds": [
+    10,
+    600
+   ],
+   "frame": [
+    "16:9",
+    "9:16",
+    "1:1"
+   ],
+   "structure": [
+    {
+     "beat": "Intro",
+     "share": 0.1,
+     "what": "One calm element alone, with artist and title small for the first seconds."
+    },
+    {
+     "beat": "Groove",
+     "share": 0.3,
+     "what": "Fix two or three links and keep them: bass moves size, snare makes light, highs move fine detail."
+    },
+    {
+     "beat": "Lift",
+     "share": 0.15,
+     "what": "Speed, density or camera distance climbs with the build."
+    },
+    {
+     "beat": "Drop or chorus",
+     "share": 0.25,
+     "what": "A hand-placed change of colour, scale or space exactly on the section start."
+    },
+    {
+     "beat": "Breakdown and return",
+     "share": 0.15,
+     "what": "Strip back to the opening element, then bring the full system in once more."
+    },
+    {
+     "beat": "Settle",
+     "share": 0.05,
+     "what": "Motion decays with the tail of the sound; the last frame can match the first."
+    }
+   ],
+   "needs": [
+    "The mastered audio, and stems if they exist",
+    "Cover art and its colours",
+    "Artist and track name as they should be written",
+    "Where it will play: a video page, a phone loop or a stage screen"
+   ],
+   "ask": [
+    "Full track, or a 10-30 second loop for a phone?",
+    "Should it grow out of your cover art, or be purely abstract?",
+    "Is it for a stage screen, where the size and frame rate are fixed?"
+   ],
+   "styles": [
+    "particle_data_tech",
+    "liquid_abstract_3d",
+    "op_art_pattern",
+    "gradient_aura",
+    "neon_cyber"
+   ],
+   "recipes": [
+    "blur_rise",
+    "tracking_spread",
+    "glitch_hit"
+   ],
+   "routes": [
+    "omni",
+    "blender",
+    "after_effects"
+   ],
+   "route_note": "Omni covers pulsing art, patterns and particles keyed to beats. Choose Blender for true 3D fluids, glass or metal. After Effects only when installed and the client wants the project file. The result is a rendered video, not a live system that hears the room.",
+   "captions": "None beyond artist and title. An instrumental needs no subtitles; if there are sung words people must read, it is a lyric video.",
+   "sound_note": "Use the track untouched at full quality. Test 15 seconds holding both a quiet and a loud part before building the rest.",
+   "pitfalls": [
+    "Everything reacting to the kick, so nothing stands out",
+    "No change between sections, so it looks frozen after a minute",
+    "Hard full-screen flashing that can harm sensitive viewers",
+    "Motion that was generated without the audio and only looks synced by luck"
+   ],
+   "sources": [
+    {
+     "title": "Music Visualizers and Audio-Reactive Videos: 2026 Guide",
+     "url": "https://tools4music.com/blog/visualizers-audio-reactive-videos-beginner-guide-2026"
+    },
+    {
+     "title": "Music Visualizer for YouTube: How to Make and Deliver One",
+     "url": "https://visuals.fm/blog/youtube-visualizer-for-music"
+    }
+   ]
+  },
+  {
+   "id": "short_film",
+   "name": "Short film",
+   "name_ar": "فيلم قصير",
+   "summary": "A complete small story: a character wants something, meets one obstacle, and is changed by the end.",
+   "goal": "Make the viewer care about one person and feel one clear thing when it ends.",
+   "seconds": [
+    30,
+    900
+   ],
+   "frame": [
+    "16:9",
+    "9:16"
+   ],
+   "structure": [
+    {
+     "beat": "Open on the want",
+     "share": 0.15,
+     "what": "Show who, where and what they want through an action, without explaining."
+    },
+    {
+     "beat": "The trouble",
+     "share": 0.15,
+     "what": "The one event that breaks the normal day."
+    },
+    {
+     "beat": "Attempts",
+     "share": 0.3,
+     "what": "Two tries that fail for different reasons; each makes the stakes higher."
+    },
+    {
+     "beat": "The choice",
+     "share": 0.2,
+     "what": "The hardest moment, held longer than feels comfortable, mostly on a face or a detail."
+    },
+    {
+     "beat": "Consequence",
+     "share": 0.15,
+     "what": "What the choice costs or gives, told in pictures."
+    },
+    {
+     "beat": "Last image and credits",
+     "share": 0.05,
+     "what": "One image that answers the first one, then very short credits."
+    }
+   ],
+   "needs": [
+    "A script or at least a one-page story with its ending",
+    "Who the characters are and how they look, kept the same in every scene",
+    "Real actors and places, or agreement to tell it in animation",
+    "Dialogue language and voices"
+   ],
+   "ask": [
+    "Is it animated, filmed with real people, or made from generated clips?",
+    "How long may it be, and is it for a festival with its own rules?",
+    "How does the story end?"
+   ],
+   "styles": [
+    "cinematic_live_action",
+    "anime_cel",
+    "stop_motion",
+    "film_noir",
+    "surreal_dream"
+   ],
+   "recipes": [
+    "typewriter",
+    "blur_rise",
+    "tracking_spread"
+   ],
+   "routes": [
+    "user_films",
+    "omni",
+    "blender",
+    "ai_video"
+   ],
+   "route_note": "Live drama must be filmed by the user from a shot list, then cut in the editor. Omni suits simple drawn, paper or silhouette stories; Blender suits modelled worlds. Realistic people without a shoot need a generated-video service the user has, and faces may drift between shots.",
+   "captions": "Subtitle all dialogue in the viewer's language, two lines at most. Title cards only for time, place or a silent film.",
+   "sound_note": "Room sound and small noises come before music. Leave one real silence at the choice; bring music in only when the picture has earned it.",
+   "pitfalls": [
+    "More than one conflict in under ten minutes",
+    "A narrator telling what the picture already shows",
+    "Opening with a long title sequence",
+    "Promising realistic acting with no shoot and no video service"
+   ],
+   "sources": [
+    {
+     "title": "3 Elements Of Short Film Structure You Need To Know",
+     "url": "https://raindance.org/3-elements-of-short-film-structure-you-need-to-know/"
+    },
+    {
+     "title": "How to Write a Short Film Script: Length & Structure",
+     "url": "https://screenplaywriter.app/learn/how-to-write-a-short-film/"
+    }
+   ]
+  },
+  {
+   "id": "trailer",
+   "name": "Trailer or teaser",
+   "name_ar": "إعلان تشويقي",
+   "summary": "A fast promise of something bigger: a film, book, game, course, season or launch. It raises a question and stops before the answer.",
+   "goal": "Make people want the full thing and remember its name and date.",
+   "seconds": [
+    10,
+    150
+   ],
+   "frame": [
+    "16:9",
+    "9:16",
+    "1:1"
+   ],
+   "structure": [
+    {
+     "beat": "Cold hook",
+     "share": 0.08,
+     "what": "The strangest or strongest image or line, before any logo."
+    },
+    {
+     "beat": "World",
+     "share": 0.22,
+     "what": "Who and where, with longer shots and little music."
+    },
+    {
+     "beat": "Problem",
+     "share": 0.25,
+     "what": "The thing that goes wrong, or the question the course or product answers."
+    },
+    {
+     "beat": "Escalation",
+     "share": 0.25,
+     "what": "Shots get shorter toward a montage; three or four title lines of two to five words."
+    },
+    {
+     "beat": "Stop and title",
+     "share": 0.12,
+     "what": "Sudden silence, then the title at full size on the biggest hit."
+    },
+    {
+     "beat": "Button and date",
+     "share": 0.08,
+     "what": "One last joke, scare or image, then date and where to get it."
+    }
+   ],
+   "needs": [
+    "Footage, game capture, cover or key art of the real thing",
+    "Title, release date and where to find it",
+    "What must not be given away",
+    "Rights to the music and clips"
+   ],
+   "ask": [
+    "Do you have footage or art, or must everything be built from type and graphics?",
+    "Is it a 15-second teaser or a full trailer of one to two minutes?",
+    "What must we not reveal?"
+   ],
+   "styles": [
+    "cinematic_trailer",
+    "dark_horror",
+    "cinematic_live_action",
+    "kinetic_type",
+    "anime_cel"
+   ],
+   "recipes": [
+    "scale_slam",
+    "tracking_spread",
+    "blur_rise",
+    "light_sweep"
+   ],
+   "routes": [
+    "timeline_editor",
+    "omni",
+    "user_films",
+    "ai_video"
+   ],
+   "route_note": "With footage, cut in the editor and add titles. Without it, Omni builds a teaser from key art, type and sound. New live scenes must be filmed or come from a generated-video service the user has.",
+   "captions": "Subtitles for spoken lines; title cards stay under five words. Book and course trailers must work with no sound.",
+   "sound_note": "Pick the track first and map its hits. Rise, full stop, hit, title: the silence before the title matters more than the hit.",
+   "pitfalls": [
+    "Telling the whole story including the ending",
+    "Logos and credits before the hook",
+    "The same loud level from start to end",
+    "No date or place to watch at the end"
+   ],
+   "sources": [
+    {
+     "title": "Movie Trailer Structure: The Three-Act Sound Method",
+     "url": "https://cinematicsfx.com/guides/how-to-sound-design-a-movie-trailer/"
+    },
+    {
+     "title": "How to Edit a Trailer - Adobe Video World",
+     "url": "https://adobevideoworld.com/trailer-editing/"
+    }
+   ]
+  },
+  {
+   "id": "documentary",
+   "name": "Documentary",
+   "name_ar": "فيلم وثائقي",
+   "summary": "A true story or question answered with evidence: people who were there, archive, places, papers and maps.",
+   "goal": "Make the viewer understand something real and trust how it was shown.",
+   "seconds": [
+    60,
+    3000
+   ],
+   "frame": [
+    "16:9",
+    "9:16"
+   ],
+   "structure": [
+    {
+     "beat": "Question",
+     "share": 0.1,
+     "what": "Open on one telling object, photo or voice, and state the question the film answers."
+    },
+    {
+     "beat": "Context",
+     "share": 0.15,
+     "what": "When and where, with one map or date line."
+    },
+    {
+     "beat": "First evidence",
+     "share": 0.25,
+     "what": "The main witness or document, shown closely with its source on screen."
+    },
+    {
+     "beat": "Turn",
+     "share": 0.2,
+     "what": "A fact or second voice that complicates the easy answer."
+    },
+    {
+     "beat": "What it means",
+     "share": 0.2,
+     "what": "Return to the person or place today and connect the pieces."
+    },
+    {
+     "beat": "Answer and sources",
+     "share": 0.1,
+     "what": "The plain answer or an honest open end, then sources and thanks."
+    }
+   ],
+   "needs": [
+    "Facts with a source for each claim",
+    "Archive photos, papers or clips with permission",
+    "Recorded interviews or people ready to be filmed",
+    "Correct names, dates and places"
+   ],
+   "ask": [
+    "What one question should the film answer?",
+    "What real material exists: interviews, photos, papers, places you can film?",
+    "Is there a narrator, or do the people tell it themselves?"
+   ],
+   "styles": [
+    "documentary_news",
+    "photo_parallax",
+    "cinematic_live_action",
+    "paper_collage",
+    "film_noir"
+   ],
+   "recipes": [
+    "typewriter",
+    "highlight_swipe",
+    "line_mask_rise"
+   ],
+   "routes": [
+    "timeline_editor",
+    "user_films",
+    "omni"
+   ],
+   "route_note": "Interviews and places have to be filmed by the user. Orion can build the rest: archive photos with depth, maps, highlighted papers and the edit. Generated scenes should not pose as evidence; label any reconstruction.",
+   "captions": "Name and role the first time each person speaks, date and place on archive, full subtitles for speech.",
+   "sound_note": "Voices lead. Low, sparse music under narration and none under the strongest testimony; keep the sound of real places.",
+   "pitfalls": [
+    "Claims with no source",
+    "Stock or generated pictures shown as if they were the real event",
+    "Covering a good interview with constant graphics",
+    "Starting with the history instead of the question"
+   ],
+   "sources": [
+    {
+     "title": "How to Structure a Documentary When There Is No Script",
+     "url": "https://www.heyeddie.ai/learn/fundamentals/how-to-structure-a-documentary"
+    },
+    {
+     "title": "How to write a video script for a short documentary",
+     "url": "https://truestoryafrica.com/insights/how-to-write-a-video-script.html"
+    }
+   ]
+  },
+  {
+   "id": "news_report",
+   "name": "News report or update",
+   "name_ar": "تقرير إخباري",
+   "summary": "A quick, clear account of something that happened or changed, in a tidy frame that can be reused every day.",
+   "goal": "Tell people what happened, where and what it means before they scroll away.",
+   "seconds": [
+    15,
+    180
+   ],
+   "frame": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "structure": [
+    {
+     "beat": "Headline",
+     "share": 0.12,
+     "what": "The news itself in the first three seconds: the strongest picture and one sentence."
+    },
+    {
+     "beat": "Facts",
+     "share": 0.3,
+     "what": "Who, where and when, each with its picture, map or figure."
+    },
+    {
+     "beat": "Background",
+     "share": 0.23,
+     "what": "The one thing a newcomer needs to follow it."
+    },
+    {
+     "beat": "Reaction or detail",
+     "share": 0.2,
+     "what": "A short quote with name and role, or the number that gives the scale."
+    },
+    {
+     "beat": "What happens next",
+     "share": 0.1,
+     "what": "The next date, decision or advice."
+    },
+    {
+     "beat": "Sign-off",
+     "share": 0.05,
+     "what": "Outlet name, source and date."
+    }
+   ],
+   "needs": [
+    "Checked facts with date and source",
+    "Pictures or clips with the right to use them",
+    "Names and roles spelled correctly",
+    "Outlet or organisation logo and colours"
+   ],
+   "ask": [
+    "Is this one story, or a template you will refill every day?",
+    "Is there a presenter on camera, a voice-over, or text only?",
+    "Which pictures or clips do you have the right to use?"
+   ],
+   "styles": [
+    "documentary_news",
+    "clean_corporate",
+    "data_infographic",
+    "swiss_editorial"
+   ],
+   "recipes": [
+    "line_mask_rise",
+    "highlight_swipe",
+    "stack_build"
+   ],
+   "routes": [
+    "omni",
+    "timeline_editor",
+    "user_films"
+   ],
+   "route_note": "Omni builds the bulletin look, lower thirds, maps and text-only stories. A presenter or street report must be filmed by the user, then cut in the editor. Never generate footage of a real news event.",
+   "captions": "Burn captions in, as many watch muted: short lines of about 25 characters on vertical video, clear of platform buttons.",
+   "sound_note": "A short neutral bed under the voice, one soft hit on the headline. No dramatic music on deaths or disasters.",
+   "pitfalls": [
+    "Opening with a logo instead of the news",
+    "Mixing opinion into the facts",
+    "Old or unrelated pictures without saying so",
+    "Crowding ticker, clock, map and face into one vertical frame"
+   ],
+   "sources": [
+    {
+     "title": "How to create video news that rocks in social media, Reuters Institute",
+     "url": "https://reutersinstitute.politics.ox.ac.uk/sites/default/files/2017-09/Argila,%20How%20to%20create%20video%20news%20that%20rocks%20in%20social%20media.pdf"
+    },
+    {
+     "title": "Meet Reuters' first social-first video reporter, Nieman Lab",
+     "url": "https://www.niemanlab.org/2025/09/its-not-just-younger-people-making-the-shift-meet-reuters-first-social-first-video-reporter/"
+    }
+   ]
+  },
+  {
+   "id": "sports_highlight",
+   "name": "Sports highlights",
+   "name_ar": "أبرز لقطات رياضية",
+   "summary": "The best moments of a match, season or athlete, cut for energy or arranged so a scout can judge the player.",
+   "goal": "Show the decisive moments clearly and make the viewer feel, or judge, the ability.",
+   "seconds": [
+    15,
+    300
+   ],
+   "frame": [
+    "16:9",
+    "9:16",
+    "1:1"
+   ],
+   "structure": [
+    {
+     "beat": "Best play first",
+     "share": 0.12,
+     "what": "The most impressive moment at once, seen whole."
+    },
+    {
+     "beat": "Who and what",
+     "share": 0.08,
+     "what": "Name, number, team, score or event on one quick card."
+    },
+    {
+     "beat": "Build",
+     "share": 0.3,
+     "what": "Good plays grouped by skill or match order, each starting just before the action."
+    },
+    {
+     "beat": "Peak run",
+     "share": 0.3,
+     "what": "Shortest cuts and the biggest plays on the music; one or two slow replays only."
+    },
+    {
+     "beat": "Reaction",
+     "share": 0.12,
+     "what": "Crowd, bench or face after the winning moment."
+    },
+    {
+     "beat": "End card",
+     "share": 0.08,
+     "what": "Result and next match, or athlete contact details for scouts."
+    }
+   ],
+   "needs": [
+    "Original match clips, not screen recordings of posts",
+    "Which player to follow, with shirt number",
+    "Score, names, dates and competition",
+    "Permission for broadcast footage and for filming minors"
+   ],
+   "ask": [
+    "Is it to excite fans, or for scouts and coaches?",
+    "Which player or moments matter, with times if you know them?",
+    "Do you have the original clips, and who owns them?"
+   ],
+   "styles": [
+    "mixed_media_live",
+    "cinematic_live_action",
+    "kinetic_type",
+    "cinematic_trailer",
+    "neon_cyber"
+   ],
+   "recipes": [
+    "scale_slam",
+    "echo_repeat",
+    "count_up",
+    "outline_fill"
+   ],
+   "routes": [
+    "timeline_editor",
+    "omni",
+    "user_films"
+   ],
+   "route_note": "This is cutting work: the clips must exist. The editor does cuts, speed changes and replays; Omni adds score cards, player rings and name titles. With only photos and results, make a graphic recap and say so.",
+   "captions": "Score, minute and name, kept off the ball. A ring or arrow finds the player for two seconds, then goes.",
+   "sound_note": "Cut to a track with clear hits but keep the strike, whistle and crowd. Scout reels need little or no music.",
+   "pitfalls": [
+    "Cutting before the play finishes",
+    "Slow motion on everything",
+    "Hiding the action under effects",
+    "Scout reel where nobody can tell which player it is"
+   ],
+   "sources": [
+    {
+     "title": "Recruiting Highlight Video Coaches Will Watch",
+     "url": "https://www.youthathleteperformance.com/articles/recruiting-highlight-video-coaches-will-watch"
+    },
+    {
+     "title": "The Power of a Great Recruiting Video",
+     "url": "https://sportsrecruits.com/resources/video-and-recruiting/recruiting-video"
+    }
+   ]
+  },
+  {
+   "id": "gaming_montage",
+   "name": "Gaming montage or stream graphics",
+   "name_ar": "مونتاج ألعاب ومقدمات بث",
+   "summary": "Gameplay moments cut to music, or the screens around a stream: starting soon, intro, break and ending.",
+   "goal": "Show skill, humour or personality and make the channel recognisable.",
+   "seconds": [
+    5,
+    300
+   ],
+   "frame": [
+    "16:9",
+    "9:16"
+   ],
+   "structure": [
+    {
+     "beat": "Instant hit",
+     "share": 0.1,
+     "what": "One clean kill, goal or fail inside the first two seconds."
+    },
+    {
+     "beat": "Tag",
+     "share": 0.05,
+     "what": "Player or channel name as a flash on the first strong beat."
+    },
+    {
+     "beat": "Run one",
+     "share": 0.3,
+     "what": "Clips of 1.5-3 seconds, with the decisive moment on main beats only."
+    },
+    {
+     "beat": "Breath",
+     "share": 0.15,
+     "what": "A funny fail, voice chat or slow pan while the music drops away."
+    },
+    {
+     "beat": "Run two",
+     "share": 0.3,
+     "what": "The hardest clips on the drop, with at most a few speed ramps."
+    },
+    {
+     "beat": "Outro",
+     "share": 0.1,
+     "what": "Last shot holds; channel name and when the next stream is."
+    }
+   ],
+   "needs": [
+    "Gameplay recordings at full quality with game sound on its own track if possible",
+    "Timestamps or a list of the best moments",
+    "Player or channel name and colours",
+    "A track that will not get the video blocked"
+   ],
+   "ask": [
+    "Do you have gameplay clips, or is this only stream graphics?",
+    "Fast and serious, or funny?",
+    "Which moments must be in it?"
+   ],
+   "styles": [
+    "neon_cyber",
+    "pixel_8bit",
+    "anime_cel",
+    "comic_halftone",
+    "kinetic_type"
+   ],
+   "recipes": [
+    "glitch_hit",
+    "scale_slam",
+    "decode_scramble",
+    "echo_repeat"
+   ],
+   "routes": [
+    "timeline_editor",
+    "omni"
+   ],
+   "route_note": "Gameplay has to come from the user; the editor cuts it to beats and Omni makes names, hit effects and overlays. Starting-soon screens and intros are pure Omni work and can loop.",
+   "captions": "Caption funny voice chat in big short lines. Leave health, score and map readable when they prove the play.",
+   "sound_note": "Mark the beats first and do speed ramps before cutting. Duck the music under key game sounds such as the shot or the goal.",
+   "pitfalls": [
+    "Cutting on every single beat until it numbs",
+    "Shake, zoom and flash on every clip",
+    "Weak clips kept to fill the song",
+    "Covering the part of the screen that shows the skill"
+   ],
+   "sources": [
+    {
+     "title": "How to edit gaming footage into a highlight montage",
+     "url": "https://www.vidmoat.com/blog/edit-gaming-videos"
+    },
+    {
+     "title": "How to sync every kill in a gaming montage to the music",
+     "url": "https://agent.vizard.ai/how-to/sync-every-kill-in-a-gaming-montage-to-the-music.html"
+    }
+   ]
+  },
+  {
+   "id": "logo_intro",
+   "name": "Logo sting, intro or outro",
+   "name_ar": "مقدمة بالشعار",
+   "summary": "A few seconds in which a mark or channel name arrives, lands and stays readable, with its own short sound.",
+   "goal": "Make the name recognisable every time without costing the viewer's patience.",
+   "seconds": [
+    1.5,
+    10
+   ],
+   "frame": [
+    "16:9",
+    "1:1",
+    "9:16"
+   ],
+   "structure": [
+    {
+     "beat": "Cue",
+     "share": 0.2,
+     "what": "A dot, line, texture or sound that belongs to the brand starts the move."
+    },
+    {
+     "beat": "Build",
+     "share": 0.35,
+     "what": "The parts come together in one continuous gesture."
+    },
+    {
+     "beat": "Land",
+     "share": 0.15,
+     "what": "The exact logo locks in place on the main sound hit."
+    },
+    {
+     "beat": "Hold",
+     "share": 0.3,
+     "what": "Still and readable, with tagline if any; leave clean frames to cut from."
+    }
+   ],
+   "needs": [
+    "The logo as a vector or a large transparent file",
+    "Exact colours and clear-space rules",
+    "How the name is said and written in each language",
+    "Where it goes: start of videos, end card, app or event screen"
+   ],
+   "ask": [
+    "Do you have the logo as a vector or transparent file?",
+    "Where does it play, and how many seconds can it take?",
+    "Is it an opener, or an end card that needs room for links?"
+   ],
+   "styles": [
+    "logo_reveal",
+    "swiss_editorial",
+    "liquid_abstract_3d",
+    "luxury_minimal",
+    "arabic_calligraphic"
+   ],
+   "recipes": [
+    "light_sweep",
+    "outline_fill",
+    "tracking_spread",
+    "drop_bounce"
+   ],
+   "routes": [
+    "omni",
+    "blender",
+    "after_effects"
+   ],
+   "route_note": "Omni handles flat, drawn and light 3D reveals from the supplied file and can export with transparency. Blender is for real metal, glass or physics. A logo that does not exist yet must be designed first.",
+   "captions": "Only the name and an optional tagline. It must work with no sound.",
+   "sound_note": "One short signature: a small lead-in and one landing note under three seconds. Keep the same sound in every version.",
+   "pitfalls": [
+    "Longer than five seconds in front of regular videos",
+    "Redrawing or distorting the official mark",
+    "Generic light bursts that hide the logo",
+    "No hold at the end, so nobody reads it"
+   ],
+   "sources": [
+    {
+     "title": "How Long Should a Logo Intro Be?",
+     "url": "https://www.logoai.com/blog/how-long-should-a-logo-intro-be-youtube"
+    },
+    {
+     "title": "How to Make an Intro Video",
+     "url": "https://www.renderforest.com/blog/how-to-make-an-intro-video"
+    }
+   ]
+  },
+  {
+   "id": "social_greeting",
+   "name": "Greeting, thanks or condolence",
+   "name_ar": "تهنئة أو شكر أو تعزية",
+   "summary": "A short message for an occasion: a feast, birthday, graduation, thank-you, or words of comfort.",
+   "goal": "Make one person or a whole audience feel thought of.",
+   "seconds": [
+    6,
+    60
+   ],
+   "frame": [
+    "9:16",
+    "1:1",
+    "16:9"
+   ],
+   "structure": [
+    {
+     "beat": "Occasion",
+     "share": 0.2,
+     "what": "A sign of the day at once: lantern, candle, flower, name or colour."
+    },
+    {
+     "beat": "The wish",
+     "share": 0.35,
+     "what": "The main line, large and unhurried."
+    },
+    {
+     "beat": "Personal touch",
+     "share": 0.25,
+     "what": "A photo, a memory, the person's name or what we thank them for."
+    },
+    {
+     "beat": "From whom",
+     "share": 0.2,
+     "what": "Name or small logo, held long enough to read and screenshot."
+    }
+   ],
+   "needs": [
+    "The exact wording and the names, checked for spelling",
+    "The occasion and its date",
+    "Photos if it is personal",
+    "Who it is from, with the logo if it is a company"
+   ],
+   "ask": [
+    "Who is it for, and who is it from?",
+    "What exact words and names should appear?",
+    "Do you have photos, or should it be drawn and written only?"
+   ],
+   "styles": [
+    "arabic_calligraphic",
+    "watercolor_ink",
+    "paper_collage",
+    "soft_clay_3d",
+    "luxury_minimal"
+   ],
+   "recipes": [
+    "blur_rise",
+    "light_sweep",
+    "wave_float",
+    "drop_bounce"
+   ],
+   "routes": [
+    "omni",
+    "timeline_editor",
+    "user_films"
+   ],
+   "route_note": "Omni makes the whole card, with photos in layers if supplied. If family or staff speak to camera, they film themselves and the editor joins the clips.",
+   "captions": "The wish is the text; keep it under about 20 words. Condolences need the full name, plain type and no playful motion.",
+   "sound_note": "Match the occasion: light plucks for birthdays, warm oud or flute for feasts, near silence or soft air for condolences. Ask before using music for a mourning or religious message.",
+   "pitfalls": [
+    "Festive colours or bounce on a condolence",
+    "Company logo bigger than the wish",
+    "Misspelled names or the wrong feast phrase",
+    "Cramming a full letter onto one card"
+   ],
+   "sources": [
+    {
+     "title": "How to Make an Animated Birthday Video",
+     "url": "https://www.videotto.com/blog/how-to-make-an-animated-birthday-video"
+    },
+    {
+     "title": "Create Amazing Personalized Video Greeting Cards",
+     "url": "https://sendfame.com/blog/personalized-video-greeting-cards"
+    }
+   ]
+  },
+  {
+   "id": "data_report",
+   "name": "Data report or year in numbers",
+   "name_ar": "تقرير بالأرقام",
+   "summary": "Results, a survey or a year told through a few figures that build and compare on screen.",
+   "goal": "Make people remember the one figure that matters and why it changed.",
+   "seconds": [
+    20,
+    180
+   ],
+   "frame": [
+    "16:9",
+    "1:1",
+    "9:16"
+   ],
+   "structure": [
+    {
+     "beat": "Headline figure",
+     "share": 0.15,
+     "what": "The single most important number, big, with what it counts."
+    },
+    {
+     "beat": "Scale",
+     "share": 0.15,
+     "what": "What it is measured against: last year, the target or a familiar size."
+    },
+    {
+     "beat": "Three supporting facts",
+     "share": 0.4,
+     "what": "One number or chart per scene, baseline first, then the change, each held two seconds after it settles."
+    },
+    {
+     "beat": "Why",
+     "share": 0.18,
+     "what": "The cause in one sentence, with a picture or simple flow."
+    },
+    {
+     "beat": "Close",
+     "share": 0.12,
+     "what": "What comes next, plus source, dates and sample size."
+    }
+   ],
+   "needs": [
+    "Final approved numbers in a table, with units and dates",
+    "The source or survey method",
+    "Which three to five figures matter most",
+    "Brand colours and logo"
+   ],
+   "ask": [
+    "Which three to five numbers matter most?",
+    "Who watches: investors, staff or the public?",
+    "Are the numbers final and approved to publish?"
+   ],
+   "styles": [
+    "data_infographic",
+    "swiss_editorial",
+    "clean_corporate",
+    "particle_data_tech",
+    "isometric_3d"
+   ],
+   "recipes": [
+    "count_up",
+    "stack_build",
+    "highlight_swipe",
+    "line_mask_rise"
+   ],
+   "routes": [
+    "omni",
+    "blender"
+   ],
+   "route_note": "Pure Omni work: counters, bars, lines and maps from the supplied table. Use Blender when the data becomes a real 3D scene. Never invent or round a figure to look better.",
+   "captions": "Every figure has its unit and label on screen. Add voice captions if there is narration; credit the source in small readable type.",
+   "sound_note": "A light steady pulse with a soft tick or rise on each reveal. Voice-over is recorded or approved before timing the charts.",
+   "pitfalls": [
+    "Six numbers in one scene",
+    "Bars that do not start at zero",
+    "Counters so fast that the final figure is never read",
+    "3D charts that distort the comparison"
+   ],
+   "sources": [
+    {
+     "title": "Motion Graphics for Data Storytelling: Make Numbers Land",
+     "url": "https://agency.degird.com/blog/motion-graphics-data-storytelling"
+    },
+    {
+     "title": "How to Make an Animated Infographic Video",
+     "url": "https://www.b2w.tv/blog/how-to-make-infographics-videos"
+    }
+   ]
+  },
+  {
+   "id": "corporate_profile",
+   "name": "Company profile",
+   "name_ar": "فيلم تعريفي بالشركة",
+   "summary": "Who an organisation is, what it does and why it can be trusted, shown through its people and work.",
+   "goal": "Give a client, partner or visitor a reason to trust the company after one viewing.",
+   "seconds": [
+    60,
+    240
+   ],
+   "frame": [
+    "16:9",
+    "1:1",
+    "9:16"
+   ],
+   "structure": [
+    {
+     "beat": "Promise",
+     "share": 0.1,
+     "what": "What the company makes possible, shown in one real scene, with its name in the first ten seconds."
+    },
+    {
+     "beat": "Who we are",
+     "share": 0.18,
+     "what": "Where it started and what it believes, in two or three sentences."
+    },
+    {
+     "beat": "What we do",
+     "share": 0.32,
+     "what": "Two or three service areas, each with real work on screen."
+    },
+    {
+     "beat": "Proof",
+     "share": 0.18,
+     "what": "Projects, certificates, clients with permission, or two strong figures."
+    },
+    {
+     "beat": "People",
+     "share": 0.14,
+     "what": "Two to four staff at work or speaking in their own words."
+    },
+    {
+     "beat": "Invitation",
+     "share": 0.08,
+     "what": "One next step, logo and contact."
+    }
+   ],
+   "needs": [
+    "Logo, brand guide and approved description",
+    "Footage of site, team and work, or a day to film them",
+    "Two or three proofs that can be checked",
+    "Who will speak, and in which languages"
+   ],
+   "ask": [
+    "Who will watch: clients, investors, a tender committee or event visitors?",
+    "Do you have footage of your people and sites, or can you film them?",
+    "Which two or three services or proofs matter most?"
+   ],
+   "styles": [
+    "clean_corporate",
+    "cinematic_live_action",
+    "swiss_editorial",
+    "isometric_3d",
+    "photo_parallax"
+   ],
+   "recipes": [
+    "line_mask_rise",
+    "count_up",
+    "blur_rise"
+   ],
+   "routes": [
+    "user_films",
+    "timeline_editor",
+    "omni"
+   ],
+   "route_note": "The best version uses real people and places filmed by the user from a shot list. Without a shoot, build it in Omni from photos, icons, maps and figures, and be clear that it is a graphic profile.",
+   "captions": "Lower thirds for speakers, short headings per service, full subtitles; plan a second-language version from the start.",
+   "sound_note": "Warm confident music under a calm voice. Record the narration first; about 130 words a minute.",
+   "pitfalls": [
+    "Telling every year since the founding",
+    "Stock people instead of the real team",
+    "Words like leading and innovative with no proof",
+    "One long film with no short cuts for social use"
+   ],
+   "sources": [
+    {
+     "title": "Company Profile Video: What to Include and What to Skip",
+     "url": "https://fatcat.ae/blog/company-profile-video-what-to-include/"
+    },
+    {
+     "title": "Company Profile Video: Strategy and Production Guide",
+     "url": "https://www.medyabox.com.tr/en/post/company-profile-video-guide"
+    }
+   ]
+  },
+  {
+   "id": "training_safety",
+   "name": "Training or safety video",
+   "name_ar": "فيديو تدريب وسلامة",
+   "summary": "Teaches staff or visitors one rule or procedure, shows the right way, and checks that it stuck.",
+   "goal": "Make people do the right thing in the right order when it counts.",
+   "seconds": [
+    45,
+    480
+   ],
+   "frame": [
+    "16:9",
+    "9:16"
+   ],
+   "structure": [
+    {
+     "beat": "Why it matters",
+     "share": 0.1,
+     "what": "The real risk or cost in one short scene, without gore."
+    },
+    {
+     "beat": "The rule",
+     "share": 0.1,
+     "what": "One sentence: what you will be able to do after this."
+    },
+    {
+     "beat": "Right way, step by step",
+     "share": 0.45,
+     "what": "Each step alone: what to look at, what to do, what it looks like when done."
+    },
+    {
+     "beat": "Common mistakes",
+     "share": 0.15,
+     "what": "Two wrong ways marked clearly as wrong, each followed by the right one."
+    },
+    {
+     "beat": "Check",
+     "share": 0.1,
+     "what": "One question or situation with a pause to answer."
+    },
+    {
+     "beat": "Recap and contact",
+     "share": 0.1,
+     "what": "The steps on one card, plus who to call."
+    }
+   ],
+   "needs": [
+    "The approved written procedure and the person who signs it off",
+    "The real equipment, protective gear and site",
+    "Emergency numbers and assembly points",
+    "Languages the staff read and speak"
+   ],
+   "ask": [
+    "What exactly must people be able to do after watching?",
+    "Can you film the real site and equipment, or should it be animated?",
+    "Which languages, and is it watched on a phone or in a room?"
+   ],
+   "styles": [
+    "flat_explainer",
+    "clean_corporate",
+    "isometric_3d",
+    "listicle_cards",
+    "mixed_media_live"
+   ],
+   "recipes": [
+    "stack_build",
+    "highlight_swipe",
+    "line_mask_rise"
+   ],
+   "routes": [
+    "omni",
+    "user_films",
+    "timeline_editor",
+    "blender"
+   ],
+   "route_note": "Omni suits rules, signs, routes and dangerous situations that should never be staged. Real machines and site-specific steps should be filmed by the user. Blender helps to show the inside of a machine. A safety officer must approve the content.",
+   "captions": "Numbered steps with the key verb on screen, symbols beside words, and full subtitles in each staff language.",
+   "sound_note": "Clear slow voice first, very light bed, no music under alarms or critical instructions.",
+   "pitfalls": [
+    "Many topics in one video",
+    "Showing the wrong way longer than the right way",
+    "Invented procedures that nobody approved",
+    "Jokes that bury the instruction"
+   ],
+   "sources": [
+    {
+     "title": "Safety Training That Sticks: Why Microlearning Works",
+     "url": "https://www.mem-ins.com/safety-training-that-sticks-why-microlearning-works/"
+    },
+    {
+     "title": "How Long Should a Training Video Be? Ideal Lengths",
+     "url": "https://octasky.com/blog/how-long-should-a-training-video-be"
+    }
+   ]
+  },
+  {
+   "id": "kids_story",
+   "name": "Children's story, song or lesson",
+   "name_ar": "قصة أو أغنية للأطفال",
+   "summary": "A gentle story, song or small lesson for children, with few characters, clear pictures and repetition.",
+   "goal": "Help a child follow, join in and feel safe, and leave them with one idea.",
+   "seconds": [
+    30,
+    600
+   ],
+   "frame": [
+    "16:9",
+    "9:16",
+    "1:1"
+   ],
+   "structure": [
+    {
+     "beat": "Hello",
+     "share": 0.1,
+     "what": "Meet the one main character, name said aloud and shown."
+    },
+    {
+     "beat": "Small problem",
+     "share": 0.15,
+     "what": "Something a child knows: a lost toy, the dark, sharing."
+    },
+    {
+     "beat": "Try, and try again",
+     "share": 0.35,
+     "what": "Two or three repeats with the same phrase or chorus and one change each time."
+    },
+    {
+     "beat": "Solution",
+     "share": 0.2,
+     "what": "The character finds the kind or clever way; pause so children can answer."
+    },
+    {
+     "beat": "Happy close",
+     "share": 0.15,
+     "what": "The feeling or lesson in one short sentence."
+    },
+    {
+     "beat": "Goodbye",
+     "share": 0.05,
+     "what": "A calm wave, song ending or sleepy fade."
+    }
+   ],
+   "needs": [
+    "The story, lyrics or lesson goal",
+    "Age of the children",
+    "Drawings or characters that already exist",
+    "The voice: parent, teacher, child or narrator, with permission"
+   ],
+   "ask": [
+    "How old are the children?",
+    "Is it a story, a song or a lesson, and is the text or audio ready?",
+    "Do you have drawings or a character we should use?"
+   ],
+   "styles": [
+    "cartoon_character",
+    "soft_clay_3d",
+    "watercolor_ink",
+    "stop_motion",
+    "flat_explainer"
+   ],
+   "recipes": [
+    "drop_bounce",
+    "word_pop",
+    "wave_float"
+   ],
+   "routes": [
+    "omni",
+    "blender",
+    "ai_video"
+   ],
+   "route_note": "Omni does drawn and cut-out characters with simple acting; Blender does rounded 3D characters and toy worlds. Full-body character acting over many minutes is heavy work, so start with one short episode.",
+   "captions": "Few big words, one at a time, highlighted as they are said. Early readers need fully vowelled Arabic.",
+   "sound_note": "A warm clear voice, soft plucked instruments and small funny sounds. No sudden loud hits; bedtime stories get quieter to the end.",
+   "pitfalls": [
+    "Fast cuts and jumps in place that small children cannot follow",
+    "Scary faces or danger left unresolved",
+    "Too many characters",
+    "Small text for children who cannot read yet"
+   ],
+   "sources": [
+    {
+     "title": "Formal Production Features of Infant and Toddler DVDs, Georgetown University",
+     "url": "https://cdmc.georgetown.edu/wp-content/uploads/FormalFeatures20091.pdf"
+    },
+    {
+     "title": "The immediate impacts of TV programs on preschoolers' executive functions and attention: a systematic review",
+     "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11044375/"
+    }
+   ]
+  },
+  {
+   "id": "loop_background",
+   "name": "Seamless loop background",
+   "name_ar": "خلفية متحركة متكررة",
+   "summary": "A moving picture with no visible start or end, made to sit behind people, text or a stream.",
+   "goal": "Fill a screen with mood without pulling attention from what is in front of it.",
+   "seconds": [
+    4,
+    60
+   ],
+   "frame": [
+    "16:9",
+    "9:16",
+    "1:1"
+   ],
+   "structure": [
+    {
+     "beat": "Start state",
+     "share": 0.25,
+     "what": "Motion is already running; the frame has a quiet area for people or text."
+    },
+    {
+     "beat": "Drift out",
+     "share": 0.25,
+     "what": "Elements move in whole cycles, small layers faster than large ones."
+    },
+    {
+     "beat": "Far point",
+     "share": 0.25,
+     "what": "The furthest change in colour or position, still calm."
+    },
+    {
+     "beat": "Return",
+     "share": 0.25,
+     "what": "Position, speed and colour all arrive back at the first frame, so the join cannot be seen."
+    }
+   ],
+   "needs": [
+    "Exact pixel size and shape of the screen",
+    "What stands in front of it: speaker, text, band or nothing",
+    "Brand colours or theme",
+    "File type the screen or stream software accepts"
+   ],
+   "ask": [
+    "What is the exact screen size in pixels, and what plays it?",
+    "What will be in front of it: a speaker, text, a band?",
+    "Calm and barely moving, or full of energy?"
+   ],
+   "styles": [
+    "gradient_aura",
+    "op_art_pattern",
+    "particle_data_tech",
+    "liquid_abstract_3d",
+    "low_poly"
+   ],
+   "recipes": [
+    "wave_float",
+    "tracking_spread",
+    "blur_rise"
+   ],
+   "routes": [
+    "omni",
+    "blender"
+   ],
+   "route_note": "Omni makes gradients, patterns, particles and stream screens whose cycles end where they began. Blender is for looping 3D landscapes and fluids. Filmed clips can only be made to loop with a crossfade or a matched cut.",
+   "captions": "Normally none. A starting-soon or break screen may carry one short line that stays still.",
+   "sound_note": "Usually silent. If sound is wanted, the audio must loop as cleanly as the picture, with no fade at the ends.",
+   "pitfalls": [
+    "Matching the position but not the speed at the join",
+    "A ten-second loop on a wall people face for an hour",
+    "Bright moving detail behind a speaker's head",
+    "Ignoring the real pixel size of the wall"
+   ],
+   "sources": [
+    {
+     "title": "Seamless Loop Motion Graphics: How They're Made",
+     "url": "https://www.anamorphicstudios.com/journal/seamless-loop-motion-graphics"
+    },
+    {
+     "title": "Designing Seamless Video Loops for LED Walls",
+     "url": "https://www.powertoyrentals.com/2025/11/30/designing-seamless-video-loops-for-led-walls/"
+    }
+   ]
+  },
+  {
+   "id": "before_after",
+   "name": "Before and after",
+   "name_ar": "قبل وبعد",
+   "summary": "One change shown honestly: the same thing before the work and after it, side by side or one after the other.",
+   "goal": "Let the viewer see the difference and believe who made it.",
+   "seconds": [
+    8,
+    90
+   ],
+   "frame": [
+    "9:16",
+    "1:1",
+    "16:9"
+   ],
+   "structure": [
+    {
+     "beat": "Glimpse of the result",
+     "share": 0.1,
+     "what": "About one second of the after, as a promise."
+    },
+    {
+     "beat": "Before",
+     "share": 0.2,
+     "what": "The problem from a fixed angle, labelled, with one honest detail."
+    },
+    {
+     "beat": "The work",
+     "share": 0.25,
+     "what": "Two to four quick steps or a time-lapse that proves it is real."
+    },
+    {
+     "beat": "Reveal",
+     "share": 0.3,
+     "what": "The after from the same angle through a wipe or matched cut, held longer than the before."
+    },
+    {
+     "beat": "Details",
+     "share": 0.08,
+     "what": "One or two close shots of the finish."
+    },
+    {
+     "beat": "Who did it",
+     "share": 0.07,
+     "what": "Name, place, time taken and how to ask for the same."
+    }
+   ],
+   "needs": [
+    "Before and after pictures from the same spot and the same lens",
+    "Honest facts: how long, what was done",
+    "Permission from the person or owner shown",
+    "Name and contact of whoever did the work"
+   ],
+   "ask": [
+    "Do the before and after shots have the same angle and light?",
+    "Do you have anything filmed during the work?",
+    "Side by side the whole time, or one reveal?"
+   ],
+   "styles": [
+    "mixed_media_live",
+    "ugc_lofi",
+    "photo_parallax",
+    "swiss_editorial",
+    "cinematic_live_action"
+   ],
+   "recipes": [
+    "highlight_swipe",
+    "line_mask_rise",
+    "count_up"
+   ],
+   "routes": [
+    "timeline_editor",
+    "omni",
+    "user_films"
+   ],
+   "route_note": "The editor matches, labels and wipes the client's clips; Omni does slider wipes and split screens from two photos. If the after does not exist yet, film it from the same marked spot. Never fake a result.",
+   "captions": "Clear labels saying before and after, away from the part that changed, plus time or cost if true.",
+   "sound_note": "Put the reveal on the one strong beat; real work sounds make the change believable.",
+   "pitfalls": [
+    "Kinder light only in the after shot",
+    "A fancy transition that hides the comparison",
+    "Showing the after for less time than the before",
+    "Retouched health or beauty results"
+   ],
+   "sources": [
+    {
+     "title": "Before and After Video: Filming Plan and Edit for Services",
+     "url": "https://creatorssuite.ai/blog/before-and-after-video"
+    },
+    {
+     "title": "Before and After Reel Editor Workflow: Show the Change",
+     "url": "https://renderhour.com/guides/before-and-after-reel-editor-workflow"
+    }
+   ]
+  },
+  {
+   "id": "recruitment",
+   "name": "Recruitment video",
+   "name_ar": "فيديو توظيف",
+   "summary": "Shows a job or workplace honestly enough that the right people apply and the wrong ones do not.",
+   "goal": "Get suitable people to apply, knowing what they are applying for.",
+   "seconds": [
+    20,
+    120
+   ],
+   "frame": [
+    "9:16",
+    "1:1",
+    "16:9"
+   ],
+   "structure": [
+    {
+     "beat": "Job up front",
+     "share": 0.15,
+     "what": "Title, place, and pay or hours if they can be shared, in the first seconds."
+    },
+    {
+     "beat": "A real day",
+     "share": 0.3,
+     "what": "What the person will really do, shown or told by someone who does it."
+    },
+    {
+     "beat": "The team",
+     "share": 0.2,
+     "what": "One or two staff on why they stay, including one honest hard part."
+    },
+    {
+     "beat": "What you get, what we need",
+     "share": 0.2,
+     "what": "Three benefits and three requirements, no more."
+    },
+    {
+     "beat": "How to apply",
+     "share": 0.15,
+     "what": "One action, one link or number, and the closing date, held to be read."
+    }
+   ],
+   "needs": [
+    "Job title, place, hours, pay range and closing date",
+    "The real requirements",
+    "Staff willing to be filmed, with written consent",
+    "One link, number or code for applying"
+   ],
+   "ask": [
+    "Is it one specific job, or a reason to join in general?",
+    "Can one or two employees speak on camera?",
+    "Can we show the pay, hours and place?"
+   ],
+   "styles": [
+    "clean_corporate",
+    "ugc_lofi",
+    "mixed_media_live",
+    "kinetic_type",
+    "flat_explainer"
+   ],
+   "recipes": [
+    "word_pop",
+    "stack_build",
+    "highlight_swipe",
+    "word_swap"
+   ],
+   "routes": [
+    "omni",
+    "user_films",
+    "timeline_editor"
+   ],
+   "route_note": "A clear job ad with type, icons and photos is Omni work. Day-in-the-job videos need real employees filmed on a phone by the user, then cut. Do not present generated people as staff.",
+   "captions": "Everything important is on screen, as most people watch muted. Keep the apply line in one fixed place.",
+   "sound_note": "Light upbeat bed under natural voices; the sound of the workplace adds trust.",
+   "pitfalls": [
+    "Hiding the job title until the end",
+    "We are a family with no facts",
+    "Scripted staff reading slogans",
+    "Wording that shuts out people by age, sex or origin without a lawful reason"
+   ],
+   "sources": [
+    {
+     "title": "How to Make a Recruitment Video People Will Actually Watch",
+     "url": "https://playplay.com/blog/how-to-make-a-recruitment-video/"
+    },
+    {
+     "title": "What Should a Recruiting Team Put in a Job Ad Video That Actually Gets Applicants?",
+     "url": "https://biteable.com/blog/job-ad-video-that-gets-applicants/"
+    }
+   ]
+  },
+  {
+   "id": "charity_psa",
+   "name": "Charity appeal or public message",
+   "name_ar": "حملة خيرية أو توعية",
+   "summary": "A cause in human size: one person, one problem, one thing the viewer can do.",
+   "goal": "Move people to one clear action: give, call, get checked, or stop doing something.",
+   "seconds": [
+    15,
+    180
+   ],
+   "frame": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "structure": [
+    {
+     "beat": "Human opening",
+     "share": 0.12,
+     "what": "One face, object or sound that makes the problem personal in five seconds."
+    },
+    {
+     "beat": "The need",
+     "share": 0.2,
+     "what": "What is wrong, with one checked figure at most."
+    },
+    {
+     "beat": "One story",
+     "share": 0.28,
+     "what": "One person or family, shown with dignity as more than their hardship."
+    },
+    {
+     "beat": "The change",
+     "share": 0.2,
+     "what": "What help or the right habit does, as specific as possible."
+    },
+    {
+     "beat": "The ask",
+     "share": 0.2,
+     "what": "A single action with amount, number or link, held long enough to use."
+    }
+   ],
+   "needs": [
+    "The facts, with their source",
+    "Consent of anyone shown, and of a guardian for children",
+    "The single action with link, phone or account already approved",
+    "Logo and licence or registration number if the law asks for it"
+   ],
+   "ask": [
+    "What is the one thing viewers should do after watching?",
+    "Do you have a real story with consent, or should it be drawn or told in words?",
+    "Is it an online appeal, a TV spot or a film for an event?"
+   ],
+   "styles": [
+    "documentary_news",
+    "watercolor_ink",
+    "photo_parallax",
+    "cinematic_live_action",
+    "flat_explainer"
+   ],
+   "recipes": [
+    "blur_rise",
+    "typewriter",
+    "count_up",
+    "word_swap"
+   ],
+   "routes": [
+    "omni",
+    "user_films",
+    "timeline_editor"
+   ],
+   "route_note": "Omni suits awareness messages and stories told in drawing or words, which also protect identities. Real beneficiaries must be filmed by the user with consent. Never generate a fake person in need and present them as real.",
+   "captions": "Full subtitles and the action in text; read the number or link aloud too. Keep medical advice to approved wording.",
+   "sound_note": "One quiet instrument and real sounds. Let a silence sit before the ask; no manipulative swell over suffering.",
+   "pitfalls": [
+    "Several asks in one video",
+    "Showing people as helpless",
+    "Shock pictures without need or warning",
+    "A figure with no source"
+   ],
+   "sources": [
+    {
+     "title": "Nonprofit Video Fundraising Strategy",
+     "url": "https://www.happyproductions.me/resources-blog/nonprofit-video-fundraising-strategy-guide"
+    },
+    {
+     "title": "Nonprofit Fundraising Video and Campaign Plan",
+     "url": "https://www.cloudsagency.co/blog/nonprofit-fundraising-video-campaign-plan"
+    }
+   ]
+  }
+ ]
+}

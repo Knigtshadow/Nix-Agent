@@ -1,0 +1,264 @@
+{
+  "topics": [
+    {
+      "id": "dependency_node_mapping",
+      "area": "architecture",
+      "level": "pro",
+      "name": "Full Dependency-Node Mapping Before Edits",
+      "when": "Before modifying any function signature, shared schema, tool contract, or multi-file module.",
+      "how": [
+        "Grep all callers, imports, tests, and config files referencing the target symbol.",
+        "List upstream inputs (producers) and downstream consumers (callers/UI/MCP schemas).",
+        "Identify invariant contracts (JSON keys, enum order, file paths, exit codes).",
+        "Plan atomic edits across all dependent nodes so no half-migrated state exists."
+      ],
+      "numbers": [
+        "0 broken callers",
+        "100% symbol grep coverage before first write"
+      ],
+      "tools": [
+        "grep_search",
+        "view_file",
+        "py_compile",
+        "pytest"
+      ],
+      "pitfalls": [
+        "Editing a helper without checking external callers or tests",
+        "Changing enum ordering used by trained model heads"
+      ]
+    },
+    {
+      "id": "claude_code_surgical_loop",
+      "area": "debugging",
+      "level": "pro",
+      "name": "Reproduce -> Root Cause -> Minimal Patch -> Verify",
+      "when": "Fixing any bug, crash, failing test, or unexpected runtime behavior.",
+      "how": [
+        "Run the exact failing command or write a minimal standalone reproduction first.",
+        "Inspect the real traceback and surrounding 40 lines — never guess from memory.",
+        "Apply the smallest surgical diff that fixes the root cause without unrelated churn.",
+        "Re-run the repro plus full unit tests and add a permanent regression test."
+      ],
+      "numbers": [
+        "1 minimal repro per bug",
+        "0 unverified patches"
+      ],
+      "tools": [
+        "run_command",
+        "view_file",
+        "replace_file_content",
+        "pytest"
+      ],
+      "pitfalls": [
+        "Masking exceptions with bare try/except",
+        "Rewriting whole files when a 3-line fix suffices"
+      ]
+    },
+    {
+      "id": "structured_tool_calling",
+      "area": "tool_calling",
+      "level": "pro",
+      "name": "High-Efficiency Tool Call Discipline",
+      "when": "Designing or invoking agent tools, MCP servers, or multi-step automation.",
+      "how": [
+        "Batch independent read-only inspections in parallel in a single turn.",
+        "Validate required arguments, enum values, and absolute paths before invocation.",
+        "Quote paths containing spaces in Windows PowerShell and check both exit_code and stderr.",
+        "Never fabricate tool outputs; report exact verified paths, counts, and metrics."
+      ],
+      "numbers": [
+        "1 parallel batch for independent reads",
+        "0 unquoted space paths"
+      ],
+      "tools": [
+        "omni_tools.py",
+        "unified_brain_router.py",
+        "mcp_config.json"
+      ],
+      "pitfalls": [
+        "Sequential single-file reads when parallel batching works",
+        "Ignoring stderr when exit_code is 0"
+      ]
+    },
+    {
+      "id": "ml_dual_reader_ops",
+      "area": "ml_ops",
+      "level": "pro",
+      "name": "Dual-Reader Training, Quantization & Checksum Pinning",
+      "when": "Training, exporting, quantizing, or deploying local Orion brain models.",
+      "how": [
+        "Keep unseen test sets strictly excluded from training and DAPT corpora.",
+        "Load weights via safetensors only and verify SHA-256 checksums in manifest.json.",
+        "Benchmark float32, int8, and int4 ONNX variants on held-out accuracy and latency (ms).",
+        "Blend light NumPy reader + deep ONNX reader on held-out log-loss before installing."
+      ],
+      "numbers": [
+        "SHA-256 pinned weights",
+        "0 pickle deserialization",
+        "100% unseen test isolation"
+      ],
+      "tools": [
+        "motion_brain_lab.py",
+        "coder_brain_lab.py",
+        "onnxruntime"
+      ],
+      "pitfalls": [
+        "Leaking test briefs into training",
+        "Installing ONNX without updating manifest.json checksums"
+      ]
+    },
+    {
+      "id": "react_electron_ipc_safety",
+      "area": "architecture",
+      "level": "pro",
+      "name": "Electron Preload IPC & React Render Safety",
+      "when": "Building or debugging Electron desktop panels, IPC bridges, or React interactive canvases.",
+      "how": [
+        "Keep contextIsolation=true and expose only allowlisted invoke/on channels in preload.js.",
+        "Validate channel payloads on the main process before touching filesystem or child processes.",
+        "Debounce high-frequency React canvas/timeline events and clean up listeners in useEffect return."
+      ],
+      "numbers": [
+        "0 nodeIntegration in renderer",
+        "16ms frame budget for 60fps UI"
+      ],
+      "tools": [
+        "electron",
+        "react",
+        "vite",
+        "typescript"
+      ],
+      "pitfalls": [
+        "Exposing raw ipcRenderer to window",
+        "Leaking event listeners on component remount"
+      ]
+    },
+    {
+      "id": "video_to_code_engineering",
+      "area": "video_code",
+      "level": "pro",
+      "name": "Programmatic Motion Graphics (HyperFrames, Remotion, AE JSX, Blender bpy)",
+      "when": "Translating an Orion Alpha creative brief into deterministic, frame-accurate motion code.",
+      "how": [
+        "Lock resolution (1080x1920 or 1920x1080), fps (30/60), and exact beat timestamps before coding.",
+        "For Arabic text in AE JSX / HTML, animate by word or line with RTL direction — never split connected letters.",
+        "Separate layout tokens, animation curves (cubic-bezier/spring), and audio cues into clean modules."
+      ],
+      "numbers": [
+        "30/60 fps locked timeline",
+        "0 broken Arabic ligatures"
+      ],
+      "tools": [
+        "hyperframes",
+        "remotion",
+        "after_effects_jsx",
+        "blender_python",
+        "ffmpeg"
+      ],
+      "pitfalls": [
+        "Hardcoding pixel positions without safe-zone margins",
+        "Animating Arabic letter-by-letter"
+      ]
+    },
+    {
+      "id": "sqlite_and_streaming_perf",
+      "area": "performance",
+      "level": "pro",
+      "name": "SQLite Indexing & Bounded-RAM Streaming I/O",
+      "when": "Optimizing slow local queries or processing multi-gigabyte JSONL/Parquet datasets.",
+      "how": [
+        "Run EXPLAIN QUERY PLAN before adding composite indexes matching WHERE + ORDER BY columns.",
+        "Enable WAL mode (PRAGMA journal_mode=WAL) and wrap bulk inserts in explicit transactions.",
+        "Stream large datasets line-by-line or in fixed batches instead of calling .read() into RAM."
+      ],
+      "numbers": [
+        "<2GB peak RAM on 10GB streams",
+        "10x-100x speedup on indexed lookups"
+      ],
+      "tools": [
+        "sqlite3",
+        "datasets",
+        "python"
+      ],
+      "pitfalls": [
+        "Full table scans inside loops",
+        "Loading entire multi-GB files into memory"
+      ]
+    },
+    {
+      "id": "systems_cpp_rust_concurrency",
+      "area": "performance",
+      "level": "pro",
+      "name": "Lock-Free & Safe Concurrency in C++20 and Rust",
+      "when": "Debugging segfaults, data races, or high-throughput audio/video/log pipelines.",
+      "how": [
+        "Reproduce under AddressSanitizer/ThreadSanitizer (C++) or cargo test --release (Rust).",
+        "Prefer bounded ring buffers, atomics with explicit memory_order, or message passing over nested mutexes.",
+        "Benchmark p50/p99 latency and throughput against the saved baseline before merging."
+      ],
+      "numbers": [
+        "0 ASan/TSan warnings",
+        "zero-copy slice parsing where possible"
+      ],
+      "tools": [
+        "cmake",
+        "clang++",
+        "cargo",
+        "pytest"
+      ],
+      "pitfalls": [
+        "Undefined behavior from dangling spans",
+        "Locking a mutex across blocking I/O"
+      ]
+    },
+    {
+      "id": "windows_powershell_sandbox_hygiene",
+      "area": "security",
+      "level": "pro",
+      "name": "Safe Windows PowerShell Paths, Encoding & Secret Hygiene",
+      "when": "Writing local automation, build scripts, or agent shell wrappers on Windows.",
+      "how": [
+        "Always quote paths with spaces (e.g. 'D:\\AI projects\\Orion\\...') and pass argument arrays.",
+        "Force UTF-8 stdout (sys.stdout.reconfigure(encoding='utf-8')) so Arabic/Unicode never throws cp1252.",
+        "Scan user-supplied strings with a secret regex before logging or persisting to learned.jsonl."
+      ],
+      "numbers": [
+        "0 unquoted space paths",
+        "0 leaked API keys or tokens"
+      ],
+      "tools": [
+        "powershell",
+        "python",
+        "git"
+      ],
+      "pitfalls": [
+        "Letting Windows cp1252 crash on Arabic output",
+        "Persisting raw credentials in logs"
+      ]
+    },
+    {
+      "id": "test_isolation_and_contracts",
+      "area": "testing",
+      "level": "pro",
+      "name": "Contract Testing & Unseen Eval Isolation",
+      "when": "Adding unit, integration, or ML evaluation suites for Orion tools and models.",
+      "how": [
+        "Use temporary directories for filesystem tests so tests never mutate live user data.",
+        "Verify tool registration invariants (read-only tools in LOOKS, mutating tools in CHANGES, valid JSON schemas).",
+        "Keep unseen test briefs in separate files excluded from all training and DAPT scripts."
+      ],
+      "numbers": [
+        "100% deterministic tests",
+        "0 test-set leakage"
+      ],
+      "tools": [
+        "unittest",
+        "pytest",
+        "vitest"
+      ],
+      "pitfalls": [
+        "Tests depending on live network or uncleaned global state"
+      ]
+    }
+  ]
+}

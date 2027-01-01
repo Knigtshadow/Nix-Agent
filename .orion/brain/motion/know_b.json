@@ -1,0 +1,2080 @@
+{
+ "topics": [
+  {
+   "id": "scopes_reading",
+   "area": "color_grading",
+   "level": "basic",
+   "name": "Reading the waveform, parade and vectorscope",
+   "when": "Before any grade, and whenever your monitor or eyes may be lying",
+   "how": [
+    "Open waveform (luma), RGB parade and vectorscope side by side",
+    "Check blacks: the lowest trace should sit just above 0, not piled flat on it",
+    "Check whites: brightest useful detail near 90-100, no flat line at the top",
+    "On the parade, a neutral grey or white object should line up across R, G and B",
+    "On the vectorscope, the trace should centre unless the look is meant to be tinted"
+   ],
+   "numbers": [
+    "0 IRE black, 100 IRE reference white in SDR Rec.709",
+    "legal video range 16-235 in 8-bit",
+    "neutral: R, G, B traces within about 2-3 percent of each other"
+   ],
+   "tools": [
+    "Resolve: Workspace > Video Scopes, up to 4 scopes",
+    "After Effects: Lumetri Scopes panel",
+    "ffmpeg: -vf waveform, vectorscope, histogram filters to check a render"
+   ],
+   "pitfalls": [
+    "Grading by eye on an uncalibrated laptop screen",
+    "Treating scopes as the look: they tell you what is legal and balanced, not what is beautiful"
+   ],
+   "sources": [
+    {
+     "title": "Frame.io Insider: when to use colour scopes",
+     "url": "https://blog.frame.io/2023/09/18/when-to-use-color-scopes-and-when-not-to/"
+    },
+    {
+     "title": "Video scopes: waveform, vectorscope and histogram",
+     "url": "https://www.vegascreativesoftware.com/blog/video-scopes-waveform-vectorscope-for-accurate-color-grading/"
+    }
+   ]
+  },
+  {
+   "id": "exposure_contrast_primaries",
+   "area": "color_grading",
+   "level": "basic",
+   "name": "Primary balance: exposure, contrast, lift gamma gain",
+   "when": "First node of every shot, to get a clean neutral image",
+   "how": [
+    "Set exposure so faces sit in range",
+    "Set black point with lift or offset until the darkest shadow touches about 0-5",
+    "Set white point with gain until highlights reach 90-100",
+    "Shape midtones with gamma",
+    "Add contrast with a pivot around middle grey",
+    "Balance colour casts last on the same node"
+   ],
+   "numbers": [
+    "middle grey near 40-45 IRE",
+    "contrast 1.05-1.25 is a typical first pass",
+    "Resolve contrast pivot default 0.435"
+   ],
+   "tools": [
+    "Resolve: Primaries wheels or Offset, Contrast, Pivot",
+    "After Effects and Premiere: Lumetri Basic Correction",
+    "ffmpeg: eq=contrast=1.1:brightness=0.02:gamma=1.0"
+   ],
+   "pitfalls": [
+    "Crushing blacks to get punch and losing detail",
+    "Pushing saturation before contrast is set"
+   ],
+   "sources": [
+    {
+     "title": "Understanding nodes and node order in DaVinci Resolve",
+     "url": "https://cromostudio.it/cromo-tips/understanding-nodes-and-node-order-in-davinci-resolve"
+    },
+    {
+     "title": "FFmpeg cookbook: colour correction with curves, eq, colorbalance",
+     "url": "https://ffmpeg-cookbook.com/en/articles/color-correction/"
+    }
+   ]
+  },
+  {
+   "id": "white_balance_correction",
+   "area": "color_grading",
+   "level": "basic",
+   "name": "White balance and neutral correction",
+   "when": "Footage looks blue, orange or green where white should be white",
+   "how": [
+    "Find something meant to be neutral: white paper, grey wall, white shirt",
+    "Use the white balance picker on it, or adjust temperature and tint",
+    "Confirm on the parade that R, G, B of that area line up",
+    "Fix green or magenta casts from LEDs and fluorescents with tint"
+   ],
+   "numbers": [
+    "daylight about 5600 K, tungsten about 3200 K",
+    "temperature slider moves blue-yellow, tint moves green-magenta"
+   ],
+   "tools": [
+    "Resolve: Primaries picker, Temp and Tint",
+    "After Effects: Lumetri WB Selector",
+    "ffmpeg: colorbalance or colortemperature=temperature=5600"
+   ],
+   "pitfalls": [
+    "Neutralising a sunset or candlelit scene whose warmth is the point",
+    "Picking a surface that is actually tinted"
+   ],
+   "sources": [
+    {
+     "title": "Frame.io Insider: when to use colour scopes",
+     "url": "https://blog.frame.io/2023/09/18/when-to-use-color-scopes-and-when-not-to/"
+    },
+    {
+     "title": "FFmpeg cookbook: colour correction with curves, eq, colorbalance",
+     "url": "https://ffmpeg-cookbook.com/en/articles/color-correction/"
+    }
+   ]
+  },
+  {
+   "id": "skin_tone_line",
+   "area": "color_grading",
+   "level": "basic",
+   "name": "Skin tones on the vectorscope skin line",
+   "when": "Any shot with people, always check after the look is on",
+   "how": [
+    "Isolate a face with a small window or qualifier while judging",
+    "Turn on the skin tone indicator in the vectorscope",
+    "Rotate hue until the skin cluster hugs the line",
+    "If the cluster is long, lower saturation on skin only",
+    "Keep luma in a believable band for that complexion"
+   ],
+   "numbers": [
+    "skin line about 123 degrees, roughly 11 o'clock on the scope",
+    "light skin around 60-70 IRE, medium 45-60, dark 30-45",
+    "skin cluster toward magenta looks sunburnt, toward green looks sick"
+   ],
+   "tools": [
+    "Resolve: vectorscope settings > Show Skin Tone Indicator",
+    "After Effects: Lumetri Vectorscope HLS with skin line"
+   ],
+   "pitfalls": [
+    "Making every complexion the same brightness",
+    "Judging skin after a strong teal look without a key to protect it"
+   ],
+   "sources": [
+    {
+     "title": "Skin tone colour correction and grading",
+     "url": "https://colorgrade.video/color-grading-tutorial/skin-tones"
+    },
+    {
+     "title": "Frame.io Insider: when to use colour scopes",
+     "url": "https://blog.frame.io/2023/09/18/when-to-use-color-scopes-and-when-not-to/"
+    }
+   ]
+  },
+  {
+   "id": "saturation_vibrance",
+   "area": "color_grading",
+   "level": "basic",
+   "name": "Saturation versus vibrance",
+   "when": "Image looks flat or colours look cheap",
+   "how": [
+    "Set contrast first, then saturation",
+    "Raise vibrance or colour boost to lift dull colours without blowing skin",
+    "Lower saturation in highlights and deep shadows for a filmic feel"
+   ],
+   "numbers": [
+    "global saturation moves of 5-20 percent",
+    "Resolve Color Boost 10-30 on flat footage"
+   ],
+   "tools": [
+    "Resolve: Sat, Color Boost, Hue vs Sat and Lum vs Sat curves",
+    "After Effects: Lumetri Vibrance",
+    "ffmpeg: eq=saturation=1.15"
+   ],
+   "pitfalls": [
+    "Oversaturated reds and oranges breaking on web compression"
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg cookbook: colour correction with curves, eq, colorbalance",
+     "url": "https://ffmpeg-cookbook.com/en/articles/color-correction/"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "shot_matching",
+   "area": "color_grading",
+   "level": "basic",
+   "name": "Matching shots in a scene",
+   "when": "Cuts between cameras or angles jump in colour",
+   "how": [
+    "Pick the best-lit hero shot and grade it first",
+    "Bring others to it with the same scope positions for blacks, whites and skin",
+    "Compare side by side with a split or still",
+    "Match skin first, then the background"
+   ],
+   "numbers": [
+    "blacks within about 2 IRE, skin within about 5 IRE between shots"
+   ],
+   "tools": [
+    "Resolve: grab still, split screen wipe, Shot Match",
+    "After Effects: Lumetri Comparison View"
+   ],
+   "pitfalls": [
+    "Matching everything to a bad shot",
+    "Matching by eye alone with no reference frame"
+   ],
+   "sources": [
+    {
+     "title": "Frame.io Insider: when to use colour scopes",
+     "url": "https://blog.frame.io/2023/09/18/when-to-use-color-scopes-and-when-not-to/"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "primaries_vs_secondaries",
+   "area": "color_grading",
+   "level": "advanced",
+   "name": "Primaries versus secondaries",
+   "when": "After global balance, when one part of the frame needs its own fix",
+   "how": [
+    "Finish the whole-image primary first",
+    "Add a new node for each secondary job",
+    "Isolate with a qualifier (hue, sat, luma) or a power window",
+    "Soften and blur the matte, then track the window if the shot moves",
+    "Make a small change and check the edge"
+   ],
+   "numbers": [
+    "qualifier matte blur 1-5 to hide edges",
+    "typical secondary moves stay under 15-20 degrees of hue"
+   ],
+   "tools": [
+    "Resolve: Qualifier, Power Windows, Tracker",
+    "After Effects: Lumetri HSL Secondary, masks"
+   ],
+   "pitfalls": [
+    "Doing secondaries before primaries and chasing your tail",
+    "Hard matte edges that chatter"
+   ],
+   "sources": [
+    {
+     "title": "Understanding nodes and node order in DaVinci Resolve",
+     "url": "https://cromostudio.it/cromo-tips/understanding-nodes-and-node-order-in-davinci-resolve"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "log_to_rec709",
+   "area": "color_grading",
+   "level": "advanced",
+   "name": "Log to Rec.709 conversion",
+   "when": "Footage from S-Log3, C-Log, V-Log, LogC, Apple Log looks grey and flat",
+   "how": [
+    "Confirm the exact camera gamut and gamma",
+    "Balance exposure and white on a node before the transform",
+    "Add a Color Space Transform: input camera gamut and log, output Rec.709, gamma 2.4",
+    "Turn on tone mapping and saturation compression",
+    "Put creative looks after the transform"
+   ],
+   "numbers": [
+    "output Rec.709 gamma 2.4 for TV and grading suite",
+    "gamma 2.2 or sRGB for web-only viewing"
+   ],
+   "tools": [
+    "Resolve: Color Space Transform OpenFX",
+    "After Effects and Premiere: Lumetri input LUT or colour management",
+    "ffmpeg: lut3d=file=camera_to_709.cube"
+   ],
+   "pitfalls": [
+    "Stacking a conversion LUT on top of colour-managed footage, double contrast",
+    "Wrong input gamma gives orange skin and clipped highlights"
+   ],
+   "sources": [
+    {
+     "title": "Log to Rec.709 in DaVinci Resolve: CST settings by camera",
+     "url": "https://ultra-plugin.com/blog/log-to-rec709-davinci-resolve"
+    },
+    {
+     "title": "DaVinci Resolve colour management: ACES vs DaVinci Wide Gamut",
+     "url": "https://pixflow.net/blog/davinci-resolve-color-management/"
+    }
+   ]
+  },
+  {
+   "id": "lut_order",
+   "area": "color_grading",
+   "level": "advanced",
+   "name": "Where LUTs go in the node tree",
+   "when": "Using a technical or creative LUT",
+   "how": [
+    "Node 1: balance exposure and white",
+    "Node 2: technical transform or camera LUT",
+    "Nodes 3 onward: secondaries",
+    "Last: creative LUT at reduced strength",
+    "Never balance after a creative LUT to rescue it"
+   ],
+   "numbers": [
+    "creative LUT strength usually 30-70 percent",
+    "use 33-point or 65-point .cube LUTs"
+   ],
+   "tools": [
+    "Resolve: node Key Output Gain to dial LUT strength",
+    "After Effects: Lumetri Creative Look with Intensity",
+    "ffmpeg: split, lut3d, blend=all_opacity=0.6"
+   ],
+   "pitfalls": [
+    "Creative LUT on log footage looks washed or crushed",
+    "LUT clips data that later nodes cannot recover"
+   ],
+   "sources": [
+    {
+     "title": "Understanding nodes and node order in DaVinci Resolve",
+     "url": "https://cromostudio.it/cromo-tips/understanding-nodes-and-node-order-in-davinci-resolve"
+    },
+    {
+     "title": "Log to Rec.709 in DaVinci Resolve: CST settings by camera",
+     "url": "https://ultra-plugin.com/blog/log-to-rec709-davinci-resolve"
+    },
+    {
+     "title": "FFmpeg cookbook: apply 3D LUTs with lut3d",
+     "url": "https://ffmpeg-cookbook.com/en/articles/lut3d-filter/"
+    }
+   ]
+  },
+  {
+   "id": "teal_orange",
+   "area": "color_grading",
+   "level": "advanced",
+   "name": "Teal and orange look",
+   "when": "Blockbuster, travel or action mood with skin that pops",
+   "how": [
+    "Grade a clean neutral base",
+    "Push shadows toward teal with the lift wheel",
+    "Keep highlights and skin toward warm",
+    "Protect skin with a qualifier so it stays on the skin line",
+    "Lower saturation of anything already blue or green that fights"
+   ],
+   "numbers": [
+    "lift shift toward 180-200 degrees, small amount",
+    "keep skin within 5 degrees of the skin line"
+   ],
+   "tools": [
+    "Resolve: Lift and Gain wheels, Hue vs Hue",
+    "ffmpeg: colorbalance=bs=0.08:gs=0.03:rh=0.06"
+   ],
+   "pitfalls": [
+    "Green skin from teal leaking into midtones",
+    "Applying it to every genre"
+   ],
+   "sources": [
+    {
+     "title": "Skin tone colour correction and grading",
+     "url": "https://colorgrade.video/color-grading-tutorial/skin-tones"
+    },
+    {
+     "title": "FFmpeg cookbook: colour correction with curves, eq, colorbalance",
+     "url": "https://ffmpeg-cookbook.com/en/articles/color-correction/"
+    }
+   ]
+  },
+  {
+   "id": "hue_vs_curves",
+   "area": "color_grading",
+   "level": "advanced",
+   "name": "Hue vs Hue, Hue vs Sat, Lum vs Sat curves",
+   "when": "Moving one colour family without masks, like greener grass or calmer reds",
+   "how": [
+    "Pick the colour from the viewer onto the curve",
+    "Bend only that range",
+    "Use Lum vs Sat to drain colour from shadows and highlights",
+    "Use Sat vs Sat to tame already-hot colours"
+   ],
+   "numbers": [
+    "hue rotations of 5-20 degrees stay natural",
+    "lower highlight saturation 20-40 percent for film feel"
+   ],
+   "tools": [
+    "Resolve: Curves palette",
+    "After Effects: Lumetri Curves Hue vs Hue",
+    "ffmpeg: hue and huesaturation filters"
+   ],
+   "pitfalls": [
+    "Broad curve points break neighbouring colours and skin"
+   ],
+   "sources": [
+    {
+     "title": "Understanding nodes and node order in DaVinci Resolve",
+     "url": "https://cromostudio.it/cromo-tips/understanding-nodes-and-node-order-in-davinci-resolve"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "power_windows_tracking",
+   "area": "color_grading",
+   "level": "advanced",
+   "name": "Power windows and tracking",
+   "when": "Relighting a face, darkening a sky, drawing the eye",
+   "how": [
+    "Draw a circle or shape around the area",
+    "Feather it wide",
+    "Track it forward and back",
+    "Brighten inside slightly, or darken outside for a vignette",
+    "Check it never pops at the edges on playback"
+   ],
+   "numbers": [
+    "softness 10-30 percent of window size",
+    "face lift of 0.1-0.3 stop"
+   ],
+   "tools": [
+    "Resolve: Window palette plus Tracker",
+    "After Effects: masks with Track Mask"
+   ],
+   "pitfalls": [
+    "Visible halos",
+    "Untracked windows sliding off the subject"
+   ],
+   "sources": [
+    {
+     "title": "Understanding nodes and node order in DaVinci Resolve",
+     "url": "https://cromostudio.it/cromo-tips/understanding-nodes-and-node-order-in-davinci-resolve"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "contrast_curves_scurve",
+   "area": "color_grading",
+   "level": "advanced",
+   "name": "S-curve and soft roll-off",
+   "when": "Giving a flat image depth while keeping highlight detail",
+   "how": [
+    "Add a point at middle grey and keep it fixed",
+    "Lower a shadow point a little, lift a highlight point a little",
+    "Soften the top so highlights roll off, not clip",
+    "Check the waveform for clipped whites"
+   ],
+   "numbers": [
+    "curve points around 25, 50, 75 percent",
+    "shadow pull and highlight lift of 3-8 percent"
+   ],
+   "tools": [
+    "Resolve: Custom Curves with soft clip",
+    "ffmpeg: curves=all='0/0 0.25/0.2 0.75/0.8 1/1'"
+   ],
+   "pitfalls": [
+    "Hard S-curves that posterise skin"
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg cookbook: colour correction with curves, eq, colorbalance",
+     "url": "https://ffmpeg-cookbook.com/en/articles/color-correction/"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "color_contrast_theory",
+   "area": "color_grading",
+   "level": "advanced",
+   "name": "Colour contrast and palettes for story",
+   "when": "Choosing a look that carries mood",
+   "how": [
+    "Pick a dominant hue for the world and an accent for the subject",
+    "Complementary pairs give energy, analogous pairs give calm",
+    "Keep the subject the most saturated thing",
+    "Shift palette over the story to mark change"
+   ],
+   "numbers": [
+    "complementary = 180 degrees apart on the wheel",
+    "accent about 10 percent of frame area"
+   ],
+   "tools": [
+    "Resolve: colour warper",
+    "Omni Studio: pick a palette and keep text accent in the subject colour"
+   ],
+   "pitfalls": [
+    "Every shot a different palette with no reason"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "film_emulation",
+   "area": "color_grading",
+   "level": "pro",
+   "name": "Film emulation",
+   "when": "A look that feels shot on negative and printed",
+   "how": [
+    "Work in a wide gamut log space",
+    "Apply a negative-to-print style transform or film LUT at reduced strength",
+    "Add halation: blur of the red channel around highlights",
+    "Add grain matched to the format",
+    "Soft highlight roll-off, slight colour crosstalk"
+   ],
+   "numbers": [
+    "grain size 35mm around 0.5-1.0, 16mm larger and stronger",
+    "halation radius 5-20 px at 1080p"
+   ],
+   "tools": [
+    "Resolve Studio: Film Look Creator, Film Grain, Halation",
+    "After Effects: Add Grain, glow on red",
+    "ffmpeg: noise=alls=8:allf=t for grain"
+   ],
+   "pitfalls": [
+    "Clean digital noise called grain",
+    "Film look with clipped digital highlights"
+   ],
+   "sources": [
+    {
+     "title": "DaVinci Resolve colour management: ACES vs DaVinci Wide Gamut",
+     "url": "https://pixflow.net/blog/davinci-resolve-color-management/"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "aces_wide_gamut",
+   "area": "color_grading",
+   "level": "pro",
+   "name": "Colour management: ACES and DaVinci Wide Gamut",
+   "when": "Mixed cameras, VFX round trips, several deliverables",
+   "how": [
+    "Choose a managed pipeline in project settings",
+    "Set each clip input transform to its camera",
+    "Grade in the working space",
+    "Choose output transforms per deliverable",
+    "Remove any conversion LUTs the pipeline already does"
+   ],
+   "numbers": [
+    "working space DaVinci Wide Gamut / Intermediate or ACEScct",
+    "output Rec.709 gamma 2.4 or Rec.2100 PQ"
+   ],
+   "tools": [
+    "Resolve: Color Management > DaVinci YRGB Color Managed or ACES",
+    "Blender: AgX or Filmic view transform"
+   ],
+   "pitfalls": [
+    "Double conversion gives hard contrast and over-saturation",
+    "Creative LUT not wrapped in a CST sandwich"
+   ],
+   "sources": [
+    {
+     "title": "DaVinci Resolve colour management: ACES vs DaVinci Wide Gamut",
+     "url": "https://pixflow.net/blog/davinci-resolve-color-management/"
+    },
+    {
+     "title": "Log to Rec.709 in DaVinci Resolve: CST settings by camera",
+     "url": "https://ultra-plugin.com/blog/log-to-rec709-davinci-resolve"
+    }
+   ]
+  },
+  {
+   "id": "hdr_basics",
+   "area": "color_grading",
+   "level": "pro",
+   "name": "HDR grading basics",
+   "when": "Delivering HDR10, Dolby Vision or HLG",
+   "how": [
+    "Grade on a real HDR monitor set to PQ",
+    "Keep diffuse white and faces near SDR levels, use the headroom for speculars",
+    "Set mastering peak and limit specular peaks",
+    "Make a trimmed SDR version",
+    "Check metadata MaxCLL and MaxFALL"
+   ],
+   "numbers": [
+    "diffuse white about 203 nits",
+    "common mastering peak 1000 nits",
+    "PQ covers up to 10000 nits, HLG for broadcast"
+   ],
+   "tools": [
+    "Resolve Studio: HDR palette and Dolby Vision analysis",
+    "ffmpeg: zscale and tonemap to make an SDR check"
+   ],
+   "pitfalls": [
+    "Pushing everything bright because the room allows it",
+    "Applying SDR-only filters to PQ values"
+   ],
+   "sources": [
+    {
+     "title": "DaVinci Resolve colour management: ACES vs DaVinci Wide Gamut",
+     "url": "https://pixflow.net/blog/davinci-resolve-color-management/"
+    },
+    {
+     "title": "FFmpeg cookbook: colour correction with curves, eq, colorbalance",
+     "url": "https://ffmpeg-cookbook.com/en/articles/color-correction/"
+    }
+   ]
+  },
+  {
+   "id": "day_for_night",
+   "area": "color_grading",
+   "level": "pro",
+   "name": "Day for night grade",
+   "when": "Night scene shot in daylight",
+   "how": [
+    "Shoot underexposed, avoid the sky",
+    "Pull exposure down 2-3 stops",
+    "Cool the image toward blue, drain saturation",
+    "Keep small highlights for practical lamps",
+    "Window the sky darker"
+   ],
+   "numbers": [
+    "exposure minus 2 to 3 stops",
+    "saturation down 30-50 percent"
+   ],
+   "tools": [
+    "Resolve: Offset, Gain, window the sky",
+    "ffmpeg: eq=brightness=-0.15:saturation=0.6,colorbalance=bs=0.1"
+   ],
+   "pitfalls": [
+    "Visible sun shadows and bright sky give it away"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "grading_for_delivery",
+   "area": "color_grading",
+   "level": "pro",
+   "name": "Delivery checks and legal levels",
+   "when": "Before exporting for broadcast, web or social",
+   "how": [
+    "Check luma and chroma stay in legal range",
+    "Confirm data or video levels tags on export",
+    "Export a test clip and view on phone",
+    "Match gamma tag to the target"
+   ],
+   "numbers": [
+    "broadcast legal 0-100 IRE",
+    "limited range 16-235 8-bit, 64-940 10-bit"
+   ],
+   "tools": [
+    "Resolve: Data Levels Auto, Deliver page",
+    "ffmpeg: -color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709"
+   ],
+   "pitfalls": [
+    "Washed-out or crushed export from a range mismatch",
+    "Untagged files shifting gamma in browsers"
+   ],
+   "sources": [
+    {
+     "title": "Frame.io Insider: when to use colour scopes",
+     "url": "https://blog.frame.io/2023/09/18/when-to-use-color-scopes-and-when-not-to/"
+    },
+    {
+     "title": "FFmpeg cookbook: colour correction with curves, eq, colorbalance",
+     "url": "https://ffmpeg-cookbook.com/en/articles/color-correction/"
+    }
+   ]
+  },
+  {
+   "id": "look_dev_nodes",
+   "area": "color_grading",
+   "level": "pro",
+   "name": "Layer and parallel node looks",
+   "when": "Building a repeatable show look",
+   "how": [
+    "Keep correction nodes per clip and look nodes on a group or timeline level",
+    "Use parallel or layer mixers for blending looks",
+    "Save a Power Grade",
+    "Test across day, night and skin variety"
+   ],
+   "numbers": [
+    "look at 60-80 percent opacity keeps it adjustable"
+   ],
+   "tools": [
+    "Resolve: Group pre-clip and post-clip, Power Grades, Layer Mixer",
+    "After Effects: adjustment layer with Lumetri"
+   ],
+   "pitfalls": [
+    "Baking a look into every clip separately"
+   ],
+   "sources": [
+    {
+     "title": "Understanding nodes and node order in DaVinci Resolve",
+     "url": "https://cromostudio.it/cromo-tips/understanding-nodes-and-node-order-in-davinci-resolve"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "ffmpeg_quick_grade",
+   "area": "color_grading",
+   "level": "basic",
+   "name": "Fast grades with ffmpeg filters",
+   "when": "Batch or automated colour in a render pipeline",
+   "how": [
+    "Chain filters in one -vf, order matters",
+    "Balance with eq and colorbalance",
+    "Shape with curves",
+    "Apply a .cube LUT with lut3d and blend for strength",
+    "Finish with -pix_fmt yuv420p"
+   ],
+   "numbers": [
+    "eq=contrast=1.1:saturation=1.15",
+    "colorbalance values -1 to 1, small moves 0.03-0.1",
+    "blend all_opacity 0.5-0.8"
+   ],
+   "tools": [
+    "ffmpeg: eq, curves, colorbalance, lut3d, blend"
+   ],
+   "pitfalls": [
+    "Treating HDR PQ values as SDR",
+    "Some builds lack the eq filter"
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg cookbook: colour correction with curves, eq, colorbalance",
+     "url": "https://ffmpeg-cookbook.com/en/articles/color-correction/"
+    },
+    {
+     "title": "FFmpeg cookbook: apply 3D LUTs with lut3d",
+     "url": "https://ffmpeg-cookbook.com/en/articles/lut3d-filter/"
+    },
+    {
+     "title": "ffmpeg-filters manual (Debian)",
+     "url": "https://manpages.debian.org/bookworm/ffmpeg/ffmpeg-filters.1.en.html"
+    }
+   ]
+  },
+  {
+   "id": "three_point_lighting",
+   "area": "lighting",
+   "level": "basic",
+   "name": "Three-point lighting",
+   "when": "Interviews, product, any single subject",
+   "how": [
+    "Place the key 30-45 degrees off camera axis and slightly above eyeline",
+    "Add fill on the opposite side, lower intensity",
+    "Add a back light behind and above, opposite the key",
+    "Build in order key, fill, back, checking after each"
+   ],
+   "numbers": [
+    "key 30-45 degrees off axis",
+    "key to fill 2:1 bright, 4:1 drama, 8:1 moody",
+    "one stop = double the light"
+   ],
+   "tools": [
+    "Blender: area lights, key 1.0, fill 0.25-0.5 strength relative",
+    "Omni Studio: 3D parts with key, fill, rim lights"
+   ],
+   "pitfalls": [
+    "Fill as bright as key: flat image, two catchlights"
+   ],
+   "sources": [
+    {
+     "title": "Three-point lighting (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Three-point_lighting"
+    },
+    {
+     "title": "Three point lighting setup: ratios, fixtures, diagrams",
+     "url": "https://www.jmltechstudios.com/blog/three-point-lighting-guide"
+    },
+    {
+     "title": "Vimeo: guide to three-point lighting",
+     "url": "https://vimeo.com/blog/post/your-quick-and-dirty-guide-to-3-point-lighting"
+    }
+   ]
+  },
+  {
+   "id": "lighting_ratios",
+   "area": "lighting",
+   "level": "basic",
+   "name": "Key to fill ratios",
+   "when": "Setting mood by contrast on faces",
+   "how": [
+    "Meter or read the waveform on the lit and shadow sides",
+    "Set the difference in stops",
+    "More stops for drama, fewer for commercial"
+   ],
+   "numbers": [
+    "1 stop 2:1, 2 stops 4:1, 3 stops 8:1",
+    "corporate 2:1, drama 4:1 to 8:1"
+   ],
+   "tools": [
+    "Blender: compare light strengths in watts",
+    "Resolve: check side-to-side luma on waveform"
+   ],
+   "pitfalls": [
+    "Mixing ratio from shot to shot in one scene"
+   ],
+   "sources": [
+    {
+     "title": "Three point lighting setup: ratios, fixtures, diagrams",
+     "url": "https://www.jmltechstudios.com/blog/three-point-lighting-guide"
+    },
+    {
+     "title": "Three-point lighting (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Three-point_lighting"
+    }
+   ]
+  },
+  {
+   "id": "color_temperature_kelvin",
+   "area": "lighting",
+   "level": "basic",
+   "name": "Colour temperature in Kelvin",
+   "when": "Mixing daylight, tungsten and LED",
+   "how": [
+    "Decide the white point of the scene",
+    "Gel or set lights to match it",
+    "Use deliberate mixes: warm practicals against cool window"
+   ],
+   "numbers": [
+    "candle 1900 K, tungsten 3200 K, daylight 5600 K, overcast 6500-7500 K",
+    "CTO converts daylight to tungsten, CTB the reverse"
+   ],
+   "tools": [
+    "Blender: Blackbody node on light colour",
+    "Camera white balance to match key"
+   ],
+   "pitfalls": [
+    "Accidental mixed casts on skin that cannot be graded out"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "high_low_key",
+   "area": "lighting",
+   "level": "basic",
+   "name": "High key and low key",
+   "when": "Bright upbeat versus dark moody",
+   "how": [
+    "High key: lots of soft fill, bright background, low ratio",
+    "Low key: little fill, dark background, hard key, strong shadows"
+   ],
+   "numbers": [
+    "high key about 2:1 or less",
+    "low key 8:1 or more"
+   ],
+   "tools": [
+    "Blender: world strength up or down",
+    "Resolve: lift blacks for high key, crush carefully for low key"
+   ],
+   "pitfalls": [
+    "Low key so dark it drowns in web compression"
+   ],
+   "sources": [
+    {
+     "title": "Vimeo: guide to three-point lighting",
+     "url": "https://vimeo.com/blog/post/your-quick-and-dirty-guide-to-3-point-lighting"
+    },
+    {
+     "title": "Three-point lighting (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Three-point_lighting"
+    }
+   ]
+  },
+  {
+   "id": "soft_vs_hard_light",
+   "area": "lighting",
+   "level": "basic",
+   "name": "Soft versus hard light",
+   "when": "Choosing flattering or dramatic shadows",
+   "how": [
+    "Bigger source relative to subject gives softer light",
+    "Move the source closer to soften, farther to harden",
+    "Diffuse with silk or bounce card"
+   ],
+   "numbers": [
+    "softbox 60-120 cm close to face is soft",
+    "sun is a small hard source"
+   ],
+   "tools": [
+    "Blender: light Size or Radius parameter",
+    "Omni Studio: larger shadow blur for soft look"
+   ],
+   "pitfalls": [
+    "Diffusion far from subject still gives hard light"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "motivated_light",
+   "area": "lighting",
+   "level": "advanced",
+   "name": "Motivated lighting",
+   "when": "Narrative scenes that must feel real",
+   "how": [
+    "Find the visible or implied source: window, lamp, screen",
+    "Place the key from that direction",
+    "Match its colour and hardness",
+    "Add fill as bounce from the room"
+   ],
+   "numbers": [
+    "window light typically 5600-6500 K",
+    "practical lamps 2700-3200 K"
+   ],
+   "tools": [
+    "Blender: light from the window object direction",
+    "Omni Studio: light direction in 3D scenes matches any drawn lamp"
+   ],
+   "pitfalls": [
+    "Light direction that contradicts the window in frame"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "rim_separation",
+   "area": "lighting",
+   "level": "advanced",
+   "name": "Rim and back light for separation",
+   "when": "Subject melts into a dark background",
+   "how": [
+    "Place a light behind the subject, high and opposite the key",
+    "Aim at hair and shoulders",
+    "Keep it from flaring the lens"
+   ],
+   "numbers": [
+    "rim often 0.5-1 stop over key on dark backgrounds",
+    "angle 120-160 degrees from camera axis"
+   ],
+   "tools": [
+    "Blender: spot or area light behind subject",
+    "After Effects: edge glow to fake rim in comp"
+   ],
+   "pitfalls": [
+    "Rim so bright it looks like a halo"
+   ],
+   "sources": [
+    {
+     "title": "Three-point lighting (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Three-point_lighting"
+    },
+    {
+     "title": "Vimeo: guide to three-point lighting",
+     "url": "https://vimeo.com/blog/post/your-quick-and-dirty-guide-to-3-point-lighting"
+    }
+   ]
+  },
+  {
+   "id": "inverse_square_law",
+   "area": "lighting",
+   "level": "advanced",
+   "name": "Inverse square falloff",
+   "when": "Controlling how fast light drops across a scene",
+   "how": [
+    "Light halves in intensity at about 1.4x distance",
+    "Close source: fast falloff, dark background",
+    "Far source: even light, brighter background"
+   ],
+   "numbers": [
+    "double distance = quarter light = 2 stops less",
+    "1.41x distance = 1 stop less"
+   ],
+   "tools": [
+    "Blender: point and area lights follow physical falloff; sun does not",
+    "Omni Studio: light intensity drops with distance in 3D"
+   ],
+   "pitfalls": [
+    "Lighting a background evenly from too close"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "hdri_lighting",
+   "area": "lighting",
+   "level": "advanced",
+   "name": "HDRI image based lighting",
+   "when": "Realistic reflections and ambient light for 3D products",
+   "how": [
+    "World: Environment Texture into Background into World Output",
+    "Rotate with a Mapping node Z value to place the sun",
+    "Set Strength",
+    "Use Film Transparent to hide the background but keep light",
+    "Add a key light for shape"
+   ],
+   "numbers": [
+    "world strength 0.5-2",
+    "use 4K or more for sharp reflections"
+   ],
+   "tools": [
+    "Blender: World shader, Environment Texture, Mapping",
+    "Omni Studio: environment light for 3D parts"
+   ],
+   "pitfalls": [
+    "A world volume kills the HDRI light, use a volume cube instead"
+   ],
+   "sources": [
+    {
+     "title": "Blender HDRI lighting: background and light from one image",
+     "url": "https://aztech3d.com/en/guides/blender-hdri-world-lighting/"
+    },
+    {
+     "title": "Blender Manual: World environment",
+     "url": "https://docs.blender.org/manual/en/2.93/render/lights/world.html"
+    }
+   ]
+  },
+  {
+   "id": "volumetrics_godrays",
+   "area": "lighting",
+   "level": "advanced",
+   "name": "Volumetric light and god rays",
+   "when": "Haze, atmosphere, beams through windows",
+   "how": [
+    "Add a cube around the scene",
+    "Material: remove surface, Principled Volume into Volume",
+    "Set low density",
+    "Use a strong spot or sun through a gap",
+    "Raise anisotropy for forward scatter beams"
+   ],
+   "numbers": [
+    "density 0.01-0.1",
+    "anisotropy 0.3-0.8"
+   ],
+   "tools": [
+    "Blender: Principled Volume, EEVEE per-light Volume Scatter",
+    "After Effects: CC Light Rays for a 2D fake",
+    "Omni Studio: light ray effect on a layer"
+   ],
+   "pitfalls": [
+    "Density too high gives milky flat image",
+    "World volume blocking the HDRI"
+   ],
+   "sources": [
+    {
+     "title": "Volumetric lighting, fog and god rays in Blender",
+     "url": "https://geturna.com/en/guides/volumetric-lighting-blender"
+    },
+    {
+     "title": "Blender Manual: World environment",
+     "url": "https://docs.blender.org/manual/en/2.93/render/lights/world.html"
+    }
+   ]
+  },
+  {
+   "id": "practicals",
+   "area": "lighting",
+   "level": "advanced",
+   "name": "Practical lights in frame",
+   "when": "Lamps, screens, neon in the shot",
+   "how": [
+    "Dim practicals so they do not clip",
+    "Use them as motivation for the key",
+    "Use warm bulbs for cosy, coloured tubes for style"
+   ],
+   "numbers": [
+    "practical bulbs 25-60 W dimmed",
+    "keep practicals under about 95 IRE"
+   ],
+   "tools": [
+    "Blender: emission shader strength",
+    "Resolve: window to pull down hot lamps"
+   ],
+   "pitfalls": [
+    "Bare bulbs clipped to pure white"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "product_lighting",
+   "area": "lighting",
+   "level": "advanced",
+   "name": "Product light and reflections",
+   "when": "Product shots and 3D product films",
+   "how": [
+    "Use large soft strips for long clean reflections on glossy edges",
+    "Add a top light for shape",
+    "Rim to separate from dark background",
+    "Check reflection lines on each edge"
+   ],
+   "numbers": [
+    "strip lights 1:4 to 1:8 aspect",
+    "background 1-2 stops under product"
+   ],
+   "tools": [
+    "Blender: area light rectangle shape, light linking",
+    "Omni Studio: gradient sweep on product edge"
+   ],
+   "pitfalls": [
+    "Small point lights giving ugly specular dots"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "lighting_mood_color",
+   "area": "lighting",
+   "level": "pro",
+   "name": "Colour in light for mood",
+   "when": "Stylised looks, neon, thriller",
+   "how": [
+    "Pick two complementary light colours",
+    "Key in one, rim or background in the other",
+    "Keep skin lit by the more neutral of the two"
+   ],
+   "numbers": [
+    "cyan 180-200 degrees against magenta 300-320 or orange 30",
+    "background 1-2 stops below key"
+   ],
+   "tools": [
+    "Blender: light colour",
+    "Omni Studio: neon_night palette with coloured rim"
+   ],
+   "pitfalls": [
+    "Saturated colour on skin that clips one channel"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "night_exterior",
+   "area": "lighting",
+   "level": "pro",
+   "name": "Night exterior lighting",
+   "when": "Streets, cars, moonlight",
+   "how": [
+    "Use a high backlight as moon to rim wet surfaces",
+    "Wet down the ground for reflections",
+    "Use practicals for pools of light",
+    "Keep some detail in shadows"
+   ],
+   "numbers": [
+    "moonlight feel 4100-5600 K set against 3200 K camera",
+    "exposure of blacks around 5-10 IRE"
+   ],
+   "tools": [
+    "Blender: sun strength low, blue tint, emission street lamps"
+   ],
+   "pitfalls": [
+    "Flat front light that kills the night feel"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "lighting_3d_vs_live",
+   "area": "lighting",
+   "level": "pro",
+   "name": "Light in 3D like a cinematographer",
+   "when": "Making CG look shot, not rendered",
+   "how": [
+    "Start from a reference photo",
+    "Use physical units and a filmic view transform",
+    "Add bounce cards and negative fill",
+    "Use depth of field and haze for depth"
+   ],
+   "numbers": [
+    "Blender view transform AgX or Filmic",
+    "exposure set in the Colour Management panel"
+   ],
+   "tools": [
+    "Blender: light linking, shadow catcher",
+    "Omni Studio: soft shadows under 3D parts"
+   ],
+   "pitfalls": [
+    "Default grey world light, no direction"
+   ],
+   "sources": [
+    {
+     "title": "Blender Manual: World environment",
+     "url": "https://docs.blender.org/manual/en/2.93/render/lights/world.html"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "negative_fill",
+   "area": "lighting",
+   "level": "pro",
+   "name": "Negative fill and flagging",
+   "when": "Adding shape by removing light",
+   "how": [
+    "Place black flags on the shadow side",
+    "Cut spill off the background with flags",
+    "Use negative fill outdoors to create ratio"
+   ],
+   "numbers": [
+    "negative fill can add 1-2 stops of contrast"
+   ],
+   "tools": [
+    "Blender: black plane with holdout or dark diffuse"
+   ],
+   "pitfalls": [
+    "Bounce from white walls flattening the face"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "exposure_false_color",
+   "area": "lighting",
+   "level": "pro",
+   "name": "Exposing with false colour and zebras",
+   "when": "Lighting on set to hit the grade",
+   "how": [
+    "Turn on false colour or zebras",
+    "Put skin in its target band",
+    "Protect highlights you care about",
+    "Use ETTR for log within safe limits"
+   ],
+   "numbers": [
+    "zebra 70 percent for skin, 95-100 percent for clipping",
+    "middle grey about 18 percent reflectance"
+   ],
+   "tools": [
+    "Camera monitoring tools",
+    "Resolve: waveform as a check"
+   ],
+   "pitfalls": [
+    "Trusting the LCD brightness"
+   ],
+   "sources": [
+    {
+     "title": "Frame.io Insider: when to use colour scopes",
+     "url": "https://blog.frame.io/2023/09/18/when-to-use-color-scopes-and-when-not-to/"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "light_animation",
+   "area": "lighting",
+   "level": "pro",
+   "name": "Animating light",
+   "when": "Flicker, passing cars, reveals",
+   "how": [
+    "Keyframe intensity not geometry",
+    "Use noise for fire flicker",
+    "Move light shadows across a subject for a passing source"
+   ],
+   "numbers": [
+    "fire flicker 4-12 Hz random",
+    "passing car sweep 0.5-1.5 s"
+   ],
+   "tools": [
+    "Blender: noise modifier on light strength",
+    "After Effects: wiggle on brightness",
+    "Omni Studio: keyframe light intensity"
+   ],
+   "pitfalls": [
+    "Regular sine flicker that looks mechanical"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "chroma_screen_lighting",
+   "area": "lighting",
+   "level": "advanced",
+   "name": "Lighting a green screen",
+   "when": "Setting up for clean keys",
+   "how": [
+    "Light the screen evenly and separately from the subject",
+    "Keep the subject 2-3 m from the screen",
+    "Light subject to match the target background",
+    "Rim to fight spill"
+   ],
+   "numbers": [
+    "screen evenness within half a stop",
+    "screen about 1 stop under key"
+   ],
+   "tools": [
+    "Waveform: flat line for the screen"
+   ],
+   "pitfalls": [
+    "Subject too close, green spill on skin"
+   ],
+   "sources": [
+    {
+     "title": "PremiumBeat: keying fundamentals in After Effects",
+     "url": "https://www.premiumbeat.com/blog/keying-in-after-effects/"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "catchlights",
+   "area": "lighting",
+   "level": "basic",
+   "name": "Catchlights in the eyes",
+   "when": "Close-ups that feel alive",
+   "how": [
+    "Place the key high enough to show in the upper iris",
+    "Use one clean catchlight",
+    "Shape by source: round, square, ring"
+   ],
+   "numbers": [
+    "10 or 2 o'clock position",
+    "key 10-30 degrees above eyeline"
+   ],
+   "tools": [
+    "Blender: make sure the key area light is visible to glossy rays"
+   ],
+   "pitfalls": [
+    "Two equal catchlights from a bright fill"
+   ],
+   "sources": [
+    {
+     "title": "Three-point lighting (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Three-point_lighting"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "chroma_key",
+   "area": "effects_compositing",
+   "level": "basic",
+   "name": "Chroma keying",
+   "when": "Green or blue screen footage",
+   "how": [
+    "Pick the screen colour with the key eyedropper",
+    "View the matte in black and white",
+    "Raise clip black until the background is solid black",
+    "Lower clip white until the subject is solid white",
+    "Shrink and soften the edge a little",
+    "Suppress spill"
+   ],
+   "numbers": [
+    "Keylight screen gain around 100-110",
+    "edge choke 0.5-1 px at 1080p"
+   ],
+   "tools": [
+    "After Effects: Keylight + Key Cleaner + Advanced Spill Suppressor preset",
+    "Resolve: 3D Keyer or Delta Keyer in Fusion",
+    "ffmpeg: chromakey=0x00FF00:0.1:0.05 or colorkey"
+   ],
+   "pitfalls": [
+    "Crushing the matte so hair disappears",
+    "Grading the key before it is clean"
+   ],
+   "sources": [
+    {
+     "title": "Adobe Help: keying effects in After Effects",
+     "url": "https://helpx.adobe.com/after-effects/desktop/animate-in-after-effects/work-with-keying-effects/keying-effects.html"
+    },
+    {
+     "title": "PremiumBeat: keying fundamentals in After Effects",
+     "url": "https://www.premiumbeat.com/blog/keying-in-after-effects/"
+    },
+    {
+     "title": "Boris FX: green screen keying in After Effects",
+     "url": "https://borisfx.com/blog/green-screen-keying-in-after-effects/"
+    }
+   ]
+  },
+  {
+   "id": "spill_suppression",
+   "area": "effects_compositing",
+   "level": "basic",
+   "name": "Spill suppression",
+   "when": "Green or blue tint on edges and skin after keying",
+   "how": [
+    "Let the keyer give an unpremultiplied full RGB result",
+    "Add a spill suppressor with the screen colour",
+    "Use a skin sample as the despill bias",
+    "Mask strong suppression to the hair only if it greys"
+   ],
+   "numbers": [
+    "suppression 50-100 percent",
+    "Ultra mode spill range and luma correction"
+   ],
+   "tools": [
+    "After Effects: Advanced Spill Suppressor, Keylight Despill Bias",
+    "Resolve: Despill in Delta Keyer",
+    "ffmpeg: despill filter"
+   ],
+   "pitfalls": [
+    "Overdoing suppression turns blonde hair grey"
+   ],
+   "sources": [
+    {
+     "title": "Adobe Help: keying effects in After Effects",
+     "url": "https://helpx.adobe.com/after-effects/desktop/animate-in-after-effects/work-with-keying-effects/keying-effects.html"
+    },
+    {
+     "title": "PremiumBeat: keying fundamentals in After Effects",
+     "url": "https://www.premiumbeat.com/blog/keying-in-after-effects/"
+    }
+   ]
+  },
+  {
+   "id": "blend_modes",
+   "area": "effects_compositing",
+   "level": "basic",
+   "name": "Blend modes",
+   "when": "Laying flares, textures, light leaks and shadows",
+   "how": [
+    "Screen or Add for light: flares, leaks, glows",
+    "Multiply for shadows and dirt",
+    "Overlay or Soft Light for texture and contrast",
+    "Colour mode for tinting only"
+   ],
+   "numbers": [
+    "leak opacity 20-60 percent",
+    "texture overlay 10-30 percent"
+   ],
+   "tools": [
+    "After Effects: layer modes",
+    "Resolve: Fusion Merge apply modes",
+    "ffmpeg: blend=all_mode=screen",
+    "Omni Studio: layer blend mode"
+   ],
+   "pitfalls": [
+    "Add mode clipping to white"
+   ],
+   "sources": [
+    {
+     "title": "ffmpeg-filters manual (Debian)",
+     "url": "https://manpages.debian.org/bookworm/ffmpeg/ffmpeg-filters.1.en.html"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "glow_bloom",
+   "area": "effects_compositing",
+   "level": "basic",
+   "name": "Glow and bloom",
+   "when": "Neon text, highlights, dreamy looks",
+   "how": [
+    "Duplicate the bright parts only with a threshold",
+    "Blur them in stacked radii",
+    "Screen or add back over the image",
+    "Tint the glow slightly"
+   ],
+   "numbers": [
+    "threshold 60-80 percent",
+    "stack radii like 5, 20, 60 px",
+    "glow intensity 0.5-1.5"
+   ],
+   "tools": [
+    "After Effects: Glow effect, Deep Glow",
+    "Blender: Glare node Bloom or Fog Glow",
+    "Omni Studio: glow effect on a text layer",
+    "ffmpeg: split, gblur, blend screen"
+   ],
+   "pitfalls": [
+    "Glow on everything washes out contrast"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "motion_blur_180",
+   "area": "effects_compositing",
+   "level": "basic",
+   "name": "Motion blur at a 180 degree shutter",
+   "when": "Animated layers look strobey or fake",
+   "how": [
+    "Turn on motion blur for moving layers",
+    "Set shutter angle 180",
+    "Raise samples for fast moves",
+    "Match blur to the live footage shutter"
+   ],
+   "numbers": [
+    "180 degrees = 1/48 s at 24 fps, 1/50 at 25, 1/60 at 30",
+    "90 degrees staccato, 360 degrees smeary"
+   ],
+   "tools": [
+    "After Effects: comp motion blur, shutter angle 180",
+    "Blender: Motion Blur, shutter 0.5 frames",
+    "ffmpeg: tmix for fake blur",
+    "Omni Studio: motion blur on animated layers"
+   ],
+   "pitfalls": [
+    "Blur on static text",
+    "Mismatch between CG and plate blur"
+   ],
+   "sources": [
+    {
+     "title": "DIY Photography: 180 degree shutter rule",
+     "url": "https://www.diyphotography.net/180-degree-shutter-rule/"
+    },
+    {
+     "title": "ProVideo Coalition: the 180 degree shutter angle rule is broken",
+     "url": "https://www.provideocoalition.com/the-180-shutter-angle-rule-is-broken/"
+    }
+   ]
+  },
+  {
+   "id": "grain_matching",
+   "area": "effects_compositing",
+   "level": "advanced",
+   "name": "Grain matching",
+   "when": "CG or keyed elements look too clean over footage",
+   "how": [
+    "Sample the plate grain per channel",
+    "Degrain if needed for the key",
+    "Add matched grain over the comp last",
+    "Match size and intensity, blue channel usually strongest"
+   ],
+   "numbers": [
+    "grain intensity 2-8 percent on 8-bit",
+    "ffmpeg noise alls 5-12 temporal"
+   ],
+   "tools": [
+    "After Effects: Match Grain, Add Grain",
+    "Resolve: Film Grain",
+    "ffmpeg: noise=alls=8:allf=t+u"
+   ],
+   "pitfalls": [
+    "Grain applied under the key, then keyed away"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "light_wrap",
+   "area": "effects_compositing",
+   "level": "advanced",
+   "name": "Light wrap",
+   "when": "Keyed subject looks pasted on",
+   "how": [
+    "Copy the background",
+    "Mask it with an inverted, blurred subject alpha edge",
+    "Keep only a thin band at the edge",
+    "Screen it over the subject at low opacity"
+   ],
+   "numbers": [
+    "wrap width 5-20 px at 1080p",
+    "opacity 20-50 percent"
+   ],
+   "tools": [
+    "After Effects: manual setup or Boris FX Light Wrap",
+    "Resolve Fusion: Matte Control with background",
+    "Blender compositor: blur the background into the alpha edge"
+   ],
+   "pitfalls": [
+    "Wide wraps that look like a glow"
+   ],
+   "sources": [
+    {
+     "title": "Boris FX: green screen keying in After Effects",
+     "url": "https://borisfx.com/blog/green-screen-keying-in-after-effects/"
+    },
+    {
+     "title": "PremiumBeat: keying fundamentals in After Effects",
+     "url": "https://www.premiumbeat.com/blog/keying-in-after-effects/"
+    }
+   ]
+  },
+  {
+   "id": "planar_tracking",
+   "area": "effects_compositing",
+   "level": "advanced",
+   "name": "Planar tracking",
+   "when": "Replacing screens, signs, walls",
+   "how": [
+    "Draw a shape on a flat surface with detail",
+    "Track forward and backward",
+    "Refine corners on the surface edges",
+    "Attach the insert with corner pin",
+    "Add blur and grain to match"
+   ],
+   "numbers": [
+    "need about 20-30 percent of the plane visible",
+    "corner pin error under 1 px"
+   ],
+   "tools": [
+    "After Effects: Mocha AE",
+    "Resolve Fusion: Planar Tracker",
+    "Blender: Movie Clip plane track"
+   ],
+   "pitfalls": [
+    "Tracking a surface with reflections"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "point_camera_tracking",
+   "area": "effects_compositing",
+   "level": "advanced",
+   "name": "Point and 3D camera tracking",
+   "when": "Placing text or 3D objects in a real shot",
+   "how": [
+    "Stabilise if very shaky, or track raw",
+    "Solve the camera with enough features",
+    "Set ground plane and scale",
+    "Place objects on the solved points",
+    "Match lens blur and grain"
+   ],
+   "numbers": [
+    "solve error under 0.5 px good, over 1 px poor",
+    "minimum 8 tracked points per frame"
+   ],
+   "tools": [
+    "After Effects: 3D Camera Tracker",
+    "Blender: Motion Tracking, camera solve",
+    "Resolve Fusion: Camera Tracker"
+   ],
+   "pitfalls": [
+    "Tracking moving people as static points"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "rotoscoping",
+   "area": "effects_compositing",
+   "level": "advanced",
+   "name": "Rotoscoping",
+   "when": "No screen, subject needs its own layer",
+   "how": [
+    "Start with an AI or brush roto pass",
+    "Split complex shapes into several simple masks",
+    "Key on extremes, fill in between",
+    "Feather with motion blur",
+    "Check the matte at full resolution"
+   ],
+   "numbers": [
+    "keyframes every 2-10 frames as needed",
+    "feather 1-3 px edges"
+   ],
+   "tools": [
+    "After Effects: Roto Brush, Refine Edge",
+    "Resolve: Magic Mask",
+    "Blender: masks in Movie Clip editor"
+   ],
+   "pitfalls": [
+    "One giant mask with hundreds of points"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "particles",
+   "area": "effects_compositing",
+   "level": "advanced",
+   "name": "Particles",
+   "when": "Dust, sparks, snow, magic trails",
+   "how": [
+    "Pick an emitter shape",
+    "Set birth rate, life, speed",
+    "Add gravity, turbulence, drag",
+    "Randomise size and opacity",
+    "Add motion blur and depth of field"
+   ],
+   "numbers": [
+    "sparks life 0.3-1 s, dust 3-8 s",
+    "turbulence scale matches the scene"
+   ],
+   "tools": [
+    "After Effects: CC Particle World or Trapcode Particular",
+    "Blender: particle system or geometry nodes",
+    "Omni Studio: particle effect layer"
+   ],
+   "pitfalls": [
+    "Uniform particles that look computer made"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "masks_feather",
+   "area": "effects_compositing",
+   "level": "basic",
+   "name": "Masks and feathering",
+   "when": "Revealing part of a layer, transitions, vignettes",
+   "how": [
+    "Draw the mask",
+    "Feather to taste",
+    "Expand or contract to sit on the edge",
+    "Animate mask path for reveals"
+   ],
+   "numbers": [
+    "feather 2-5 percent of frame width for soft",
+    "vignette opacity 20-40 percent"
+   ],
+   "tools": [
+    "After Effects: mask feather and expansion",
+    "Resolve: power windows",
+    "Omni Studio: mask on a layer"
+   ],
+   "pitfalls": [
+    "Hard edges on organic shapes"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "depth_of_field_comp",
+   "area": "effects_compositing",
+   "level": "advanced",
+   "name": "Depth of field in comp",
+   "when": "Blending CG or text into a shallow focus shot",
+   "how": [
+    "Render or create a depth pass",
+    "Use a lens blur driven by depth",
+    "Match the bokeh shape",
+    "Keep the focus plane on the subject"
+   ],
+   "numbers": [
+    "f/1.4-2.8 look for shallow",
+    "blur radius 5-30 px"
+   ],
+   "tools": [
+    "After Effects: Camera Lens Blur",
+    "Blender: Defocus node or camera DoF",
+    "Resolve Fusion: Depth Blur"
+   ],
+   "pitfalls": [
+    "Gaussian blur instead of lens blur"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "lens_effects",
+   "area": "effects_compositing",
+   "level": "advanced",
+   "name": "Lens effects: flares, aberration, distortion",
+   "when": "Selling a shot as filmed through glass",
+   "how": [
+    "Add slight chromatic aberration at edges",
+    "Add lens distortion to match the plate",
+    "Use flares only where a bright source exists"
+   ],
+   "numbers": [
+    "aberration 1-3 px at edges",
+    "vignette 0.3-0.5 stop"
+   ],
+   "tools": [
+    "After Effects: Optics Compensation, Lens Flare",
+    "Blender: Lens Distortion node",
+    "ffmpeg: lenscorrection"
+   ],
+   "pitfalls": [
+    "Flares with no source"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "multipass_comp",
+   "area": "effects_compositing",
+   "level": "pro",
+   "name": "Multipass compositing",
+   "when": "Fine control over 3D renders",
+   "how": [
+    "Render diffuse, specular, emission, shadow, AO, cryptomatte passes",
+    "Rebuild the beauty with add mode",
+    "Adjust passes separately",
+    "Use cryptomatte to isolate objects"
+   ],
+   "numbers": [
+    "EXR 16-bit half float",
+    "AO multiply at 30-60 percent"
+   ],
+   "tools": [
+    "Blender: View Layer passes, Cryptomatte",
+    "After Effects: EXtractoR",
+    "Resolve Fusion: Cryptomatte"
+   ],
+   "pitfalls": [
+    "Grading a baked 8-bit beauty instead of passes"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "linear_workflow_comp",
+   "area": "effects_compositing",
+   "level": "pro",
+   "name": "Linear compositing",
+   "when": "Blends, glows and blurs look dirty or dark",
+   "how": [
+    "Convert to linear before compositing",
+    "Do blurs and merges in linear float",
+    "Convert back to display at the end"
+   ],
+   "numbers": [
+    "32-bit float",
+    "linear gamma 1.0"
+   ],
+   "tools": [
+    "After Effects: Linearize working space",
+    "Resolve Fusion: gamut node",
+    "Blender compositor works in scene linear"
+   ],
+   "pitfalls": [
+    "Dark halo fringes from blurring gamma-encoded images"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "edge_integration",
+   "area": "effects_compositing",
+   "level": "pro",
+   "name": "Edge integration and matte refinement",
+   "when": "Hair and motion blur edges of a key",
+   "how": [
+    "Build core, edge and garbage mattes",
+    "Combine them",
+    "Edge extend colour into the soft edge",
+    "Restore motion blur detail"
+   ],
+   "numbers": [
+    "core matte choke 2-5 px",
+    "edge matte feather 1-3 px"
+   ],
+   "tools": [
+    "After Effects: Refine Soft Matte",
+    "Resolve Fusion: Matte Control",
+    "Nuke-style stacked keys in Fusion"
+   ],
+   "pitfalls": [
+    "One key for everything"
+   ],
+   "sources": [
+    {
+     "title": "PremiumBeat: keying fundamentals in After Effects",
+     "url": "https://www.premiumbeat.com/blog/keying-in-after-effects/"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "screen_replacement",
+   "area": "effects_compositing",
+   "level": "pro",
+   "name": "Screen replacement",
+   "when": "Phones, laptops, TVs in shot",
+   "how": [
+    "Track with planar tracker",
+    "Corner pin the content",
+    "Key out fingers over the screen",
+    "Add reflections back on top with screen mode",
+    "Add glow and grain"
+   ],
+   "numbers": [
+    "reflection 10-30 percent",
+    "screen brightness near 80-90 IRE"
+   ],
+   "tools": [
+    "After Effects: Mocha AE and corner pin",
+    "Resolve Fusion: Planar Transform"
+   ],
+   "pitfalls": [
+    "Content too clean, missing reflections"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "glitch_transitions",
+   "area": "effects_compositing",
+   "level": "advanced",
+   "name": "Glitch and digital distortion",
+   "when": "Tech, gaming or music edits",
+   "how": [
+    "Split RGB channels and offset",
+    "Add slice displacement for 2-6 frames",
+    "Add noise and scanlines",
+    "Sync to beats"
+   ],
+   "numbers": [
+    "channel offset 5-20 px",
+    "glitch length 2-6 frames"
+   ],
+   "tools": [
+    "After Effects: Displacement Map, channel shift",
+    "ffmpeg: rgbashift=rh=8:bh=-8",
+    "Omni Studio: glitch_hit recipe"
+   ],
+   "pitfalls": [
+    "Glitching the whole video"
+   ],
+   "sources": [
+    {
+     "title": "ffmpeg-filters manual (Debian)",
+     "url": "https://manpages.debian.org/bookworm/ffmpeg/ffmpeg-filters.1.en.html"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "sky_replacement",
+   "area": "effects_compositing",
+   "level": "pro",
+   "name": "Sky replacement",
+   "when": "Dull or blown skies",
+   "how": [
+    "Key sky by luma and blue",
+    "Refine edges at trees and buildings",
+    "Track the new sky",
+    "Colour the foreground to match the new light"
+   ],
+   "numbers": [
+    "match sun direction",
+    "foreground grade toward sky colour temperature"
+   ],
+   "tools": [
+    "Resolve: Magic Mask or Qualifier",
+    "After Effects: luma key plus tracking"
+   ],
+   "pitfalls": [
+    "Foreground light that does not match"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  },
+  {
+   "id": "smoke_fire_elements",
+   "area": "effects_compositing",
+   "level": "pro",
+   "name": "Stock elements: smoke, fire, sparks",
+   "when": "Adding practical effects in post",
+   "how": [
+    "Use elements on black",
+    "Screen or add mode",
+    "Place in depth with scale and blur",
+    "Add interactive light on the plate"
+   ],
+   "numbers": [
+    "element opacity 50-100 percent",
+    "light interaction 0.5 stop warm"
+   ],
+   "tools": [
+    "After Effects: screen mode, Optical Flares",
+    "Blender: Mantaflow simulation"
+   ],
+   "pitfalls": [
+    "No light interaction on the scene"
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2001 @@
+{
+  "topics": [
+    {
+      "id": "j_and_l_split_edits",
+      "name": "J-Cut and L-Cut Split Audio-Video Edits",
+      "when": "Use during dialogue exchanges, scene transitions, and documentary B-roll entries when simultaneous hard cuts on picture and sound feel mechanical or abrupt.",
+      "how": [
+        "Cut the primary dialogue spine cleanly as straight cuts first so story timing and breath rhythm work without visual distraction.",
+        "Unlink picture and sound selection at the transition point so video and audio edit points can roll independently.",
+        "For a J-cut, pull the incoming audio head 6 to 18 frames earlier than the incoming video cut so the viewer hears the new speaker or environment just before seeing it, motivating the camera switch.",
+        "For an L-cut, extend the outgoing audio tail 12 to 36 frames under the incoming reaction shot or B-roll so emotional resonance carries across the visual change.",
+        "Apply a 2-to-4 frame equal-power audio crossfade on dialogue clips and a 12-to-24 frame crossfade on ambient room tone so zero-crossing clicks never occur.",
+        "Balance dialogue loudness around -23 LUFS (broadcast EBU R128) or -16 to -14 LUFS (web stereo mix) while keeping background room tone 25 to 35 dB below speech peaks."
+      ],
+      "numbers": [
+        "6 to 18 frames (0.25 s to 0.75 s at 24 fps) typical J-cut audio pre-lap before a dialogue turn",
+        "12 to 36 frames (0.5 s to 1.5 s at 24 fps) typical L-cut audio hold over a listener reaction or B-roll cut",
+        "2 to 4 frames (83 ms to 167 ms at 24 fps) equal-power (+3 dB) dialogue crossfade",
+        "12 to 24 frames (0.5 s to 1.0 s at 24 fps) ambient bed crossfade across location changes",
+        "-14 LUFS integrated (-1.0 dBTP true peak) for web delivery or -23 LUFS (+/- 0.5 LU) for EBU R128 broadcast"
+      ],
+      "tools": [
+        "Premiere Pro: Hold Alt (Windows) or Option (macOS) with the Rolling Edit Tool (N) to roll only the video or audio cut point, then press Ctrl+Shift+D (Cmd+Shift+D) on the audio join to apply Constant Power.",
+        "DaVinci Resolve: Toggle Linked Selection off (Ctrl+Shift+L / Cmd+Shift+L) on the Edit page, drag the audio trim handle early or late, and apply Cross Fade +3 dB to the audio edit.",
+        "Blender VSE: Offset video and sound strips independently via strip.frame_final_start in bpy.context.scene.sequence_editor, select two overlapping sound strips, and call bpy.ops.sequencer.crossfade_sounds().",
+        "ffmpeg: Trim picture and audio asymmetrically in a filtergraph using trim/setpts on video and atrim/asetpts plus acrossfade=d=0.167:c1=qsin:c2=qsin on audio."
+      ],
+      "pitfalls": [
+        "Pre-lapping a J-cut while the outgoing speaker's mouth is still visibly moving on camera, creating lip-sync confusion unless the outgoing shot is wide or angled away.",
+        "Cutting directly on a plosive consonant (P, B, T, K) inside a 6-frame J-cut without a 2-frame fade-in, causing a sharp transient pop.",
+        "Leaving a 1-to-3 frame gap of digital silence (-inf dBFS) instead of continuous room tone when sliding dialogue stems apart."
+      ],
+      "area": "editing_montage",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "cutting_on_action_continuity",
+      "name": "Cutting on Action with Perceptual Frame Shaving",
+      "when": "Use when cutting from a wide or medium shot into a tighter angle during physical movement (standing up, opening a door, turning a head, throwing a punch) so motion masks the edit.",
+      "how": [
+        "Identify the physical gesture in the outgoing angle and locate the acceleration phase after movement begins, roughly 30% to 50% through the action before peak deceleration.",
+        "Ensure the incoming camera angle shifts by at least 30 degrees around the subject and changes focal length by at least 20 mm so the cut reads as intentional rather than a spatial glitch.",
+        "Match the subject's limb position, posture, and screen vector on the incoming shot, then trim 2 to 3 frames off the incoming start so the movement feels continuous rather than double-counted by the viewer's eye.",
+        "Play back at 1x real-time speed from 3 seconds before the cut without watching timeline playheads; adjust with 1-frame slip or roll nudges until velocity feels seamless.",
+        "Layer a single continuous foley or cloth-movement sound effect across the picture cut at -18 dBFS to -12 dBFS to bind the two angles perceptually."
+      ],
+      "numbers": [
+        "Cut at 30% to 50% of total gesture duration (peak velocity zone, never on the static rest pose)",
+        "Shave 2 to 3 frames (83 ms to 125 ms at 24 fps) from the incoming action overlap on wide-to-tight cuts to prevent perceived double-action",
+        "Minimum 30 degrees camera azimuth change (30-degree rule) between consecutive shots of the same subject",
+        "Minimum 20 mm focal length delta (for example 35 mm wide to 85 mm medium close-up on full-frame 36x24 mm sensor)",
+        "1-frame (41.67 ms at 24 fps) slip precision threshold where continuity hits either lock or stutter"
+      ],
+      "tools": [
+        "DaVinci Resolve: Enter Trim Edit Mode (T) on the Edit page, select the incoming clip or edit point, and nudge by 1 frame using comma (,) and period (.) while looping playback.",
+        "Premiere Pro: Use the Slip Tool (Y) on the incoming clip or type -2 and Enter on the numeric keypad with the incoming head selected to shave 2 frames.",
+        "Blender: Set distinct camera focal lengths via camera_obj.data.lens = 35.0 and 85.0 during layout, and fine-tune rendered strip timing in VSE with bpy.ops.sequencer.slip(offset=-2).",
+        "ffmpeg: Perform frame-exact trims before concatenation using trim=start_frame=48:end_frame=132,setpts=PTS-STARTPTS followed by concat=n=2:v=1:a=0."
+      ],
+      "pitfalls": [
+        "Cutting after the action finishes (for example after the actor already sits down), which drains momentum and forces a static cut.",
+        "Repeating 4 to 6 frames of identical motion across both angles outside stylized Hong Kong action cinema, making the action look sluggish in naturalistic drama.",
+        "Matching body position while ignoring prop hand-off (coffee cup in right hand on wide, left hand on close-up)."
+      ],
+      "area": "editing_montage",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "eyeline_and_180_degree_continuity",
+      "name": "180-Degree Axis, Eyeline, and Color-Matched Reverse Cuts",
+      "when": "Use in two-person dialogue, interviews, chases, and sports coverage to preserve left-to-right spatial geography and convincing eye contact across shot/reverse-shot cutting.",
+      "how": [
+        "Establish an imaginary 180-degree line of action between the two subjects (or along a moving subject's travel vector) and keep all cameras within one hemisphere of that line.",
+        "Frame Subject A on the left third looking camera-right and Subject B on the right third looking camera-left, keeping both camera angles symmetrical off the axis (typically 15 to 30 degrees from each eyeline).",
+        "Align both subjects' eyes to the upper horizontal third line (62% to 66% from the bottom of frame) so the viewer's foveal gaze does not jump vertically on every reverse cut.",
+        "Match colour temperature within +/- 150 Kelvin and skin-tone luminance within 5% IRE between A-cam and B-cam so lighting shifts do not betray the spatial illusion.",
+        "If you must cross the 180-degree line, motivate it visibly on-screen with a continuous dolly/gimbal move across the axis, a neutral straight-on 0-degree cutaways buffer, or a head turn into a new axis."
+      ],
+      "numbers": [
+        "180 degrees maximum valid camera hemisphere relative to the scene's line of action",
+        "15 to 30 degrees symmetrical camera offset from the eyeline axis for intimate close-ups (tighter offset equals stronger emotional engagement)",
+        "62% to 66% vertical frame height (upper third line) for consistent eye-level registration",
+        "+/- 150 Kelvin maximum white-balance mismatch across A/B reverse angles (around 5600 K daylight or 3200 K tungsten base)",
+        "+/- 1.5 dB maximum background noise-floor discrepancy between A-cam and B-cam lavalier or boom mics"
+      ],
+      "tools": [
+        "Blender: Constrain 3D cameras or eyeline targets with camera_obj.constraints.new(type='DAMPED_TRACK') aimed at an Empty at the partner's eye coordinates, verifying both cameras share the same sign relative to the axis normal.",
+        "DaVinci Resolve: Open Color page Comparison/Split Screen with RGB Parade and Vectorscope active, balance Temp and Tint until skin tones sit cleanly on the skin-tone indicator line, and verify horizon/eye height with View -> Safe Area.",
+        "Premiere Pro: Enable Comparison View in the Program Monitor alongside Lumetri Scopes (Vectorscope YUV and Parade RGB) and match shots in Lumetri Color -> Basic Correction.",
+        "ffmpeg: Render a rule-of-thirds QC overlay using drawgrid=w=iw/3:h=ih/3:t=1:c=white@0.35 to audit eye height; use hflip only as an emergency axis rescue when no readable text, Asymmetric hair part, or signage exists."
+      ],
+      "pitfalls": [
+        "Crossing the 180-degree line unmotivated mid-argument, making both actors appear to stare off the same edge of the screen instead of at each other.",
+        "Shooting a tall standing character and a seated character at flat 0-degree camera tilt instead of matching reciprocal high/low eyeline angles (for example +/- 12 degrees pitch).",
+        "Emergency-flipping a shot horizontally without noticing backwards shirt logos, wristwatches jumping wrists, or asymmetric facial moles."
+      ],
+      "area": "editing_montage",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "graphic_and_motion_match_cut",
+      "name": "Graphic Form and Motion-Vector Match Cut",
+      "when": "Use to bridge large leaps in time, location, or metaphor by matching geometry, screen coordinates, motion speed, and luminance across two unrelated shots.",
+      "how": [
+        "Choose an outgoing frame and incoming frame that share a strong geometric silhouette (circle to circle, horizon to horizon) or directional motion vector (whip-pan right at equal pixel speed).",
+        "Stack the incoming clip on video track 2 overlapping the outgoing clip's final frame by 1 frame, and set the incoming clip blend mode to Difference or 50% Opacity.",
+        "Adjust incoming Position, Scale, and Rotation so the focal anchor aligns within 2% to 3% of frame dimensions (appearing nearly black in Difference mode where shapes coincide).",
+        "Match the motion easing curve across the cut so outgoing acceleration hands off smoothly into incoming deceleration, using a steep S-curve cubic-bezier such as (0.75, 0.0, 0.25, 1.0) for whip-matches.",
+        "Restore blend mode to Normal, remove the 1-frame alignment overlap (or use a 2-to-4 frame cross-dissolve for pure graphic shape morphs), and match luma within 5% IRE and warmth within 200 K at the cut boundary."
+      ],
+      "numbers": [
+        "2% to 3% of frame width/height (38 to 58 px at 1920x1080) maximum positional drift of the matched visual anchor across the cut",
+        "+/- 10 degrees maximum motion-vector angle difference on kinetic match cuts",
+        "Cubic-bezier (0.75, 0.0, 0.25, 1.0) for whip/speed match transitions or (0.42, 0.0, 0.58, 1.0) for smooth organic motion hand-offs",
+        "0 frames overlap (hard cut) for fast kinetic match cuts; 2 to 4 frames (83 ms to 167 ms at 24 fps) cross-dissolve for static graphic shape matches",
+        "5% IRE luminance tolerance and 200 Kelvin colour-temperature tolerance on the matched region"
+      ],
+      "tools": [
+        "After Effects: Set the incoming layer Blending Mode to Difference to register Position/Scale/Rotation precisely, and shape the hand-off velocity in the Graph Editor with 75% incoming/outgoing ease influence.",
+        "DaVinci Resolve: Stack V2 over V1 on the Edit page, set Inspector -> Composite -> Composite Mode to Difference while aligning Zoom and Position, then reset to Normal and trim to the cut point.",
+        "Premiere Pro: Overlap clips by 1 frame, set Effect Controls -> Opacity -> Blend Mode to Difference, align Motion -> Position and Scale, restore Normal blend mode, and ripple-trim the overlap frame.",
+        "ffmpeg: Extract the outgoing last frame and incoming first frame and inspect geometric alignment error using blend=all_mode=difference."
+      ],
+      "pitfalls": [
+        "Centering the graphic shape on the exact cut frame while the two shots move in opposite screen directions, causing eye whiplash instead of flow.",
+        "Leaving a huge exposure jump (for example 85% IRE bright sky cutting to 15% IRE dark wheel) that flashes like a strobe and ruins the graphic match.",
+        "Over-scaling a 1080p clip past 125% to force geometric registration, visibly degrading sharpness and grain size on only one side of the cut."
+      ],
+      "area": "editing_montage",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "metric_and_beat_montage_rhythm",
+      "name": "Metric Subdivision and Pre-Beat Montage Cutting",
+      "when": "Use in trailers, commercial promos, training montages, and music-driven sequences where cut duration and musical transient timing dictate viewer adrenaline.",
+      "how": [
+        "Calculate exact frame-per-beat subdivisions from tempo and frame rate (for example 120 BPM at 24 fps yields exactly 12 frames per beat and 48 frames per 4/4 bar; if fractional, adjust music tempo by 1% to 2% or alternate round-up/round-down frames to prevent cumulative drift).",
+        "Drop timeline markers directly on kick, snare, or downbeat audio waveform transients across the montage section.",
+        "Place visual hard cuts 1 to 2 frames ahead of major audio transient hits rather than 1 frame late, compensating for human visual-processing latency so picture and impact feel locked.",
+        "Structure montage pacing geometrically—such as 48 frames (1 bar) -> 24 frames (half-bar) -> 12 frames (quarter-note) -> 6 frames (eighth-note)—and break the acceleration with a 36-to-60 frame hold before the climax drop.",
+        "Keep eyes or primary focal points inside the central 20% screen radius during sub-12-frame rapid cuts so the audience can read every shot without saccadic eye fatigue."
+      ],
+      "numbers": [
+        "120 BPM at 24 fps = 0.50 s (12 frames) per beat and 2.00 s (48 frames) per 4/4 measure",
+        "1 to 2 frames (42 ms to 83 ms at 24 fps) visual lead ahead of audio transient downbeats for tight perceived sync",
+        "6 frames (0.25 s at 24 fps) practical minimum shot duration for readable live-action imagery without strobing",
+        "48 -> 24 -> 12 -> 6 frames halving progression (or 34 -> 21 -> 13 -> 8 frames Fibonacci progression) for rhythmic build-ups",
+        "-6 dBFS transient SFX ceiling and -14 LUFS integrated (-1.0 dBTP true peak, LRA 7 to 11 LU) master montage loudness"
+      ],
+      "tools": [
+        "Premiere Pro: Tap M on waveform transients to drop sequence markers, order selected B-roll in a bin, and run Clip -> Automate to Sequence with Placement set to At Unnumbered Markers.",
+        "DaVinci Resolve: Enable Timeline -> Show Audio Waveforms and Snapping (N) on the Edit page, place markers with M, trim 1 frame early with comma (,), and monitor Fairlight Loudness set to ITU-R BS.1770-4 (-14 LUFS target).",
+        "After Effects: Select the music track, run Animation -> Keyframe Assistant -> Convert Audio to Keyframes to inspect Both Channels amplitude spikes, add markers (* on numpad), and split layers with Ctrl+Shift+D (Cmd+Shift+D).",
+        "ffmpeg: Measure and master montage loudness with ebur128=peak=true and two-pass loudnorm=I=-14:TP=-1.0:LRA=11."
+      ],
+      "pitfalls": [
+        "Cutting every single bar at an identical 48-frame length for 30+ seconds (monotonous metronome fatigue) instead of varying subdivisions and breathing holds.",
+        "Placing cuts 1 to 2 frames after the drum transient, which consistently feels sluggish and amateur compared to 1 frame early.",
+        "Scatter-framing focal subjects from far-left to far-right during 6-to-10 frame cuts so the viewer sees a blur instead of the story beat."
+      ],
+      "area": "editing_montage",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "axial_punch_in_and_jump_cut_pacing",
+      "name": "Axial Punch-In and Intentional Jump-Cut Monologue Pacing",
+      "when": "Use in fast-paced interviews, YouTube essays, direct-to-camera commercials, and anxious character beats to compress dead air and inject urgency without B-roll coverage.",
+      "how": [
+        "Shoot or conform source footage at higher resolution than delivery (such as 3840x2160 UHD inside a 1920x1080 timeline) so digital punch-ins preserve full 1:1 native pixel sharpness.",
+        "Razor out filler words ('um', 'uh'), stumbles, and long pauses, leaving 3 to 6 frames of natural breath spacing between phrases so speech stays intelligible rather than robotic.",
+        "On every exposed single-camera cut, either scale in axially by at least 15% to 20% (for example 100% to 118%) when reframing, or ensure pose displacement is bold enough to read as a deliberate rhythmic jump cut rather than a mistake.",
+        "Anchor the zoom pivot directly between the speaker's eyes (or counter-adjust vertical Y position) so the eyeline stays locked at 62% to 66% frame height across 100% and 118% states.",
+        "Smooth every dialogue splice with a 2-frame equal-power audio crossfade and lay a continuous -50 dBFS to -45 dBFS room-tone track underneath to hide air-conditioner or ambience steps."
+      ],
+      "numbers": [
+        "15% to 20% minimum scale jump (for example 100% to 118%) required for an axial cut to look intentional rather than a rendering glitch",
+        "200% maximum lossless scale ceiling when framing 3840x2160 4K source inside a 1920x1080 HD timeline",
+        "3 to 6 frames (125 ms to 250 ms at 24 fps) retained inter-sentence breath pocket for brisk yet human monologue pacing",
+        "2 frames (83 ms at 24 fps) Constant Power / +3 dB dialogue crossfade across removed filler cuts",
+        "-50 dBFS to -45 dBFS continuous room-tone bed underneath -14 LUFS dialogue"
+      ],
+      "tools": [
+        "DaVinci Resolve: On the Edit page set Inspector -> Transform -> Zoom to 1.18 on alternating dialogue segments and adjust Position Y to lock eye height, adding Cross Fade +3 dB (2 frames) on audio cuts.",
+        "Premiere Pro: Set Effect Controls -> Motion -> Scale to 118% with adjusted Y Position for bold axial punch-ins, or apply a 4-to-8 frame Morph Cut transition only on locked-off minimal-movement trims you want hidden.",
+        "After Effects: Select the Pan Behind (Anchor Point) Tool (Y), place the layer anchor point directly between the talent's eyes, and toggle Transform -> Scale between 100% and 118% so eyes never shift vertically.",
+        "ffmpeg: Apply an eyeline-anchored 1.18x axial punch-in to alternating segments using crop=iw/1.18:ih/1.18:(iw-ow)/2:(ih-oh)*0.34,scale=1920:1080:flags=lanczos."
+      ],
+      "pitfalls": [
+        "Scaling in by only 4% to 8% (100% to 106%), which violates perceptual contrast thresholds and always looks like an accidental bump or corrupted frame.",
+        "Scaling from the frame center (50%, 50%) without compensating vertical position, causing the speaker's head to jump upward toward the top edge on every punch-in.",
+        "Zero-gapping every single breath down to 0 frames for two straight minutes, producing listener exhaustion and clipped consonant attacks."
+      ],
+      "area": "editing_montage",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "j_and_l_split_dialogue_prelap",
+      "name": "Asymmetric J-Cut and L-Cut Dialogue Prelap",
+      "when": "Cutting between speakers in dialogue scenes or transitioning between contrasting environments where synchronous picture-and-sound cuts feel mechanical and stagey.",
+      "how": [
+        "Disable linked selection or hold Alt/Option to decouple the video edit point from the audio edit point on the timeline.",
+        "For a J-cut into a new speaker or scene, roll the incoming audio start 8 to 18 frames (0.33s to 0.75s at 24 fps) earlier than the incoming video cut so the audience hears the vocal inhale or room tone change first.",
+        "Watch the on-screen listener's eyes and cut the video precisely 2 to 4 frames after their blink or head turn reacts to the incoming voice.",
+        "For an L-cut exiting an emotional line, extend the outgoing speaker's audio 12 to 36 frames (0.5s to 1.5s at 24 fps) under the incoming reaction shot so the subtext registers on the listener's face.",
+        "Apply a 2-frame to 4-frame Constant Power audio crossfade on dialogue tracks and a 12-frame to 24-frame crossfade on ambient beds to eliminate zero-crossing clicks.",
+        "Balance dialogue loudness to -24 LUFS (broadcast EBU R128 / ATSC A/85) or -14 LUFS (web/social integrated mix) with true peaks capped at -1.5 dBTP, attenuating harsh prelap breaths by -4 dB to -8 dB."
+      ],
+      "numbers": [
+        "8 to 18 frames (0.33s to 0.75s at 24 fps) typical J-cut audio lead",
+        "12 to 36 frames (0.5s to 1.5s at 24 fps) typical L-cut reaction overlap",
+        "2 to 4 frames (83ms to 167ms at 24 fps) dialogue Constant Power crossfade",
+        "12 to 24 frames (0.5s to 1.0s) room-tone crossfade",
+        "-24 LUFS broadcast or -14 LUFS online integrated target, -1.5 dBTP ceiling, -4 dB to -8 dB breath attenuation"
+      ],
+      "tools": [
+        "DaVinci Resolve: Toggle Linked Selection (Ctrl+Shift+L / Cmd+Shift+L) or Alt/Option-drag audio clip handles in Edit/Fairlight; meter via Fairlight Loudness (ITU-R BS.1770-4).",
+        "Adobe Premiere Pro: Hold Alt/Option with Rolling Edit Tool (N) on the audio cut; apply Constant Power transition; verify loudness in Loudness Radar / Essential Sound.",
+        "FFmpeg: Split A/V streams using trim/setpts and atrim/asetpts, offset audio overlap with acrossfade=d=0.125:c1=qsin:c2=qsin, and normalize via loudnorm=I=-14:TP=-1.5:LRA=11."
+      ],
+      "pitfalls": [
+        "Cutting to the listener while the outgoing speaker's visible lips are still moving in a wide two-shot, creating double-sync confusion.",
+        "Using 1-frame or 0-frame butt splices on mismatched room tones, exposing an audible noise-floor step rather than a natural prelap.",
+        "Pre-lapping a hard consonant without leaving 3 to 5 frames of preceding breath, making the vocal entry sound clipped."
+      ],
+      "area": "editing_montage",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "perceptual_frame_trim_action_cut",
+      "name": "Action Match Cut with Perceptual Frame Subtraction",
+      "when": "Cutting from a wide shot to a medium or close-up mid-movement (door slam, punch, sit-down, head turn) while maintaining kinetic momentum across a camera angle and focal length shift.",
+      "how": [
+        "Confirm the incoming camera angle shifts by at least 30 degrees and focal length changes noticeably (for example, 24mm wide to 50mm or 85mm close-up) so the spatial jump reads as intentional.",
+        "Locate the exact frame in the outgoing shot where movement accelerates past roughly one-third of its trajectory, before peak velocity blurs silhouette recognition.",
+        "Match the subject's anatomical pose and motion vector direction in the incoming shot using Difference composite mode if framing is tight.",
+        "Subtract 2 to 4 frames (at 24 fps) of duplicated action across the cut when moving from a wide shot to a close-up, because identical physical speed appears faster in tighter framing and exact frame-to-frame continuity feels sluggish.",
+        "Verify shutter-angle motion blur consistency across both clips (standard 180-degree shutter equals 1/48s exposure at 24 fps) so blur streak lengths match across the cut.",
+        "Layer a transient sound effect peaking at -6 dBFS to -3 dBFS placed 1 frame after the visual cut to weld the perceptual impact."
+      ],
+      "numbers": [
+        "2 to 4 frames removed across wide-to-tight action cuts at 24 fps",
+        "Minimum 30-degree camera axis shift and >=20mm focal length jump (e.g., 24mm to 50mm)",
+        "180-degree shutter angle (1/48s at 24 fps, 1/50s at 25 fps) for matched motion blur",
+        "1 frame audio impact lag behind picture cut at -6 dBFS to -3 dBFS peak"
+      ],
+      "tools": [
+        "DaVinci Resolve: Use Trim Edit Mode (T) with Slip and Ripple trims; temporarily set top clip Inspector > Composite > Composite Mode to Difference to align limb positions.",
+        "Adobe Premiere Pro: Use Ripple Edit Tool (B) to shave 2 to 4 incoming frames and Slip Tool (Y) to fine-tune the action apex.",
+        "Blender: Match 3D camera cuts using camera.data.lens (e.g., 24.0 to 50.0 mm) and scene.render.motion_blur_shutter = 0.5 (180 degrees), trimming VSE strips via sequence_editor."
+      ],
+      "pitfalls": [
+        "Matching exact chronological timecode on multicam action cuts from wide to tight, which causes the brain to perceive a 2-to-3-frame double-action stutter.",
+        "Crossing the 180-degree line of action mid-gesture, flipping the screen-direction vector from left-to-right into right-to-left.",
+        "Cutting after the movement has already settled rather than during peak kinetic energy, turning an invisible cut into two static shots."
+      ],
+      "area": "editing_montage",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "optical_centroid_velocity_match_cut",
+      "name": "Optical-Centroid Graphic and Bezier Velocity Match Cut",
+      "when": "Bridging huge leaps in time, location, or scale (such as a spinning wheel into an orbital station, or a closing eye into a horizon) by matching screen coordinates, geometry, and speed curves.",
+      "how": [
+        "Place a temporary alignment crosshair over the focal shape's geometric center in the outgoing clip and record its normalized X/Y screen coordinates.",
+        "Reposition and scale the incoming clip so its matching shape centroid lands within 2% to 3% of screen width from the outgoing centroid on the cut frame.",
+        "Temporarily place the incoming clip one track above the outgoing clip at 50% opacity (or Difference blend mode) across a 6-frame window (3 frames before and 3 frames after the cut) to align scale and rotation angle within 3 to 5 degrees.",
+        "Shape both motion curves into a shared ease-in/out ramp where peak velocity occurs right across the cut—using cubic-bezier(0.75, 0.0, 0.25, 1.0) or 75% to 85% incoming/outgoing velocity influence.",
+        "Match local luminance contrast and color temperature shifts intentionally, or bridge extreme Kelvin jumps (e.g., 3200K tungsten interior to 5600K daylight exterior) over a 2-frame to 4-frame cross-dissolve if pure hard cutting strobes.",
+        "Restore full 100% opacity, move clips back to a single cut track, and play back at full speed from 3 seconds prior to verify eye fixation never hunts."
+      ],
+      "numbers": [
+        "Centroid alignment tolerance <= 2% to 3% of frame width (38 px to 58 px at 1920x1080)",
+        "Angular/rotational alignment within 3 to 5 degrees at the cut frame",
+        "Bezier speed curvecubic-bezier(0.75, 0.0, 0.25, 1.0) or 75% to 85% keyframe velocity influence",
+        "0-frame hard cut or 2-frame to 4-frame micro-dissolve across 3200K to 5600K lighting shifts"
+      ],
+      "tools": [
+        "Adobe After Effects: Open Graph Editor (Speed Graph), set Keyframe Velocity (Ctrl+Shift+K / Cmd+Shift+K) outgoing/incoming influence to 80%, enable layer Motion Blur at 180-degree Shutter Angle.",
+        "DaVinci Resolve: Align Transform Position/Zoom/Rotation Angle in Inspector using Difference Composite Mode, then smooth keyframe handles in the Timeline Curve Editor.",
+        "Blender bpy: Set fcurve.keyframe_points[i].interpolation = 'BEZIER' and align handle_right / handle_left tangents so angular or positional derivative (deg/frame or m/frame) matches across camera switches."
+      ],
+      "pitfalls": [
+        "Matching static geometry while ignoring velocity mismatch (cutting from a decelerating object to an accelerating or static one), which breaks perceptual momentum.",
+        "Forgetting where the viewer's foveal gaze actually rests 12 frames prior to the cut—if a bright face sits on screen left, a subtle graphic match on screen right goes unseen.",
+        "Over-using long 15-to-24-frame dissolves that turn a crisp graphic match cut into muddy double-exposure soup."
+      ],
+      "area": "editing_montage",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "metric_accelerando_transient_montage",
+      "name": "Metric-to-Rhythmic Accelerando Montage with Early-Transient Cuts",
+      "when": "Building escalating tension, time-compression training/assembly sequences, or climax montages driven by musical pulse and internal shot tempo.",
+      "how": [
+        "Map the music or percussion grid in frames at your project frame rate (for example, 120 BPM at 24 fps yields exactly 12 frames per quarter-note beat and 48 frames per 4/4 bar).",
+        "Structure a geometric or Fibonacci-style metric subdivision ladder across phrases—such as 48 frames -> 24 frames -> 12 frames -> 6 frames -> 3 frames—before releasing into a held payoff shot of 48 to 72 frames.",
+        "Place hard visual cuts 1 to 2 frames BEFORE the audio transient waveform peak (42ms to 83ms early at 24 fps) because human visual cortex latency is slower than auditory latency, making slightly early picture cuts feel dead-on the beat.",
+        "Alternate visual scale and motion vectors on rapid 3-to-6-frame cuts (close-up center-framed shots only; avoid complex wide shots below 12 frames since the eye needs ~150ms to 250ms just to parse a new composition).",
+        "Duck the musical midrange (800 Hz to 3 kHz by -3 dB to -5 dB) under key diegetic montage foley hits so rapid cuts retain tactile physical weight rather than turning into a music video.",
+        "Audit flash-frame photosensitive safety by avoiding full-screen luminance swings greater than 20% relative luminance at rates exceeding 3 flashes per second (8-frame cycle at 24 fps)."
+      ],
+      "numbers": [
+        "120 BPM at 24 fps = 12 frames/beat, 48 frames/bar; subdivision ladder 48 -> 24 -> 12 -> 6 -> 3 frames",
+        "1 to 2 frames (42ms to 83ms at 24 fps) picture cut lead ahead of audio transient peak",
+        "Minimum 12 frames (500ms at 24 fps) for complex wide shots; 3 to 6 frames (125ms to 250ms) strictly center-framed close-ups",
+        "-3 dB to -5 dB EQ pocket at 800 Hz to 3 kHz for diegetic SFX; <= 3 high-contrast flashes/sec safety threshold"
+      ],
+      "tools": [
+        "Adobe Premiere Pro: Tap timeline markers (M) on beats, nudge markers 1 to 2 frames left, and use Automate to Sequence or Ripple Trim (B) to exact frame counts.",
+        "DaVinci Resolve: Enable Show Audio Waveforms with rectified view in Edit timeline, display frame-count clip durations via View > Show Clip Duration, and check loudness via Fairlight.",
+        "FFmpeg: Programmatically slice exact frame intervals using trim=start_frame=0:end_frame=24,setpts=PTS-STARTPTS and concatenate segments via concat=n=K:v=1:a=0 against a pre-mixed audio stem."
+      ],
+      "pitfalls": [
+        "Cutting directly on or 1 frame after the waveform peak, which makes rapid rhythmic edits feel perceptually late and heavy.",
+        "Putting busy wide shots with off-center subjects inside 4-to-6-frame slots, causing visual confusion instead of visceral acceleration.",
+        "Keeping every shot strictly equal length for too many bars without breaking symmetry, which induces hypnotic boredom rather than escalating tension."
+      ],
+      "area": "editing_montage",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "axial_punch_and_eyeline_continuity_bridge",
+      "name": "Axial Punch-In and 30-Degree Rule Continuity Concealment",
+      "when": "Removing verbal stumbles, pauses, or pacing dead-air in single-camera interviews, monologues, or narrative coverage without B-roll while preserving intentional framing and eyeline stability.",
+      "how": [
+        "Shoot or conform source media at higher resolution than delivery (e.g., 4K 3840x2160 in a 1080p 1920x1080 timeline) so up to 200% scale retains true 1:1 pixel acuity.",
+        "When cutting out a pause on the same camera angle, avoid tiny 103% to 106% scale tweaks (which violate the 30-degree perceptual threshold and look like rendering glitches); punch directly from 100% to between 115% and 135% to simulate a lens swap (e.g., 35mm to ~45mm-50mm equivalent field of view).",
+        "Re-anchor the subject's dominant eye to the exact same vertical Y-line (typically 33% to 38% from the top edge of frame) and shift horizontal framing slightly toward lead room so the viewer's gaze stays locked while background geometry shifts.",
+        "Match skin-tone exposure (55 to 65 IRE on waveform for mid-key lighting) and color balance across long recording spans where daylight Kelvin drifted (e.g., correcting a 4800K to 5800K window shift back to a consistent 5600K anchor).",
+        "Re-grain or sharpen consistently after scaling if mixing 100% and 130% crops on a same-resolution timeline, since upscaling softens sensor grain structure.",
+        "Bridge the dialogue splice beneath with a 2-to-3-frame Constant Power audio fade plus continuous room tone looped at -45 dBFS to -55 dBFS on a dedicated bed track."
+      ],
+      "numbers": [
+        "115% to 135% scale jump (equivalent to ~35mm -> 45mm-50mm focal shift); up to 200% lossless crop from 3840x2160 to 1920x1080",
+        "Eyeline vertical anchor held at 33% to 38% from top of frame",
+        "Skin-tone luminance matched within +/- 2 IRE around 55 to 65 IRE; Kelvin drift normalized (e.g., 5600K daylight target)",
+        "2 to 3 frames Constant Power dialogue fade over -45 dBFS to -55 dBFS continuous room tone"
+      ],
+      "tools": [
+        "DaVinci Resolve: Set Timeline Mismatched Resolution to Center Crop with No Resizing (or Scale Full Frame with Crop) and adjust Inspector > Transform > Zoom to 1.20-1.35 while aligning Y Position against View > Safe Area guides.",
+        "Adobe Premiere Pro: Use Set to Frame Size on 4K clips in a 1080p sequence, then jump Motion > Scale from 50% to 62%-68% (preserving full 4K raster detail) and match color via Lumetri Scopes.",
+        "FFmpeg: Crop and rescale cleanly from 4K to 1080p using crop=2880:1620:480:220,scale=1920:1080:flags=lanczos to create an exact 133% axial punch-in with preserved eyeline headroom."
+      ],
+      "pitfalls": [
+        "Using timid 104% to 108% zoom jumps that register clearly as an accidental jump-cut glitch rather than a deliberate medium-to-medium-close cut.",
+        "Scaling around the default frame center (0.5, 0.5) without compensating Y-position, which pushes the speaker's eyes downward on every punch-in.",
+        "Using Use Frame Size ('Scale to Frame Size' rasterization in Premiere) before scaling up, throwing away 4K sensor resolution and creating blurry close-ups."
+      ],
+      "area": "editing_montage",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "foreground_occlusion_whip_wipe_stitch",
+      "name": "Foreground Occlusion and Matched-Velocity Whip-Pan Stitch",
+      "when": "Creating seamless faux-oner ('one-take') transitions across different takes, locations, or 3D-to-live-action plates using a passing foreground pillar/actor or a high-speed camera whip.",
+      "how": [
+        "Ensure both the outgoing tail and incoming head whip or track in the identical vector direction at matching angular pan speeds of roughly 180 to 360 degrees/second (or passing foreground object crossing the full 16:9 frame in 6 to 12 frames at 24 fps).",
+        "Overlap the outgoing clip on Track 2 above the incoming clip on Track 1 by 8 to 14 frames during the peak blur or dark foreground wipe.",
+        "Animate a Bezier mask path along the trailing edge of the foreground occluder across those 8 to 14 frames, setting mask feather between 40 px and 120 px (at 1080p/4K) in the horizontal motion axis and 5 px to 15 px vertically to mimic 180-degree shutter edge blur.",
+        "If the camera pan speed dips slightly on either clip at the splice, keyframe a horizontal slide transform with cubic-bezier acceleration (e.g., outgoing ease-in 0.6, 0.0, 1.0, 1.0 into incoming ease-out 0.0, 0.0, 0.4, 1.0) plus directional motion blur so pixel displacement per frame (e.g., 120 to 240 px/frame at 1920px width) stays continuous.",
+        "Match black levels (lift within 1% IRE on parade scope) and ambient Kelvin temperature across the wipe boundary so the dark occluder doesn't reveal a sudden color-cast seam.",
+        "Sweeten the stitch with a subtle low-mid cloth/air whoosh (-18 dBFS to -12 dBFS centered around 200 Hz to 600 Hz) peaking on the midpoint frame where the wipe crosses X = 50%."
+      ],
+      "numbers": [
+        "6 to 12 frames (0.25s to 0.5s at 24 fps) full-frame foreground wipe duration; 8 to 14 frames clip overlap",
+        "180 to 360 deg/s angular pan speed (~120 to 240 px/frame horizontal displacement at 1920x1080)",
+        "40 px to 120 px horizontal mask feather (5 px to 15 px vertical) for 180-degree shutter match",
+        "Lift/black floor matched within 1% IRE; subtle diegetic air pass at -18 dBFS to -12 dBFS (200 Hz to 600 Hz)"
+      ],
+      "tools": [
+        "Adobe After Effects: Keyframe Mask Path every 1 to 2 frames with Mask Feather unlocked (e.g., X=80 px, Y=10 px), bridge velocity dips with Transform + CC Force Motion Blur (Shutter Angle 180).",
+        "DaVinci Resolve: Build a Polygon node mask in Fusion driven by a Planar Tracker on the passing occluder, adjust Soft Edge, and match clip Lift/Gamma/Gain + Color Temp (Kelvin) in the Color page.",
+        "Blender bpy: Match 3D camera whip-pan export to live plate by setting scene.render.use_motion_blur = True, scene.render.motion_blur_shutter = 0.5, and matching camera Euler Z rotational velocity in rad/frame across the stitch frame."
+      ],
+      "pitfalls": [
+        "Using a razor-sharp 2 px mask edge on a fast-moving foreground object, creating a hard cardboard cutout seam against natural motion-blurred footage.",
+        "Stitching a clockwise camera whip into a counter-clockwise or decelerated incoming pan, causing instant vestibular whiplash.",
+        "Adding a loud, synthetic trailer-style 'swoosh' sound effect that screams 'hidden edit' instead of a natural diegetic room/cloth pass."
+      ],
+      "area": "editing_montage",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "j_and_l_split_dialogue_edits",
+      "name": "J-Cut and L-Cut Split Edits for Dialogue Pacing",
+      "when": "Cutting between two speakers in dialogue, transitioning from an establishing shot into a scene, or carrying emotional reaction shots past the end of a spoken line.",
+      "how": [
+        "Unlink or hold Alt/Option on the edit point so the video cut and audio cut move independently on the timeline.",
+        "For a J-cut (audio leads video), pull the incoming speaker's audio 6 to 18 frames earlier than the video cut so the viewer hears the breath or first syllable before seeing the new angle.",
+        "Keep the outgoing shot on the listener's eyes during that 6 to 18 frame overlap to motivate the camera switch through human reaction.",
+        "For an L-cut (video leads audio), cut the picture to the listener 8 to 24 frames before the speaker finishes their sentence so the reaction lands while the final words resonate.",
+        "Apply a short 2 to 4 frame equal-power audio crossfade across the dialogue splice and a 12 to 24 frame room-tone overlap underneath to prevent zero-crossing clicks or ambience dropouts.",
+        "Balance dialogue peaks between -12 dBFS and -6 dBFS (integrated loudness -14 LUFS for web/social or -24 LKFS for broadcast) so the incoming voice does not jump in perceived volume before the picture cut."
+      ],
+      "numbers": [
+        "6 to 18 frames (0.25 s to 0.75 s at 24 fps) audio pre-lap for standard conversational J-cuts",
+        "24 to 48 frames (1.0 s to 2.0 s at 24 fps) audio pre-lap for scene-to-scene transitions",
+        "2 to 4 frames (83 ms to 167 ms at 24 fps) Constant Power / equal-power crossfade on dialogue edits",
+        "-12 dBFS to -6 dBFS dialogue peak target; -60 dBFS to -48 dBFS continuous room-tone bed"
+      ],
+      "tools": [
+        "DaVinci Resolve Edit Page: Select Trim Edit Mode (T), hold Alt (Windows) or Option (macOS) to drag only the audio or video clip edge, and apply Cross Fade 0 dB / +3 dB.",
+        "Adobe Premiere Pro: Hold Alt/Option with the Rolling Edit Tool (N) to offset the video cut from the audio cut, then apply Constant Power audio transition (Ctrl+Shift+D / Cmd+Shift+D).",
+        "FFmpeg: Split and overlap audio/video streams using trim/atrim, setpts, and acrossfade=d=0.125:c1=qsin:c2=qsin (quarter-sine equal-power curve).",
+        "Blender VSE (bpy): Adjust sound strip and movie strip independently via strip.frame_final_start and strip.frame_final_end in bpy.context.scene.sequence_editor.sequences_all."
+      ],
+      "pitfalls": [
+        "Cutting picture and audio on the exact same frame for every line ('ping-pong editing'), which makes dialogue feel mechanical and stagey.",
+        "Leaving out a continuous room-tone track when pulling an L-cut, exposing an abrupt background noise floor drop between different mic angles.",
+        "Cutting away from the listener mid-blink; always cut either before the eyelids close or 2 to 3 frames after the eyes settle on the new eyeline."
+      ],
+      "area": "editing_montage",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "cutting_on_action_frame_overlap",
+      "name": "Cutting on Action with 2-Frame Visual Advance",
+      "when": "Joining a wide shot to a medium or close-up shot during a physical movement—such as opening a door, standing up, throwing a punch, or turning a head—while hiding the edit seam.",
+      "how": [
+        "Scrub the outgoing wide shot to locate the acceleration phase of the movement, stopping 1 to 3 frames before the peak velocity or impact rather than after the motion finishes.",
+        "Find the exact matching body posture and motion vector in the incoming tighter shot.",
+        "Trim 1 to 3 frames off the incoming shot after the exact physical pose match when cutting from wide to close (or overlap 2 to 3 frames for heavy impact hits) because the human eye takes ~80 to 120 ms to re-orient to a new composition.",
+        "Verify 180-degree axis of action consistency so screen direction (e.g., left-to-right vector and eyeline) stays identical across both angles.",
+        "Match shutter motion blur cadence (standard 180-degree shutter = 1/48 s at 24 fps) so the blurred leading edge of the moving limb bridges the cut seamlessly.",
+        "Play back at 1x real-time speed starting at least 3 seconds before the edit; frame-by-frame scrubbing deceives your perception of momentum."
+      ],
+      "numbers": [
+        "1 to 3 frames trimmed past exact pose parity when cutting wide-to-tight at 24 fps (41.7 ms to 125 ms)",
+        "2 to 4 frames action repeat/overlap reserved strictly for high-kinetic impacts or explosions (Jackie Chan / Eisenstein double-hit technique)",
+        "180-degree shutter angle (1/48 s exposure at 24 fps, 1/50 s at 25 fps, 1/60 s at 30 fps) for consistent motion-blur smear length",
+        "80 ms to 120 ms human saccadic visual re-fixation window across a hard cut"
+      ],
+      "tools": [
+        "DaVinci Resolve Edit Page: Use Slip Tool in Trim Mode (T) with dual-monitor source/timeline gang preview to slide incoming action timing +/- 1 frame using comma (,) and period (.) keys.",
+        "Adobe Premiere Pro: Select the Slip Tool (Y) or Rolling Edit Tool (N) and step +/- 1 frame with Alt+Left/Right (Option+Left/Right) while watching Program Monitor dual-up view.",
+        "Blender 3D Previs (bpy): Animate two cameras along the same side of the 180-degree line and bind timeline markers to cameras via scene.timeline_markers.new() and marker.camera to test exact frame handoff at 24 fps.",
+        "After Effects: Set comp Shutter Angle to 180 in Composition Settings > Advanced so 2D/3D layer cuts match live-action motion blur."
+      ],
+      "pitfalls": [
+        "Cutting at the exact geometric match frame without compensating for focal-length scale change, which often reads as a momentary pause or stutter in playback.",
+        "Waiting until the actor finishes sitting down or closing the door before cutting, leaving dead kinetic energy at the head of the incoming clip.",
+        "Crossing the 180-degree line mid-action, reversing left/right motion vectors and forcing the viewer's eye to hunt across the frame."
+      ],
+      "area": "editing_montage",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "thirty_degree_rule_and_axial_punch_in",
+      "name": "30-Degree Continuity Rule and Axial Talking-Head Punch-Ins",
+      "when": "Cutting between consecutive shots of the same subject—either on narrative multi-cam shoots to avoid accidental jump cuts, or deliberately punching in on single-camera talking-head edits to hide pause removals.",
+      "how": [
+        "When placing or selecting a second camera angle on the same subject, ensure the camera moves at least 30 degrees in azimuth around the subject OR changes focal length/framing size by at least one full shot step (e.g., 35 mm Medium Shot to 85 mm Medium Close-Up).",
+        "For single-camera talking-head or podcast cleanup where camera azimuth is 0 degrees (axial cut), scale the incoming clip up to 112%–125% (only when shooting 4K for a 1080p timeline, or 108%–115% when matching same-res with sharpening) so the jump registers as an intentional punch-in.",
+        "Anchor the scale transform or reposition Y-offset so the subject's eyes remain on the exact same horizontal screen line (typically the upper-third line at 33%–38% from the top of frame).",
+        "Time every axial punch-in strictly on an emphatic consonant or breath cut after stripping dead air (>0.25 s silence) or filler words.",
+        "Match color temperature (e.g., 5600 K daylight key) and exposure within +/- 0.15 stops across A-cam and B-cam in your color tool so angle switches do not flash in luminance or tint."
+      ],
+      "numbers": [
+        "Minimum 30 degrees (0.5236 radians) camera azimuth change around subject to prevent an unintended jump cut",
+        "Focal-length separation of at least 1.5x to 2.0x (e.g., 35 mm to 70/85 mm, or 24 mm to 50 mm) when staying near the same axis",
+        "112% to 125% scale factor for deliberate axial punch-ins on 4K-to-1080p footage (up to 200% lossless pixel parity)",
+        "33% to 38% from top edge of frame for consistent eye-line vertical anchor"
+      ],
+      "tools": [
+        "DaVinci Resolve: Inspector > Transform > Zoom (1.15 to 1.22) and Pitch/Position Y; enable View > Safe Area > Center & Aspect guides to lock the eyes across the cut; Color Page Scopes (Parade/Vectorscope) to match A/B camera Kelvin and luma.",
+        "Adobe Premiere Pro: Effect Controls > Motion > Scale and Position; toggle Guides in Program Monitor pinned to 35% height from top.",
+        "Blender (bpy): Verify camera separation angle via math.degrees((cam_a.location - target.location).angle(cam_b.location - target.location)) >= 30.0 and set cam.data.lens (e.g., 35.0 and 85.0).",
+        "FFmpeg: Lossless 4K-to-1080p axial punch-in via crop and scale filters, e.g., crop=3200:1800:320:140,scale=1920:1080:flags=lanczos."
+      ],
+      "pitfalls": [
+        "Scaling a shot by only 3% to 6% across an edit—too small to look intentional, too large to be invisible, creating an obvious jarring twitch.",
+        "Letting the subject's eyes jump vertically by 10% of frame height on a punch-in because the anchor point remained at frame center (50%, 50%) instead of chest/eye level.",
+        "Punching in past 130% on native 1080p footage delivered in 1080p, visibly softening skin texture and eyelash detail compared to the wide shot."
+      ],
+      "area": "editing_montage",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "graphic_and_motion_vector_match_cut",
+      "name": "Graphic Form and Velocity-Matched Match Cuts",
+      "when": "Bridging two disparate locations, eras, or conceptual metaphors (e.g., a spinning wheel cutting to a spinning vinyl record, or a silhouette archway cutting to a keyhole) so the transition feels inevitable.",
+      "how": [
+        "Place the incoming clip on the video track directly above the outgoing clip overlapping by 10 to 15 frames around the intended cut point.",
+        "Temporarily set the top clip's composite/blend mode to Difference (or 50% Opacity) so overlapping edges and silhouettes turn black where pixels align.",
+        "Reposition, scale, and slightly rotate (within +/- 5 degrees if framing margins allow) the incoming shot so the focal geometry occupies the exact same screen coordinates (X, Y) and pixel radius at the cut frame.",
+        "Match rotational or translational velocity across the cut: measure how many pixels per frame or degrees per frame the object moves in the last 4 frames of Shot A and adjust Shot B's playback speed so its first 4 frames continue at the same rate.",
+        "Restore Blend Mode to Normal at 100% Opacity, trim away the overlap to create a Razor/Hard Cut (or a 2-frame dissolve only for soft organic textures like smoke or water), and bridge with a single continuous sound design stem (e.g., a tonal whoosh peaking at -9 dBFS right on the cut frame)."
+      ],
+      "numbers": [
+        "0-frame hard cut for high-contrast geometric/kinetic match cuts; 2 to 4 frames cross-dissolve strictly for organic/fluid shape matches",
+        "Within 1% to 2% screen-space coordinate tolerance (<= 20–38 px on a 1920 px width canvas) for focal center alignment",
+        "4 frames before and 4 frames after the cut matched in angular velocity (deg/frame) or screen-space speed (px/frame)",
+        "-9 dBFS to -6 dBFS SFX transient peak aligned 1 frame before or directly on the cut frame"
+      ],
+      "tools": [
+        "Adobe Premiere Pro: Stack V2 over V1, set Effect Controls > Opacity > Blend Mode to Difference, align Position/Scale/Rotation, then switch back to Normal and trim V2 in-point.",
+        "After Effects: Set top layer Blending Mode to Difference (Shift + -/+), align Anchor Point to the matched feature centroid, match speed curves in Graph Editor, and parent or keyframe scale if both shots are zooming.",
+        "DaVinci Resolve Edit Page: Inspector > Composite > Composite Mode > Difference for pixel-accurate alignment, then Retime Controls (Ctrl+R / Cmd+R) to match incoming motion speed.",
+        "FFmpeg: Test frame-exact overlay alignment with blend=all_mode=difference before cutting with trim/concat."
+      ],
+      "pitfalls": [
+        "Matching the static shape on a single freeze-frame while ignoring opposite camera directions (e.g., Shot A zooming in while Shot B zooms out), which causes visual whiplash.",
+        "Overusing long 15 to 30 frame cross-dissolves on a match cut, turning a crisp visual realization into muddy double-exposure mush.",
+        "Forgetting luminance/contrast polarity—matching a bright white circle on dark background to a dark black circle on white background works only if contrast inversion is deliberate; accidental mid-gray to mid-gray loses the silhouette read."
+      ],
+      "area": "editing_montage",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "metric_and_transient_beat_montage",
+      "name": "Transient-Aligned Metric and Accelerated Montage",
+      "when": "Building high-energy promos, trailers, training sequences, or rhythmic music/SFX montages where shot durations dictate visceral tension and momentum.",
+      "how": [
+        "Analyze the music or percussion stem to mark exact rhythmic grid points—onsets and downbeats—rather than cutting blindly to visual waveform peaks alone.",
+        "Establish a clear base metric phrase early (e.g., 1 cut every bar or half-bar: at 120 BPM in 4/4 time, 1 bar = 2.00 s = 48 frames at 24 fps; 1 beat = 0.50 s = 12 frames).",
+        "Cut 1 to 2 frames BEFORE the audio transient peak on high-impact visual hits; because visual cortex processing lags auditory cortex processing by ~30 to 50 ms, cutting 1 frame early makes picture and sound feel locked together.",
+        "For climax acceleration (Eisenstein metric shortening), halve clip durations progressively toward the drop: 48 frames -> 24 frames -> 12 frames -> 6 frames, stopping no shorter than 3 to 4 frames (125–167 ms) so the viewer still registers each image without photosensitive strobing.",
+        "Alternate shot scale or visual quadrant on rapid 6-to-12 frame cuts (Wide -> Extreme Close-Up -> Medium, or center-weighted composition throughout) so the eye never loses the focal point during fast cycling.",
+        "Duck background music by -3 dB to -6 dB with a 15 ms attack and 250 ms release around key diegetic sound impacts (clangs, breaths, punches) inside the montage so it feels physical rather than like a flat music video."
+      ],
+      "numbers": [
+        "120 BPM reference at 24 fps: 1 bar (4 beats) = 48 frames (2.0 s), 2 beats = 24 frames (1.0 s), 1 beat = 12 frames (0.5 s), 1/8th note = 6 frames (0.25 s)",
+        "1 frame early picture cut (41.7 ms at 24 fps / 33.3 ms at 30 fps) ahead of audio transient peak for audiovisual synchronicity",
+        "Minimum legible single-shot duration: 4 to 6 frames at 24 fps (167 ms to 250 ms); avoid sustained <3-frame alternating high-contrast flashes (>3 Hz luma flashes violate ITU-R BT.1702 / Harding PSE safety)",
+        "-14 LUFS integrated loudness, -1.0 dBTP true-peak ceiling for web delivery; -3 dB to -6 dB sidechain/keyframe music dip for diegetic SFX hits"
+      ],
+      "tools": [
+        "DaVinci Resolve Fairlight & Edit: Use Transient Detection to tab between drum hits, press M to drop timeline markers, and use Ripple Cut / Trim to snap edits 1 frame ahead of transient markers.",
+        "Adobe Premiere Pro: Expand audio track height, turn off Show Audio Time Units only after checking sub-frame transient peak, drop markers with M during playback or via beat scripts, and cut with Add Edit (Ctrl+K / Cmd+K).",
+        "FFmpeg: Measure loudness and master montage audio using loudnorm=I=-14:TP=-1.0:LRA=11 and sidechaincompress=threshold=0.05:ratio=4:attack=15:release=250.",
+        "After Effects: Convert Audio to Keyframes (Animation > Keyframe Assistant > Convert Audio to Keyframes) to inspect frame-accurate Both Channels amplitude spikes on timeline."
+      ],
+      "pitfalls": [
+        "Cutting every single beat at the exact same 12-frame interval for 30+ seconds straight, which induces rhythmic fatigue; break symmetry with an occasional 24-frame hold or off-beat syncopated cut.",
+        "Jumping the focal subject from top-left to bottom-right during sub-12-frame montage cuts—at 0.25 s per shot, keep all subjects dead-center or along a continuous vector.",
+        "Letting rapid white-to-black 1-to-2 frame flashes exceed 3 flashes per second across >25% of screen area, risking photosensitive epilepsy triggers and platform QC rejection."
+      ],
+      "area": "editing_montage",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "speed_ramp_whip_bridge_cut",
+      "name": "Speed-Ramp Velocity Bridge Across Whip and Motion Cuts",
+      "when": "Transitioning seamlessly between two moving gimbal, drone, or 3D camera shots where both cameras travel in the same direction, turning two separate takes into one continuous kinetic move.",
+      "how": [
+        "Select two shots with matching camera travel direction (e.g., both trucking left-to-right or both pushing forward along the Z-axis).",
+        "Add a speed keyframe 12 to 20 frames before the end of Shot A and ramp playback speed smoothly from 100% up to 400%–800% right into the cut point.",
+        "Add a corresponding speed keyframe at the first frame of Shot B starting at 400%–800% and decelerating smoothly back to 100% over 12 to 20 frames.",
+        "Shape the speed curve in the graph editor using an aggressive ease-in/ease-out S-curve across the splice (equivalent to cubic-bezier(0.75, 0.0, 0.25, 1.0), or 75%–85% keyframe velocity influence peaking right at the cut) so no velocity step discontinuity occurs at the seam.",
+        "Enable Optical Flow frame interpolation (for slow-down segments below 100%) and directional Motion Blur (180° to 360° shutter angle at the peak of the ramp) so the 1–2 frames straddling the cut smear cleanly.",
+        "Layer a pitch-doppler whoosh SFX spanning 10 frames before to 14 frames after the cut, peaking at -8 dBFS exactly on the cut frame to sell the physical inertia."
+      ],
+      "numbers": [
+        "100% -> 600% -> 100% typical speed-ramp apex across the cut point",
+        "12 to 20 frames ramp-up tail on Shot A and 12 to 20 frames ramp-down head on Shot B (0.5 s to 0.83 s each at 24 fps)",
+        "cubic-bezier(0.75, 0.0, 0.25, 1.0) or 75% to 85% incoming/outgoing Influence in AE Speed Graph across the cut",
+        "180-degree to 360-degree synthetic shutter angle (CC Force Motion Blur / Resolve Motion Blur) during the 6-frame peak velocity window"
+      ],
+      "tools": [
+        "After Effects: Right-click layer > Time > Enable Time Remapping (Ctrl+Alt+T), open Graph Editor > Edit Speed Graph, pull bezier handles to 80% influence peaking at the cut, and apply CC Force Motion Blur (Shutter Angle 240, Samples 16) on an Adjustment Layer.",
+        "DaVinci Resolve Edit Page: Press Ctrl+R (Cmd+R) for Retime Controls, add Speed Points, open Retime Curve > Retime Speed, convert points to smooth bezier handles, and set Retime Process to Optical Flow / Motion Estimation Enhanced Better.",
+        "Adobe Premiere Pro: Right-click clip > Show Clip Keyframes > Time Remapping > Speed, Ctrl-click (Cmd-click) the yellow rubber band to add speed keyframes, split the keyframe buckle to create a ramp, and drag bezier handles.",
+        "Blender (bpy): Keyframe VSE Speed Control effect strip speed_factor or 3D camera location F-Curves with keyframe_point.interpolation = 'BEZIER' and high handle weights, enabling scene.render.use_motion_blur = True with shutter = 0.5 to 1.0."
+      ],
+      "pitfalls": [
+        "Leaving linear speed keyframes at the start and end of the ramp, creating an abrupt robotic lurch when acceleration starts and stops.",
+        "Matching a left-to-right whip at the end of Shot A to a right-to-left whip at the start of Shot B, causing the motion vector to slam into a brick wall on the cut.",
+        "Leaving Optical Flow turned on during extreme 800% fast-forward whip frames with crossing foreground poles, which generates jelly-like warping artifacts; use Frame Sampling/Frame Blending with motion blur on the >100% fast section instead."
+      ],
+      "area": "editing_montage",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "zero_latency_visual_hook",
+      "name": "Frame-Zero Visual & Camera Push Hook",
+      "when": "Opening the first 0.0 to 1.8 seconds of any Reel, Short, or TikTok where swipe-away drop-off peaks if frame 0 is static, dark, or silent.",
+      "how": [
+        "Trim the head of clip 1 so frame 0 opens mid-action or on the first consonant waveform spike with zero black frames and zero opacity fade-in.",
+        "Frame the hero subject on a wide-to-normal lens (24mm to 35mm full-frame equivalent) so Z-axis movement creates noticeable perspective parallax on a small phone screen.",
+        "Animate a 12-frame push-in from 112% to 100% scale (or dolly the 3D camera forward by 0.35 m) starting at frame 0.",
+        "Shape the motion curve with fast departure and long deceleration (cubic-bezier 0.16, 1.0, 0.3, 1.0 or 80% incoming velocity influence in After Effects Speed Graph) so motion settles cleanly by frame 12.",
+        "Pair frame 0 with a short transient sound effect peaking at -9 dBFS underneath the first spoken word so audio and motion register simultaneously."
+      ],
+      "numbers": [
+        "0 black or fade-in frames at frame 0",
+        "0.0s to 1.8s (0 to 54 frames at 30 fps) primary hook window",
+        "24mm to 35mm focal length for vertical depth separation",
+        "112% to 100% scale settle over 12 frames (0.40s at 30 fps)",
+        "cubic-bezier(0.16, 1.0, 0.3, 1.0) or 80% incoming / 15% outgoing speed influence",
+        "-9 dBFS hook transient SFX peak"
+      ],
+      "tools": [
+        "After Effects: Transform > Scale keyframes at frame 0 and 12; Graph Editor > Edit Speed Graph > Keyframe Velocity (Incoming Influence 80%)",
+        "Blender bpy: bpy.context.scene.camera.data.lens = 28.0; keyframe camera.location.y across frames 1 to 13 with Bezier handle interpolation",
+        "Premiere Pro: Effect Controls > Motion > Scale keyframes with Ease In on frame 12",
+        "ffmpeg: -vf \"blackdetect=d=0.03:pix_th=0.10\" to verify zero leading black frames"
+      ],
+      "pitfalls": [
+        "Starting with a 15-frame dip-to-black fade, which renders the feed autoplay preview dark and triggers instant swipes.",
+        "Using linear keyframes on the scale push, creating an abrupt robotic stop at frame 12.",
+        "Zooming past 120% on 1080x1920 source footage without 4K overscan, softening facial detail right at the hook."
+      ],
+      "area": "short_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "breath_trim_j_cut_punch_in",
+      "name": "Micro-Pause Removal, 2-Frame J-Cuts, and Axial Punch-Ins",
+      "when": "Editing talking-head shorts, tutorials, or commentary where dead air over 0.25 seconds causes viewer attention decay.",
+      "how": [
+        "Scan the dialogue waveform and ripple-delete breath gaps, lip smacks, and filler pauses longer than 0.25 seconds (7 to 8 frames at 30 fps).",
+        "Extend the incoming clip's audio 2 to 4 frames earlier than its video cut (a J-cut) so the next thought begins just before the visual cut lands.",
+        "Apply a 2-frame Constant Power audio crossfade across every dialogue edit to prevent zero-crossing clicks.",
+        "On every second or third cut—or on emphasis statements—step the incoming clip's scale from 100% to 108%–112% on the same optical axis instead of leaving a jarring 100%-to-100% morph jump.",
+        "Adjust vertical Position Y on punched-in clips so the speaker's eye line stays anchored at roughly 35% from the top of the 1080x1920 frame."
+      ],
+      "numbers": [
+        "0.25s (7 to 8 frames at 30 fps) maximum silent gap between phrases",
+        "2 to 4 frames (67 to 133 ms at 30 fps) J-cut audio lead",
+        "2-frame Constant Power audio crossfade on dialogue cuts",
+        "108% to 112% scale step for axial punch-ins (3840x2160 or 2160x3840 source recommended)",
+        "35% from top of frame (Y = 672 px on 1080x1920) target eye-line anchor"
+      ],
+      "tools": [
+        "Premiere Pro: Ripple Edit Tool (B), Rolling Edit with Alt/Option held for J-cuts, Constant Power audio transition, Effect Controls > Motion > Scale",
+        "DaVinci Resolve: Edit page Trim Edit Mode, Alt/Option-drag audio edit point for 2-frame J-cut, Inspector > Transform > Zoom X/Y = 1.10",
+        "ffmpeg: -af \"silencedetect=noise=-35dB:d=0.25\" to log dead-air timestamps before cutting"
+      ],
+      "pitfalls": [
+        "Cutting every single millisecond of breath until sentences collide unnaturally, causing listener fatigue instead of clarity.",
+        "Punching in only 2% to 3%, which reads like an accidental bump error rather than a deliberate cut.",
+        "Letting the eye line jump up and down by 150+ pixels across punch-ins because Position Y was not compensated after scaling."
+      ],
+      "area": "short_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "vertical_platform_safe_zones",
+      "name": "9:16 Platform UI Safe Zones & 4:5 Feed Preview Framing",
+      "when": "Setting up composition guides and framing subjects, graphics, and captions for simultaneous publishing on Instagram Reels, YouTube Shorts, and TikTok.",
+      "how": [
+        "Set sequence resolution to 1080x1920 (9:16 vertical, square pixels 1.0) at 30 fps or 60 fps in Rec.709 color space.",
+        "Add guide lines marking the universal vertical UI exclusions: 250 px from top, 420 px from bottom, 60 px from left, and 160 px from right.",
+        "Keep all faces, key props, charts, and captions strictly inside the resulting 860x1250 px safe action box (X: 60 to 920 px, Y: 250 to 1500 px).",
+        "Check the centered 1080x1350 (4:5) Instagram profile/feed preview window by verifying nothing critical sits above Y = 285 px or below Y = 1635 px on the title/cover frame.",
+        "Burn a temporary semi-transparent guide overlay during rough review and disable it before master export."
+      ],
+      "numbers": [
+        "1080x1920 px (9:16) master canvas, 1.0 pixel aspect ratio",
+        "250 px top margin (status bar, search, and platform header)",
+        "420 px bottom margin (account handle, expandable caption, audio marquee, progress bar)",
+        "160 px right margin (like, comment, share, bookmark icon stack) and 60 px left margin",
+        "860x1250 px usable universal safe rectangle",
+        "285 px top and 285 px bottom crop loss in 1080x1350 (4:5) feed grid previews"
+      ],
+      "tools": [
+        "After Effects: View > New Guide... (Horizontal at 250 px, 285 px, 1500 px, 1635 px; Vertical at 60 px, 920 px)",
+        "Premiere Pro: View > Guides > Add Guide... with pixel values matching top 250 px, bottom 420 px, right 160 px, left 60 px",
+        "Blender bpy: scene.render.resolution_x = 1080; scene.render.resolution_y = 1920; camera.data.passepartout_alpha = 0.7",
+        "ffmpeg: -vf \"drawbox=x=60:y=250:w=860:h=1250:color=green@0.8:t=4\" for QC safe-zone check renders"
+      ],
+      "pitfalls": [
+        "Placing subtitles at traditional 16:9 bottom-ten-percent Y coordinates (Y = 1720 px), burying them directly behind the platform caption block.",
+        "Putting key chart numbers on the far right edge (X > 920 px) where the like and share buttons cover them.",
+        "Designing a cover title near the very top or bottom of 9:16 so it gets sliced in half inside Instagram's 4:5 profile grid."
+      ],
+      "area": "short_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "kinetic_chunked_captions",
+      "name": "High-Contrast 3-Word Kinetic Captions",
+      "when": "Designing burned-in subtitles for sound-off autoplay and rapid eye-tracking comprehension in short-form vertical video.",
+      "how": [
+        "Transcribe the final locked audio edit and split captions into short rhythmic chunks of 2 to 4 words (maximum 18 to 22 characters per single line).",
+        "Position the caption baseline between Y = 1280 px and Y = 1420 px on a 1080x1920 canvas—comfortably below the speaker's chin and safely above the 420 px bottom UI zone.",
+        "Style with a heavy geometric sans-serif at 76 to 92 px height in pure neutral white (#FFFFFF, equivalent to D65 6500K white) and highlight the single operative keyword in high-luminance yellow (#FFD600) or cyan (#00E5FF).",
+        "Add a soft dark drop shadow (opacity 65% to 75%, distance 6 px, softness/blur 18 px) or dark translucent pill backing so text maintains at least a 7:1 contrast ratio over bright footage.",
+        "Animate a subtle 4-frame pop-in on each phrase (Scale 90% at frame 0, 103% at frame 2, 100% at frame 4 at 30 fps) timed within 1 frame of the spoken onset."
+      ],
+      "numbers": [
+        "2 to 4 words (18 to 22 characters max) per single-line caption event",
+        "Y = 1280 px to 1420 px vertical placement on 1080x1920",
+        "76 px to 92 px font size for primary display text",
+        "4 frames (133 ms at 30 fps) pop-in animation: 90% -> 103% -> 100% scale",
+        "Drop shadow: 65%–75% opacity, 6 px distance, 18 px blur",
+        "<= 1 frame (+/- 33 ms at 30 fps) sync tolerance to vocal consonant onset"
+      ],
+      "tools": [
+        "Premiere Pro: Text panel > Transcribe Sequence > Create Captions (Max length 20 chars, Single line) > Graphics and Titles > Upgrade Caption to Graphic",
+        "After Effects: Text layer > Animate > Scale with Range Selector or Source Text keyframes",
+        "DaVinci Resolve: Edit page Timeline > Create Subtitles from Audio (20 characters per line, Single line), then convert or style via Text+ in Fusion/Edit",
+        "ffmpeg: -vf \"subtitles=captions.ass\" using ASS override tags such as {\\an2\\pos(540,1360)\\t(0,66,\\fscx103\\fscy103)\\t(66,133,\\fscx100\\fscy100)}"
+      ],
+      "pitfalls": [
+        "Stacking 2 to 3 long lines of 45+ characters, forcing viewers to read paragraphs instead of watching the visual hook.",
+        "Placing captions directly over the speaker's mouth or product hero detail.",
+        "Leaving auto-transcription errors or 5-frame late caption offsets uncorrected, which immediately breaks perceived production quality."
+      ],
+      "area": "short_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "short_form_lufs_and_vocal_ducking",
+      "name": "-14 LUFS Loudness Mastering & Vocal-Pocket Music Ducking",
+      "when": "Mixing voiceover, SFX, and background music so shorts sound punchy on phone speakers without platform limiter pumping or muddiness.",
+      "how": [
+        "Engage a high-pass filter at 80 Hz (12 or 18 dB/octave slope) on the dialogue track to strip sub-bass rumble that wastes headroom without being audible on phone speakers.",
+        "Compress and level the dialogue so peaks sit consistently between -6 dBFS and -3 dBFS.",
+        "Set the background music bed base level around -22 dBFS to -26 dBFS, and carve a subtle -3 dB parametric EQ bell dip at 2.5 kHz (Q = 1.2) on the music track to clear vocal consonant intelligibility.",
+        "Patch a sidechain compressor on the music bus keyed from the dialogue track so speech ducks the music by 4 to 6 dB (Ratio 4:1, Attack 15 ms, Release 250 ms).",
+        "Normalize and brickwall-limit the master bus to -14.0 LUFS Integrated (+/- 1.0 LU) with a -1.0 dBTP True Peak ceiling."
+      ],
+      "numbers": [
+        "-14.0 LUFS Integrated target loudness (+/- 1.0 LU)",
+        "-1.0 dBTP maximum True Peak ceiling",
+        "-6 dBFS to -3 dBFS dialogue peak range",
+        "80 Hz high-pass filter (12 or 18 dB/octave) on voice",
+        "2.5 kHz (-3 dB, Q = 1.2) vocal-presence pocket cut on music track",
+        "4 to 6 dB sidechain gain reduction on music (Ratio 4:1, Attack 15 ms, Release 250 ms)"
+      ],
+      "tools": [
+        "DaVinci Resolve Fairlight: Mixer EQ High Pass 80 Hz on Dialogue; Dynamics > Compressor Sidechain Send on Dialogue and Listen on Music track; Timeline > Bounce Mix to Track or Deliver page Normalize Audio Levels (ITU-R BS.1770-4, -14 LUFS, -1.0 dBTP)",
+        "Premiere Pro: Audio Track Mixer > Parametric Equalizer + Dynamics (Sidechain input) + Loudness Radar; Export > Effects > Loudness Normalization (ITU BS.1770-3, -14 LUFS, -1 dBTP)",
+        "ffmpeg: -filter_complex \"[0:a]highpass=f=80[vox];[1:a][vox]sidechaincompress=threshold=0.03:ratio=4:attack=15:release=250[ducked];[vox][ducked]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.0:LRA=7\""
+      ],
+      "pitfalls": [
+        "Exporting hot mixes at -7 LUFS with 0.0 dBFS inter-sample clipping, causing mobile AAC transcoders and platform normalization to distort sibilants.",
+        "Setting sidechain release too fast (< 60 ms), making the music pump audibly between every syllable.",
+        "Forgetting the 2.5 kHz midrange pocket on dense synth or guitar tracks, forcing the editor to push voice dangerously loud just to be understood."
+      ],
+      "area": "short_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "seamless_replay_loop_bridge",
+      "name": "Seamless End-to-Start Audio-Visual Replay Loop",
+      "when": "Closing a short-form video so the transition from the final frame back to frame 0 goes unnoticed and drives >100% average percentage viewed.",
+      "how": [
+        "Write or cut the script so the final 0.8 to 1.2 seconds starts an incomplete setup clause ('...and that is the exact reason why—') that grammatically resolves into the first words at frame 0.",
+        "Shoot or match-grade the opening and closing shots to identical white balance (for example 5600K daylight, 0 tint) and match skin/background luminance within 2 to 3 IRE on the Waveform scope.",
+        "For 3D or motion-graphics shorts, match start and end camera/object transforms identically and offset the loop range by 1 frame (keyframe frame 1 and frame N+1 identically, render frames 1 to N) so no duplicate freeze frame occurs at the seam.",
+        "Trim 6 to 8 frames from the head of the timeline, move that snippet to the very end of the sequence, and bridge the internal audio splice with a 4-frame (-3 dB equal power) crossfade so ambient room tone wraps seamlessly across the boundary.",
+        "Play the exported MP4 in a continuous loop player to verify zero audio pop, zero music beat stumble, and zero brightness jump across the wrap point."
+      ],
+      "numbers": [
+        "0.8s to 1.2s (24 to 36 frames at 30 fps) incomplete bridge phrase at tail",
+        "5600K matched white balance and <= 3 IRE luminance delta on Waveform scope between last and first frame",
+        "1-frame cyclic endpoint offset (render 1 to N when frame 1 == frame N+1) to prevent a 2-frame stutter",
+        "4 to 8 frames (133 to 267 ms at 30 fps) equal-power audio overlap",
+        "0 silent tail frames after the last spoken word"
+      ],
+      "tools": [
+        "DaVinci Resolve: Color page Scopes > Waveform & RGB Parade + Shot Match / Still Store wipe comparison between first and last frame",
+        "Blender bpy: keyframe transforms identically on frame 1 and frame 181, set scene.frame_start = 1 and scene.frame_end = 180, or add fcurve.modifiers.new(type='CYCLES')",
+        "Premiere Pro / After Effects: Split opening 6 frames to timeline tail; verify zero trailing blank frame at Sequence Out point",
+        "ffmpeg: -af \"acrossfade=d=0.15:c1=tri:c2=tri\" when joining wrapped audio segments"
+      ],
+      "pitfalls": [
+        "Ending with 'Follow for more!' and a 1.0-second pause, which signals the video is over and triggers an immediate swipe before autoplay loops.",
+        "Keyframing frame 1 and frame 180 identically and rendering 1 to 180, creating a visible 2-frame freeze hitch every loop.",
+        "Leaving a 1-frame audio gap or music reverb tail cutoff at the final frame, producing an audible click on replay."
+      ],
+      "area": "short_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "frame_zero_transient_hook",
+      "name": "Frame-Zero Visual Motion and Transient Audio Pre-Lap Hook",
+      "when": "Cutting the first 1.5 seconds of a Reel, Short, or TikTok to stop scroll velocity before autoplay swipe-away occurs.",
+      "how": [
+        "Trim all pre-speech inhale and room-tone silence from frame 0 so the first consonant waveform starts within frames 0 to 2 (0.00s to 0.06s at 30 fps).",
+        "Guarantee visible pixel delta on frame 0 by starting mid-gesture or animating a 3-frame to 12-frame push-in from 112% to 100% scale rather than holding a static wide shot.",
+        "Apply the Distort > Transform effect in Premiere Pro or enable Motion Blur in After Effects with a 180-degree shutter angle so the opening scale settle carries natural optical blur.",
+        "Layer a short transient hit or sub-drop peaking at -9 dBFS on frame 1 paired with a high-passed whoosh rising from frame 0 to frame 6 to anchor tactile phone-speaker presence.",
+        "Cut to a secondary visual angle, B-roll insert, or 3D cutaway between 1.2s and 1.8s (frames 36 to 54 at 30 fps) right as the hook premise lands."
+      ],
+      "numbers": [
+        "0 to 2 frames (0.00s to 0.06s at 30 fps) maximum pre-speech lead-in",
+        "112% to 100% scale settle over 10 frames with cubic-bezier(0.16, 1, 0.3, 1)",
+        "180 degrees shutter angle for motion blur",
+        "1.2s to 1.8s (36 to 54 frames at 30 fps) maximum shot duration before first visual change",
+        "-9 dBFS peak for hook transient SFX under -3 dBFS dialogue peaks"
+      ],
+      "tools": [
+        "Premiere Pro: Video Effects > Distort > Transform (uncheck Use Composition's Shutter Angle, set Shutter Angle to 180)",
+        "After Effects: Graph Editor (Speed Graph, incoming velocity influence 85%, outgoing 15%)",
+        "FFmpeg: afade=t=in:st=0:d=0.02 to prevent zero-crossing click on hard frame-0 audio cuts"
+      ],
+      "pitfalls": [
+        "Leaving a 10-frame (0.33s) breath at the head causes mute-autoplay viewers to scroll before anything moves.",
+        "Keyframing Premiere's native Motion > Scale instead of the Transform effect produces zero motion blur and looks jarring.",
+        "Starting with a fade-from-black forces platforms without a custom cover selected to index a dark thumbnail frame."
+      ],
+      "area": "short_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "cross_platform_9x16_safe_zone_grid",
+      "name": "Universal 9:16 UI-Chrome and 4:5 Profile-Grid Safe-Zone Architecture",
+      "when": "Laying out typography, HUD graphics, captions, and subject framing for simultaneous publishing across Instagram Reels, TikTok, and YouTube Shorts.",
+      "how": [
+        "Set master sequence or render resolution to 1080x1920 square pixels (1.0 PAR) at 30 fps or 60 fps.",
+        "Reserve the top 250 px (Y: 0 to 250), bottom 450 px (Y: 1470 to 1920), right 150 px (X: 930 to 1080), and left 60 px (X: 0 to 60) as strict UI-occlusion exclusion zones.",
+        "Keep all primary headlines, faces, and hero products inside the resulting 870x1220 active safe box (X: 60 to 930, Y: 250 to 1470).",
+        "Verify that the cover frame and main title card also fit inside the centered 4:5 Instagram profile-grid crop (1080x1350, Y: 285 to 1635) so text is not sliced on profile feeds.",
+        "Burn a non-rendering guide overlay or run an FFmpeg drawbox QC pass before final delivery to catch stray descenders or lower-third collisions."
+      ],
+      "numbers": [
+        "1080x1920 px master canvas (9:16 aspect ratio)",
+        "Top margin: 250 px; Bottom margin: 450 px; Right margin: 150 px; Left margin: 60 px",
+        "Active universal safe rectangle: X=60, Y=250, Width=870 px, Height=1220 px",
+        "Instagram 4:5 profile-grid crop window: Y=285 to Y=1635 (1080x1350 px)",
+        " ~3% horizontal edge crop on 19.5:9 and 20:9 smartphone screens when video fills height"
+      ],
+      "tools": [
+        "After Effects: Composition > Composition Settings (1080x1920) + View > New Guide Layout",
+        "Premiere Pro: Program Monitor > Safe Margins / Rulers and Guides templates",
+        "Blender bpy: bpy.context.scene.render.resolution_x = 1080; bpy.context.scene.render.resolution_y = 1920; camera.data.passepartout_alpha = 0.85",
+        "FFmpeg QC overlay: -vf \"drawbox=x=60:y=250:w=870:h=1220:color=lime@0.8:t=4,drawbox=x=0:y=285:w=1080:h=1350:color=cyan@0.6:t=2\""
+      ],
+      "pitfalls": [
+        "Placing burned-in captions at the classic 16:9 lower-third position (Y: 1600 to 1780) buries them directly behind the TikTok/Reels caption description and audio marquee.",
+        "Centering graphics mathematically across X=0..1080 makes them feel off-balance in-feed because the right-hand 150 px icon column visually shifts the open viewport left.",
+        "Forgetting narrow 20:9 screens crops tight edge-to-edge titles when the mobile app scales vertical video to fill screen height."
+      ],
+      "area": "short_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "syllable_locked_kinetic_captions",
+      "name": "Syllable-Locked Kinetic Captions with Dynamic Bounding-Box Pill Tracking",
+      "when": "Designing burned-in short-form captions that maximize mute retention and reading speed without eye-saccade fatigue.",
+      "how": [
+        "Transcribe dialogue and split caption chunks to 1 to 3 words (maximum 14 to 18 characters per line) timed directly to spoken word onsets within +/- 1 frame (33 ms at 30 fps).",
+        "Anchor the caption baseline consistently around Y: 1320 to 1420 px so the viewer's fovea stays just below the speaker's mouth and above the bottom UI chrome.",
+        "In After Effects, drive a dynamic backing pill or active-word highlight box using sourceRectAtTime(time, false) on a Shape Layer Rectangle with 24 px horizontal padding, 14 px vertical padding, and 18 px roundness.",
+        "Animate each new phrase pop-in over 4 frames from 88% to 103% scale and 2 frames back to 100% scale using Keyframe Velocity outgoing 30% and incoming 85% (or CSS/web cubic-bezier(0.34, 1.56, 0.64, 1)).",
+        "Shift only the currently spoken word to a high-contrast accent color (minimum 7:1 WCAG luminance contrast against its background) while holding inactive words in pure white (#FFFFFF) with a subtle soft drop shadow (opacity 45%, distance 8 px, softness 24 px)."
+      ],
+      "numbers": [
+        "1 to 3 words (14 to 18 characters max) per caption event",
+        "+/- 1 frame (33.3 ms at 30 fps) sync tolerance to vocal plosive onset",
+        "Y=1320 to 1420 px vertical baseline on a 1080x1920 frame",
+        "4-frame pop to 103% scale + 2-frame settle to 100% scale",
+        "Minimum 7:1 contrast ratio; 24 px horizontal / 14 px vertical pill padding; 18 px corner radius"
+      ],
+      "tools": [
+        "After Effects: Shape Layer Size expression s=thisComp.layer(\"TXT\").sourceRectAtTime(time,false); [s.width+48, s.height+28]",
+        "Premiere Pro: Text panel > Transcript > Create Captions (Maximum length in characters: 18, Minimum duration in seconds: 1.2, Lines: Single) > Upgrade Caption to Graphic",
+        "DaVinci Resolve: Timeline > Create Subtitles from Audio (Max 18 chars per line, Single line) converted to Fusion Text+"
+      ],
+      "pitfalls": [
+        "Letting auto-captions generate 2-line, 42-character blocks forces horizontal eye scanning across a vertical phone screen and kills retention.",
+        "Using sourceRectAtTime(time, false) without locking vertical height to font cap-height causes the backing box to jitter up and down on descenders like g, y, and p.",
+        "Animating every single word with heavy rotation and bounce creates visual noise that competes with facial expressions."
+      ],
+      "area": "short_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "axial_micro_punch_and_3d_lens_shift",
+      "name": "Eye-Line Axial Micro-Punches and 3D Focal-Length Pattern Interrupts",
+      "when": "Maintaining viewer retention every 2.5 to 4.0 seconds during talking-head delivery or 3D product/explainer sequences without disorienting jump cuts.",
+      "how": [
+        "Identify natural semantic beats, list numbers, or contrast words ('but', 'however', 'here is why') every 2.5s to 4.0s (75 to 120 frames at 30 fps).",
+        "On a talking-head cut, move the layer Anchor Point directly onto the bridge of the speaker's nose (typically Y: 680 to 780 px) before scaling from 100% to 110% or 114% so the eye-line never jumps vertically.",
+        "Alternate hard instant axial cuts (0-frame cut to 112% on emphatic statements) with smooth 14-frame eased push-ins (100% to 108%, Easy Ease with 80% incoming influence) on explanatory setups.",
+        "In 3D Blender inserts, pair camera dolly compensation with a focal-length shift from 35 mm (spatial context) to 50 mm or 85 mm (hero detail isolation) and shallow f/2.8 depth of field rather than simply scaling the 2D render.",
+        "Add subtle handheld organic life to static 3D short-form shots by attaching a low-amplitude F-Curve Noise modifier to camera X/Y rotation in Blender."
+      ],
+      "numbers": [
+        "2.5s to 4.0s (75 to 120 frames at 30 fps) cadence between visual state changes",
+        "108% to 114% scale punch-in (shoot 4K 3840x2160 or vertical 2160x3840 to retain native pixel sharpness in a 1080x1920 timeline)",
+        "35 mm to 50 mm or 85 mm 3D focal length shift; f/2.8 aperture",
+        "Blender F-Curve Noise: Scale 35.0 to 50.0, Strength 0.004 to 0.008 radians (~0.23 to 0.45 degrees)",
+        "Eye-line target zone: Y=660 to 780 px (upper third intersection)"
+      ],
+      "tools": [
+        "Premiere Pro: Effect Controls > Motion > Anchor Point & Scale",
+        "Blender bpy: cam.data.lens = 50; cam.data.keyframe_insert(data_path=\"lens\", frame=45); cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 2.8",
+        "Blender Graph Editor: F-Curve Modifiers > Add Modifier > Noise (on rotation_euler X and Y channels)"
+      ],
+      "pitfalls": [
+        "Scaling from the default frame center (540, 960) pushes the speaker's eyes upward toward the top UI bar on every punch-in.",
+        "Punching in past 118% on 1080p source footage exposes compression macroblocking after social platform re-encoding.",
+        "Cutting between two nearly identical scales (100% to 102%) violates the 10% scale-delta threshold and reads as a glitch rather than an intentional edit."
+      ],
+      "area": "short_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "mobile_rec709_skin_separation_grade",
+      "name": "Bright-Screen Mobile OLED Skin Separation and Compression-Safe Rec.709 Grade",
+      "when": "Color grading vertical footage so faces pop immediately on Auto-Brightness OLED phones and survive aggressive 4 to 8 Mbps platform H.264/HEVC transcoding.",
+      "how": [
+        "Convert camera log footage properly into timeline working space using DaVinci Resolve Color Space Transform (CST) to Rec.709 Gamma 2.2 or Gamma 2.4 with Luminance Mapping and Saturation Compression enabled.",
+        "Balance white point to a clean 5500K to 5600K daylight neutral so whites on clothing or teeth do not carry magenta or green casts, checking the RGB Parade.",
+        "Pull a clean HSL Qualifier or Color Warper pin on skin tones and verify alignment along the Vectorscope Skin Tone Indicator line at approximately 123 degrees hue angle, keeping midtone skin saturation between 35% and 50% of radius.",
+        "Use Hue vs Lum curves to lift skin luminance +0.05 to +0.08 stops while darkening background cyan/blue/green hues by -0.10 to -0.15 stops, creating instant figure-ground depth on small 6-inch screens.",
+        "Clamp shadow blacks softly at 3% to 5% IRE (code values ~20-28 in 10-bit / ~7-12 above legal floor) and roll off highlights at 94% to 96% IRE, then tag BT.709 NCLC metadata (1-1-1) on export so iOS QuickTime/Instagram does not wash out gamma."
+      ],
+      "numbers": [
+        "5500K to 5600K neutral daylight white balance reference",
+        "~123 degrees Vectorscope skin-tone line; 55% to 70% IRE exposure for light-to-medium skin, 35% to 55% IRE for deeper skin tones",
+        "3% to 5% IRE soft shadow toe; 94% to 96% IRE soft highlight shoulder",
+        "15 to 25 Mbps H.264/HEVC upload bitrate (CRF 17-18) with yuv420p pixel format",
+        "BT.709 color tags: primaries=1, transfer=1, matrix=1"
+      ],
+      "tools": [
+        "DaVinci Resolve: Effects > Color Space Transform; Scopes > Vectorscope (Show Skin Tone Indicator) & Waveform; Curves > Hue vs Lum; Deliver > Color Space Tag: Rec.709, Gamma Tag: Rec.709-A (for macOS/iOS parity) or Rec.709",
+        "FFmpeg mastering tag: -c:v libx264 -crf 18 -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart"
+      ],
+      "pitfalls": [
+        "Crushing shadows to 0% IRE causes severe blocky banding in dark backgrounds once TikTok or Reels recompresses the stream.",
+        "Adding heavy fine film grain wastes encoder bitrate budget and softens facial sharpness after platform transcoding.",
+        "Exporting untagged Rec.709 from macOS causes the notorious QuickTime 1.96 vs 2.4 gamma shift, making uploaded Reels look milky and desaturated."
+      ],
+      "area": "short_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "seamless_syntax_loop_and_lufs_master",
+      "name": "Syntax-Bridged Seamless Loop Cut and -14 LUFS Ducking Audio Master",
+      "when": "Finishing a short-form edit to push average percentage viewed past 100% via replay loops while guaranteeing loud, distortion-free smartphone playback.",
+      "how": [
+        "Write and cut the final sentence as an incomplete syntactic clause whose grammatical resolution is frame 0 of the video (for example, ending on '...and the single reason that happens is' and starting frame 0 with 'because most editors ignore...').",
+        "Match visual framing or insert a fast 6-frame whip-pan / B-roll bridge at the tail so the visual cut from the final frame back to frame 0 has no jarring posture jump.",
+        "Trim any tail reverb decay or music fade-out completely flush to the final video frame, using a 2-frame (66 ms) micro-fade or zero-crossing edit so no silent gap gives away the replay seam.",
+        "Carve a vocal pocket in the background music track at 1.5 kHz to 3.5 kHz (-3.5 dB, Q=1.4) and engage sidechain compression keyed from dialogue (-24 dB threshold, 4:1 ratio, 15 ms attack, 220 ms release) for 4 to 6 dB of transparent ducking.",
+        "Master the integrated stereo bus using a two-pass loudness normalizer and true-peak limiter to -14.0 LUFS Integrated, LRA <= 6 LU, and -1.0 dBTP ceiling so platforms neither attenuate your transient punch nor clip phone speakers."
+      ],
+      "numbers": [
+        "-14.0 LUFS Integrated target (+/- 0.5 LU)",
+        "-1.0 dBTP True Peak maximum ceiling; <= 6.0 LU Loudness Range (LRA)",
+        "1.5 kHz to 3.5 kHz music EQ dip (-3.5 dB, Q=1.4) for vocal presence clarity",
+        "Sidechain compressor: 4:1 ratio, 15 ms attack, 220 ms release, 4 to 6 dB gain reduction",
+        "48000 Hz sample rate, AAC-LC stereo at 256 to 320 kbps"
+      ],
+      "tools": [
+        "DaVinci Resolve Fairlight: Meters > Loudness (ITU-R BS.1770-4); Track FX > Parametric EQ & Dynamics Compressor (Send/Listen Sidechain)",
+        "Premiere Pro: Audio Track Mixer > Parametric Equalizer, Dynamics, and Mastering / Hard Limiter (-1.0 dB True Peak)",
+        "FFmpeg two-pass loudnorm & sidechain: [bgm][vox]sidechaincompress=threshold=0.06:ratio=4:attack=15:release=220[ducked]; loudnorm=I=-14:TP=-1.0:LRA=6:measured_I=...:linear=true"
+      ],
+      "pitfalls": [
+        "Ending with 'follow for more' or a 1.5-second music tail triggers immediate viewer swipe-away and drops average watch percentage by 15% to 25%.",
+        "Mastering to 0.0 dBFS sample peak instead of -1.0 dBTP causes inter-sample clipping distortion during AAC lossy encoding on TikTok and Instagram.",
+        "Leaving wide dynamic range (LRA > 10 LU) makes quiet words inaudible over street or transit noise on mobile speakers."
+      ],
+      "area": "short_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "frame_zero_hook_and_axial_punch",
+      "name": "Frame-Zero Transient Hook & 112% Axial Punch-In",
+      "when": "Opening 0.0s to 3.0s of a talking-head or product short where swipe-away risk peaks in the first 1.5 seconds.",
+      "how": [
+        "Trim the opening dialogue clip so the first consonant waveform begins on frame 0 or frame 1 (0.00s–0.03s at 30 fps), eliminating inhale and pre-roll room tone.",
+        "Apply Premiere Pro's Distort > Transform effect (instead of Intrinsic Motion) on an Adjustment Layer spanning the first 8 frames (0.27s at 30 fps), uncheck Use Composition's Shutter Angle, and set Shutter Angle to 180 degrees.",
+        "Keyframe Scale from 108% at frame 0 to 100% at frame 8 using an aggressive ease-out curve (cubic-bezier(0.16, 1.0, 0.3, 1.0), or 80% incoming velocity influence in After Effects) to create instant forward settle.",
+        "On every subsequent rhetorical beat or breath cut (every 1.8s–2.5s), alternate between 100% wide framing and an instant single-frame cut to 112%–115% scale, shifting Position Y down by 25–40 px so the speaker's eye line remains locked on the upper third.",
+        "Place a short sub-bass or percussive whoosh SFX peaking at -10 dBFS so its transient aligns exactly with frame 0 and any major visual state change at 1.2s–1.8s."
+      ],
+      "numbers": [
+        "0–1 frames (0.00s–0.03s at 30 fps) maximum pre-speech dead air",
+        "108% to 100% scale settle over 8 frames (0.27s) with cubic-bezier(0.16, 1.0, 0.3, 1.0)",
+        "180 degrees Shutter Angle for natural motion blur",
+        "112%–115% instant axial jump-cut scale to clear the 10% visual jarring threshold",
+        "1.8s–2.5s average visual state-change cadence",
+        "-10 dBFS hook SFX peak level"
+      ],
+      "tools": [
+        "Adobe Premiere Pro (Effects > Distort > Transform, Constant Power 2-frame micro-fades)",
+        "Adobe After Effects (Keyframe Velocity Ctrl+Shift+K, 80% Incoming Influence)",
+        "FFmpeg (silenceremove=start_periods=1:start_duration=0.03:start_threshold=-42dB)"
+      ],
+      "pitfalls": [
+        "Punching in by only 3%–6% (e.g., 100% to 104%), which registers as a mistake stutter rather than an intentional axial cut.",
+        "Scaling without compensating Position Y, causing the speaker's eyes to jump vertically on every cut and fatiguing viewer tracking.",
+        "Leaving 10–15 frames (0.33s–0.50s) of intake breath at the start, which triggers auto-scroll abandonment before the hook lands."
+      ],
+      "area": "short_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "vertical_safe_zones_and_grid_crop",
+      "name": "9:16 Cross-Platform UI Safe Zone & 4:5 Profile-Grid Framing",
+      "when": "Setting up master layout guides before positioning faces, B-roll callouts, or burned-in captions for simultaneous delivery to Instagram Reels, TikTok, and YouTube Shorts.",
+      "how": [
+        "Set master sequence or composition dimensions to 1080x1920 (9:16) at 30 fps or 60 fps in Rec.709 Gamma 2.4.",
+        "Create non-rendering safe-zone guides clearing the top 220 px (status bar, platform header, live badges), bottom 440 px (username, expandable caption drawer, audio ticker, scrub bar), left 60 px, and right 150 px (like/comment/share/bookmark icon stack).",
+        "Overlay a centered 1080x1350 (4:5) profile-grid boundary from Y=285 px to Y=1635 px (and an inner 1080x1080 1:1 boundary from Y=420 px to Y=1500 px) so cover titles and eye lines survive profile-tab thumbnails without decapitation.",
+        "Anchor primary captions inside the high-attention lower-middle band between Y=1260 px and Y=1460 px, keeping horizontal text width within X=80 px to X=930 px (850 px max line width).",
+        "Run an FFmpeg drawbox diagnostic render over the master export to visually audit every cut for text or graphic collisions before publishing."
+      ],
+      "numbers": [
+        "1080x1920 px (9:16) master canvas",
+        "Top 220 px, Bottom 440 px, Left 60 px, Right 150 px UI exclusion margins",
+        "Y=285 px to Y=1635 px (1080x1350, 4:5) Instagram profile-grid safe crop",
+        "Y=1260 px to Y=1460 px optimal burned-in caption band",
+        "850 px maximum horizontal text block width"
+      ],
+      "tools": [
+        "Adobe After Effects (View > New Guide Layout)",
+        "DaVinci Resolve (Project Settings > Master Settings > Use vertical resolution 1080x1920, View > Safe Area)",
+        "FFmpeg (vf \"drawbox=x=60:y=220:w=870:h=1260:color=lime@0.7:t=3,drawbox=x=0:y=285:w=1080:h=1350:color=cyan@0.5:t=2\")"
+      ],
+      "pitfalls": [
+        "Centering text horizontally across the full 1080 px width, which pushes the right end of long words directly underneath TikTok and Reels engagement icons.",
+        "Placing burned-in subtitles at standard 16:9 lower-tenth coordinates (Y=1650 px–1780 px), making them unreadable behind platform caption overlays.",
+        "Designing a cover frame near Y=180 px that gets clipped off in Instagram's 4:5 profile grid."
+      ],
+      "area": "short_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "kinetic_word_captions_overshoot",
+      "name": "Active-Word Kinetic Captions with Spring Overshoot & Tonal Elevation",
+      "when": "Burning retention captions onto fast-paced short-form dialogue (160–210 WPM) where viewers watch muted or scan visually on mobile screens.",
+      "how": [
+        "Transcribe the locked vocal track in Premiere Pro (Text > Transcribe sequence) and split caption segments to 2–4 words per phrase (maximum 32 characters and 1–2 lines per card) so eye saccades stay near zero.",
+        "Convert captions to graphics (Graphics and Titles > Upgrade Caption to Graphic) or send to After Effects, setting font size to 68–84 px bold grotesque sans-serif with -20 to -30 tracking.",
+        "Animate each phrase card entry over 5 frames (0.17s at 30 fps): Scale 86% at frame 0, 105% overshoot at frame 3, settling to 100% at frame 5 using cubic-bezier(0.34, 1.56, 0.64, 1.0), paired with Opacity 0% to 100% over frames 0–2.",
+        "Drive word-level emphasis with an After Effects Text Animator (Animate > Fill Color and Scale, Range Selector > Based On > Words) so the currently spoken word scales to 108% in a high-contrast accent color while unspoken words sit at 100% white or 75% opacity.",
+        "Separate text from bright footage using a soft Drop Shadow (Opacity 65%, Distance 8 px, Softness 28 px, Angle 135 degrees) or a rounded tonal pill backing (24 px corner radius, 70% black fill) rather than thick strokes that choke letter counters on small displays."
+      ],
+      "numbers": [
+        "2–4 words and <=32 characters per caption card",
+        "15–18 characters per second (CPS) comfortable reading ceiling",
+        "68–84 px font size on a 1080x1920 timeline",
+        "5-frame entry pop (86% -> 105% -> 100%) with cubic-bezier(0.34, 1.56, 0.64, 1.0)",
+        "8 px distance, 28 px softness, 135 degrees, 65% opacity drop shadow",
+        "24 px rounded pill radius when using background cards"
+      ],
+      "tools": [
+        "Adobe Premiere Pro (Text Panel > Create Captions > Upgrade Caption to Graphic)",
+        "Adobe After Effects (Text > Animate > Scale / Fill Color, Range Selector > Based On > Words, Effect > Perspective > Drop Shadow)"
+      ],
+      "pitfalls": [
+        "Leaving single-word flashing captions on screen for less than 4 frames (0.13s), creating unreadable strobe flicker during rapid speech.",
+        "Using heavy 8–12 px outer strokes that merge lowercase apertures ('e', 'a', 's') into illegible blobs after platform H.264/HEVC recompression.",
+        "Allowing auto-captions to lag 4–6 frames behind the vocal plosive, breaking audio-visual sync perception."
+      ],
+      "area": "short_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "vertical_3d_camera_and_kelvin_separation",
+      "name": "Vertical-Sensor 3D Scroll-Stopper Camera & Dual-Kelvin Rim Separation",
+      "when": "Directing 3D product shots, motion-design hooks, or VFX inserts in Blender for 9:16 vertical feeds where subjects otherwise look cramped or flat on phone OLED screens.",
+      "how": [
+        "In Blender via Python (bpy), set scene.render.resolution_x = 1080, scene.render.resolution_y = 1920, and force cam.data.sensor_fit = 'VERTICAL' with a 36.0 mm sensor height so vertical field of view stays predictable across lens changes.",
+        "Select a 24 mm–28 mm focal length (cam.data.lens = 28) for dramatic close-proximity parallax hooks, or 50 mm–65 mm for distortion-free hero product framing, and enable depth of field (cam.data.dof.use_dof = True, aperture_fstop = 2.0) locked onto an Empty at the subject's front plane.",
+        "Light for mobile thumbnail contrast using Blackbody temperature separation: place a soft Area key light at 45 degrees horizontal / 35 degrees elevation driven by a Blackbody node at 5600 K, paired with a sharp backlight/rim at 135–150 degrees behind the subject at 3200 K (warm edge) or 7500 K (cool cyan edge) at 1.5x–2.0x key exposure.",
+        "Animate a rapid camera dolly-in over frames 1–18 (0.60s at 30 fps) with Bezier handle interpolation (fast initial velocity decelerating smoothly into a slow 19–90 frame drift) so motion begins on frame 1.",
+        "Enable physical motion blur (scene.render.use_motion_blur = True, scene.render.motion_blur_shutter = 0.5 for a 180-degree shutter) and export 16-bit OpenEXR DWAA sequences in AgX or ACEScg for grading in DaVinci Resolve."
+      ],
+      "numbers": [
+        "1080x1920 px with sensor_fit = 'VERTICAL' (36.0 mm vertical sensor)",
+        "24 mm–28 mm dynamic hook lens or 50 mm–65 mm hero product lens, f/2.0 aperture",
+        "5600 K key light (45 deg azimuth, 35 deg elevation) vs 3200 K or 7500 K rim light (135–150 deg azimuth)",
+        "Frames 1–18 (0.60s at 30 fps) ease-out camera push into slow drift",
+        "0.5 shutter (180 degrees) motion blur"
+      ],
+      "tools": [
+        "Blender 4.x Python API (bpy.context.scene.render, cam.data.sensor_fit = 'VERTICAL', ShaderNodeBlackbody, AgX view transform)",
+        "DaVinci Resolve Color Page (Color Space Transform node, Offset & Pivot contrast sculpting)"
+      ],
+      "pitfalls": [
+        "Leaving sensor_fit on 'AUTO' when switching from 1920x1080 to 1080x1920, which unexpectedly crops horizontal FOV by ~68% and forces awkward camera pullback.",
+        "Using flat 6500 K white lights from the front camera axis, erasing silhouette edge separation on dim mobile screens.",
+        "Starting the camera curve with Ease-In on frame 1, producing 6–8 static-looking opening frames that hurt scroll-stop rate."
+      ],
+      "area": "short_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "mobile_loudness_and_vocal_pocket_mix",
+      "name": "-14 LUFS Mobile Loudness Mastering & 3 kHz Vocal-Pocket Ducking",
+      "when": "Mixing and mastering short-form voiceover, SFX, and background music so speech cuts clearly through tiny phone speakers without triggering harsh platform limiters.",
+      "how": [
+        "Apply an 85 Hz high-pass filter (12 or 18 dB/octave) to dialogue to strip rumble and plosive mud that wastes headroom without reproducing on smartphone speakers.",
+        "Normalize dialogue to an integrated -16 LUFS (peaks hitting -6 dBFS to -3 dBFS) with 3–5 dB of gentle 3:1 compression (15 ms attack, 80 ms release) for consistent word-to-word intelligibility.",
+        "Place a parametric EQ cut on the background music bus centered at 2800 Hz (-3.5 dB gain, Q = 1.4) to carve an acoustic pocket specifically where human consonant clarity lives on mobile speakers.",
+        "Insert a sidechain compressor on the music bus keyed from the dialogue track (Ratio 4:1, Attack 10 ms, Release 240 ms) adjusted for 6–8 dB of gain reduction during speech while resting music sits around -26 to -24 LUFS.",
+        "Run a two-pass integrated loudness master targeting -14.0 LUFS Integrated, -1.0 dBTP True Peak ceiling, and 6–8 LU Loudness Range (LRA) using DaVinci Resolve Fairlight (ITU-R BS.1770-4) or FFmpeg's two-pass loudnorm filter."
+      ],
+      "numbers": [
+        "85 Hz high-pass filter (12–18 dB/oct) on dialogue",
+        "2800 Hz, -3.5 dB, Q=1.4 presence pocket EQ cut on BGM",
+        "4:1 ratio, 10 ms attack, 240 ms release, 6–8 dB sidechain ducking",
+        "-14.0 LUFS Integrated loudness, -1.0 dBTP True Peak, 7.0 LU LRA target"
+      ],
+      "tools": [
+        "DaVinci Resolve Fairlight (Track EQ, Dynamics Sidechain, Loudness Meter ITU-R BS.1770-4, Bounce Mix)",
+        "Adobe Premiere Pro (Audio Track Mixer > Parametric Equalizer, Dynamics, Loudness Radar)",
+        "FFmpeg (highpass=f=85, equalizer=f=2800:t=q:w=1.4:g=-3.5, sidechaincompress=threshold=0.03:ratio=4:attack=10:release=240, loudnorm=I=-14:TP=-1.0:LRA=7)"
+      ],
+      "pitfalls": [
+        "Mastering to -8 or -9 LUFS with 0.0 dBFS peaks, causing AAC/Opus transcoding overshoots (+1.2 dBTP clipping) and aggressive platform gain turn-down.",
+        "Setting sidechain release faster than 100 ms, which makes background music pump audibly between every syllable.",
+        "Skipping the 2.5–3.5 kHz EQ pocket and instead dropping BGM down to -38 LUFS, draining all rhythmic energy from the short."
+      ],
+      "area": "short_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "seamless_j_cut_retention_loop",
+      "name": "Zero-Seam Infinite Loop Cut (Syntactic Split + 6-Frame J-Bridge)",
+      "when": "Engineering the final 1.5 seconds and opening 1.0 second of an educational or storytelling short to push average percentage viewed past 100% via automatic replay.",
+      "how": [
+        "Write the script hook and outro as a single continuous sentence split across the timeline boundary (for example, end the video with '...and that is the exact reason why' and start frame 0 with '90% of colour grades fail on mobile').",
+        "Record that bridge sentence in one continuous breath and vocal pitch during production rather than recording the intro and outro separately, ensuring identical fundamental vocal frequency and room reflection.",
+        "In the NLE timeline, slice the continuous bridge sentence right before the hook keyword, placing the second half at 00:00:00:00 and moving the first half to the very tail of the sequence.",
+        "Extend a continuous bed of room tone (at -48 to -42 LUFS) or a beat-matched musical sustain across the cut boundary, applying a 4–6 frame (0.13s–0.20s at 30 fps) Constant Power audio crossfade by pre-lapping the tail audio wrap into frame 0.",
+        "Match visual continuity across the seam by either locking identical framing/Kelvin white balance (e.g., 5600 K, Tint 0) on the tail and head shots or hiding the visual wrap inside a 6-frame whip-pan / foreground wipe whose motion blur peaks at the exact loop point."
+      ],
+      "numbers": [
+        "00:00:00:00 exact keyword downbeat split",
+        "4–6 frames (0.13s–0.20s at 30 fps) audio crossfade smoothing across the loop seam",
+        "-48 to -42 LUFS continuous room-tone bed to prevent digital zero drop-out",
+        "6-frame whip-pan or motion-matched visual bridge",
+        "105%–130% target Average Percentage Viewed (APV) from replay bleed"
+      ],
+      "tools": [
+        "DaVinci Resolve Edit & Color Pages (Trim Edit Mode, Color Stabilizer / Shot Match at 5600 K, Fairlight 6-frame crossfade)",
+        "Adobe Premiere Pro (Rolling Edit Tool, Constant Power Audio Transition)",
+        "Adobe After Effects (Motion Tile + Transform 180-degree shutter whip-pan bridge)"
+      ],
+      "pitfalls": [
+        "Leaving a 3–8 frame silent fade-to-black or logo bumper at the end, which immediately signals completion and kills replay retention.",
+        "Cutting a music loop off-grid or leaving a 1-frame digital silence gap (-inf dBFS) at the last frame, creating an audible click when TikTok or Reels wraps to frame 0.",
+        "Recording the tail line at lower vocal energy than the opening hook, creating an obvious tonal jump on replay."
+      ],
+      "area": "short_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "cold_open_hook_and_roadmap",
+      "name": "Cold Open Hook and 30-Second Value Roadmap",
+      "when": "Opening the first 30 to 45 seconds of a long-form YouTube video so viewers confirm the click promise immediately instead of dropping off during logos or slow greetings.",
+      "how": [
+        "Cut the very first frame to the strongest thesis statement, visual payoff, or conflict question at 0.0 seconds with zero fade-from-black and zero channel intro bumper.",
+        "Trim pre-speech breaths and room pauses down to 3 to 6 frames (0.12 to 0.25 seconds at 24 fps) during the first 15 seconds to maintain brisk vocal momentum.",
+        "Overlay a concrete visual proof shot or 3D/motion cutaway between seconds 2 and 8 so the screen changes before the 5-second abandonment threshold.",
+        "State the stakes and clear 3-part structure between seconds 15 and 35 so the viewer has an open mental loop for the rest of the runtime.",
+        "Drop a 0.5-second to 1.0-second musical hit or silence gap at the end of the cold open before cutting cleanly into Chapter 1."
+      ],
+      "numbers": [
+        "0.0 s first word onset (0 frames of black leader)",
+        "3 to 6 frames (0.125 to 0.25 s at 24 fps) maximum pause between hook sentences",
+        "2 to 5 s until first visual cut or B-roll insert",
+        "15 to 45 s total cold open duration before Chapter 1 marker",
+        "-14 LUFS integrated loudness from second 0 so the hook does not start quiet"
+      ],
+      "tools": [
+        "Adobe Premiere Pro: Ripple Edit Tool (B) and Razor Tool (C) on timeline",
+        "DaVinci Resolve: Edit Page Trim Edit Mode (T) with Timeline Audio Waveforms enabled",
+        "FFmpeg: silencedetect=noise=-35dB:d=0.35 to locate dead air in raw A-roll",
+        "After Effects: 2-second lower-third hook callout animated with Speed Graph incoming velocity influence at 80%"
+      ],
+      "pitfalls": [
+        "Opening with a 5-to-10-second animated logo stinger before delivering any value.",
+        "Summarizing the conclusion in the cold open instead of framing the question or tension.",
+        "Cutting breaths so tightly (0 frames) that consonants collide and speech sounds robotic."
+      ],
+      "area": "long_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "j_and_l_cuts_aroll_broll_weave",
+      "name": "J-Cut and L-Cut A-Roll to B-Roll Weaving",
+      "when": "Transitioning between talking-head A-roll, supporting B-roll sequences, and chapter scenes without the jarring 'slideshow' feel of simultaneous video-and-audio straight cuts.",
+      "how": [
+        "Lock your primary A-roll dialogue edit first so the spoken argument flows naturally with eyes closed.",
+        "Hold Alt (Windows) or Option (macOS) to select only the video edit point without shifting the synced audio clip underneath.",
+        "For a J-cut into a new chapter or A-roll thought, roll the incoming audio 12 to 24 frames earlier than the incoming video cut so the new voice or ambient SFX motivates the visual switch.",
+        "For an L-cut out of A-roll into B-roll, extend the outgoing A-roll video 12 to 36 frames only after a key facial reaction, or keep A-roll audio running under B-roll while bringing A-roll video back 10 to 15 frames before the final word of the sentence.",
+        "Apply a 2-to-6-frame Constant Power audio crossfade across dialogue edits to eliminate sample-level zero-crossing clicks."
+      ],
+      "numbers": [
+        "12 to 24 frames (0.5 to 1.0 s at 24 fps) standard J-cut audio pre-lap",
+        "15 to 36 frames (0.625 to 1.5 s at 24 fps) standard L-cut audio carry-over",
+        "2 to 6 frames (83 to 250 ms at 24 fps) Constant Power audio crossfade",
+        "-24 to -18 dBFS ambient nat-sound level under B-roll during an L-cut"
+      ],
+      "tools": [
+        "DaVinci Resolve: Edit Page Linked Selection toggle (Ctrl+Shift+L) or Alt-drag video edit edge",
+        "Adobe Premiere Pro: Rolling Edit Tool (N) with Alt held + Constant Power audio transition",
+        "FFmpeg: acrossfade=d=0.15:c1=tri:c2=tri for smooth audio overlaps in scripted assemblies"
+      ],
+      "pitfalls": [
+        "Cutting away from A-roll mid-blink or mid-syllable instead of on a gesture or thought boundary.",
+        "Leaving B-roll camera scratch audio at 0 dB so it clashes with the A-roll lavalier or boom track.",
+        "Using the exact same 1-second offset on every single cut, making the rhythm predictable."
+      ],
+      "area": "long_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "axial_punch_in_jump_cut_masking",
+      "name": "4K-to-1080p Axial Punch-In for Jump Cut Pacing",
+      "when": "Removing filler words, stumbles, and long pauses from single-camera talking-head A-roll while keeping emphasis shifts intentional and preserving eye-line continuity.",
+      "how": [
+        "Shoot or transcode talking-head A-roll at 3840x2160 (UHD 4K) and edit inside a 1920x1080 timeline (or 4K timeline punching up to 115% without perceptible softness) using Set to Frame Size / Scale to Fit.",
+        "Cut out filler words ('um', 'uh', repeated starts) on waveform troughs using Ripple Delete.",
+        "On alternating emphasis segments or jump cuts, scale the clip from 100% up to 112%–120% (or up to 135% when 4K footage sits at 50% base scale in a 1080p sequence).",
+        "Adjust Y-Position upward as you scale in so the speaker's eyes stay anchored on the upper rule-of-thirds line (~33% down from the top frame edge, Y ≈ 360 px in 1080p).",
+        "Step back out to the 100% wide framing when transitioning to a broader explanation or after a B-roll cutaway reset."
+      ],
+      "numbers": [
+        "3840x2160 source inside 1920x1080 timeline allows up to 200% lossless crop (50% to 100% Premiere scale)",
+        "12% to 20% minimum scale delta (e.g., 100% to 115%) to look intentional rather than like an accidental bump",
+        "33% from top of frame (Y = 356 to 365 px on 1080p) consistent eye-line anchor",
+        "50 mm to 85 mm full-frame equivalent lens look for flattering talking-head compression"
+      ],
+      "tools": [
+        "Adobe Premiere Pro: Effect Controls > Motion > Scale and Position",
+        "DaVinci Resolve: Inspector > Transform > Zoom and Position Y with Smart Reframe or Retime/Scaling set to Lanczos",
+        "FFmpeg: crop=iw/1.15:ih/1.15:(iw-ow)/2:(ih-oh)*0.33,scale=1920:1080:flags=lanczos"
+      ],
+      "pitfalls": [
+        "Punching in by only 3% to 6%, which violates the 20%/30-degree axial rule and looks like a mistake.",
+        "Leaving Position Y centered when zooming in, causing the speaker's eyes to drop toward the middle of the frame on every cut.",
+        "Punching in five times in a row until the image reaches 180%+ digital zoom and turns soft."
+      ],
+      "area": "long_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "chapter_architecture_and_bumpers",
+      "name": "Chapter Marker Architecture and Eased Title Bumpers",
+      "when": "Dividing 10-to-60-minute videos into scannable YouTube chapters that reset viewer attention every 2 to 4 minutes and boost scrub-bar retention.",
+      "how": [
+        "Map the edit into clear narrative chapters of 90 to 240 seconds each, placing timeline markers at the exact frame each new section begins (starting with 00:00 at frame 0).",
+        "Verify YouTube chapter compliance: first timestamp at 00:00, at least 3 chapters total, and a minimum duration of 10 seconds per chapter.",
+        "Insert a 2.0-to-3.0-second chapter title bumper or full-screen graphic reset at each chapter boundary, accompanied by a subtle -12 dBFS riser/hit SFX.",
+        "Animate the chapter typography in After Effects or Fusion over 14 to 20 frames using asymmetric bezier easing (fast launch, long settle: outgoing influence 33%, incoming influence 80 to 85%).",
+        "Match background luminance and colour temperature (e.g., 5600K daylight neutral or dark UI slate) so chapter cards do not flash pure #FFFFFF white against dark studio A-roll."
+      ],
+      "numbers": [
+        "00:00 mandatory first timestamp; minimum 3 chapters; >= 10 s per chapter for YouTube scrub-bar chapters",
+        "2.0 to 3.0 s (48 to 72 frames at 24 fps) total chapter card screen time",
+        "14 to 20 frames text entrance animation with bezier cubic-bezier(0.16, 1.0, 0.3, 1.0) or AE 33% out / 85% in velocity influence",
+        "90 to 240 s ideal chapter length for educational or essay long-form"
+      ],
+      "tools": [
+        "After Effects: Graph Editor > Edit Speed Graph and Keyframe Velocity dialog (Ctrl+Shift+K)",
+        "DaVinci Resolve: Timeline Markers (M) and Edit Index > Export Edit Index as CSV for timestamp extraction",
+        "Adobe Premiere Pro: Markers panel > Export Markers",
+        "Blender bpy: bpy.context.scene.timeline_markers.new(name='01_Setup', frame=1) for 3D animated chapter sequences"
+      ],
+      "pitfalls": [
+        "Letting chapter cards linger for 5+ seconds with no voiceover, creating a retention cliff at every act break.",
+        "Using linear keyframes on chapter text, making the motion design feel stiff and amateur.",
+        "Forgetting the 00:00 timestamp in the description, which disables YouTube scrub-bar chapters entirely."
+      ],
+      "area": "long_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "broll_visual_reset_and_colour_matching",
+      "name": "B-Roll Visual Reset Cadence and Shot Matching",
+      "when": "Maintaining visual engagement across long explanatory A-roll stretches and cutting 3D renders, screen recordings, or location B-roll seamlessly against studio A-roll.",
+      "how": [
+        "Use a faster visual reset cadence (new B-roll angle, 3D diagram, or graphic callout every 6 to 12 seconds) during dense technical exposition, and slow down to 15 to 25 seconds during emotional or personal stories.",
+        "Hold individual B-roll shots for at least 2.0 to 3.5 seconds (48 to 84 frames at 24 fps) so the viewer's eye can read the frame without strobing.",
+        "In DaVinci Resolve Color Page, balance B-roll white balance (Kelvin/Tint) and midtone exposure on the Waveform scope so B-roll sits within 5 to 10 IRE of the A-roll key exposure.",
+        "When generating 3D B-roll cutaways in Blender, match the studio camera focal length (typically 35 mm or 50 mm on a 36 mm full-frame sensor) and 180-degree motion blur shutter (0.5 frames) so 3D inserts blend organically with live footage.",
+        "Cut B-roll on action—entering 4 to 8 frames into a camera pan, object movement, or UI scroll rather than from a static pre-roll start."
+      ],
+      "numbers": [
+        "6 to 12 s visual change interval during dense explanation; 15 to 25 s during narrative storytelling",
+        "2.0 to 3.5 s (48 to 84 frames at 24 fps) minimum readable B-roll shot duration",
+        "5600 K daylight or 3200 K tungsten base colour temperature matched across A-roll and B-roll",
+        "55 to 70 IRE typical Caucasian-to-medium skin tone key exposure on DaVinci Resolve Waveform; 0.5 frame shutter (180 degrees) in Blender motion blur"
+      ],
+      "tools": [
+        "DaVinci Resolve: Color Page Waveform, Vectorscope (2x zoom skin-tone indicator), and Primary Wheels Temp/Offset",
+        "Blender bpy: bpy.data.cameras['Camera'].lens = 50; bpy.data.cameras['Camera'].sensor_width = 36; bpy.context.scene.render.motion_blur_shutter = 0.5",
+        "FFmpeg: vf eq=brightness=0.02:saturation=1.05 or lut3d for batch Rec.709 preview matching"
+      ],
+      "pitfalls": [
+        "Wallpapering literal stock footage over every noun instead of showing visuals that clarify causality or scale.",
+        "Cutting from moody 45-IRE studio A-roll to an ungraded 95-IRE sunlit screen capture or white browser page without pulling Gain down.",
+        "Rendering 3D B-roll in Blender with motion blur disabled (0 shutter), causing crisp stroboscopic jitter next to 1/48s live-action A-roll."
+      ],
+      "area": "long_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "dialogue_music_ducking_and_lufs_mastering",
+      "name": "Long-Form Dialogue Hierarchy, Sidechain Ducking, and -14 LUFS Mastering",
+      "when": "Mixing 15-to-60-minute talking-head and B-roll timelines so voiceover remains effortless to understand over background music without listener ear fatigue or YouTube loudness penalties.",
+      "how": [
+        "High-pass filter A-roll dialogue at 75 to 90 Hz (12 or 18 dB/octave) to strip desk rumble and HVAC noise, then compress gently (3:1 ratio, 2 to 4 dB gain reduction) so peaks sit between -12 and -6 dBFS.",
+        "Carve a subtle 2 to 3 dB bell cut around 2.5 kHz to 3.5 kHz on the background music bus (Q = 1.2) so music instrumentation stays out of the vocal presence pocket.",
+        "Duck the music bed to -28 to -24 dBFS underneath active speech using keyframed rubber-bands (0.4 to 0.8 s ramps) or a bus sidechain compressor keyed from the dialogue track (attack 15 to 30 ms, release 350 to 600 ms).",
+        "Lift the music up by 10 to 14 dB (to around -16 to -12 dBFS) during B-roll montages and chapter bumpers where dialogue pauses for more than 1.5 seconds.",
+        "Master the final stereo mix bus with a True Peak limiter ceiling at -1.0 dBTP and verify the full-program integrated loudness measures -14.0 LUFS (±0.5 LU) per ITU-R BS.1770-4."
+      ],
+      "numbers": [
+        "-14.0 LUFS integrated loudness target for YouTube with -1.0 dBTP maximum true peak",
+        "75 to 90 Hz dialogue high-pass filter cutoff; 3:1 vocal compression ratio with 2 to 4 dB gain reduction",
+        "-12 to -6 dBFS dialogue peaks vs. -28 to -24 dBFS ducked music bed (14 to 18 dB voice-to-music separation)",
+        "20 ms attack and 400 to 600 ms release on music sidechain ducking; -2.5 dB EQ pocket at 3000 Hz (Q = 1.2)"
+      ],
+      "tools": [
+        "DaVinci Resolve: Fairlight Page Bus Compressor (Sidechain Listen/Send) and Loudness Meter (BS.1770-4 / YouTube preset)",
+        "Adobe Premiere Pro: Audio Track Mixer > Parametric Equalizer, Dynamics, and Loudness Radar / Export Loudness Normalization",
+        "FFmpeg: two-pass loudnorm=I=-14:TP=-1.0:LRA=11 and sidechaincompress=threshold=0.03:ratio=4:attack=20:release=450"
+      ],
+      "pitfalls": [
+        "Setting sidechain release too fast (<100 ms), causing the background music to pump audibly between every spoken word.",
+        "Mixing background music only 6 dB quieter than speech, which feels energetic for 15 seconds but causes severe listener fatigue over a 25-minute video.",
+        "Measuring LUFS on a 10-second loud section instead of integrating across the entire exported timeline."
+      ],
+      "area": "long_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "cold_open_promise_payoff_bridge",
+      "name": "Cold Open Tension Loop and Chapter One Audio-Visual Bridge",
+      "when": "Structuring the first 45 to 75 seconds of a 15-to-45-minute YouTube essay or tutorial so viewers do not drop off when the cold open ends and Chapter 1 begins.",
+      "how": [
+        "Pull the single highest-stakes visual payoff or contradiction from the middle of the edit into 00:00 to 00:08 without greeting the viewer or showing a logo.",
+        "Validate the thumbnail and title promise verbally by 00:15 while cutting B-roll every 1.8 to 2.5 seconds to establish visual momentum.",
+        "Plant an unresolved question at 00:35 to 00:50, cut the background music hard 8 frames before the last syllable of the hook sentence, and let a -18 dBFS sub-drop or riser bridge across the cut.",
+        "Pre-lap (J-cut) the first spoken sentence of Chapter 1 by 12 to 18 frames underneath the outgoing cold-open title card so the narrative never stalls at a dead chapter bumper.",
+        "Place timeline sequence markers starting strictly at 00:00:00:00 with each chapter at least 10 seconds long and at least 3 chapters total so YouTube auto-parses chapter segments from exported marker timestamps."
+      ],
+      "numbers": [
+        "0 to 8 s: immediate visual hook window before any channel context",
+        "15 s: maximum elapsed time to confirm title and thumbnail premise",
+        "8 frames (0.33 s at 24 fps): music cut-out gap before the hook's final word",
+        "12 to 18 frames (0.50 to 0.75 s at 24 fps): J-cut dialogue lead into Chapter 1",
+        "00:00:00:00 and >= 10 s minimum duration: YouTube chapter parser requirements",
+        "-18 dBFS: transition hit peak level relative to -6 to -12 dBFS A-roll dialogue"
+      ],
+      "tools": [
+        "Adobe Premiere Pro: Sequence Markers (M) starting at 00:00:00:00 and File > Export > Markers for YouTube description timestamps",
+        "DaVinci Resolve: Edit Page Timeline Markers with Edit > Export > Timeline Markers to EDL/CSV",
+        "After Effects: Graph Editor Value/Speed Graph with Keyframe Velocity (Ctrl+Shift+K) set to 35% outgoing and 85% incoming influence on a 24-frame chapter lower-third",
+        "FFmpeg: afade=t=out:st=44.66:d=0.12 for clean 3-frame click-free music hard cuts"
+      ],
+      "pitfalls": [
+        "Inserting a 4-to-6-second standalone animated logo bumper at full stop between the cold open and Chapter 1, causing an immediate 8% to 15% retention cliff.",
+        "Starting the first YouTube chapter timestamp at 00:15 instead of 00:00, which silently disables YouTube's timeline chapter segmentation.",
+        "Letting cold-open music and Chapter 1 music share the exact same BPM and arrangement, hiding the structural shift into the main body."
+      ],
+      "area": "long_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "invisible_axial_punch_in_aroll",
+      "name": "Invisible Axial Punch-In and Eye-Line Continuity on 4K A-Roll",
+      "when": "Removing filler words, breaths, and stumbled takes in long-form talking-head A-roll without covering every edit with B-roll or jarring the viewer's eye.",
+      "how": [
+        "Shoot 3840x2160 A-roll at 50 mm or 35 mm with 15% to 20% extra headroom and deliver on a 1920x1080 timeline (or use neural 2x upscaling on a 4K master) to preserve lossless 100% to 140% scale latitude.",
+        "Cut the pause or retake cleanly on the zero-crossing of the waveform, leaving a natural 4-to-7-frame breath gap rather than zero-gap robotic cadence.",
+        "Scale the incoming clip immediately from 100% to 118%-125% (a minimum 18% scale delta to clear the jump-cut threshold along the lens optical axis) instead of 103%-108%, which reads as a camera bump.",
+        "Reposition Anchor Point or Position Y so the speaker's dominant eye stays locked to the exact same vertical screen coordinate (typically 33% to 38% from the top frame edge) across both 100% and 120% framings.",
+        "Bridge the cut beneath the dialogue with a 2-to-4-frame Constant Power audio crossfade and a continuous 5-to-10-second clean room-tone bed at -48 to -55 dBFS on a dedicated dialogue-fill track.",
+        "Match color temperature (e.g. 5600 K key light) and apply a subtle 0.3 px Gaussian blur or grain match if the 120% punched-in clip appears noticeably softer than the 100% wide clip."
+      ],
+      "numbers": [
+        "118% to 125% scale: minimum axial punch-in to read as an intentional focal jump (e.g. 35 mm to ~43 mm equivalent FOV)",
+        "4 to 7 frames (165 to 290 ms at 24 fps): natural inter-sentence breath gap",
+        "2 to 4 frames: Constant Power audio crossfade across dialogue zero-crossings",
+        "33% to 38% from top edge: locked eye-line vertical coordinate",
+        "-48 to -55 dBFS: continuous room-tone fill bed",
+        "5600 K: locked daylight A-roll white balance to prevent auto-WB shifts across cuts"
+      ],
+      "tools": [
+        "DaVinci Resolve: Inspector > Video > Transform (Zoom X/Y and Position Y) plus Clip Attributes > Super Scale (2x Sharpness Medium, Noise Reduction Medium) when mastering in 4K",
+        "Adobe Premiere Pro: Effect Controls > Motion (Scale/Position) with View > Show Rulers and horizontal eye-line guide at 380 px on a 1080p sequence",
+        "FFmpeg: crop=iw/1.2:ih/1.2:(iw-ow)/2:(ih-oh)*0.35,scale=3840:2160:flags=lanczos for scripted 1.2x eye-weighted axial crops"
+      ],
+      "pitfalls": [
+        "Using tiny 104% to 108% scale jumps, which violate the 20%/30-degree continuity threshold and look like an accidental timeline nudge.",
+        "Scaling from the frame center without compensating Position Y, causing the speaker's eyes to drop 60 to 100 pixels on every punch-in.",
+        "Cutting out 100% of breaths over a 20-minute video, inducing listener fatigue within 3 minutes."
+      ],
+      "area": "long_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "asymmetric_j_l_cut_dialogue_weave",
+      "name": "Asymmetric J-Cut and L-Cut A-Roll to B-Roll Weave",
+      "when": "Integrating illustrative B-roll, screen captures, and archival clips over long-form A-roll narration so cuts feel motivated by thought changes rather than mechanical sentence boundaries.",
+      "how": [
+        "Disable linked selection temporarily or hold Alt/Option to decouple video edit points from A-roll dialogue edit points on every B-roll transition.",
+        "Lead incoming B-roll with an L-cut (A-roll face stays on screen while B-roll NAT sound or UI Foley fades in 8 to 15 frames early at -24 to -30 dBFS) when the speaker is introducing evidence or reacting emotionally.",
+        "Exit B-roll back to A-roll using a J-cut or delayed L-cut: cut the video back to the speaker's face 10 to 16 frames after they begin a new analytical claim, capturing their eyebrow raise or breath intake right on the thesis word.",
+        "Time B-roll cuts to physical action peaks or camera velocity matches rather than audio downbeats so motion carries the viewer's eye across the edit.",
+        "Match B-roll exposure and white balance against A-roll skin tones (60 to 70 IRE on Rec.709 waveform) so cutting from a warm 5600 K studio shot to cool 7500 K screen/exterior footage does not shock the eye."
+      ],
+      "numbers": [
+        "8 to 15 frames (0.33 to 0.62 s at 24 fps): audio lead on J-cuts before video cut",
+        "10 to 16 frames (0.42 to 0.67 s at 24 fps): video hold on L-cuts after next sentence starts",
+        "-24 to -30 dBFS: B-roll NAT sound level tucked beneath -9 dBFS A-roll dialogue",
+        "60 to 70 IRE: Caucasian-to-olive key-side skin-tone target on Rec.709 Luma Waveform",
+        "6 frames: audio crossfade on NAT sound entry and exit"
+      ],
+      "tools": [
+        "DaVinci Resolve: Edit Page Rolling Trim (T) with Linked Selection (Ctrl+Shift+L) toggled off to slip video roll points independently of Fairlight tracks",
+        "Adobe Premiere Pro: Alt-drag (Windows) / Option-drag (macOS) video trim handles plus Shift+D / Ctrl+Shift+D for Constant Power audio fades",
+        "DaVinci Resolve Color Page: Waveform and Vectorscope (2x Zoom skin-tone indicator line) with Color Space Transform (CST) node into Rec.709 Gamma 2.4"
+      ],
+      "pitfalls": [
+        "Landing both the video cut and the audio cut on the exact same frame (butt-cutting) for an entire 25-minute timeline, creating a choppy slide-show feel.",
+        "Covering the speaker's face during emotional turning points, jokes, or personal admissions where facial micro-expressions carry more retention than generic stock B-roll.",
+        "Leaving B-roll NAT audio muted completely instead of mixing subtle room/environment texture at -28 dBFS."
+      ],
+      "area": "long_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "chapter_reset_3d_spatial_bumper",
+      "name": "3D Spatial Chapter Bumper and Macro-Pacing Reset",
+      "when": "Re-anchoring viewer attention every 3.5 to 6 minutes in a 20-to-60-minute video when switching major chapters or arguments.",
+      "how": [
+        "Place chapter resets at natural cognitive fatigue intervals (every 210 to 360 seconds) only after closing the previous loop and posing the next sub-question.",
+        "Build a consistent 2.5-to-3.5-second 3D spatial environment or tabletop chapter rig in Blender with an 85 mm camera at f/2.8 and 180-degree shutter (motion_blur_shutter = 0.5) so chapters feel tactile and unified.",
+        "Animate a single clean camera push-in (e.g. 0.45 m dolly over 72 frames at 24 fps) using Bezier F-curves with steep initial velocity and a long ease-out settle so typography remains legible for the final 40 frames.",
+        "Composite crisp 2D chapter typography in After Effects or Resolve Fusion tracked to a 3D null, using cubic-bezier(0.16, 1, 0.3, 1) (16% outgoing, 84% incoming velocity influence) and zero stroke outlines.",
+        "Drop the background music out for 1.5 seconds across the bumper, hit a tactile mechanical or room-reverb sound at -16 dBFS, and bring in a fresh musical stem for the new chapter."
+      ],
+      "numbers": [
+        "210 to 360 s (3.5 to 6 min): optimal macro-chapter spacing in long-form YouTube",
+        "72 to 84 frames (3.0 to 3.5 s at 24 fps): total chapter card duration; >= 40 frames readable hold",
+        "85 mm focal length, f/2.8 aperture, 0.5 shutter (180 deg): Blender virtual cinema camera parameters",
+        "cubic-bezier(0.16, 1, 0.3, 1): fast snap-in with long deceleration settle on chapter text",
+        "-16 dBFS: tactile foley accent peak during 1.5 s BGM silence gap"
+      ],
+      "tools": [
+        "Blender Python (bpy): bpy.data.cameras['Camera'].lens = 85.0; bpy.data.cameras['Camera'].dof.use_dof = True; bpy.data.cameras['Camera'].dof.aperture_fstop = 2.8; bpy.context.scene.render.motion_blur_shutter = 0.5",
+        "Blender Graph Editor / bpy: cam_obj.keyframe_insert(data_path='location', frame=1) with keyframe_points interpolation = 'BEZIER'",
+        "After Effects: File > Import Cinema 4D/Blender JSX camera data, Composition Settings > Advanced > Shutter Angle 180 deg, Keyframe Velocity 16% / 84%"
+      ],
+      "pitfalls": [
+        "Making chapter bumpers 7 to 10 seconds long, which gives viewers an obvious cue to scrub forward or click away.",
+        "Using linear camera keyframes or 360-degree shutter blur, making the 3D card look floaty and smeared during text reveal.",
+        "Changing chapter visual grammar randomly across chapters instead of advancing one coherent spatial progression (e.g. Chapter 1 of 5 on a physical timeline or map)."
+      ],
+      "area": "long_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "semantic_broll_density_decay_curve",
+      "name": "Semantic B-Roll Density Decay and Visual Change Cadence",
+      "when": "Pacing a 15-to-40-minute educational, documentary, or tech deep-dive so the opening hooks impatient viewers without turning the entire video into an exhausting hyper-edit.",
+      "how": [
+        "Front-load visual change density during minutes 0:00 to 1:30 with a visual state change (cut, B-roll insert, graphic callout, or camera scale shift) every 2.5 to 4.0 seconds.",
+        "Decay cut frequency deliberately across minutes 1:30 to 5:00 down to one visual change every 5.0 to 8.0 seconds as viewer investment transitions from novelty-seeking to comprehension.",
+        "Allow 8-to-14-second sustained A-roll or diagram holds during complex explanations in the middle third, keeping micro-motion alive via a slow 100% to 104% linear creep or progressive highlight callouts rather than hard cuts.",
+        "Inject a pattern-interrupt micro-spike (3 rapid 1.5-second cuts, a full-screen diagram dark/light contrast inversion, or an on-location B-roll sequence) whenever a static segment exceeds 18 seconds.",
+        "Audit the exported rough cut objectively with scene-cut detection to locate dead zones longer than 20 seconds before final color and mix."
+      ],
+      "numbers": [
+        "2.5 to 4.0 s per visual change: minutes 0:00 to 1:30 hook/setup density",
+        "5.0 to 8.0 s per visual change: minutes 1:30 to 5:00 body transition density",
+        "8.0 to 14.0 s holds with 100% to 104% slow push: analytical deep-dive segments",
+        "18 to 20 s: maximum static shot ceiling before mandatory visual state change",
+        "scdet threshold=10: FFmpeg scene-change score threshold for pacing audit"
+      ],
+      "tools": [
+        "FFmpeg: ffmpeg -i rough_cut.mp4 -vf scdet=threshold=10 -f null - to log exact timestamps of every visual cut and flag gaps > 20 s",
+        "DaVinci Resolve: Timeline > Detect Scene Cuts on a flattened reference bounce, or Edit Index filtered by Video Tracks to inspect clip durations",
+        "After Effects / Premiere Pro: Transform effect slow 100% to 104% linear scale over 240 frames (10 s at 24 fps) to add subconscious motion without optical distraction"
+      ],
+      "pitfalls": [
+        "Maintaining a frantic 2-second TikTok cut rate for 25 straight minutes, which destroys comprehension and tanks average percentage viewed past minute 4.",
+        "Confusing decorative stock B-roll (typing hands, generic city drones) with semantic B-roll (annotated charts, real proof footage, spatial diagrams) that actually advances the spoken sentence.",
+        "Using eased bezier keyframes on slow 10-second creeps instead of linear keyframes, causing a noticeable speed-up mid-shot."
+      ],
+      "area": "long_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "long_form_vocal_pocket_and_lufs_mastering",
+      "name": "Vocal-Pocket EQ Ducking and -14 LUFS Long-Form Audio Mastering",
+      "when": "Mixing A-roll dialogue, continuous background music stems, and B-roll sound effects across long-form YouTube videos so speech stays effortless to understand on laptop speakers and headphones for 30+ minutes.",
+      "how": [
+        "High-pass A-roll dialogue at 75 to 90 Hz (12 or 18 dB/octave) to strip desk rumble and plosive mud, then compress gently at 3:1 ratio with 3 to 5 dB gain reduction so whispers and emphases sit consistently between -12 and -6 dBFS.",
+        "Carve a permanent or dynamic vocal-presence pocket out of the music bus at 2.2 to 3.0 kHz (-3.0 to -4.5 dB, Q = 1.2) so guitar, synth, or piano mids never mask consonant intelligibility while music sits at -26 to -30 dBFS.",
+        "Route the A-roll dialogue track as a sidechain key into a compressor on the BGM bus (4:1 ratio, 15 ms attack, 350 to 500 ms release, 3 to 5 dB ducking) so music swells naturally into 1.5-second pauses and chapter transitions without manual keyframe锯teeth.",
+        "Bus all dialogue, music, and SFX into a master limiter with a strict -1.0 dBTP true-peak ceiling and measure integrated loudness across the entire timeline to land at -14.0 LUFS (+/- 0.5 LU) with Loudness Range (LRA) between 5 and 9 LU."
+      ],
+      "numbers": [
+        "75 to 90 Hz at 18 dB/oct: dialogue high-pass rumble filter",
+        "2500 Hz, -3.5 dB, Q = 1.2: BGM vocal-intelligibility EQ pocket",
+        "4:1 ratio, 15 ms attack, 350 to 500 ms release: sidechain music ducking parameters",
+        "-26 to -30 dBFS: background music bed under active speech",
+        "-14.0 LUFS integrated, -1.0 dBTP true peak, 5 to 9 LU LRA: YouTube long-form master target"
+      ],
+      "tools": [
+        "DaVinci Resolve Fairlight: Dialogue Bus EQ + Dynamics, Music Bus Dynamics Sidechain (Listen/Send enabled), and Deliver Page > Audio > Normalize Audio to YouTube (-14 LUFS, -1.0 dBTP)",
+        "Adobe Premiere Pro: Audio Track Mixer > Parametric Equalizer + Dynamics (Sidechain input from Dialogue submix) + Loudness Radar (ITU-R BS.1770-4)",
+        "FFmpeg: sidechaincompress=threshold=0.03:ratio=4:attack=15:release=400 coupled with equalizer=f=2500:t=q:w=1.2:g=-3.5 and two-pass loudnorm=I=-14:TP=-1.0:LRA=8"
+      ],
+      "pitfalls": [
+        "Ducking music solely with volume keyframes or a hyper-fast 40 ms compressor release, causing audible pumping between every word.",
+        "Mastering long-form videos to -9 LUFS (club/ad loudness), which forces YouTube normalization to turn the entire video down by 5 dB and makes uncompressed SFX transients feel flat.",
+        "Leaving stereo music wide in the 2 to 4 kHz vocal formant range, forcing viewers on mono phone speakers to strain to parse technical terminology."
+      ],
+      "area": "long_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Gemini Carbon",
+          "url": "teacher:gemini-4-carbon"
+        }
+      ]
+    },
+    {
+      "id": "viral_reel_three_second_hook",
+      "name": "3-Second Visual + Audio Hook Engineering for Viral Reels",
+      "when": "Opening any 9:16 social reel, TikTok, or YouTube Short where scroll-stop retention decides reach.",
+      "how": [
+        "Start on motion already in progress on frame 1 — never fade up from black.",
+        "Pair a high-contrast 3-5 word visual headline with a crisp riser/impact SFX within the first 0.5s.",
+        "Introduce a pattern interrupt (scale snap, camera whip, or 3D object reveal) by 2.5 seconds."
+      ],
+      "numbers": [
+        "0.0s motion start",
+        "3-5 words max in hook",
+        "2.5s first pattern interrupt",
+        "1080x1920 9:16 safe zone"
+      ],
+      "tools": [
+        "Omni Studio",
+        "After Effects",
+        "HyperFrames",
+        "Premiere Pro"
+      ],
+      "pitfalls": [
+        "Starting with a slow logo intro",
+        "Placing captions in bottom 20% UI overlap zone"
+      ],
+      "area": "short_form",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Orion Alpha Viral Retention Playbook",
+          "url": "teacher:gemini"
+        }
+      ]
+    },
+    {
+      "id": "arabic_rtl_kinetic_motion",
+      "name": "Arabic RTL Kinetic Typography Without Broken Ligatures",
+      "when": "Animating Arabic headlines, captions, or editorial explainers in After Effects, Omni Studio, or HTML/HyperFrames.",
+      "how": [
+        "Set RTL paragraph direction and use modern geometric Arabic display fonts (Cairo, Tajawal, IBM Plex Sans Arabic).",
+        "Animate strictly by word or line with directional masks, blur reveals, or scale snaps — never per character.",
+        "Sync each word reveal to vocal emphasis or percussion transients with 2-4 frame stagger."
+      ],
+      "numbers": [
+        "2-4 frame word stagger",
+        "0 per-letter splits",
+        "1.15-1.3 line height for Arabic diacritics"
+      ],
+      "tools": [
+        "Omni Studio",
+        "After Effects",
+        "HyperFrames"
+      ],
+      "pitfalls": [
+        "Per-character animators breaking connected Arabic glyphs",
+        "Left-aligned RTL captions"
+      ],
+      "area": "typography_text",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Orion Alpha Arabic Motion Craft",
+          "url": "teacher:gemini"
+        }
+      ]
+    },
+    {
+      "id": "saas_3d_glass_product_hero",
+      "name": "3D SaaS Glass & Metal Hero Product Lighting",
+      "when": "Creating high-tech software launches, UI cards in 3D space, or luxury product hero shots.",
+      "how": [
+        "Use a clean studio rim light plus a soft top area light to separate dark glass edges from the background.",
+        "Drive subtle 10-15 degree camera orbit with ease-in-out Bezier handles rather than linear spins.",
+        "Keep refractive glass IOR near 1.45 with subtle roughness (0.05-0.12) so reflections read as tactile."
+      ],
+      "numbers": [
+        "IOR 1.45",
+        "roughness 0.05-0.12",
+        "10-15 deg camera arc",
+        "50-85mm virtual lens"
+      ],
+      "tools": [
+        "Blender",
+        "Omni Studio",
+        "After Effects"
+      ],
+      "pitfalls": [
+        "Over-bright environment maps washing out UI contrast",
+        "Linear robotic camera keyframes"
+      ],
+      "area": "three_d_motion",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Orion Alpha 3D Studio Lighting Guide",
+          "url": "teacher:gemini"
+        }
+      ]
+    },
+    {
+      "id": "cinema_trailer_tension_arc",
+      "name": "Cinematic Trailer 3-Act Tension & Sound Riser Arc",
+      "when": "Directing movie teasers, game trailers, or dramatic brand launch films.",
+      "how": [
+        "Act 1 (0-30%): establish world with wide slow push-ins, sparse piano/drone, and minimal titles.",
+        "Act 2 (30-75%): accelerate cut rhythm from 3s shots down to 0.6s hits synced to braams and percussion.",
+        "Act 3 (75-100%): hard silence drop for 0.4s before the title slam and final stinger shot."
+      ],
+      "numbers": [
+        "24 fps cinema cadence",
+        "0.4s pre-title silence drop",
+        "-14 LUFS social / -16 LUFS cinema web"
+      ],
+      "tools": [
+        "Omni Studio",
+        "DaVinci Resolve",
+        "Blender",
+        "After Effects"
+      ],
+      "pitfalls": [
+        "Full loudness from second 1 leaving no dynamic range for the climax",
+        "Generic stock transitions"
+      ],
+      "area": "storytelling",
+      "level": "pro",
+      "sources": [
+        {
+          "title": "Orion Alpha Trailer Pacing Craft",
+          "url": "teacher:gemini"
+        }
+      ]
+    },
+    {
+      "id": "sound_design_whoosh_silence_mix",
+      "area": "sound_music",
+      "level": "pro",
+      "name": "Layered SFX whooshes, pre-hit silence, and loudness control for reels",
+      "when": "When mixing motion graphics reels, trailers, or kinetic typography edits that need punchy transitions and clear voiceover.",
+      "how": [
+        "Place transition whoosh SFX 2 frames before the visual cut or scale slam so sound pulls the eye forward.",
+        "Layer a low sub-bass hit under a high-air swoosh for hero impacts instead of using one thin sound.",
+        "Insert a 100-150 ms silence pocket right before the main title or payoff reveal to maximize contrast.",
+        "Sidechain or automate the music bed down by 6 dB whenever speech enters, then normalize to platform loudness."
+      ],
+      "numbers": [
+        "2 frames pre-hit",
+        "120 ms silence drop",
+        "-6 dB music duck",
+        "-14 LUFS integrated",
+        "-1 dBTP true peak"
+      ],
+      "tools": [
+        "Omni audio lane",
+        "After Effects audio keyframes",
+        "DaVinci Resolve Fairlight",
+        "ffmpeg loudnorm"
+      ],
+      "pitfalls": [
+        "Stacking loud risers without a limiter causes clipping and harsh distortion on phone speakers.",
+        "Placing every whoosh at the exact same volume makes transitions feel mechanical instead of rhythmic."
+      ],
+      "sources": [
+        {
+          "title": "Gemini Motion Craft",
+          "url": "teacher:gemini"
+        }
+      ]
+    },
+    {
+      "id": "vfx_color_match_compositing",
+      "area": "effects_compositing",
+      "level": "pro",
+      "name": "Black-level matching, light wrap, and grain unity in 3D/VFX compositing",
+      "when": "When compositing 3D renders, HUD elements, or green-screen subjects onto live-action plates.",
+      "how": [
+        "Inspect RGB channels separately and lift or crush CG blacks to match the darkest shadow of the live plate.",
+        "Match highlight roll-off and white temperature so specular reflections share the plate's key light color.",
+        "Add a subtle 4-8% background light wrap around foreground edges where bright backlight spills over.",
+        "Match optical lens blur and chromatic aberration, then apply one unified film grain pass over the final composite."
+      ],
+      "numbers": [
+        "4-8% light wrap",
+        "0.5-1.5 px edge feather",
+        "unified grain pass",
+        "per-channel RGB black match"
+      ],
+      "tools": [
+        "After Effects Curves & Light Wrap",
+        "Blender Compositor",
+        "DaVinci Resolve Fusion"
+      ],
+      "pitfalls": [
+        "Leaving CG blacks at pure 0.0 when the camera plate has lifted shadows immediately exposes a fake composite.",
+        "Forgetting to add matching grain makes 3D renders look plastic and sharp against real footage."
+      ],
+      "sources": [
+        {
+          "title": "Gemini Motion Craft",
+          "url": "teacher:gemini"
+        }
+      ]
+    }
+  ]
+}

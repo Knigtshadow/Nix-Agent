@@ -1,0 +1,6204 @@
+{
+ "briefs": [
+  {
+   "text": "anime trailer for my manga, chapter 1 drops friday",
+   "lang": "en",
+   "job": "create",
+   "kind": "trailer",
+   "style": "anime_cel",
+   "also": [
+    "cinematic_trailer"
+   ],
+   "recipe": "scale_slam",
+   "palette": "neon_night",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "make my karate kid look like a final boss fight",
+   "lang": "en",
+   "job": "create",
+   "kind": "sports_highlight",
+   "style": "anime_cel",
+   "also": [
+    "comic_halftone",
+    "kinetic_type"
+   ],
+   "recipe": "scale_slam",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "trap_hits"
+  },
+  {
+   "text": "school uniform inspired streetwear drop, big sparkly eyes, cherry petals",
+   "lang": "en",
+   "job": "create",
+   "kind": "fashion_lookbook",
+   "style": "anime_cel",
+   "also": [
+    "y2k_chrome"
+   ],
+   "recipe": "echo_repeat",
+   "palette": "pastel_soft",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "We're a synth rock band from Leeds. Song is about a girl racing the last train home through the rain. I want hand drawn characters, freeze frames when the chorus hits, white flash on the drums, city lights smearing behind her like an opening credits sequence",
+   "lang": "en",
+   "job": "create",
+   "kind": "music_video",
+   "style": "anime_cel",
+   "also": [
+    "neon_cyber",
+    "retro_vhs"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "neon_night",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "ramen shop advert where the chef slices the noodles like a samurai and everything stops for one dramatic second",
+   "lang": "en",
+   "job": "create",
+   "kind": "food",
+   "style": "anime_cel",
+   "also": [
+    "comic_halftone"
+   ],
+   "recipe": "scale_slam",
+   "palette": "warm_earth",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "trap_hits"
+  },
+  {
+   "text": "a quiet story, two kids on a summer hill, huge painted clouds, cicadas, that feeling of the saturday morning shows I grew up on from japan",
+   "lang": "en",
+   "job": "create",
+   "kind": "short_film",
+   "style": "anime_cel",
+   "also": [
+    "watercolor_ink",
+    "surreal_dream"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "nature_green",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "orchestral"
+  },
+  {
+   "text": "stream intro, my avatar powers up, aura, speed lines, name slams in",
+   "lang": "en",
+   "job": "create",
+   "kind": "gaming_montage",
+   "style": "anime_cel",
+   "also": [
+    "neon_cyber",
+    "comic_halftone"
+   ],
+   "recipe": "scale_slam",
+   "palette": "neon_night",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "trap_hits"
+  },
+  {
+   "text": "energy drink ad. guy takes a sip, eyes go wide, hair goes spiky, wind everywhere lol",
+   "lang": "en",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "anime_cel",
+   "also": [
+    "comic_halftone"
+   ],
+   "recipe": "scale_slam",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "trap_hits"
+  },
+  {
+   "text": "magical girl teaches my daughters class to brush their teeth, with a transformation scene pls",
+   "lang": "en",
+   "job": "create",
+   "kind": "kids_story",
+   "style": "anime_cel",
+   "also": [
+    "cartoon_character"
+   ],
+   "recipe": "word_pop",
+   "palette": "pastel_soft",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "here's our dojo crest as a png, make it burst in like the title card of a fighting show",
+   "lang": "en",
+   "job": "animate_asset",
+   "kind": "logo_intro",
+   "style": "anime_cel",
+   "also": [
+    "comic_halftone",
+    "neon_cyber"
+   ],
+   "recipe": "scale_slam",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "cosplay meetup 14 June, hype it like a tournament arc",
+   "lang": "en",
+   "job": "create",
+   "kind": "event_invite",
+   "style": "anime_cel",
+   "also": [
+    "comic_halftone"
+   ],
+   "recipe": "word_pop",
+   "palette": "neon_night",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "PSA about school bullying for teenagers, drawn like the shows they already binge. Lonely boy on a rooftop at sunset, wind in his hair, one classmate sits beside him. Hold on the faces, hardly any words, hotline at the end",
+   "lang": "en",
+   "job": "create",
+   "kind": "charity_psa",
+   "style": "anime_cel",
+   "also": [
+    "watercolor_ink"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "orchestral"
+  },
+  {
+   "text": "turn a student's story about passing maths into a hero arc with a training montage",
+   "lang": "en",
+   "job": "create",
+   "kind": "testimonial",
+   "style": "anime_cel",
+   "also": [
+    "cartoon_character"
+   ],
+   "recipe": "highlight_swipe",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "عايز برومو انمي لروايتي الجديدة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "trailer",
+   "style": "anime_cel",
+   "also": [],
+   "recipe": "scale_slam",
+   "palette": "neon_night",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "انترو لقناتي قيمنق شخصيتي تطلع سيفها والشاشة تلمع بيضا",
+   "lang": "ar",
+   "job": "create",
+   "kind": "gaming_montage",
+   "style": "anime_cel",
+   "also": [
+    "neon_cyber"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "neon_night",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "trap_hits"
+  },
+  {
+   "text": "كلمات اغنية حزينة والبنت واقفة تحت المطر وعيونها تلمع زي كرتون العصر زمان",
+   "lang": "ar",
+   "job": "create",
+   "kind": "lyric_video",
+   "style": "anime_cel",
+   "also": [
+    "surreal_dream"
+   ],
+   "recipe": "wave_float",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "نبي فيديو لفريق الحواري حقنا، الهداف يسدد والكورة تطلع منها نار والزمن يوقف ثلاث ثواني وهو يفكر في ماضيه، زي مسلسلات الكورة اللي كنا نشوفها بعد المدرسة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "sports_highlight",
+   "style": "anime_cel",
+   "also": [
+    "comic_halftone"
+   ],
+   "recipe": "scale_slam",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "trap_hits"
+  },
+  {
+   "text": "اعلان شاورما بس البطل بيقطع اللحمة كأنه ساموراي وخطوط السرعة حواليه",
+   "lang": "ar",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "anime_cel",
+   "also": [
+    "comic_halftone"
+   ],
+   "recipe": "scale_slam",
+   "palette": "warm_earth",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "عندي فيديو رحلتي لشفشاون، حوله لرسوم يابانية بسماء زرقاء وغيوم كبيرة",
+   "lang": "ar",
+   "job": "restyle_copy",
+   "kind": "travel_vlog",
+   "style": "anime_cel",
+   "also": [
+    "watercolor_ink"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "nature_green",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "orchestral"
+  },
+  {
+   "text": "قصة قصيرة عن فتى يجد رسالة من والده الراحل في محطة قطار مهجورة. أريد الوجوه مرسومة بظلال حادة، لقطات ثابتة درامية على العيون، ثم اندفاع مفاجئ للحركة عندما يبدأ بالجري خلف القطار",
+   "lang": "ar",
+   "job": "create",
+   "kind": "short_film",
+   "style": "anime_cel",
+   "also": [
+    "surreal_dream",
+    "cinematic_trailer"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "neon_night",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "orchestral"
+  },
+  {
+   "text": "عيد ميلاد اخوي الاوتاكو بدي ياه يطلع بطل",
+   "lang": "ar",
+   "job": "create",
+   "kind": "social_greeting",
+   "style": "anime_cel",
+   "also": [
+    "cartoon_character"
+   ],
+   "recipe": "word_pop",
+   "palette": "pastel_soft",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "بدنا نعرض تطبيق المذاكرة تبعنا كأنه بطلة بتتحول وبتاخد قوى جديدة كل ما تخلص درس",
+   "lang": "ar",
+   "job": "create",
+   "kind": "app_demo",
+   "style": "anime_cel",
+   "also": [
+    "saas_ui"
+   ],
+   "recipe": "scale_slam",
+   "palette": "tech_blue",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "كولكشن هوديز مستوحى من طوكيو بالليل، الموديل مرسومة وشعرها بيطير",
+   "lang": "ar",
+   "job": "create",
+   "kind": "fashion_lookbook",
+   "style": "anime_cel",
+   "also": [
+    "neon_cyber"
+   ],
+   "recipe": "echo_repeat",
+   "palette": "neon_night",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "محتاجين مبرمجين للفريق، خلي الاعلان كأنه تجميع فرقة ابطال قبل المعركة الاخيرة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "recruitment",
+   "style": "anime_cel",
+   "also": [
+    "comic_halftone"
+   ],
+   "recipe": "scale_slam",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "شارة بداية لمسلسل كرتون",
+   "lang": "ar",
+   "job": "create",
+   "kind": "lyric_video",
+   "style": "anime_cel",
+   "also": [
+    "arabic_calligraphic",
+    "cartoon_character"
+   ],
+   "recipe": "scale_slam",
+   "palette": "dark_luxury",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "orchestral"
+  },
+  {
+   "text": "8-bit intro for my channel",
+   "lang": "en",
+   "job": "create",
+   "kind": "gaming_montage",
+   "style": "pixel_8bit",
+   "also": [
+    "neon_cyber",
+    "retro_vhs"
+   ],
+   "recipe": "typewriter",
+   "palette": "neon_night",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "our habit app but shown like an old handheld game, you gain a heart each time you drink water. Skip breakfast and a tiny ghost follows you about. Ends on a save screen with the download button, and the beeps should be real old beeps",
+   "lang": "en",
+   "job": "create",
+   "kind": "app_demo",
+   "style": "pixel_8bit",
+   "also": [
+    "saas_ui"
+   ],
+   "recipe": "typewriter",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "happy bday dad he still has his first console from 86",
+   "lang": "en",
+   "job": "create",
+   "kind": "social_greeting",
+   "style": "pixel_8bit",
+   "also": [
+    "retro_vhs"
+   ],
+   "recipe": "typewriter",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "Hiring backend devs. Pls make it feel like a start screen, PRESS START TO APPLY, choose your character: ops, data, platform, then a tiny sprite walks into our office door and the level begins",
+   "lang": "en",
+   "job": "create",
+   "kind": "recruitment",
+   "style": "pixel_8bit",
+   "also": [
+    "neon_cyber"
+   ],
+   "recipe": "typewriter",
+   "palette": "neon_night",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "year in numbers for our indie studio as a high score table",
+   "lang": "en",
+   "job": "create",
+   "kind": "data_report",
+   "style": "pixel_8bit",
+   "also": [
+    "data_infographic"
+   ],
+   "recipe": "count_up",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "lofi room at night seen from the side, blocky rain on the window, loops forever",
+   "lang": "en",
+   "job": "create",
+   "kind": "loop_background",
+   "style": "pixel_8bit",
+   "also": [
+    "retro_vhs",
+    "low_poly"
+   ],
+   "recipe": "typewriter",
+   "palette": "neon_night",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "pizza place promo: little chef jumps platforms collecting tomato, cheese, basil",
+   "lang": "en",
+   "job": "create",
+   "kind": "food",
+   "style": "pixel_8bit",
+   "also": [
+    "retro_vhs"
+   ],
+   "recipe": "drop_bounce",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "warehouse safety rules for new starters, as levels. Level one: wear your boots. Level two: forklift crossing, wait for green. If the little worker gets it wrong he blinks and loses a life. Keep it funny because nobody watches the normal one",
+   "lang": "en",
+   "job": "create",
+   "kind": "training_safety",
+   "style": "pixel_8bit",
+   "also": [
+    "isometric_3d",
+    "flat_explainer"
+   ],
+   "recipe": "typewriter",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "chiptune track needs a video, side scroller thru a neon city",
+   "lang": "en",
+   "job": "create",
+   "kind": "music_video",
+   "style": "pixel_8bit",
+   "also": [
+    "retro_vhs",
+    "neon_cyber"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "neon_night",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "insert coin. that's the mood. arcade bar opening week",
+   "lang": "en",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "pixel_8bit",
+   "also": [
+    "retro_vhs",
+    "y2k_chrome"
+   ],
+   "recipe": "typewriter",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "explain compound interest to teens with coins dropping into a chest, chunky little graphics like the handheld their dad had",
+   "lang": "en",
+   "job": "create",
+   "kind": "explainer",
+   "style": "pixel_8bit",
+   "also": [
+    "flat_explainer",
+    "isometric_3d"
+   ],
+   "recipe": "typewriter",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "my logo is a fox, rebuild it out of tiny squares and have it run across and sit down",
+   "lang": "en",
+   "job": "animate_asset",
+   "kind": "logo_intro",
+   "style": "pixel_8bit",
+   "also": [
+    "retro_vhs"
+   ],
+   "recipe": "typewriter",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "we met playing co-op so our save the date should be two sprites finding each other at the castle",
+   "lang": "en",
+   "job": "create",
+   "kind": "wedding",
+   "style": "pixel_8bit",
+   "also": [
+    "retro_vhs",
+    "cartoon_character"
+   ],
+   "recipe": "typewriter",
+   "palette": "pastel_soft",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "خمس نصايح للادخار على شكل مراحل لعبة قديمة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "listicle",
+   "style": "pixel_8bit",
+   "also": [
+    "listicle_cards"
+   ],
+   "recipe": "typewriter",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "لعبتي الاولى نازلة قريب، بدي تيزر يبين انها بروح اجهزة التمانينات",
+   "lang": "ar",
+   "job": "create",
+   "kind": "gaming_montage",
+   "style": "pixel_8bit",
+   "also": [
+    "retro_vhs"
+   ],
+   "recipe": "typewriter",
+   "palette": "neon_night",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "محل تصليح اجهزة العاب في المنصورة عايز اعلان يفكر الناس بايام الدراعات والشرايط",
+   "lang": "ar",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "pixel_8bit",
+   "also": [
+    "retro_vhs"
+   ],
+   "recipe": "drop_bounce",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "جدول الضرب للاولاد: شخصية صغيرة من مربعات بتنط فوق الارقام الصح وبتقع لو غلطت، وكل ما توصل لباب القلعة يطلع صوت فوز قديم ونجمة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "kids_story",
+   "style": "pixel_8bit",
+   "also": [
+    "cartoon_character",
+    "flat_explainer"
+   ],
+   "recipe": "typewriter",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "بطولة العاب ليلة الخميس",
+   "lang": "ar",
+   "job": "create",
+   "kind": "event_invite",
+   "style": "pixel_8bit",
+   "also": [
+    "retro_vhs"
+   ],
+   "recipe": "typewriter",
+   "palette": "neon_night",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "عيد مبارك بس الخروف بكسلات ويهرب من الشاشة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "social_greeting",
+   "style": "pixel_8bit",
+   "also": [
+    "retro_vhs"
+   ],
+   "recipe": "typewriter",
+   "palette": "nature_green",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "معادل صوت لموسيقى الكترونية، الأعمدة مكعبات تصعد وتهبط بخطوات متقطعة كشاشات الحواسيب القديمة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "visualizer",
+   "style": "pixel_8bit",
+   "also": [
+    "retro_vhs",
+    "op_art_pattern"
+   ],
+   "recipe": "typewriter",
+   "palette": "neon_night",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "نبغى نشرح تطبيق التوصيل كأن المندوب داخل لعبة قفز قديمة يجمع الطلبات",
+   "lang": "ar",
+   "job": "create",
+   "kind": "app_demo",
+   "style": "pixel_8bit",
+   "also": [
+    "saas_ui",
+    "retro_vhs"
+   ],
+   "recipe": "typewriter",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "وظيفة جيم ديزاينر، ابي الاعلان شكله جهاز محمول قديم اخضر ورمادي",
+   "lang": "ar",
+   "job": "create",
+   "kind": "recruitment",
+   "style": "pixel_8bit",
+   "also": [
+    "retro_vhs"
+   ],
+   "recipe": "typewriter",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "شوف فيديو السفر هاد لمراكش ورجعو ليا بحال لعبة قديمة ديال التسعينات، الساحة والباعة والقطط كلهم مربعات صغار، والخريطة كتفتح مع كل مدينة كنوصلو ليها",
+   "lang": "ar",
+   "job": "restyle_copy",
+   "kind": "travel_vlog",
+   "style": "pixel_8bit",
+   "also": [
+    "isometric_3d",
+    "retro_vhs"
+   ],
+   "recipe": "typewriter",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "لوغو يتركب مربع مربع مع صوت عملة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "logo_intro",
+   "style": "pixel_8bit",
+   "also": [
+    "retro_vhs"
+   ],
+   "recipe": "typewriter",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "ازاي تغير كاوتش العربية، خطوة خطوة، كأنك بتلعب والادوات بتتجمع في شنطة تحت الشاشة، وكل ما يخلص خطوة ياخد نقط وصوت بيب، ولو نسي الفرامل يرجع لاول المرحلة. اخواتي الصغيرين هما اللي هيتفرجوا",
+   "lang": "ar",
+   "job": "create",
+   "kind": "tutorial_howto",
+   "style": "pixel_8bit",
+   "also": [
+    "flat_explainer"
+   ],
+   "recipe": "typewriter",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "low poly mountains loop for our lobby screen",
+   "lang": "en",
+   "job": "create",
+   "kind": "loop_background",
+   "style": "low_poly",
+   "also": [
+    "isometric_3d",
+    "particle_data_tech"
+   ],
+   "recipe": "blur_rise",
+   "palette": "nature_green",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "hiking trail map for the national park, folded paper looking hills, camera flies over. Three routes in three colours, little flags at the viewpoints, and mark where people can refill water because rangers get asked that all day",
+   "lang": "en",
+   "job": "create",
+   "kind": "travel_vlog",
+   "style": "low_poly",
+   "also": [
+    "isometric_3d",
+    "flat_explainer"
+   ],
+   "recipe": "depth_push",
+   "palette": "nature_green",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "where does our river water go? show the valley from above, simple angular trees, and follow one drop from snow to tap",
+   "lang": "en",
+   "job": "create",
+   "kind": "explainer",
+   "style": "low_poly",
+   "also": [
+    "isometric_3d"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "nature_green",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "island survival game teaser, chunky triangles, dawn light, one tiny tent",
+   "lang": "en",
+   "job": "create",
+   "kind": "gaming_montage",
+   "style": "low_poly",
+   "also": [
+    "pixel_8bit"
+   ],
+   "recipe": "depth_push",
+   "palette": "neon_night",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "We plant mangroves. I picture a bare coastline made of simple flat facets, grey at first, then trees popping up one cluster at a time until the whole bay is green. Calm, hopeful, no people needed. Donation link at the end",
+   "lang": "en",
+   "job": "create",
+   "kind": "charity_psa",
+   "style": "low_poly",
+   "also": [
+    "isometric_3d",
+    "watercolor_ink"
+   ],
+   "recipe": "blur_rise",
+   "palette": "nature_green",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "orchestral"
+  },
+  {
+   "text": "eco cabins for rent, little faceted forest, lights on inside",
+   "lang": "en",
+   "job": "create",
+   "kind": "real_estate",
+   "style": "low_poly",
+   "also": [
+    "isometric_3d"
+   ],
+   "recipe": "depth_push",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "ambient track, slow flight over angular dunes under two moons, mountains rise with the bass",
+   "lang": "en",
+   "job": "create",
+   "kind": "visualizer",
+   "style": "low_poly",
+   "also": [
+    "particle_data_tech",
+    "liquid_abstract_3d"
+   ],
+   "recipe": "depth_push",
+   "palette": "neon_night",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "our fox mark folding itself together out of flat triangles",
+   "lang": "en",
+   "job": "create",
+   "kind": "logo_intro",
+   "style": "low_poly",
+   "also": [
+    "liquid_abstract_3d",
+    "particle_data_tech"
+   ],
+   "recipe": "spin_in",
+   "palette": "nature_green",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "4 min song, a paper-ish deer walks through geometric seasons",
+   "lang": "en",
+   "job": "create",
+   "kind": "music_video",
+   "style": "low_poly",
+   "also": [
+    "surreal_dream"
+   ],
+   "recipe": "depth_push",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "annual forestry report, want the numbers to grow as crystal looking trees, height = tonnes. Sponsors hate spreadsheets so please one idea per scene, camera gliding between them",
+   "lang": "en",
+   "job": "create",
+   "kind": "data_report",
+   "style": "low_poly",
+   "also": [
+    "isometric_3d",
+    "data_infographic"
+   ],
+   "recipe": "count_up",
+   "palette": "nature_green",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "dinosaurs but blocky and simple like origami, 1 min, one name per dino",
+   "lang": "en",
+   "job": "create",
+   "kind": "kids_story",
+   "style": "low_poly",
+   "also": [
+    "soft_clay_3d"
+   ],
+   "recipe": "word_pop",
+   "palette": "pastel_soft",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "volcano eruption story, a clean stylised model we can cut open to see the magma. Survivors wrote letters and we have recordings, but the mountain itself should stay plain, quiet and a bit toy sized until it isn't",
+   "lang": "en",
+   "job": "create",
+   "kind": "documentary",
+   "style": "low_poly",
+   "also": [
+    "isometric_3d",
+    "data_infographic"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "nature_green",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "orchestral"
+  },
+  {
+   "text": "got a 3d wolf head stl with really few polygons, make it turn and catch the light facet by facet",
+   "lang": "en",
+   "job": "animate_asset",
+   "kind": "logo_intro",
+   "style": "low_poly",
+   "also": [
+    "particle_data_tech"
+   ],
+   "recipe": "spin_in",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "خلفية جبال مثلثات هادية للمسرح",
+   "lang": "ar",
+   "job": "create",
+   "kind": "loop_background",
+   "style": "low_poly",
+   "also": [
+    "particle_data_tech",
+    "isometric_3d"
+   ],
+   "recipe": "blur_rise",
+   "palette": "dark_luxury",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "فيديو عن العلا بشكل مجسم مبسط، الصخور زوايا حادة والشمس تدور حولها من الفجر للمغرب",
+   "lang": "ar",
+   "job": "create",
+   "kind": "travel_vlog",
+   "style": "low_poly",
+   "also": [
+    "isometric_3d"
+   ],
+   "recipe": "depth_push",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "اشرح دورة المياه في الطبيعة بمجسمات بسيطة بسطوح مستوية: بحر وغيمة وجبل",
+   "lang": "ar",
+   "job": "create",
+   "kind": "explainer",
+   "style": "low_poly",
+   "also": [
+    "isometric_3d"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "nature_green",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "مشروع شاليهات بالساحل لسه ما اتبناش، مش عايزين ريندر واقعي، عايزين مجسم بسيط كأنه متقصوص من ورق صلب، البحر وشه مكسر مثلثات، والشاليهات بتطلع واحد ورا التاني من الارض، وفي الاخر رقم الحجز",
+   "lang": "ar",
+   "job": "create",
+   "kind": "real_estate",
+   "style": "low_poly",
+   "also": [
+    "isometric_3d"
+   ],
+   "recipe": "depth_push",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "حملة نظافة شواطئ، السلحفاة تكون مضلعة والوانها هادية",
+   "lang": "ar",
+   "job": "create",
+   "kind": "charity_psa",
+   "style": "low_poly",
+   "also": [
+    "isometric_3d",
+    "particle_data_tech"
+   ],
+   "recipe": "blur_rise",
+   "palette": "nature_green",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "orchestral"
+  },
+  {
+   "text": "شركة طاقة رياح، بدنا وادي هندسي مبسط وتوربينات عم تلف والشركة بتحكي كيف بلشت، من اول عمود انزرع بالتلة لحد ما صارت القرية كلها مضوية. بدون ناس واقعيين، بس اشكال نظيفة والوان الصبح",
+   "lang": "ar",
+   "job": "create",
+   "kind": "corporate_profile",
+   "style": "low_poly",
+   "also": [
+    "isometric_3d",
+    "particle_data_tech"
+   ],
+   "recipe": "depth_push",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "ملتقى مطوري الالعاب بالرياض، ابغى صحرا بأسطح مكسرة وقمر ضخم والتاريخ محفور بالرمل",
+   "lang": "ar",
+   "job": "create",
+   "kind": "event_invite",
+   "style": "low_poly",
+   "also": [
+    "particle_data_tech"
+   ],
+   "recipe": "depth_push",
+   "palette": "neon_night",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "حكاية ذئب وحيد يعبر جبالا جليدية حادة الزوايا بحثا عن النار. لا حوار، فقط ضوء يتغير على السطوح المستوية، والكاميرا تبتعد ببطء في النهاية حتى يصير نقطة في وسط البياض",
+   "lang": "ar",
+   "job": "create",
+   "kind": "short_film",
+   "style": "low_poly",
+   "also": [
+    "surreal_dream",
+    "soft_clay_3d"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "nature_green",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "orchestral"
+  },
+  {
+   "text": "هذا فيديو درون للمزرعة، سو لي نفس الحركة بس بعالم مبسط من مثلثات",
+   "lang": "ar",
+   "job": "restyle_copy",
+   "kind": "real_estate",
+   "style": "low_poly",
+   "also": [
+    "isometric_3d"
+   ],
+   "recipe": "depth_push",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "معدل الأمطار خلال عشرين سنة على خريطة مجسمة، كل منطقة ترتفع أو تنخفض كصخرة ذات أوجه",
+   "lang": "ar",
+   "job": "create",
+   "kind": "data_report",
+   "style": "low_poly",
+   "also": [
+    "isometric_3d"
+   ],
+   "recipe": "count_up",
+   "palette": "nature_green",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "لمبة ديكور على شكل دب مضلع، وريني ازاي بتنور من جوه",
+   "lang": "ar",
+   "job": "create",
+   "kind": "product_demo",
+   "style": "low_poly",
+   "also": [
+    "product_hero_3d"
+   ],
+   "recipe": "spin_in",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "مزرعة حيوانات من مثلثات للصغار",
+   "lang": "ar",
+   "job": "create",
+   "kind": "kids_story",
+   "style": "low_poly",
+   "also": [
+    "soft_clay_3d",
+    "cartoon_character"
+   ],
+   "recipe": "word_pop",
+   "palette": "nature_green",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "cookies building themselves, stop motion",
+   "lang": "en",
+   "job": "create",
+   "kind": "food",
+   "style": "stop_motion",
+   "also": [
+    "ugc_lofi",
+    "paper_collage",
+    "cartoon_character"
+   ],
+   "recipe": "word_pop",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "lipsticks marching across a desk by themselves, slightly jerky, like someone moved them by hand. They line up by shade, one falls over, the rest wait for it. It's for a small indie make up label so charming beats glossy",
+   "lang": "en",
+   "job": "create",
+   "kind": "product_demo",
+   "style": "stop_motion",
+   "also": [
+    "product_hero_3d",
+    "paper_collage"
+   ],
+   "recipe": "word_pop",
+   "palette": "pastel_soft",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "bedtime story with plasticine animals where you can see the thumb prints",
+   "lang": "en",
+   "job": "create",
+   "kind": "kids_story",
+   "style": "stop_motion",
+   "also": [
+    "soft_clay_3d",
+    "cartoon_character"
+   ],
+   "recipe": "word_pop",
+   "palette": "pastel_soft",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "i sell crochet kits. can the yarn crawl out of the box, loop itself into a little frog step by step, no hands in frame? a bit wobbly is good, thats the charm, like the tiny felt films my gran used to put on at xmas",
+   "lang": "en",
+   "job": "create",
+   "kind": "tutorial_howto",
+   "style": "stop_motion",
+   "also": [
+    "flat_explainer",
+    "hand_drawn"
+   ],
+   "recipe": "word_pop",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "gingerbread family waves happy holidays from our bakery",
+   "lang": "en",
+   "job": "create",
+   "kind": "social_greeting",
+   "style": "stop_motion",
+   "also": [
+    "paper_collage"
+   ],
+   "recipe": "word_pop",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "toy shop sale, toys wake up after closing, 12fps feel",
+   "lang": "en",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "stop_motion",
+   "also": [
+    "paper_collage"
+   ],
+   "recipe": "drop_bounce",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "lonely clay snail looks for a shell that fits. about 2 minutes. gentle and a bit sad",
+   "lang": "en",
+   "job": "create",
+   "kind": "short_film",
+   "style": "stop_motion",
+   "also": [
+    "paper_collage",
+    "surreal_dream"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "hardware store since 1958, tell our story with real screws, hinges and keys shuffling into shapes on a workbench",
+   "lang": "en",
+   "job": "create",
+   "kind": "corporate_profile",
+   "style": "stop_motion",
+   "also": [
+    "paper_collage",
+    "isometric_3d"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "messy desk tidies itself in 10 secs",
+   "lang": "en",
+   "job": "create",
+   "kind": "before_after",
+   "style": "stop_motion",
+   "also": [
+    "ugc_lofi"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "We need bakers who don't mind 4am. Flour pours itself, dough ball rolls around the counter, little bread people clock in with tiny cards. Make me laugh, then show the address and how to apply",
+   "lang": "en",
+   "job": "create",
+   "kind": "recruitment",
+   "style": "stop_motion",
+   "also": [
+    "paper_collage"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "folk song video using wooden puppets on a tabletop stage, candle light, hand carved faces",
+   "lang": "en",
+   "job": "create",
+   "kind": "music_video",
+   "style": "stop_motion",
+   "also": [
+    "paper_collage"
+   ],
+   "recipe": "word_pop",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "my son made this plasticine dragon, photo attached, get it to walk and breathe cotton wool smoke",
+   "lang": "en",
+   "job": "animate_asset",
+   "kind": "kids_story",
+   "style": "stop_motion",
+   "also": [
+    "paper_collage",
+    "cartoon_character"
+   ],
+   "recipe": "word_pop",
+   "palette": "pastel_soft",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "4 breakfast ideas where the ingredients slide in on their own frame by frame",
+   "lang": "en",
+   "job": "create",
+   "kind": "listicle",
+   "style": "stop_motion",
+   "also": [
+    "paper_collage",
+    "listicle_cards"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "عايز الكشري يعمل نفسه لوحده",
+   "lang": "ar",
+   "job": "create",
+   "kind": "food",
+   "style": "stop_motion",
+   "also": [
+    "paper_collage"
+   ],
+   "recipe": "word_pop",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "قصة الأرنب والسلحفاة بمجسمات صلصال",
+   "lang": "ar",
+   "job": "create",
+   "kind": "kids_story",
+   "style": "stop_motion",
+   "also": [
+    "soft_clay_3d",
+    "cartoon_character"
+   ],
+   "recipe": "word_pop",
+   "palette": "pastel_soft",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "عندنا صابون يدوي، نبي القطع تطلع من العلبة وتترتب بروحها عالطاولة، الحركة متقطعة شوي وحلوة. قبل لا تخلص نبي رغوة حقيقية وورقة لافندر تطيح عليها، ونسمع صوت الورق والخشب بدال الموسيقى",
+   "lang": "ar",
+   "job": "create",
+   "kind": "product_demo",
+   "style": "stop_motion",
+   "also": [
+    "product_hero_3d",
+    "paper_collage"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "تهنئة رمضان، فوانيس صغيرة وتمر بيتحركوا كادر كادر فوق مفرش خيامية وفي الاخر يتجمعوا هلال",
+   "lang": "ar",
+   "job": "create",
+   "kind": "social_greeting",
+   "style": "stop_motion",
+   "also": [
+    "paper_collage"
+   ],
+   "recipe": "word_pop",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "بدي اشرح اعادة التدوير بعلب وكراتين حقيقية عم تمشي وتتحول لشي جديد على طاولة خشب. ما بدي رسوم كمبيوتر، بدي الناس تحس انو حدا قعد يحركهم بايده صورة صورة، والصوت خشخشة كرتون حقيقية",
+   "lang": "ar",
+   "job": "create",
+   "kind": "explainer",
+   "style": "stop_motion",
+   "also": [
+    "paper_collage"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "اكسسوارات خرز تزحف وتصير عقد بدون ما تبان يد",
+   "lang": "ar",
+   "job": "create",
+   "kind": "fashion_lookbook",
+   "style": "stop_motion",
+   "also": [
+    "paper_collage"
+   ],
+   "recipe": "word_pop",
+   "palette": "pastel_soft",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "طريقة عمل المعمول والعجينة بتتشكل لحالها",
+   "lang": "ar",
+   "job": "create",
+   "kind": "tutorial_howto",
+   "style": "stop_motion",
+   "also": [
+    "paper_collage"
+   ],
+   "recipe": "word_pop",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "إعلان توعوي عن دور المسنين: دمية من القماش تجلس قرب النافذة، الكرسي المقابل فارغ، ثم تصل دمية صغيرة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "charity_psa",
+   "style": "stop_motion",
+   "also": [
+    "paper_collage"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "لوقو محل الورد يتجمع من بتلات حقيقية وحدة وحدة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "logo_intro",
+   "style": "stop_motion",
+   "also": [
+    "paper_collage",
+    "logo_reveal"
+   ],
+   "recipe": "word_pop",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "محل لعب اطفال في طنطا، العربيات تعمل سباق على الترابيزة وتقف قدام اللي عليه خصم",
+   "lang": "ar",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "stop_motion",
+   "also": [
+    "paper_collage",
+    "soft_clay_3d"
+   ],
+   "recipe": "drop_bounce",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "شفت هاد الفيديو ديال الفطور كيتحرك بوحدو، بغيت بحالو ولكن بالمسمن والعسل وأتاي. الكاس كيتعمر بوحدو والصينية كتدور شوية بشوية، والحركة تبان ديال اليد ماشي ديال الكمبيوتر",
+   "lang": "ar",
+   "job": "restyle_copy",
+   "kind": "food",
+   "style": "stop_motion",
+   "also": [
+    "paper_collage"
+   ],
+   "recipe": "word_pop",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "برومو لمسرحية العرائس بالمركز الثقافي، الخيوط تظهر والعيون الخشبية تفتح",
+   "lang": "ar",
+   "job": "create",
+   "kind": "trailer",
+   "style": "stop_motion",
+   "also": [
+    "paper_collage"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "POW! burger deal, half price tuesdays",
+   "lang": "en",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "comic_halftone",
+   "also": [
+    "kinetic_type"
+   ],
+   "recipe": "scale_slam",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "trap_hits"
+  },
+  {
+   "text": "boxing gym highlights, freeze on every punch with a big sound word",
+   "lang": "en",
+   "job": "create",
+   "kind": "sports_highlight",
+   "style": "comic_halftone",
+   "also": [
+    "anime_cel"
+   ],
+   "recipe": "scale_slam",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "trap_hits"
+  },
+  {
+   "text": "how our insurance claim works told in six panels, a superhero in a cardigan does the paperwork",
+   "lang": "en",
+   "job": "create",
+   "kind": "explainer",
+   "style": "comic_halftone",
+   "also": [
+    "flat_explainer"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "customer quotes in speech bubbles, dotty print",
+   "lang": "en",
+   "job": "create",
+   "kind": "testimonial",
+   "style": "comic_halftone",
+   "also": [
+    "paper_collage"
+   ],
+   "recipe": "highlight_swipe",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "Graphic novel launch, october. Camera drifts across the inked pages, panel to panel, rain lines moving slightly, one red umbrella is the only colour. Captions in those little yellow narrator boxes. End on the cover",
+   "lang": "en",
+   "job": "create",
+   "kind": "trailer",
+   "style": "comic_halftone",
+   "also": [
+    "film_noir",
+    "anime_cel"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "sidekicks wanted. we're hiring nurses",
+   "lang": "en",
+   "job": "create",
+   "kind": "recruitment",
+   "style": "comic_halftone",
+   "also": [
+    "kinetic_type"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "birthday vid for my boss as a caped hero",
+   "lang": "en",
+   "job": "create",
+   "kind": "social_greeting",
+   "style": "comic_halftone",
+   "also": [
+    "cartoon_character"
+   ],
+   "recipe": "scale_slam",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "Kitchen hygiene for new waiters please, old sunday newspaper strip look, the villain is a germ called Greasy Gary, thick black outlines, and a THWACK each time somebody washes their hands properly. Keep it under ninety seconds and make the rules readable",
+   "lang": "en",
+   "job": "create",
+   "kind": "training_safety",
+   "style": "comic_halftone",
+   "also": [
+    "flat_explainer"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "sneaker png, pop it out of a page with ink dots",
+   "lang": "en",
+   "job": "animate_asset",
+   "kind": "product_demo",
+   "style": "comic_halftone",
+   "also": [
+    "paper_collage",
+    "kinetic_type"
+   ],
+   "recipe": "scale_slam",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "comic con weekend, 200 photos, lay them out like pages that slam in one after another",
+   "lang": "en",
+   "job": "create",
+   "kind": "event_recap",
+   "style": "comic_halftone",
+   "also": [
+    "mixed_media_live",
+    "kinetic_type"
+   ],
+   "recipe": "scale_slam",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "30 sec of our podcast argument, drawn heads, bubbles shouting over each other",
+   "lang": "en",
+   "job": "create",
+   "kind": "podcast_clip",
+   "style": "comic_halftone",
+   "also": [
+    "kinetic_type",
+    "mixed_media_live"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "punk song, xeroxed zine panels, thick ink, yellow and red only",
+   "lang": "en",
+   "job": "create",
+   "kind": "music_video",
+   "style": "comic_halftone",
+   "also": [
+    "anime_cel",
+    "paper_collage"
+   ],
+   "recipe": "scale_slam",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "عرضة بوم بوم لقناة القيمز",
+   "lang": "ar",
+   "job": "create",
+   "kind": "gaming_montage",
+   "style": "comic_halftone",
+   "also": [
+    "anime_cel"
+   ],
+   "recipe": "scale_slam",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "trap_hits"
+  },
+  {
+   "text": "طاخ! خصم خمسين بالمية",
+   "lang": "ar",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "comic_halftone",
+   "also": [
+    "kinetic_type"
+   ],
+   "recipe": "scale_slam",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "trap_hits"
+  },
+  {
+   "text": "بطل خارق شكله حبة فلافل",
+   "lang": "ar",
+   "job": "create",
+   "kind": "food",
+   "style": "comic_halftone",
+   "also": [
+    "cartoon_character"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "مجلات زمان اللي كنا نشتريها من الكشك يوم الخميس، عايز قصة قصيرة عن قطة بتحل لغز سرقة السمك بنفس الروح: كادرات، فقاعات كلام، نقط ملونة في الخلفية",
+   "lang": "ar",
+   "job": "create",
+   "kind": "kids_story",
+   "style": "comic_halftone",
+   "also": [
+    "cartoon_character"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "نبي نشرح للعيال خطر الإنترنت، شرير مقنع يرسل روابط، وبنت ذكية توقفه بكف مكتوب عليه لا",
+   "lang": "ar",
+   "job": "create",
+   "kind": "explainer",
+   "style": "comic_halftone",
+   "also": [
+    "flat_explainer"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "محقق بحبر اسود ثقيل ولوحات مقسمة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "short_film",
+   "style": "comic_halftone",
+   "also": [
+    "film_noir"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "لاعبنا سجل هاتريك، بدي كل هدف مربع لحاله وكلمة كبيرة بتنفجر فوق الشبكة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "sports_highlight",
+   "style": "comic_halftone",
+   "also": [
+    "kinetic_type",
+    "anime_cel"
+   ],
+   "recipe": "scale_slam",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "trap_hits"
+  },
+  {
+   "text": "شعار القناة ينفجر من فقاعة مسننة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "logo_intro",
+   "style": "comic_halftone",
+   "also": [
+    "kinetic_type"
+   ],
+   "recipe": "scale_slam",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "trap_hits"
+  },
+  {
+   "text": "حملة توعية عن الكهرباء بالبيوت. الشخصية الرئيسية جدة بعباءة بطلة، كل ما حد يحط كذا فيشة في مشترك واحد تطير عليه وتقول له جملة في بالونة كلام. الالوان فاقعة والخطوط تخينة زي المطبوع القديم",
+   "lang": "ar",
+   "job": "create",
+   "kind": "charity_psa",
+   "style": "comic_halftone",
+   "also": [
+    "flat_explainer"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "عندي فيديو وأنا بتكلم، اقلبه رسوم محبرة بنقط وحط كلامي في فقاعات",
+   "lang": "ar",
+   "job": "restyle_copy",
+   "kind": "talking_head",
+   "style": "comic_halftone",
+   "also": [
+    "mixed_media_live"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "قبل وبعد صيانة المكيف: لوحة حران ولوحة بردان",
+   "lang": "ar",
+   "job": "create",
+   "kind": "before_after",
+   "style": "comic_halftone",
+   "also": [
+    "flat_explainer"
+   ],
+   "recipe": "word_swap",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "اخبار الحي الاسبوعية على شكل شريط مصور من اربع لقطات، فيها سخرية خفيفة ومن غير تجريح لحد",
+   "lang": "ar",
+   "job": "create",
+   "kind": "news_report",
+   "style": "comic_halftone",
+   "also": [
+    "flat_explainer",
+    "kinetic_type"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "سبع أعذار يقولها الموظف يوم الأحد، كل عذر في إطار مرسوم وتعابير وجه مبالغ فيها، والمدير يظهر ظله كل مرة أكبر من قبل حتى يملأ الإطار الأخير ويقول: صباح الخير",
+   "lang": "ar",
+   "job": "create",
+   "kind": "listicle",
+   "style": "comic_halftone",
+   "also": [
+    "listicle_cards",
+    "kinetic_type"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "soft blush invite, paint blooming around our names",
+   "lang": "en",
+   "job": "create",
+   "kind": "wedding",
+   "style": "watercolor_ink",
+   "also": [
+    "hand_drawn",
+    "arabic_calligraphic"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "lullaby words, colours that spread on wet paper",
+   "lang": "en",
+   "job": "create",
+   "kind": "lyric_video",
+   "style": "watercolor_ink",
+   "also": [
+    "surreal_dream",
+    "hand_drawn"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "hospice thank-you film. nothing loud. let a grey wash slowly fill with colour while a nurse reads the letter from one family, maybe a bird appears at the end out of a single brush stroke",
+   "lang": "en",
+   "job": "create",
+   "kind": "charity_psa",
+   "style": "watercolor_ink",
+   "also": [
+    "paper_collage",
+    "hand_drawn"
+   ],
+   "recipe": "blur_rise",
+   "palette": "nature_green",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "orchestral"
+  },
+  {
+   "text": "botanical tea brand, leaves painted stroke by stroke then steam",
+   "lang": "en",
+   "job": "create",
+   "kind": "food",
+   "style": "watercolor_ink",
+   "also": [
+    "hand_drawn"
+   ],
+   "recipe": "blur_rise",
+   "palette": "nature_green",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "picture book about a whale who is scared of deep water, brushy and gentle like the page is still damp",
+   "lang": "en",
+   "job": "create",
+   "kind": "kids_story",
+   "style": "watercolor_ink",
+   "also": [
+    "hand_drawn"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "my grandfathers war diary, sepia ink sketches appearing as his voice reads. Some pages are water damaged and I'd like those holes left in, the picture simply stopping where the paper ran out",
+   "lang": "en",
+   "job": "create",
+   "kind": "documentary",
+   "style": "watercolor_ink",
+   "also": [
+    "hand_drawn",
+    "paper_collage"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "orchestral"
+  },
+  {
+   "text": "one drop of ink falls and becomes our mark",
+   "lang": "en",
+   "job": "create",
+   "kind": "logo_intro",
+   "style": "watercolor_ink",
+   "also": [
+    "liquid_abstract_3d",
+    "luxury_minimal"
+   ],
+   "recipe": "blur_rise",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "mums portrait photo, bring it up like someone is painting it, for mothers day",
+   "lang": "en",
+   "job": "animate_asset",
+   "kind": "social_greeting",
+   "style": "watercolor_ink",
+   "also": [
+    "hand_drawn"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "silk scarf collection, the prints are all painted by hand, want pigment swirling into fabric",
+   "lang": "en",
+   "job": "create",
+   "kind": "fashion_lookbook",
+   "style": "watercolor_ink",
+   "also": [
+    "luxury_minimal"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "slow bleeding blues for a yoga studio wall",
+   "lang": "en",
+   "job": "create",
+   "kind": "loop_background",
+   "style": "watercolor_ink",
+   "also": [
+    "gradient_aura",
+    "liquid_abstract_3d"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "piano piece, each note a black bloom on white",
+   "lang": "en",
+   "job": "create",
+   "kind": "visualizer",
+   "style": "watercolor_ink",
+   "also": [
+    "liquid_abstract_3d",
+    "gradient_aura"
+   ],
+   "recipe": "blur_rise",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "Three days in a fishing village. I kept a sketchbook and would love the video to feel like turning it, loose lines first and then washes of sea green soaking in, with the smudges left alone because they are honest",
+   "lang": "en",
+   "job": "create",
+   "kind": "travel_vlog",
+   "style": "watercolor_ink",
+   "also": [
+    "hand_drawn"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "how bees pollinate, painterly, for a garden centre",
+   "lang": "en",
+   "job": "create",
+   "kind": "explainer",
+   "style": "watercolor_ink",
+   "also": [
+    "hand_drawn"
+   ],
+   "recipe": "blur_rise",
+   "palette": "nature_green",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "امسية شعرية، حبر على ورق",
+   "lang": "ar",
+   "job": "create",
+   "kind": "event_invite",
+   "style": "watercolor_ink",
+   "also": [
+    "arabic_calligraphic"
+   ],
+   "recipe": "blur_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "orchestral"
+  },
+  {
+   "text": "تهنئة مولود بألوان ناعمة سايحة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "social_greeting",
+   "style": "watercolor_ink",
+   "also": [
+    "arabic_calligraphic"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "قصيدة عن الأندلس، أريد أن يتسرب الحبر في الورق كأنه ذاكرة قديمة وتظهر الأبيات بيتا بعد بيت، مع ظلال أقواس ونوافير لا تكتمل أبدا، وفي الختام تبهت الصفحة كلها إلا كلمة واحدة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "lyric_video",
+   "style": "watercolor_ink",
+   "also": [
+    "arabic_calligraphic"
+   ],
+   "recipe": "blur_rise",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "orchestral"
+  },
+  {
+   "text": "حكاية بنت بترسم باب وتدخله، والالوان بتجري وراها على الورق المبلول، وكل مكان تمشي فيه يتلون لوحده، ولما تزعل الصفحة تبهت وتنشف. من غير كلام، بيانو بس، وآخر لقطة الباب مفتوح على اوضتها",
+   "lang": "ar",
+   "job": "create",
+   "kind": "short_film",
+   "style": "watercolor_ink",
+   "also": [
+    "hand_drawn",
+    "surreal_dream"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "orchestral"
+  },
+  {
+   "text": "بدنا دعوة فرح رايقة، ورد مرسوم بفرشاة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "wedding",
+   "style": "watercolor_ink",
+   "also": [
+    "hand_drawn"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "orchestral"
+  },
+  {
+   "text": "مقهى مختص، البن ينتشر مثل الصبغة في الموية ويرسم خريطة اليمن",
+   "lang": "ar",
+   "job": "create",
+   "kind": "food",
+   "style": "watercolor_ink",
+   "also": [
+    "hand_drawn"
+   ],
+   "recipe": "blur_rise",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "فيديو عن سرطان الأطفال بدون صور مرضى. ابغاه حساس: غيمة رمادية تنزل على الورقة، بعدين الطفل يمسك فرشاة ويلونها شوي شوي لين تصير بالون. والنص قليل جدا ورقم التبرع في النهاية",
+   "lang": "ar",
+   "job": "create",
+   "kind": "charity_psa",
+   "style": "watercolor_ink",
+   "also": [
+    "hand_drawn"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "orchestral"
+  },
+  {
+   "text": "عطر بالياسمين، الريحة تبان كأنها لون بيسيح في الهوا",
+   "lang": "ar",
+   "job": "create",
+   "kind": "product_demo",
+   "style": "watercolor_ink",
+   "also": [
+    "luxury_minimal"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "رياض ففاس للكراء، بغيتو يبان بحال رسمة ديال رحالة قديم، الزليج كيتلون بشوية",
+   "lang": "ar",
+   "job": "create",
+   "kind": "real_estate",
+   "style": "watercolor_ink",
+   "also": [
+    "hand_drawn"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "خد صور رحلة النيل دي واعمل منها رسومات مائية",
+   "lang": "ar",
+   "job": "restyle_copy",
+   "kind": "travel_vlog",
+   "style": "watercolor_ink",
+   "also": [
+    "hand_drawn"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "خلفية ناعمة لشاشة حفل تخرج",
+   "lang": "ar",
+   "job": "create",
+   "kind": "loop_background",
+   "style": "watercolor_ink",
+   "also": [
+    "arabic_calligraphic",
+    "gradient_aura"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "وثائقي قصير عن الخيل العربية بضربات فرشاة سوداء سريعة على ورق خشن، والحركة تترك أثرا يجف",
+   "lang": "ar",
+   "job": "create",
+   "kind": "documentary",
+   "style": "watercolor_ink",
+   "also": [
+    "hand_drawn",
+    "paper_collage"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "orchestral"
+  },
+  {
+   "text": "skate clips with doodles all over them",
+   "lang": "en",
+   "job": "create",
+   "kind": "sports_highlight",
+   "style": "mixed_media_live",
+   "also": [
+    "kinetic_type",
+    "comic_halftone",
+    "ugc_lofi"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "trap_hits"
+  },
+  {
+   "text": "lisbon weekend, scribbled arrows, stickers, handwriting on the real footage. I've got about forty shaky clips, trams mostly, and a tart I dropped on the pavement which deserves its own little tombstone drawn on top",
+   "lang": "en",
+   "job": "create",
+   "kind": "travel_vlog",
+   "style": "mixed_media_live",
+   "also": [
+    "paper_collage",
+    "hand_drawn"
+   ],
+   "recipe": "highlight_swipe",
+   "palette": "warm_earth",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "me explaining tax to freelancers in my kitchen, draw the numbers in the air around my hands",
+   "lang": "en",
+   "job": "create",
+   "kind": "talking_head",
+   "style": "mixed_media_live",
+   "also": [
+    "ugc_lofi",
+    "hand_drawn"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "Live session in a garage. Film grain is fine. While she sings I want chalk lines tracing her guitar, flowers growing out of the amp, words scrawled on the wall behind in time with the chorus, like a teenage diary exploded over the footage",
+   "lang": "en",
+   "job": "create",
+   "kind": "music_video",
+   "style": "mixed_media_live",
+   "also": [
+    "hand_drawn",
+    "paper_collage"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "street taco video, hand drawn steam and crowns on the good ones",
+   "lang": "en",
+   "job": "create",
+   "kind": "food",
+   "style": "mixed_media_live",
+   "also": [
+    "ugc_lofi",
+    "paper_collage"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "models on a roof + cutout shapes + marker scribbles + big type behind their heads",
+   "lang": "en",
+   "job": "create",
+   "kind": "fashion_lookbook",
+   "style": "mixed_media_live",
+   "also": [
+    "paper_collage",
+    "y2k_chrome"
+   ],
+   "recipe": "echo_repeat",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "festival aftermovie but with stickers",
+   "lang": "en",
+   "job": "create",
+   "kind": "event_recap",
+   "style": "mixed_media_live",
+   "also": [
+    "kinetic_type",
+    "paper_collage"
+   ],
+   "recipe": "word_swap",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "film our team for a day and put little illustrated thoughts above everyone's head, the accountant dreaming about surfing, the designer fighting a printer. Nobody reads our job posts so this has to do it instead, real office, real mess, then three roles and a link",
+   "lang": "en",
+   "job": "create",
+   "kind": "recruitment",
+   "style": "mixed_media_live",
+   "also": [
+    "kinetic_type",
+    "ugc_lofi"
+   ],
+   "recipe": "highlight_swipe",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "old fishermen talking on the pier. while they describe the storm of 74, sketch the waves right over the water behind them, white line only, let it wobble and then vanish when they go quiet",
+   "lang": "en",
+   "job": "create",
+   "kind": "interview",
+   "style": "mixed_media_live",
+   "also": [
+    "hand_drawn",
+    "documentary_news"
+   ],
+   "recipe": "highlight_swipe",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "garden makeover, trace the new beds on the old lawn before they appear",
+   "lang": "en",
+   "job": "create",
+   "kind": "before_after",
+   "style": "mixed_media_live",
+   "also": [
+    "ugc_lofi",
+    "hand_drawn"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "clip from the show, studio cams, plus arrows and silly drawings whenever he exaggerates",
+   "lang": "en",
+   "job": "create",
+   "kind": "podcast_clip",
+   "style": "mixed_media_live",
+   "also": [
+    "kinetic_type",
+    "ugc_lofi"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "one photo of me in the jacket. scribble wings and a halo on it that wiggle",
+   "lang": "en",
+   "job": "animate_asset",
+   "kind": "fashion_lookbook",
+   "style": "mixed_media_live",
+   "also": [
+    "paper_collage",
+    "hand_drawn"
+   ],
+   "recipe": "word_pop",
+   "palette": "pastel_soft",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "عيال الروضة مصورين وفوقهم رسوم طباشير",
+   "lang": "ar",
+   "job": "create",
+   "kind": "kids_story",
+   "style": "mixed_media_live",
+   "also": [
+    "cartoon_character",
+    "hand_drawn"
+   ],
+   "recipe": "word_pop",
+   "palette": "pastel_soft",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "تصوير حقيقي لملعب الحارة وفوقه خطوط بيضا بتتبع الكورة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "sports_highlight",
+   "style": "mixed_media_live",
+   "also": [
+    "kinetic_type",
+    "comic_halftone"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "trap_hits"
+  },
+  {
+   "text": "طلعة بر، ستكرات وأسهم وخط يد",
+   "lang": "ar",
+   "job": "create",
+   "kind": "travel_vlog",
+   "style": "mixed_media_live",
+   "also": [
+    "paper_collage",
+    "hand_drawn"
+   ],
+   "recipe": "highlight_swipe",
+   "palette": "warm_earth",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "صورنا الفرن البلدي من الفجر، عايزين نحط فوق اللقطات رسومات باليد: عيش بيضحك، قلوب طالعة مع البخار، وسهم يقول ده عم سيد من سنة ٨٢، وكتابة كبيرة ورا الناس مش فوق وشوشهم",
+   "lang": "ar",
+   "job": "create",
+   "kind": "food",
+   "style": "mixed_media_live",
+   "also": [
+    "ugc_lofi",
+    "paper_collage"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "دكتورة اسنان بتحكي وعم ينرسم حواليها السن من جوا وهي بتأشر عليه",
+   "lang": "ar",
+   "job": "create",
+   "kind": "talking_head",
+   "style": "mixed_media_live",
+   "also": [
+    "hand_drawn",
+    "ugc_lofi"
+   ],
+   "recipe": "highlight_swipe",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "كليب راب مصور بالشارع مع خربشات عالحيطان تتحرك",
+   "lang": "ar",
+   "job": "create",
+   "kind": "music_video",
+   "style": "mixed_media_live",
+   "also": [
+    "paper_collage",
+    "hand_drawn"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "متطوعونا في الميدان، نريد خطوطا بيضاء تكمل ما ينقص المشهد: سقفا فوق بيت مهدوم، وشجرة في ساحة فارغة، وحقيبة على كتف طفل. الصورة حقيقية والرسم حلم، ثم يتحول الرسم إلى الواقع بعد عام",
+   "lang": "ar",
+   "job": "create",
+   "kind": "charity_psa",
+   "style": "mixed_media_live",
+   "also": [
+    "hand_drawn"
+   ],
+   "recipe": "highlight_swipe",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "orchestral"
+  },
+  {
+   "text": "هاكاثون الجامعة يومين، لقطات جوال مع رسوم ايموجي وعناوين تلتصق زي اللاصق",
+   "lang": "ar",
+   "job": "create",
+   "kind": "event_recap",
+   "style": "mixed_media_live",
+   "also": [
+    "kinetic_type",
+    "paper_collage"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "اشتريت شقة قديمة وابي اوريكم وش بسوي فيها، امشي بالغرف وارسموا الاثاث خطوط بيضا فوق التصوير",
+   "lang": "ar",
+   "job": "create",
+   "kind": "real_estate",
+   "style": "mixed_media_live",
+   "also": [
+    "hand_drawn"
+   ],
+   "recipe": "highlight_swipe",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "اعلاننا مصور عادي وممل، زوده ملصقات وحركة رسم",
+   "lang": "ar",
+   "job": "restyle_copy",
+   "kind": "promo_ad",
+   "style": "mixed_media_live",
+   "also": [
+    "paper_collage",
+    "kinetic_type"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "نسأل الناس بالسوق شو أغرب اكلة، ونرسم الجواب فوق راسهم",
+   "lang": "ar",
+   "job": "create",
+   "kind": "interview",
+   "style": "mixed_media_live",
+   "also": [
+    "kinetic_type",
+    "hand_drawn"
+   ],
+   "recipe": "highlight_swipe",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "شعار ملصق يتلزق على حيطة شارع حقيقية",
+   "lang": "ar",
+   "job": "create",
+   "kind": "logo_intro",
+   "style": "mixed_media_live",
+   "also": [
+    "paper_collage",
+    "logo_reveal"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "كيفاش تدير الضفيرة المغربية، تصوير من الفوق مع خطوط ملونة كتبين كل خصلة فين كتمشي",
+   "lang": "ar",
+   "job": "create",
+   "kind": "tutorial_howto",
+   "style": "mixed_media_live",
+   "also": [
+    "ugc_lofi",
+    "hand_drawn"
+   ],
+   "recipe": "highlight_swipe",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "a man opens his fridge and there's an ocean in it",
+   "lang": "en",
+   "job": "create",
+   "kind": "short_film",
+   "style": "surreal_dream",
+   "also": [
+    "liquid_abstract_3d",
+    "photo_parallax",
+    "cinematic_live_action"
+   ],
+   "recipe": "depth_push",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "staircases folding into birds, slow synths",
+   "lang": "en",
+   "job": "create",
+   "kind": "music_video",
+   "style": "surreal_dream",
+   "also": [
+    "liquid_abstract_3d",
+    "gradient_aura"
+   ],
+   "recipe": "depth_push",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "Mattress launch. She lies down and the bedroom ceiling peels away into pink sky, pillows drift past like clouds, a giant moon rolls by on the carpet. No specs, no voice over, just the name at the end and the word tonight",
+   "lang": "en",
+   "job": "create",
+   "kind": "product_demo",
+   "style": "surreal_dream",
+   "also": [
+    "liquid_abstract_3d",
+    "luxury_minimal"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "perfume film where nothing obeys gravity",
+   "lang": "en",
+   "job": "create",
+   "kind": "fashion_lookbook",
+   "style": "surreal_dream",
+   "also": [
+    "luxury_minimal",
+    "photo_parallax"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "eyewear campaign. each lens is a doorway to somewhere that shouldn't exist, desert inside a swimming pool type of thing",
+   "lang": "en",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "surreal_dream",
+   "also": [
+    "luxury_minimal",
+    "liquid_abstract_3d"
+   ],
+   "recipe": "blur_rise",
+   "palette": "dark_luxury",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "trippy but gentle, rooms inside rooms for a 6 minute drone track",
+   "lang": "en",
+   "job": "create",
+   "kind": "visualizer",
+   "style": "surreal_dream",
+   "also": [
+    "liquid_abstract_3d",
+    "gradient_aura"
+   ],
+   "recipe": "depth_push",
+   "palette": "neon_night",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "tourism teaser for our island: fish swimming between the houses, boats hanging from trees, a grandmother pouring the sunset into cups. We're tiny, nobody can find us on a map, so the film can afford to be completely mad as long as the sea looks like our sea",
+   "lang": "en",
+   "job": "create",
+   "kind": "travel_vlog",
+   "style": "surreal_dream",
+   "also": [
+    "photo_parallax",
+    "paper_collage"
+   ],
+   "recipe": "depth_push",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "Take my kid's photo and make her float over the town holding the balloon, rooftops turning into books. It's her 7th birthday and she told me she flew last night, so I want to show her that I believed it",
+   "lang": "en",
+   "job": "animate_asset",
+   "kind": "social_greeting",
+   "style": "surreal_dream",
+   "also": [
+    "photo_parallax",
+    "paper_collage"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "festival of sleep, teaser, melting clocks are banned",
+   "lang": "en",
+   "job": "create",
+   "kind": "trailer",
+   "style": "surreal_dream",
+   "also": [
+    "dark_horror",
+    "cinematic_trailer"
+   ],
+   "recipe": "depth_push",
+   "palette": "dark_luxury",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "endless corridor where doors open onto sky",
+   "lang": "en",
+   "job": "create",
+   "kind": "loop_background",
+   "style": "surreal_dream",
+   "also": [
+    "liquid_abstract_3d",
+    "op_art_pattern"
+   ],
+   "recipe": "depth_push",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "what dementia feels like: furniture changes size, faces swap, the hallway gets longer each time he walks it",
+   "lang": "en",
+   "job": "create",
+   "kind": "charity_psa",
+   "style": "surreal_dream",
+   "also": [
+    "dark_horror",
+    "cinematic_live_action"
+   ],
+   "recipe": "depth_push",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "ice cream parlour ad, people skiing down scoops under a mint green sun",
+   "lang": "en",
+   "job": "create",
+   "kind": "food",
+   "style": "surreal_dream",
+   "also": [
+    "liquid_abstract_3d",
+    "soft_clay_3d"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "كلمات تطفو في غرفة مقلوبة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "lyric_video",
+   "style": "surreal_dream",
+   "also": [
+    "liquid_abstract_3d",
+    "gradient_aura",
+    "watercolor_ink"
+   ],
+   "recipe": "wave_float",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "راجل صحي لقى بيته بقى جوه ساعة يد",
+   "lang": "ar",
+   "job": "create",
+   "kind": "short_film",
+   "style": "surreal_dream",
+   "also": [
+    "photo_parallax",
+    "luxury_minimal"
+   ],
+   "recipe": "depth_push",
+   "palette": "dark_luxury",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "عطر عود، بس مو الاعلان المعتاد. ابي الدخان يصير خيل والخيل يصير كثبان والكثبان تصير شعر امرأة، وكل شي يتحول بدون قطع وبهدوء تام، والزجاجة ما تبان الا في اخر ثانيتين",
+   "lang": "ar",
+   "job": "create",
+   "kind": "product_demo",
+   "style": "surreal_dream",
+   "also": [
+    "luxury_minimal",
+    "liquid_abstract_3d"
+   ],
+   "recipe": "blur_rise",
+   "palette": "dark_luxury",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "حلم جوا حلم، اغنية هادية",
+   "lang": "ar",
+   "job": "create",
+   "kind": "music_video",
+   "style": "surreal_dream",
+   "also": [
+    "liquid_abstract_3d"
+   ],
+   "recipe": "depth_push",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "عرض قفاطين، الموديل تمشي على وجه البحر والثوب يكمل موج",
+   "lang": "ar",
+   "job": "create",
+   "kind": "fashion_lookbook",
+   "style": "surreal_dream",
+   "also": [
+    "luxury_minimal",
+    "paper_collage"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "مدينتي كما أراها في المنام: مآذن تنبت من السحاب، وأزقة تلتف حول نفسها، وقطة بحجم البيت تنظر إلي. لا أريد معلومات سياحية ولا أسماء شوارع، أريد من يشاهدها أن يشتاق إلى مكان لم يزره",
+   "lang": "ar",
+   "job": "create",
+   "kind": "travel_vlog",
+   "style": "surreal_dream",
+   "also": [
+    "photo_parallax"
+   ],
+   "recipe": "depth_push",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "وكالة اعلانات بتدور على مبدعين، خلي المكاتب طايرة والموظفين بيصطادوا افكار من الهوا",
+   "lang": "ar",
+   "job": "create",
+   "kind": "recruitment",
+   "style": "surreal_dream",
+   "also": [
+    "flat_explainer",
+    "paper_collage"
+   ],
+   "recipe": "depth_push",
+   "palette": "pastel_soft",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "طفل ينام وسريره يصير قارب فوق الغيوم",
+   "lang": "ar",
+   "job": "create",
+   "kind": "kids_story",
+   "style": "surreal_dream",
+   "also": [
+    "soft_clay_3d",
+    "watercolor_ink"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "معرض فني عن الاحلام، بدنا الدعوة نفسها تكون حلم: باب بنص الصحرا",
+   "lang": "ar",
+   "job": "create",
+   "kind": "event_invite",
+   "style": "surreal_dream",
+   "also": [
+    "luxury_minimal",
+    "op_art_pattern"
+   ],
+   "recipe": "depth_push",
+   "palette": "dark_luxury",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "الكليب هادا عادي، رجعو ليا بحال شي منام، الحيوط كيذوبو والبنت كتمشي فالسقف",
+   "lang": "ar",
+   "job": "restyle_copy",
+   "kind": "music_video",
+   "style": "surreal_dream",
+   "also": [
+    "liquid_abstract_3d"
+   ],
+   "recipe": "depth_push",
+   "palette": "pastel_soft",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "تطبيق تأمل، المستخدم يفتح الجوال فيطلع منه بحر وجبال تتنفس معه",
+   "lang": "ar",
+   "job": "create",
+   "kind": "app_demo",
+   "style": "surreal_dream",
+   "also": [
+    "glassmorphism",
+    "liquid_abstract_3d"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "الشعار مفتاح يفتح السماء",
+   "lang": "ar",
+   "job": "create",
+   "kind": "logo_intro",
+   "style": "surreal_dream",
+   "also": [
+    "liquid_abstract_3d",
+    "particle_data_tech"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "قصتنا بدأت برسالة غلط. عايزين فيديو الخطوبة يكون زي الحلم، الرسالة تطير وتبقى حمامة، والحمامة تدخل بلكونتها، والبلكونة تطلع بينا لفوق لحد ما البلد تبقى نقط نور",
+   "lang": "ar",
+   "job": "create",
+   "kind": "wedding",
+   "style": "surreal_dream",
+   "also": [
+    "photo_parallax",
+    "watercolor_ink"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "orchestral"
+  },
+  {
+   "text": "a detective, a lamp, a lie",
+   "lang": "en",
+   "job": "create",
+   "kind": "short_film",
+   "style": "film_noir",
+   "also": [
+    "cinematic_trailer",
+    "comic_halftone"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "book trailer, 1940s crime novel, venetian blind shadows across her face",
+   "lang": "en",
+   "job": "create",
+   "kind": "trailer",
+   "style": "film_noir",
+   "also": [
+    "cinematic_trailer",
+    "dark_horror"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "Cocktail bar opening downtown. Black and white, one hard light from the side, smoke curling over the counter, the bartender never shows his whole face. A low voice says the city has secrets, and we serve them cold. Then the address and nothing else",
+   "lang": "en",
+   "job": "create",
+   "kind": "food",
+   "style": "film_noir",
+   "also": [
+    "luxury_minimal",
+    "cinematic_live_action"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "private investigator office ad, don't be cheesy",
+   "lang": "en",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "film_noir",
+   "also": [
+    "comic_halftone"
+   ],
+   "recipe": "typewriter",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "trench coats. wet street. heels echo.",
+   "lang": "en",
+   "job": "create",
+   "kind": "fashion_lookbook",
+   "style": "film_noir",
+   "also": [
+    "luxury_minimal"
+   ],
+   "recipe": "tracking_spread",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "I teach accounting and want to explain invoice fraud like an old mystery film: the client walks in, the numbers don't add up, I follow the paper trail under a swinging bulb until the fake supplier is caught. Play it straight so it ends up funny",
+   "lang": "en",
+   "job": "create",
+   "kind": "explainer",
+   "style": "film_noir",
+   "also": [
+    "comic_halftone",
+    "documentary_news"
+   ],
+   "recipe": "typewriter",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "lighter flicks open in total darkness, reveal the watch for half a second",
+   "lang": "en",
+   "job": "create",
+   "kind": "product_demo",
+   "style": "film_noir",
+   "also": [
+    "luxury_minimal"
+   ],
+   "recipe": "light_sweep",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "double bass and brushes, woman in a doorway",
+   "lang": "en",
+   "job": "create",
+   "kind": "music_video",
+   "style": "film_noir",
+   "also": [
+    "cinematic_trailer"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "audio clip from our unsolved cases show, needs moody visuals, typewriter captions. The case is a jeweller who walked into a hotel lift and never came out, so maybe one lift, one hat on the floor, and a dial going round",
+   "lang": "en",
+   "job": "create",
+   "kind": "podcast_clip",
+   "style": "film_noir",
+   "also": [
+    "documentary_news"
+   ],
+   "recipe": "typewriter",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "murder mystery dinner, 31 Oct, come as a suspect",
+   "lang": "en",
+   "job": "create",
+   "kind": "event_invite",
+   "style": "film_noir",
+   "also": [
+    "comic_halftone"
+   ],
+   "recipe": "typewriter",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "This is a normal selfie of my husband in a hat. It's his 50th, can you turn it into one of those old black and white detective pictures, blinds across the wall, smoke drifting from the ashtray, slow push toward his eyes, then title: the man who forgot the milk",
+   "lang": "en",
+   "job": "animate_asset",
+   "kind": "social_greeting",
+   "style": "film_noir",
+   "also": [
+    "cinematic_trailer"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "unsolved 1951 harbour robbery, police files, long shadows",
+   "lang": "en",
+   "job": "create",
+   "kind": "documentary",
+   "style": "film_noir",
+   "also": [
+    "documentary_news",
+    "cinematic_trailer"
+   ],
+   "recipe": "typewriter",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "فيلا قديمة بتتباع، صورها زي أفلام الأبيض والأسود",
+   "lang": "ar",
+   "job": "create",
+   "kind": "real_estate",
+   "style": "film_noir",
+   "also": [
+    "luxury_minimal",
+    "cinematic_live_action"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "مخبر وسيجارة وشارع مبلول",
+   "lang": "ar",
+   "job": "create",
+   "kind": "short_film",
+   "style": "film_noir",
+   "also": [
+    "cinematic_trailer"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "قهوة ليلية، اضاءة قاسية ودخان وظلال",
+   "lang": "ar",
+   "job": "create",
+   "kind": "food",
+   "style": "film_noir",
+   "also": [
+    "luxury_minimal",
+    "cinematic_live_action"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "عندي رواية بوليسية احداثها في اسكندرية سنة ١٩٤٨. عايز البرومو يمشي ورا راجل ببالطو من ضهره، خطوات على البلاط، شيش شباك مقطع النور على الحيطة، وكل شوية سطر من الرواية يظهر ويختفي قبل ما تلحق تفهمه",
+   "lang": "ar",
+   "job": "create",
+   "kind": "trailer",
+   "style": "film_noir",
+   "also": [
+    "cinematic_trailer",
+    "dark_horror"
+   ],
+   "recipe": "typewriter",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "عطر رجالي غامض، ما يبان الا نص وجهه",
+   "lang": "ar",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "film_noir",
+   "also": [
+    "luxury_minimal"
+   ],
+   "recipe": "light_sweep",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "بودكاست جرائم، محتاج مقطع بصوتي مع ظلال ومروحة سقف تدور",
+   "lang": "ar",
+   "job": "create",
+   "kind": "podcast_clip",
+   "style": "film_noir",
+   "also": [
+    "documentary_news"
+   ],
+   "recipe": "typewriter",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "كانت حفلة تنكرية بطابع الأربعينات، رجاء تحويل لقطاتها إلى مشاهد رمادية كأنها من فيلم قديم",
+   "lang": "ar",
+   "job": "create",
+   "kind": "event_recap",
+   "style": "film_noir",
+   "also": [
+    "luxury_minimal"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "اغنية جاز عربي عن الخيانة. امرأة تنتظر في مقهى فاضي، المطر ينزل على الزجاج، والرجل اللي المفروض يجي نشوف ظله بس على الجدار. ابغى نور واحد فقط في كل مشهد وما نشوف الوان ابد",
+   "lang": "ar",
+   "job": "create",
+   "kind": "music_video",
+   "style": "film_noir",
+   "also": [
+    "cinematic_trailer"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "نعلم الموظفين امن المعلومات كأنها قضية: مين سرق كلمة السر؟",
+   "lang": "ar",
+   "job": "create",
+   "kind": "training_safety",
+   "style": "film_noir",
+   "also": [
+    "comic_halftone"
+   ],
+   "recipe": "typewriter",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "كاتب روايات تشويق، نسجل معه بغرفة معتمة والضو من الشباك بس، وكل سؤال يجيه كأنه تحقيق",
+   "lang": "ar",
+   "job": "create",
+   "kind": "interview",
+   "style": "film_noir",
+   "also": [
+    "documentary_news",
+    "cinematic_live_action"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "اللوغو يطلع من ظل شباك",
+   "lang": "ar",
+   "job": "create",
+   "kind": "logo_intro",
+   "style": "film_noir",
+   "also": [
+    "luxury_minimal"
+   ],
+   "recipe": "light_sweep",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "عندنا اعلان ملون للمكتب القانوني، بدي نسخة منه رمادية وغامضة، الظلال فيها طويلة والمحامي داخل من باب مكتوب عليه اسمه بالقزاز، والموسيقى ساكسفون بعيد. خلوا الكلام نفسه بس كأن الراوي تعبان وما نام من يومين",
+   "lang": "ar",
+   "job": "restyle_copy",
+   "kind": "promo_ad",
+   "style": "film_noir",
+   "also": [
+    "comic_halftone"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "سكايت مهجور، دخان يتحرك ببطء تحت مصباح، خلفية لعرض مسرحي",
+   "lang": "ar",
+   "job": "create",
+   "kind": "loop_background",
+   "style": "film_noir",
+   "also": [
+    "cinematic_trailer"
+   ],
+   "recipe": "blur_rise",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "horror short teaser, don't show the monster",
+   "lang": "en",
+   "job": "create",
+   "kind": "trailer",
+   "style": "dark_horror",
+   "also": [
+    "cinematic_trailer",
+    "film_noir"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "dark_luxury",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "asylum escape game, torch beam, something moves when you turn",
+   "lang": "en",
+   "job": "create",
+   "kind": "gaming_montage",
+   "style": "dark_horror",
+   "also": [
+    "neon_cyber",
+    "cinematic_trailer"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "dark_luxury",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "Haunted barn night. We run it every October for the village and last year nobody was scared. This time the video should be almost black, a lantern swinging, kids' laughter getting slower, a scratch on the wood, silence, then the dates hit hard",
+   "lang": "en",
+   "job": "create",
+   "kind": "event_invite",
+   "style": "dark_horror",
+   "also": [
+    "cinematic_trailer"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "dark_luxury",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "doom metal track, rotting chapel, candles dying one by one",
+   "lang": "en",
+   "job": "create",
+   "kind": "music_video",
+   "style": "dark_horror",
+   "also": [
+    "film_noir",
+    "surreal_dream"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "dark_luxury",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "the baby monitor picks up a second voice",
+   "lang": "en",
+   "job": "create",
+   "kind": "short_film",
+   "style": "dark_horror",
+   "also": [
+    "surreal_dream"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "dark_luxury",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "escape room. make people afraid to book",
+   "lang": "en",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "dark_horror",
+   "also": [
+    "cinematic_trailer"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "dark_luxury",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "lyrics scratched into a wall, light flickers on each line",
+   "lang": "en",
+   "job": "create",
+   "kind": "lyric_video",
+   "style": "dark_horror",
+   "also": [
+    "film_noir"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "dark_luxury",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "We want a road safety film that actually frightens people out of texting at the wheel. Ordinary car, phone glow on her face, the breathing gets louder, a flicker, black. Then just the sound of the phone still buzzing",
+   "lang": "en",
+   "job": "create",
+   "kind": "charity_psa",
+   "style": "dark_horror",
+   "also": [
+    "film_noir",
+    "cinematic_trailer"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "dark_luxury",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "halloween menu, black burger dripping, meat hook shadows, not for children",
+   "lang": "en",
+   "job": "create",
+   "kind": "food",
+   "style": "dark_horror",
+   "also": [
+    "film_noir",
+    "cinematic_trailer"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "dark_luxury",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "creepy listener story clip, captions shaking a bit, tv static",
+   "lang": "en",
+   "job": "create",
+   "kind": "podcast_clip",
+   "style": "dark_horror",
+   "also": [
+    "film_noir",
+    "documentary_news"
+   ],
+   "recipe": "typewriter",
+   "palette": "dark_luxury",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "old photo of our house, make a figure show up in the top window for one frame",
+   "lang": "en",
+   "job": "animate_asset",
+   "kind": "social_greeting",
+   "style": "dark_horror",
+   "also": [
+    "surreal_dream"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "dark_luxury",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "the abandoned sanatorium on our hill: what really happened there. mouldy walls, found tapes, dates in scratched type, keep everybody uneasy the whole way but never invent ghosts, the real files are worse than that",
+   "lang": "en",
+   "job": "create",
+   "kind": "documentary",
+   "style": "dark_horror",
+   "also": [
+    "documentary_news",
+    "film_noir"
+   ],
+   "recipe": "typewriter",
+   "palette": "dark_luxury",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "فيلم رعب قصير، خوفوا الناس من اول ثانية",
+   "lang": "ar",
+   "job": "create",
+   "kind": "trailer",
+   "style": "dark_horror",
+   "also": [
+    "cinematic_trailer"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "dark_luxury",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "لعبة بيت مسكون، ممر طويل ولمبة بترعش",
+   "lang": "ar",
+   "job": "create",
+   "kind": "gaming_montage",
+   "style": "dark_horror",
+   "also": [
+    "cinematic_trailer",
+    "neon_cyber"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "dark_luxury",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "ليلة الرعب بالمول، لا تجي لوحدك",
+   "lang": "ar",
+   "job": "create",
+   "kind": "event_invite",
+   "style": "dark_horror",
+   "also": [
+    "cinematic_trailer"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "dark_luxury",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "امرأة تسمع طرقا من داخل المرآة كل ليلة عند الثالثة. أريد بطئا خانقا، ظلاما يكاد يبتلع الصورة، وجدرانا تتقشر شيئا فشيئا، ولا أريد دما ولا صراخا، فقط ضربة صوت واحدة في آخر المشهد عندما يتوقف الطرق",
+   "lang": "ar",
+   "job": "create",
+   "kind": "short_film",
+   "style": "dark_horror",
+   "also": [
+    "surreal_dream",
+    "film_noir"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "dark_luxury",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "قصص جن من كلام جدتي، مقطع دقيقة، شاشة سودا والكلام يرجف",
+   "lang": "ar",
+   "job": "create",
+   "kind": "podcast_clip",
+   "style": "dark_horror",
+   "also": [
+    "film_noir"
+   ],
+   "recipe": "typewriter",
+   "palette": "dark_luxury",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "بيت الرعب فتح في الملاهي، عايز اعلان يخلي البنات تصرخ والشباب يعملوا نفسهم جامدين، نور بيقطع وباب بيزيق وايد بتطلع مرة واحدة على الكاميرا وبعدها سعر التذكرة عادي جدا كأن مفيش حاجة حصلت",
+   "lang": "ar",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "dark_horror",
+   "also": [
+    "cinematic_trailer"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "dark_luxury",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "خلفية مظلمة لمسرحية مرعبة، ضباب وشي يتحرك",
+   "lang": "ar",
+   "job": "create",
+   "kind": "loop_background",
+   "style": "dark_horror",
+   "also": [
+    "surreal_dream"
+   ],
+   "recipe": "blur_rise",
+   "palette": "dark_luxury",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "قضية اختفاء قرية كاملة قديما، صور متآكلة وصمت ثقيل",
+   "lang": "ar",
+   "job": "create",
+   "kind": "documentary",
+   "style": "dark_horror",
+   "also": [
+    "documentary_news",
+    "film_noir"
+   ],
+   "recipe": "typewriter",
+   "palette": "dark_luxury",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "اغنية ميتال بالعربي، ضو يقطع وعيون بيضا",
+   "lang": "ar",
+   "job": "create",
+   "kind": "music_video",
+   "style": "dark_horror",
+   "also": [
+    "film_noir"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "dark_luxury",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "هاد الفيديو ديال القصبة القديمة عادي بزاف، بغيت ترجعو كيخلع: الألوان مطفية، الضو كيطفى ويشعل، وفالأخير شي خيال كيدوز من ورا الباب. خلي صوت الريح والخطوات فقط وحيد الموسيقى اللي فيه كاملة",
+   "lang": "ar",
+   "job": "restyle_copy",
+   "kind": "travel_vlog",
+   "style": "dark_horror",
+   "also": [
+    "film_noir"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "dark_luxury",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "سلامة في المصنع بس بطريقة تخوف: كل آلة بدون غطا كأنها وحش ينتظر يد العامل",
+   "lang": "ar",
+   "job": "create",
+   "kind": "training_safety",
+   "style": "dark_horror",
+   "also": [
+    "film_noir"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "dark_luxury",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "إعلان ضد المخدرات، غرفة تضيق وتتعفن كلما عاد إليها",
+   "lang": "ar",
+   "job": "create",
+   "kind": "charity_psa",
+   "style": "dark_horror",
+   "also": [
+    "film_noir",
+    "documentary_news"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "dark_luxury",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "شعار قناة قصص مرعبة يترعش ويختفي",
+   "lang": "ar",
+   "job": "create",
+   "kind": "logo_intro",
+   "style": "dark_horror",
+   "also": [
+    "neon_cyber",
+    "film_noir",
+    "retro_vhs"
+   ],
+   "recipe": "glitch_hit",
+   "palette": "dark_luxury",
+   "pace": "fast",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "just me trying the serum in my bathroom, phone propped on the sink",
+   "lang": "en",
+   "job": "create",
+   "kind": "product_demo",
+   "style": "ugc_lofi",
+   "also": [
+    "cinematic_live_action",
+    "mixed_media_live"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "real customer talking, no fancy stuff",
+   "lang": "en",
+   "job": "create",
+   "kind": "testimonial",
+   "style": "ugc_lofi",
+   "also": [
+    "clean_corporate"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "not an ad. well it is. but make it look like my friend filmed it",
+   "lang": "en",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "ugc_lofi",
+   "also": [
+    "kinetic_type"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "eating at the new dumpling place, shaky, honest rating out of 10",
+   "lang": "en",
+   "job": "create",
+   "kind": "food",
+   "style": "ugc_lofi",
+   "also": [
+    "mixed_media_live"
+   ],
+   "recipe": "word_pop",
+   "palette": "warm_earth",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "grwm for a wedding, mirror selfie clips",
+   "lang": "en",
+   "job": "create",
+   "kind": "fashion_lookbook",
+   "style": "ugc_lofi",
+   "also": [
+    "mixed_media_live"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "Record my screen and my face at the same time. I got charged twice by a parking company and this app got it back in two days, I want to just rant about it the way I told my sister, captions like the ones the phone makes, zero music",
+   "lang": "en",
+   "job": "create",
+   "kind": "app_demo",
+   "style": "ugc_lofi",
+   "also": [
+    "saas_ui"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "our baristas saying why they stayed, filmed on break behind the shop",
+   "lang": "en",
+   "job": "create",
+   "kind": "recruitment",
+   "style": "ugc_lofi",
+   "also": [
+    "cinematic_live_action"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "my rental kitchen, 80 quid, before n after, no filters. I'm gonna show the paint going wrong too, and the landlord's text, because every other video like this lies",
+   "lang": "en",
+   "job": "create",
+   "kind": "before_after",
+   "style": "ugc_lofi",
+   "also": [
+    "cinematic_live_action"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "24 hrs in Tbilisi w my mum. mostly her complaining",
+   "lang": "en",
+   "job": "create",
+   "kind": "travel_vlog",
+   "style": "ugc_lofi",
+   "also": [
+    "cinematic_live_action",
+    "mixed_media_live"
+   ],
+   "recipe": "word_pop",
+   "palette": "warm_earth",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "how I unblock a sink, I'm a plumber with 2 mins between jobs and dirty hands, one take in the actual bathroom, text on screen for the three things people always get wrong, and leave in the bit where I drop the spanner",
+   "lang": "en",
+   "job": "create",
+   "kind": "tutorial_howto",
+   "style": "ugc_lofi",
+   "also": [
+    "mixed_media_live"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "Our studio advert gets skipped. Redo it like somebody's flatmate filmed it on a phone: unboxing on the bed, bad light, dog walks through, she says she hated the colour at first and then wore it all week",
+   "lang": "en",
+   "job": "restyle_copy",
+   "kind": "product_demo",
+   "style": "ugc_lofi",
+   "also": [
+    "mixed_media_live"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "day 12 of sobriety, talking in my car",
+   "lang": "en",
+   "job": "create",
+   "kind": "talking_head",
+   "style": "ugc_lofi",
+   "also": [
+    "clean_corporate",
+    "cinematic_live_action"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "school fair clips from parents phones, keep it messy",
+   "lang": "en",
+   "job": "create",
+   "kind": "event_recap",
+   "style": "ugc_lofi",
+   "also": [
+    "mixed_media_live"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "زبونة بتحكي من قلبها، تصوير موبايل",
+   "lang": "ar",
+   "job": "create",
+   "kind": "testimonial",
+   "style": "ugc_lofi",
+   "also": [
+    "clean_corporate"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "ابي اعلان ما يبين انه اعلان",
+   "lang": "ar",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "ugc_lofi",
+   "also": [
+    "kinetic_type"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "بجرب عربية كبدة في امبابة وبقول رأيي بصراحة، من غير مونتاج كتير",
+   "lang": "ar",
+   "job": "create",
+   "kind": "food",
+   "style": "ugc_lofi",
+   "also": [
+    "cinematic_live_action",
+    "mixed_media_live"
+   ],
+   "recipe": "word_pop",
+   "palette": "warm_earth",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "فتح صندوق المكنسة بالبيت والعيال يصارخون ورا",
+   "lang": "ar",
+   "job": "create",
+   "kind": "product_demo",
+   "style": "ugc_lofi",
+   "also": [
+    "cinematic_live_action",
+    "mixed_media_live"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "أنا أم لتلات ولاد وبدي احكي عن تجربتي مع التعليم بالبيت. قاعدة عالكنباية، الغسيل وراي، وبحكي متل ما بحكي لرفيقتي عالتلفون. بدي بس ترجمة بسيطة تحت وما بدي موسيقى ولا ألوان معدلة ابدا",
+   "lang": "ar",
+   "job": "create",
+   "kind": "talking_head",
+   "style": "ugc_lofi",
+   "also": [
+    "cinematic_live_action",
+    "clean_corporate"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "كنت ضايع بمصاريفي والتطبيق ذا ضبطني، اسجل شاشتي واسولف",
+   "lang": "ar",
+   "job": "create",
+   "kind": "app_demo",
+   "style": "ugc_lofi",
+   "also": [
+    "saas_ui"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "لبست نفس العباية سبع ايام، كل يوم قدام مراية المصعد وشوفوا كيف نسقتها. اليوم الثالث كبيت عليها قهوة وهذا لازم يبان، واكتبوا رقم اليوم بخط الجوال العادي، والصوت صوتي بدون تنقية",
+   "lang": "ar",
+   "job": "create",
+   "kind": "fashion_lookbook",
+   "style": "ugc_lofi",
+   "also": [
+    "mixed_media_live"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "بشرتي بعد شهر، بلا فلتر",
+   "lang": "ar",
+   "job": "create",
+   "kind": "before_after",
+   "style": "ugc_lofi",
+   "also": [
+    "cinematic_live_action",
+    "clean_corporate"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "نهار كامل مع مي فأسواق مراكش، مصور غير بالتيليفون، هي كتشطر مع مول البلاغي وأنا كنضحك من ورا الكاميرا. خليه طبيعي، الصوت ديال الزنقة كيبقى والكتابة صغيرة لتحت كتشرح شنو قالت للناس",
+   "lang": "ar",
+   "job": "create",
+   "kind": "travel_vlog",
+   "style": "ugc_lofi",
+   "also": [
+    "cinematic_live_action",
+    "mixed_media_live"
+   ],
+   "recipe": "word_pop",
+   "palette": "warm_earth",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "موظفينا يحكون عن الدوام بدون سكربت وبكاميرا الجوال",
+   "lang": "ar",
+   "job": "create",
+   "kind": "recruitment",
+   "style": "ugc_lofi",
+   "also": [
+    "clean_corporate"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "سر المحشي من ستي، مصوره في مطبخها وهي بتزعقلي، عايز بس كلام على الشاشة بالمقادير لأنها بتقول حبة كده وشوية كده ومحدش فاهم، وسيبوا ضحكها زي ما هو",
+   "lang": "ar",
+   "job": "create",
+   "kind": "tutorial_howto",
+   "style": "ugc_lofi",
+   "also": [
+    "mixed_media_live"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "متطوع يسجل يومه بهاتفه في توزيع البطانيات، صادق وبسيط",
+   "lang": "ar",
+   "job": "create",
+   "kind": "charity_psa",
+   "style": "ugc_lofi",
+   "also": [
+    "cinematic_live_action",
+    "documentary_news"
+   ],
+   "recipe": "word_pop",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "company overview for investors, tidy and short",
+   "lang": "en",
+   "job": "create",
+   "kind": "corporate_profile",
+   "style": "clean_corporate",
+   "also": [
+    "flat_explainer",
+    "cinematic_live_action"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "new starter onboarding: badge, fire exits, who to call",
+   "lang": "en",
+   "job": "create",
+   "kind": "training_safety",
+   "style": "clean_corporate",
+   "also": [
+    "flat_explainer"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "Q3 results for the board, blue bars, no drama",
+   "lang": "en",
+   "job": "create",
+   "kind": "data_report",
+   "style": "clean_corporate",
+   "also": [
+    "data_infographic"
+   ],
+   "recipe": "count_up",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "We're a pension provider and customers don't understand why their contribution goes up each year. Please do something sober in our navy and grey with simple charts, short sentences, a friendly but not jokey voice, and the legal line on screen long enough for people to read it",
+   "lang": "en",
+   "job": "create",
+   "kind": "explainer",
+   "style": "clean_corporate",
+   "also": [
+    "flat_explainer",
+    "saas_ui"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "graduate scheme, logistics firm, smiling teams in the depot, clear steps to apply. Parents watch these as well, so mention salary, the two year plan and the mentor, and show a normal Tuesday rather than a party",
+   "lang": "en",
+   "job": "create",
+   "kind": "recruitment",
+   "style": "clean_corporate",
+   "also": [
+    "cinematic_live_action"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "hospital manager on how the software cut waiting times, name bar below, logo in corner",
+   "lang": "en",
+   "job": "create",
+   "kind": "testimonial",
+   "style": "clean_corporate",
+   "also": [
+    "cinematic_live_action"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "monthly internal bulletin, three updates, lower thirds",
+   "lang": "en",
+   "job": "create",
+   "kind": "news_report",
+   "style": "clean_corporate",
+   "also": [
+    "documentary_news",
+    "data_infographic"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "office park leasing video: floor plates, parking, metro access, contact",
+   "lang": "en",
+   "job": "create",
+   "kind": "real_estate",
+   "style": "clean_corporate",
+   "also": [
+    "cinematic_live_action"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "sit down Q&A with our CFO, two cameras, neutral wall. Six questions, each one shown as plain text before he answers, and a simple bar chart whenever he mentions margins. Shareholders are the audience",
+   "lang": "en",
+   "job": "create",
+   "kind": "interview",
+   "style": "clean_corporate",
+   "also": [
+    "cinematic_live_action"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "Annual conference highlights for people who could not attend. Delegates arriving, the keynote, two quotes from panels, the sponsor wall, a handshake. Brand frame all the way round and attendance figures at the close. Our legal team will check it so nothing cheeky",
+   "lang": "en",
+   "job": "create",
+   "kind": "event_recap",
+   "style": "clean_corporate",
+   "also": [
+    "cinematic_live_action"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "procurement portal walkthrough for suppliers",
+   "lang": "en",
+   "job": "create",
+   "kind": "app_demo",
+   "style": "clean_corporate",
+   "also": [
+    "saas_ui"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "last years profile looks dated, same script, new brand colours and cleaner bars",
+   "lang": "en",
+   "job": "restyle_copy",
+   "kind": "corporate_profile",
+   "style": "clean_corporate",
+   "also": [
+    "flat_explainer"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "foundation impact summary for donors, 5 figures, sensible tone",
+   "lang": "en",
+   "job": "create",
+   "kind": "charity_psa",
+   "style": "clean_corporate",
+   "also": [
+    "data_infographic",
+    "cinematic_live_action"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "فيديو تعريفي لشركة مقاولات، رسمي ومرتب",
+   "lang": "ar",
+   "job": "create",
+   "kind": "corporate_profile",
+   "style": "clean_corporate",
+   "also": [
+    "cinematic_live_action",
+    "flat_explainer"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "اجراءات الاخلاء عند الحريق لموظفي البنك",
+   "lang": "ar",
+   "job": "create",
+   "kind": "training_safety",
+   "style": "clean_corporate",
+   "also": [
+    "flat_explainer"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "نتائج الربع الاول للمساهمين، ارقام واضحة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "data_report",
+   "style": "clean_corporate",
+   "also": [
+    "data_infographic"
+   ],
+   "recipe": "count_up",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "خدمة حكومية جديدة لتجديد الرخص أونلاين، والمراجعين أغلبهم كبار بالسن. نبي شرح هادئ خطوة خطوة بألوان الهوية، خط كبير، أيقونات معروفة، وصوت مذيع رزين، وفي الآخر رقم مركز الاتصال يقعد خمس ثواني",
+   "lang": "ar",
+   "job": "create",
+   "kind": "explainer",
+   "style": "clean_corporate",
+   "also": [
+    "flat_explainer"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "مدير مدرسة يتحدث عن تجربته مع نظام الحضور، مع شريط اسم وشعار",
+   "lang": "ar",
+   "job": "create",
+   "kind": "testimonial",
+   "style": "clean_corporate",
+   "also": [
+    "cinematic_live_action"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "بنك بيعين خريجين جداد، عايزين حاجة محترمة توري المكاتب والفريق والمميزات. الادارة محافظة شوية فبلاش هزار، خلوا الكلام قصير والانتقالات هادية واللوجو ثابت فوق، وفي الاخر اخر ميعاد للتقديم",
+   "lang": "ar",
+   "job": "create",
+   "kind": "recruitment",
+   "style": "clean_corporate",
+   "also": [
+    "cinematic_live_action"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "نشرة داخلية كل شهر فيها اخبار الفروع وصور التكريم",
+   "lang": "ar",
+   "job": "create",
+   "kind": "news_report",
+   "style": "clean_corporate",
+   "also": [
+    "data_infographic",
+    "documentary_news"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "مقابلة مع المديرة التنفيذية عن خطة السنة القادمة، خلفية مكتب مضيئة، أسئلة مكتوبة على الشاشة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "interview",
+   "style": "clean_corporate",
+   "also": [
+    "cinematic_live_action"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "مكتب محاسبة في عمّان بدو يعرّف الشركات الصغيرة على باقاته. ما بدنا مزح ولا ألوان صارخة، بدنا ثقة: ناس ببدلات بسيطة عم تشتغل، ثلاث باقات جنب بعض، وجملة وحدة تقول نحن نهتم بأرقامك",
+   "lang": "ar",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "clean_corporate",
+   "also": [
+    "flat_explainer",
+    "saas_ui"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "دعوة للجمعية العمومية يوم الاثنين، الوقت والقاعة وجدول الاعمال",
+   "lang": "ar",
+   "job": "create",
+   "kind": "event_invite",
+   "style": "clean_corporate",
+   "also": [
+    "flat_explainer"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "الهيكل التنظيمي صورة ثابتة، خلوه يظهر ادارة ادارة",
+   "lang": "ar",
+   "job": "animate_asset",
+   "kind": "corporate_profile",
+   "style": "clean_corporate",
+   "also": [
+    "logo_reveal"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "خمس سياسات لازم يعرفها كل موظف جديد",
+   "lang": "ar",
+   "job": "create",
+   "kind": "listicle",
+   "style": "clean_corporate",
+   "also": [
+    "flat_explainer",
+    "listicle_cards"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "family archive, 1920 to now, slow drift through each picture",
+   "lang": "en",
+   "job": "create",
+   "kind": "documentary",
+   "style": "photo_parallax",
+   "also": [
+    "documentary_news"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "orchestral"
+  },
+  {
+   "text": "only have stills from the day, can they breathe a bit",
+   "lang": "en",
+   "job": "create",
+   "kind": "wedding",
+   "style": "photo_parallax",
+   "also": [
+    "cinematic_live_action",
+    "paper_collage"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "orchestral"
+  },
+  {
+   "text": "listing photos only, no video. slow glide through the rooms",
+   "lang": "en",
+   "job": "create",
+   "kind": "real_estate",
+   "style": "photo_parallax",
+   "also": [
+    "cinematic_live_action"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "I shot eleven frames in Patagonia last winter and never filmed a second. Separate the climbers from the ridge, push in very gently, let some snow pass between the layers, and give each one time. No captions except the altitude on the last one",
+   "lang": "en",
+   "job": "create",
+   "kind": "travel_vlog",
+   "style": "photo_parallax",
+   "also": [
+    "cinematic_live_action",
+    "cinematic_trailer"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "nature_green",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "grandad's navy photo, lift him off the background and move past him slowly",
+   "lang": "en",
+   "job": "animate_asset",
+   "kind": "social_greeting",
+   "style": "photo_parallax",
+   "also": [
+    "documentary_news"
+   ],
+   "recipe": "blur_rise",
+   "palette": "retro_faded",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "orchestral"
+  },
+  {
+   "text": "club history in 12 press photos, players step out from the crowd. The older prints are scratched and I love that, keep it. Big year numbers sliding behind the players, crowd noise swelling, finish on this season's squad",
+   "lang": "en",
+   "job": "create",
+   "kind": "sports_highlight",
+   "style": "photo_parallax",
+   "also": [
+    "kinetic_type",
+    "cinematic_trailer"
+   ],
+   "recipe": "light_sweep",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "the photographer gave us 9 portraits from the camp, we have no footage and we don't want any. Let the faces sit there, a little depth behind them, names underneath, a cello maybe. People should stop scrolling",
+   "lang": "en",
+   "job": "create",
+   "kind": "charity_psa",
+   "style": "photo_parallax",
+   "also": [
+    "documentary_news",
+    "cinematic_live_action"
+   ],
+   "recipe": "blur_rise",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "orchestral"
+  },
+  {
+   "text": "menu shots with depth, steam added over the still plate",
+   "lang": "en",
+   "job": "create",
+   "kind": "food",
+   "style": "photo_parallax",
+   "also": [
+    "cinematic_live_action"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "lookbook stills come alive, hair and fabric in front of background type",
+   "lang": "en",
+   "job": "create",
+   "kind": "fashion_lookbook",
+   "style": "photo_parallax",
+   "also": [
+    "luxury_minimal"
+   ],
+   "recipe": "tracking_spread",
+   "palette": "clean_light",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "gala photos, 3d zoom effect thing",
+   "lang": "en",
+   "job": "create",
+   "kind": "event_recap",
+   "style": "photo_parallax",
+   "also": [
+    "clean_corporate"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "no video from the flood, 5 agency stills, respectful motion",
+   "lang": "en",
+   "job": "create",
+   "kind": "news_report",
+   "style": "photo_parallax",
+   "also": [
+    "documentary_news"
+   ],
+   "recipe": "highlight_swipe",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "photo book launch about miners, coal dust floating in front of the faces. Forty years of pictures from one valley. Go slowly into each pair of eyes, one sentence from the writer between chapters, cover last",
+   "lang": "en",
+   "job": "create",
+   "kind": "trailer",
+   "style": "photo_parallax",
+   "also": [
+    "cinematic_trailer",
+    "documentary_news"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "dark_luxury",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "album cover split in layers, drifts with the bass",
+   "lang": "en",
+   "job": "create",
+   "kind": "visualizer",
+   "style": "photo_parallax",
+   "also": [
+    "surreal_dream"
+   ],
+   "recipe": "blur_rise",
+   "palette": "dark_luxury",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "صور جدي القديمة تتحرك بهدوء",
+   "lang": "ar",
+   "job": "create",
+   "kind": "documentary",
+   "style": "photo_parallax",
+   "also": [
+    "documentary_news"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "retro_faded",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "orchestral"
+  },
+  {
+   "text": "عندنا صور الفرح بس والفيديو ضاع، الحقونا بحاجة حلوة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "wedding",
+   "style": "photo_parallax",
+   "also": [
+    "paper_collage",
+    "cinematic_live_action"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "orchestral"
+  },
+  {
+   "text": "صور الشقة ثابتة، ابغاها تعطي احساس انك تمشي داخلها",
+   "lang": "ar",
+   "job": "create",
+   "kind": "real_estate",
+   "style": "photo_parallax",
+   "also": [
+    "cinematic_live_action"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "clean_light",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "صورة وحدة لطفل وخيمته، الكاميرا تقرب ببطء",
+   "lang": "ar",
+   "job": "create",
+   "kind": "charity_psa",
+   "style": "photo_parallax",
+   "also": [
+    "documentary_news"
+   ],
+   "recipe": "blur_rise",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "orchestral"
+  },
+  {
+   "text": "التقطت هذه الصور في البتراء مع أول ضوء. أريد فصل الصخر عن الناس والجمال، وأن تتقدم الكاميرا في الممر ببطء شديد حتى تظهر الواجهة، مع غبار خفيف في الهواء وصوت ناي بعيد وبلا أي كتابة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "travel_vlog",
+   "style": "photo_parallax",
+   "also": [
+    "cinematic_trailer",
+    "documentary_news"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "orchestral"
+  },
+  {
+   "text": "هذي صورة الحي سنة ستين، خل الدكاكين ورا والرجال قدام",
+   "lang": "ar",
+   "job": "animate_asset",
+   "kind": "documentary",
+   "style": "photo_parallax",
+   "also": [
+    "documentary_news"
+   ],
+   "recipe": "blur_rise",
+   "palette": "retro_faded",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "orchestral"
+  },
+  {
+   "text": "عزاء لوالدنا، صوره من شبابه لآخر أيامه",
+   "lang": "ar",
+   "job": "create",
+   "kind": "social_greeting",
+   "style": "photo_parallax",
+   "also": [
+    "documentary_news"
+   ],
+   "recipe": "blur_rise",
+   "palette": "mono_contrast",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "orchestral"
+  },
+  {
+   "text": "تكريم المعلمات، صور فقط، كل وحدة تطلع من الخلفية واسمها جنبها، وسنوات خدمتها تحت. عندنا ثلاث وعشرين معلمة فلا نطول على وحدة وننسى الثانية، والنهاية صورة جماعية يتحرك فيها الصف الاول قدام الثاني",
+   "lang": "ar",
+   "job": "create",
+   "kind": "event_recap",
+   "style": "photo_parallax",
+   "also": [
+    "clean_corporate"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "clean_light",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "صورنا الأطباق مع مصور محترف ومعندناش ميزانية فيديو. عايز الصور نفسها تتحرك: الطبق قدام والترابيزة ورا، بخار خفيف، وكاميرا بتلف سنة صغيرة، واسم كل طبق يعدي من ورا الكوباية",
+   "lang": "ar",
+   "job": "create",
+   "kind": "food",
+   "style": "photo_parallax",
+   "also": [
+    "cinematic_live_action"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "كليب من صور البلد القديمة، بيروت والترام، العمق يتغير مع العود",
+   "lang": "ar",
+   "job": "create",
+   "kind": "music_video",
+   "style": "photo_parallax",
+   "also": [
+    "documentary_news",
+    "surreal_dream"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "retro_faded",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "نجم النادي اعتزل، أجمل صوره بعمق وبطء",
+   "lang": "ar",
+   "job": "create",
+   "kind": "sports_highlight",
+   "style": "photo_parallax",
+   "also": [
+    "cinematic_trailer"
+   ],
+   "recipe": "light_sweep",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "layered",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "صور مجوهرات ثابتة، نبغى القطعة تطفو قدام الموديل وشوية لمعان",
+   "lang": "ar",
+   "job": "create",
+   "kind": "fashion_lookbook",
+   "style": "photo_parallax",
+   "also": [
+    "luxury_minimal"
+   ],
+   "recipe": "tracking_spread",
+   "palette": "clean_light",
+   "pace": "calm",
+   "depth": "layered",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "city traffic as streams of light, one night",
+   "lang": "en",
+   "job": "create",
+   "kind": "data_report",
+   "style": "particle_data_tech",
+   "also": [
+    "data_infographic"
+   ],
+   "recipe": "count_up",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "how our ai finds tumours, dots cluster until the shape shows itself",
+   "lang": "en",
+   "job": "create",
+   "kind": "explainer",
+   "style": "particle_data_tech",
+   "also": [
+    "data_infographic",
+    "glassmorphism"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "thousands of sparks gather into our mark",
+   "lang": "en",
+   "job": "create",
+   "kind": "logo_intro",
+   "style": "particle_data_tech",
+   "also": [
+    "neon_cyber",
+    "liquid_abstract_3d",
+    "logo_reveal"
+   ],
+   "recipe": "blur_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "conference stage backdrop, drifting points, nothing distracting, seamless",
+   "lang": "en",
+   "job": "create",
+   "kind": "loop_background",
+   "style": "particle_data_tech",
+   "also": [
+    "neon_cyber",
+    "gradient_aura"
+   ],
+   "recipe": "blur_rise",
+   "palette": "neon_night",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "We're a satellite firm. Begin with a single dot over the ocean, then a second, lines linking them, until the whole globe is a mesh you can fly through, and our founder's voice says what all those links are for. Serious, precise, a bit of awe",
+   "lang": "en",
+   "job": "create",
+   "kind": "corporate_profile",
+   "style": "particle_data_tech",
+   "also": [
+    "clean_corporate",
+    "data_infographic"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "cybersecurity summit teaser, a mesh that gets pierced and heals",
+   "lang": "en",
+   "job": "create",
+   "kind": "trailer",
+   "style": "particle_data_tech",
+   "also": [
+    "neon_cyber",
+    "cinematic_trailer"
+   ],
+   "recipe": "blur_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "dancer made out of dust, techno, she scatters on every drop",
+   "lang": "en",
+   "job": "create",
+   "kind": "music_video",
+   "style": "particle_data_tech",
+   "also": [
+    "neon_cyber"
+   ],
+   "recipe": "blur_rise",
+   "palette": "neon_night",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "point cloud that breathes w the kick drum",
+   "lang": "en",
+   "job": "create",
+   "kind": "visualizer",
+   "style": "particle_data_tech",
+   "also": [
+    "neon_cyber",
+    "liquid_abstract_3d"
+   ],
+   "recipe": "blur_rise",
+   "palette": "neon_night",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "data science meetup invite, dots form the date",
+   "lang": "en",
+   "job": "create",
+   "kind": "event_invite",
+   "style": "particle_data_tech",
+   "also": [
+    "neon_cyber"
+   ],
+   "recipe": "blur_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "Hearing aid launch. The sound itself should be visible: noise as a messy swarm of glowing grains in a restaurant, then the device goes in and the swarm calms into one clean ribbon which is her daughter's voice. Show the product only after that",
+   "lang": "en",
+   "job": "create",
+   "kind": "product_demo",
+   "style": "particle_data_tech",
+   "also": [
+    "product_hero_3d",
+    "neon_cyber"
+   ],
+   "recipe": "blur_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "our fraud detection dashboard but as a living network, bad nodes flare red. Buyers are bank people, so start wide and calm, let one tiny pulse look wrong, chase it through four accounts, and freeze it before the money leaves",
+   "lang": "en",
+   "job": "create",
+   "kind": "app_demo",
+   "style": "particle_data_tech",
+   "also": [
+    "saas_ui",
+    "glassmorphism"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "the birth of stars, told with glowing dust that gathers and ignites",
+   "lang": "en",
+   "job": "create",
+   "kind": "documentary",
+   "style": "particle_data_tech",
+   "also": [
+    "data_infographic",
+    "documentary_news"
+   ],
+   "recipe": "blur_rise",
+   "palette": "tech_blue",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "attached svg, dissolve it to light and bring it back",
+   "lang": "en",
+   "job": "animate_asset",
+   "kind": "logo_intro",
+   "style": "particle_data_tech",
+   "also": [
+    "liquid_abstract_3d",
+    "neon_cyber"
+   ],
+   "recipe": "blur_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "الشعار يتجمع من نقط ضوء",
+   "lang": "ar",
+   "job": "create",
+   "kind": "logo_intro",
+   "style": "particle_data_tech",
+   "also": [
+    "neon_cyber",
+    "logo_reveal"
+   ],
+   "recipe": "blur_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "خلفية شبكة نقاط متحركة لمؤتمر تقني",
+   "lang": "ar",
+   "job": "create",
+   "kind": "loop_background",
+   "style": "particle_data_tech",
+   "also": [
+    "neon_cyber",
+    "gradient_aura"
+   ],
+   "recipe": "blur_rise",
+   "palette": "tech_blue",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "كيف يتعلم الذكاء الاصطناعي؟ خلايا ضوئية تتوصل ببعض",
+   "lang": "ar",
+   "job": "create",
+   "kind": "explainer",
+   "style": "particle_data_tech",
+   "also": [
+    "data_infographic",
+    "glassmorphism"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "شركة اتصالات نبي نوضح انها تربط المملكة كلها: نقطة في الرياض تنور، بعدها خيوط نور تروح للمدن وحدة وحدة، لين يصير عندنا خريطة كاملة من الضو، ثم تنزل الكاميرا بين الخيوط وتوصل لبيت وبنت تكلم أبوها",
+   "lang": "ar",
+   "job": "create",
+   "kind": "corporate_profile",
+   "style": "particle_data_tech",
+   "also": [
+    "clean_corporate",
+    "neon_cyber"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "مليون مستخدم، كل واحد نقطة، والنقط بتعمل الرقم",
+   "lang": "ar",
+   "job": "create",
+   "kind": "data_report",
+   "style": "particle_data_tech",
+   "also": [
+    "data_infographic"
+   ],
+   "recipe": "count_up",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "مغنية وجهها يتكون من حبيبات ويتفكك مع الريح",
+   "lang": "ar",
+   "job": "create",
+   "kind": "music_video",
+   "style": "particle_data_tech",
+   "also": [
+    "neon_cyber",
+    "surreal_dream"
+   ],
+   "recipe": "blur_rise",
+   "palette": "neon_night",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "مسابقة روبوتات للطلبة، بداية من ذرات طايرة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "trailer",
+   "style": "particle_data_tech",
+   "also": [
+    "cinematic_trailer",
+    "neon_cyber"
+   ],
+   "recipe": "blur_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "كل متبرع بالدم نقطة حمراء صغيرة. في البداية نقطة وحيدة في الظلام، ثم تتبعها أخرى، ثم آلاف، حتى ترسم النقاط قلبا ينبض، ويتراجع المشهد لنرى أن القلب نفسه مدينة كاملة مضيئة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "charity_psa",
+   "style": "particle_data_tech",
+   "also": [
+    "data_infographic"
+   ],
+   "recipe": "blur_rise",
+   "palette": "tech_blue",
+   "pace": "calm",
+   "depth": "full_3d",
+   "sound": "orchestral"
+  },
+  {
+   "text": "معرض التقنية، لقطات تتفتت لجسيمات وتتحول للي بعدها",
+   "lang": "ar",
+   "job": "create",
+   "kind": "event_recap",
+   "style": "particle_data_tech",
+   "also": [
+    "neon_cyber"
+   ],
+   "recipe": "blur_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "اليوم الوطني، حبيبات خضرا وذهبية ترسم الصقر",
+   "lang": "ar",
+   "job": "create",
+   "kind": "social_greeting",
+   "style": "particle_data_tech",
+   "also": [
+    "neon_cyber",
+    "arabic_calligraphic"
+   ],
+   "recipe": "blur_rise",
+   "palette": "dark_luxury",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "بدنا علماء بيانات، خلي الفريق يبان كأنه شبكة عم تكبر وفي عقدة فاضية مكان المتقدم. ما بدنا ابتسامات ومكاتب، بدنا الشخص الفضولي يحس انو في لغز ناقصو هو، وبالاخر العقدة تضوي ويطلع رابط التقديم",
+   "lang": "ar",
+   "job": "create",
+   "kind": "recruitment",
+   "style": "particle_data_tech",
+   "also": [
+    "neon_cyber",
+    "clean_corporate"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "عندنا ديمو عادي للمنصة، حولوه لعالم من خطوط ضوء ونقاط كأننا ندخل وسط البيانات",
+   "lang": "ar",
+   "job": "restyle_copy",
+   "kind": "app_demo",
+   "style": "particle_data_tech",
+   "also": [
+    "glassmorphism",
+    "neon_cyber"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "tech_blue",
+   "pace": "medium",
+   "depth": "full_3d",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "endless zoom of black and white rings",
+   "lang": "en",
+   "job": "create",
+   "kind": "loop_background",
+   "style": "op_art_pattern",
+   "also": [
+    "gradient_aura",
+    "kinetic_type",
+    "liquid_abstract_3d"
+   ],
+   "recipe": "tracking_spread",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "minimal techno, stripes that seem to bend",
+   "lang": "en",
+   "job": "create",
+   "kind": "visualizer",
+   "style": "op_art_pattern",
+   "also": [
+    "liquid_abstract_3d",
+    "y2k_chrome"
+   ],
+   "recipe": "spin_in",
+   "palette": "mono_contrast",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "our initials hidden in moving lines, you only see them when it stops",
+   "lang": "en",
+   "job": "create",
+   "kind": "logo_intro",
+   "style": "op_art_pattern",
+   "also": [
+    "swiss_editorial",
+    "logo_reveal"
+   ],
+   "recipe": "spin_in",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "Typography night at the print school. Poster is just concentric squares so the video should be the same squares sliding against each other until your eyes buzz, and the date appears in the gap between two of them. Two colours max",
+   "lang": "en",
+   "job": "create",
+   "kind": "event_invite",
+   "style": "op_art_pattern",
+   "also": [
+    "swiss_editorial",
+    "kinetic_type"
+   ],
+   "recipe": "word_swap",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "houndstooth coats, the fabric pattern takes over the whole screen, model disappears in it",
+   "lang": "en",
+   "job": "create",
+   "kind": "fashion_lookbook",
+   "style": "op_art_pattern",
+   "also": [
+    "swiss_editorial"
+   ],
+   "recipe": "spin_in",
+   "palette": "mono_contrast",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "60s psychedelic band, spinning checks, hypnotic. We recorded on tape and the chorus literally goes round and round, so wherever the song circles the picture should circle too, until nobody can say which way is up",
+   "lang": "en",
+   "job": "create",
+   "kind": "music_video",
+   "style": "op_art_pattern",
+   "also": [
+    "liquid_abstract_3d"
+   ],
+   "recipe": "spin_in",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "optician advert, if this looks like it's moving book an eye test",
+   "lang": "en",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "op_art_pattern",
+   "also": [
+    "swiss_editorial",
+    "kinetic_type"
+   ],
+   "recipe": "spin_in",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "calming tiles that turn into each other forever, for the dentist waiting room",
+   "lang": "en",
+   "job": "create",
+   "kind": "loop_background",
+   "style": "op_art_pattern",
+   "also": [
+    "gradient_aura"
+   ],
+   "recipe": "blur_rise",
+   "palette": "pastel_soft",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "I lecture on perception and need a two minute piece on why the brain sees motion in still patterns. Start with one circle, repeat it, shift the spacing, and let the class feel it go wrong before the voice explains anything",
+   "lang": "en",
+   "job": "create",
+   "kind": "explainer",
+   "style": "op_art_pattern",
+   "also": [
+    "flat_explainer",
+    "swiss_editorial"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "scan of my tile print textile, get it to kaleidoscope without a seam",
+   "lang": "en",
+   "job": "animate_asset",
+   "kind": "fashion_lookbook",
+   "style": "op_art_pattern",
+   "also": [
+    "paper_collage"
+   ],
+   "recipe": "spin_in",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "thriller about a mind reader, spiral, just spiral",
+   "lang": "en",
+   "job": "create",
+   "kind": "trailer",
+   "style": "op_art_pattern",
+   "also": [
+    "film_noir",
+    "surreal_dream"
+   ],
+   "recipe": "tracking_spread",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "shapes that flip from birds to fish, counting to ten",
+   "lang": "en",
+   "job": "create",
+   "kind": "kids_story",
+   "style": "op_art_pattern",
+   "also": [
+    "flat_explainer"
+   ],
+   "recipe": "word_pop",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "playful_pluck"
+  },
+  {
+   "text": "sleep survey, results shown as vibrating moire bands",
+   "lang": "en",
+   "job": "create",
+   "kind": "data_report",
+   "style": "op_art_pattern",
+   "also": [
+    "data_infographic",
+    "swiss_editorial"
+   ],
+   "recipe": "count_up",
+   "palette": "bold_primary",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "زخارف هندسية تتكرر بلا نهاية",
+   "lang": "ar",
+   "job": "create",
+   "kind": "loop_background",
+   "style": "op_art_pattern",
+   "also": [
+    "arabic_calligraphic",
+    "gradient_aura"
+   ],
+   "recipe": "spin_in",
+   "palette": "dark_luxury",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "موسيقى هاوس، مربعات ابيض واسود بتزغلل العين",
+   "lang": "ar",
+   "job": "create",
+   "kind": "visualizer",
+   "style": "op_art_pattern",
+   "also": [
+    "liquid_abstract_3d"
+   ],
+   "recipe": "spin_in",
+   "palette": "mono_contrast",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "معرض فن اسلامي معاصر، نجمة ثمانية تتكاثر وتتبدل",
+   "lang": "ar",
+   "job": "create",
+   "kind": "event_invite",
+   "style": "op_art_pattern",
+   "also": [
+    "arabic_calligraphic",
+    "swiss_editorial"
+   ],
+   "recipe": "spin_in",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "شعارنا يختفي وسط خطوط متموجة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "logo_intro",
+   "style": "op_art_pattern",
+   "also": [
+    "arabic_calligraphic",
+    "swiss_editorial"
+   ],
+   "recipe": "spin_in",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "عندي براند سجاد مغربي والنقشة هي كل الحكاية. بغيت نبداو من عقدة وحدة، ومن بعد المعينات كيتكرروا ويكبرو حتى يعمرو الشاشة، والعين ما تبقاش عارفة واش السجاد كيتحرك ولا هي، ومن بعد كنخرجو لبيت فيه الزربية",
+   "lang": "ar",
+   "job": "create",
+   "kind": "fashion_lookbook",
+   "style": "op_art_pattern",
+   "also": [
+    "arabic_calligraphic"
+   ],
+   "recipe": "spin_in",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "اغنية الكترونية، دوائر تدخل ببعض وتدوخ",
+   "lang": "ar",
+   "job": "create",
+   "kind": "music_video",
+   "style": "op_art_pattern",
+   "also": [
+    "liquid_abstract_3d"
+   ],
+   "recipe": "spin_in",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "محل نظارات، اختبر عينك: هل الدوائر تتحرك؟",
+   "lang": "ar",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "op_art_pattern",
+   "also": [
+    "swiss_editorial",
+    "kinetic_type"
+   ],
+   "recipe": "scale_slam",
+   "palette": "bold_primary",
+   "pace": "fast",
+   "depth": "flat",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "شاشة خلف المنشد في أمسية رمضانية، نريد نقوشا متداخلة تدور ببطء شديد ولا تكرر نفسها بشكل ملحوظ، ذهبي خافت على كحلي، وألا تسرق الانتباه منه أبدا لأن الحفل يمتد ساعتين كاملتين",
+   "lang": "ar",
+   "job": "create",
+   "kind": "loop_background",
+   "style": "op_art_pattern",
+   "also": [
+    "arabic_calligraphic",
+    "gradient_aura"
+   ],
+   "recipe": "blur_rise",
+   "palette": "dark_luxury",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "orchestral"
+  },
+  {
+   "text": "ليه عينينا بتتخدع؟ خطين نفس الطول وواحد باين اطول",
+   "lang": "ar",
+   "job": "create",
+   "kind": "explainer",
+   "style": "op_art_pattern",
+   "also": [
+    "flat_explainer"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "جمعة مباركة بنقش يتفتح مثل الوردة بدون توقف",
+   "lang": "ar",
+   "job": "create",
+   "kind": "social_greeting",
+   "style": "op_art_pattern",
+   "also": [
+    "arabic_calligraphic"
+   ],
+   "recipe": "spin_in",
+   "palette": "dark_luxury",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "orchestral"
+  },
+  {
+   "text": "مقطع صوت فقط عن التنويم المغناطيسي، بدنا شي بصري يسحب العين طول الدقيقة، لولب او مربعات عم تتنفس، المهم يضل ماشي مع ايقاع صوت الدكتور وما يقطع ولا مرة لانو القطع بيفيّق الناس",
+   "lang": "ar",
+   "job": "create",
+   "kind": "podcast_clip",
+   "style": "op_art_pattern",
+   "also": [
+    "swiss_editorial",
+    "gradient_aura"
+   ],
+   "recipe": "spin_in",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "minimal_pulse"
+  },
+  {
+   "text": "خد حركة الفيديو ده واعمله خطوط ابيض واسود بس",
+   "lang": "ar",
+   "job": "restyle_copy",
+   "kind": "visualizer",
+   "style": "op_art_pattern",
+   "also": [
+    "liquid_abstract_3d"
+   ],
+   "recipe": "spin_in",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "electronic_drive"
+  },
+  {
+   "text": "two brothers fix a boat, hardly speak",
+   "lang": "en",
+   "job": "create",
+   "kind": "short_film",
+   "style": "cinematic_live_action",
+   "also": [
+    "cinematic_trailer",
+    "documentary_news"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "golden hour vows, handheld, natural sound, no effects please",
+   "lang": "en",
+   "job": "create",
+   "kind": "wedding",
+   "style": "cinematic_live_action",
+   "also": [
+    "photo_parallax"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "orchestral"
+  },
+  {
+   "text": "olive oil brand film, my dad's hands, morning light, real sweat",
+   "lang": "en",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "cinematic_live_action",
+   "also": [
+    "cinematic_trailer",
+    "ugc_lofi"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "Winter in the Faroe islands. I want wind in the microphone, sheep in fog, a woman closing a red door, people not performing. Shallow focus, a little grain, muted greens, and please no drone-with-epic-drums thing, everyone has done it",
+   "lang": "en",
+   "job": "create",
+   "kind": "travel_vlog",
+   "style": "cinematic_live_action",
+   "also": [
+    "cinematic_trailer"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "nature_green",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "shipyard portrait, welders at 6am, real faces, no slogans until the end",
+   "lang": "en",
+   "job": "create",
+   "kind": "corporate_profile",
+   "style": "cinematic_live_action",
+   "also": [
+    "clean_corporate",
+    "documentary_news"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "a chef alone in her kitchen before service, steam, knives, window light. She talks to herself when she cooks, leave it in. First guest's shadow on the door is the cut to black, then our name small",
+   "lang": "en",
+   "job": "create",
+   "kind": "food",
+   "style": "cinematic_live_action",
+   "also": [
+    "cinematic_trailer",
+    "luxury_minimal"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "country house shot like a memory, curtains, dust, late sun, slow",
+   "lang": "en",
+   "job": "create",
+   "kind": "real_estate",
+   "style": "cinematic_live_action",
+   "also": [
+    "luxury_minimal"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "one take, she walks home through the market singing, 35mm feel",
+   "lang": "en",
+   "job": "create",
+   "kind": "music_video",
+   "style": "cinematic_live_action",
+   "also": [
+    "cinematic_trailer"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "retro_faded",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "night swimmer, cold breath, harbour lights, just the effort, her coach counting under his breath. I don't want medals or slogans, only dark water and the moment she stops being afraid of it, shot close with whatever light the harbour gives",
+   "lang": "en",
+   "job": "create",
+   "kind": "sports_highlight",
+   "style": "cinematic_live_action",
+   "also": [
+    "cinematic_trailer",
+    "documentary_news"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "mono_contrast",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "My mother and her sister haven't spoken about the village in forty years. Two chairs, one window, let the light change while they talk, keep the silences, cut to their hands when it gets difficult. It should feel like cinema and not like television",
+   "lang": "en",
+   "job": "create",
+   "kind": "interview",
+   "style": "cinematic_live_action",
+   "also": [
+    "documentary_news"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "follow one nurse through a night shift, no narration",
+   "lang": "en",
+   "job": "create",
+   "kind": "charity_psa",
+   "style": "cinematic_live_action",
+   "also": [
+    "documentary_news"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "orchestral"
+  },
+  {
+   "text": "our lookbook is all studio flash, redo it outside, soft sun, film colours",
+   "lang": "en",
+   "job": "restyle_copy",
+   "kind": "fashion_lookbook",
+   "style": "cinematic_live_action",
+   "also": [
+    "luxury_minimal",
+    "photo_parallax"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "harvest supper, 40 guests, long table, dusk, make me feel the warmth",
+   "lang": "en",
+   "job": "create",
+   "kind": "event_recap",
+   "style": "cinematic_live_action",
+   "also": [
+    "documentary_news"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "أب وابنته في سيارة قديمة وقت الغروب",
+   "lang": "ar",
+   "job": "create",
+   "kind": "short_film",
+   "style": "cinematic_live_action",
+   "also": [
+    "cinematic_trailer"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "فرح في البلد، تصوير سينمائي طبيعي من غير مؤثرات",
+   "lang": "ar",
+   "job": "create",
+   "kind": "wedding",
+   "style": "cinematic_live_action",
+   "also": [
+    "photo_parallax"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "orchestral"
+  },
+  {
+   "text": "اعلان قهوة عربية: يدين العجوز، الدلة، ضوء الفجر على البيت الطين",
+   "lang": "ar",
+   "job": "create",
+   "kind": "promo_ad",
+   "style": "cinematic_live_action",
+   "also": [
+    "cinematic_trailer",
+    "luxury_minimal"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "orchestral"
+  },
+  {
+   "text": "اسبوع مع الصيادين بالفاو، بحر رمادي ووجوه",
+   "lang": "ar",
+   "job": "create",
+   "kind": "travel_vlog",
+   "style": "cinematic_live_action",
+   "also": [
+    "cinematic_trailer",
+    "documentary_news"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "خبازة بتصحى قبل الفجر، عايز احس بالدفا والطحين على ايديها ونور الفرن على وشها. الصورة هادية، عدسة قريبة، مفيش كلام ولا عناوين غير اسم المخبز في الاخر، وصوت الشارع وهو بيصحى واحدة واحدة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "food",
+   "style": "cinematic_live_action",
+   "also": [
+    "cinematic_trailer"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "كليب طبيعي عالبحر، شمس وبرد وصوتها",
+   "lang": "ar",
+   "job": "create",
+   "kind": "music_video",
+   "style": "cinematic_live_action",
+   "also": [
+    "cinematic_trailer",
+    "photo_parallax"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "lofi_warm"
+  },
+  {
+   "text": "مزارع التمور لدينا منذ أربعة أجيال. نود فيلما قصيرا عن رجالها لا عن منتجاتها، بصورة دافئة وضوء طبيعي وخطوات على التراب، وأن تصل الجملة الوحيدة في الختام بعد أن يسكت كل شيء",
+   "lang": "ar",
+   "job": "create",
+   "kind": "corporate_profile",
+   "style": "cinematic_live_action",
+   "also": [
+    "documentary_news",
+    "clean_corporate"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "فارس وحصانه قبل السباق، غبار وأنفاس",
+   "lang": "ar",
+   "job": "create",
+   "kind": "sports_highlight",
+   "style": "cinematic_live_action",
+   "also": [
+    "cinematic_trailer",
+    "documentary_news"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "medium",
+   "depth": "flat",
+   "sound": "cinematic_rise"
+  },
+  {
+   "text": "بيت حجر بالجبل للبيع، صوروه كأن حدا ساكن فيه: قهوة عالنار وشباك مفتوح",
+   "lang": "ar",
+   "job": "create",
+   "kind": "real_estate",
+   "style": "cinematic_live_action",
+   "also": [
+    "luxury_minimal"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "يوم مع عامل النظافة، لقطات صادقة بلا تعليق",
+   "lang": "ar",
+   "job": "create",
+   "kind": "charity_psa",
+   "style": "cinematic_live_action",
+   "also": [
+    "documentary_news"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "orchestral"
+  },
+  {
+   "text": "فساتين كتان وسط سنابل القمح، ريح خفيفة وشمس العصر",
+   "lang": "ar",
+   "job": "create",
+   "kind": "fashion_lookbook",
+   "style": "cinematic_live_action",
+   "also": [
+    "luxury_minimal"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  },
+  {
+   "text": "جدي يحكي عن الغوص، بدون ديكور، هو والبحر وراه والكاميرا ثابتة وقريبة، وإذا سكت خلوه يسكت. نبي ألوان أفلام قديمة شوي وصوت الموج يدخل بين الجمل، وما نبي موسيقى إلا في آخر دقيقة",
+   "lang": "ar",
+   "job": "create",
+   "kind": "interview",
+   "style": "cinematic_live_action",
+   "also": [
+    "documentary_news"
+   ],
+   "recipe": "line_mask_rise",
+   "palette": "warm_earth",
+   "pace": "calm",
+   "depth": "flat",
+   "sound": "ambient_air"
+  }
+ ]
+}

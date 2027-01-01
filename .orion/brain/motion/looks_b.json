@@ -1,0 +1,929 @@
+{
+"about": "Everyday briefs with the material family and light that suit them. Written by Claude Opus 5.6 for Orion Alpha.",
+"looks": [
+{
+"text": "promo for a dental clinic in Alexandria",
+"lang": "en",
+"material": "pearl",
+"light": "softbox"
+},
+{
+"text": "teeth whitening offer, story size",
+"lang": "en",
+"material": "pearl",
+"light": "softbox"
+},
+{
+"text": "reel for a skin care doctor in Cairo",
+"lang": "en",
+"material": "pearl",
+"light": "soft"
+},
+{
+"text": "cosmetics store, new arrivals video",
+"lang": "en",
+"material": "pearl",
+"light": "soft"
+},
+{
+"text": "a nose and beauty surgery centre intro",
+"lang": "en",
+"material": "pearl",
+"light": "softbox"
+},
+{
+"text": "nail salon opening post",
+"lang": "en",
+"material": "pearl",
+"light": "soft"
+},
+{
+"text": "newborn photography studio promo",
+"lang": "en",
+"material": "pearl",
+"light": "soft"
+},
+{
+"text": "white wireless charger reveal",
+"lang": "en",
+"material": "pearl",
+"light": "softbox"
+},
+{
+"text": "ريل لدكتورة جلدية",
+"lang": "ar",
+"material": "pearl",
+"light": "soft"
+},
+{
+"text": "عرض تبييض اسنان ستوري",
+"lang": "ar",
+"material": "pearl",
+"light": "softbox"
+},
+{
+"text": "محل مستحضرات تجميل، وصل جديد",
+"lang": "ar",
+"material": "pearl",
+"light": "soft"
+},
+{
+"text": "افتتاح صالون ضوافر",
+"lang": "ar",
+"material": "pearl",
+"light": "soft"
+},
+{
+"text": "تصوير مواليد، فيديو دعاية",
+"lang": "ar",
+"material": "pearl",
+"light": "soft"
+},
+{
+"text": "مركز تجميل وعمليات، انترو",
+"lang": "ar",
+"material": "pearl",
+"light": "softbox"
+},
+{
+"text": "ad for a grilled meat restaurant",
+"lang": "en",
+"material": "warm",
+"light": "golden_hour"
+},
+{
+"text": "burger place reel, juicy and hot",
+"lang": "en",
+"material": "warm",
+"light": "golden_hour"
+},
+{
+"text": "pizza delivery promo, melting cheese",
+"lang": "en",
+"material": "warm",
+"light": "golden_hour"
+},
+{
+"text": "menu video for a dessert cafe",
+"lang": "en",
+"material": "warm",
+"light": "softbox"
+},
+{
+"text": "family restaurant in Giza, lunch offers",
+"lang": "en",
+"material": "warm",
+"light": "golden_hour"
+},
+{
+"text": "fresh juice and fruit shop story",
+"lang": "en",
+"material": "warm",
+"light": "golden_hour"
+},
+{
+"text": "cookies brand, unboxing and crumbs",
+"lang": "en",
+"material": "warm",
+"light": "softbox"
+},
+{
+"text": "aroma diffuser and essential oil shop",
+"lang": "en",
+"material": "warm",
+"light": "soft"
+},
+{
+"text": "اعلان مطعم مشويات",
+"lang": "ar",
+"material": "warm",
+"light": "golden_hour"
+},
+{
+"text": "ريل لمحل برجر، سخن وطازة",
+"lang": "ar",
+"material": "warm",
+"light": "golden_hour"
+},
+{
+"text": "عرض بيتزا توصيل، جبنة سايحة",
+"lang": "ar",
+"material": "warm",
+"light": "golden_hour"
+},
+{
+"text": "مطعم عائلي، عروض الغدا",
+"lang": "ar",
+"material": "warm",
+"light": "golden_hour"
+},
+{
+"text": "محل كوكيز وبراونيز",
+"lang": "ar",
+"material": "warm",
+"light": "softbox"
+},
+{
+"text": "كشري وفول وطعمية، اعلان خفيف",
+"lang": "ar",
+"material": "warm",
+"light": "golden_hour"
+},
+{
+"text": "gold shop video for the wedding season",
+"lang": "en",
+"material": "gold",
+"light": "hero"
+},
+{
+"text": "luxury compound in the new capital",
+"lang": "en",
+"material": "gold",
+"light": "gallery"
+},
+{
+"text": "investment company introduction for rich clients",
+"lang": "en",
+"material": "gold",
+"light": "hero"
+},
+{
+"text": "oud and oriental perfume store ad",
+"lang": "en",
+"material": "gold",
+"light": "rim"
+},
+{
+"text": "employee of the year certificate video",
+"lang": "en",
+"material": "gold",
+"light": "hero"
+},
+{
+"text": "Eid greeting for our clients, refined",
+"lang": "en",
+"material": "gold",
+"light": "golden_hour"
+},
+{
+"text": "five star wedding hall promo",
+"lang": "en",
+"material": "gold",
+"light": "gallery"
+},
+{
+"text": "engagement rings new collection",
+"lang": "en",
+"material": "gold",
+"light": "softbox"
+},
+{
+"text": "كومباوند فاخر في العاصمة الجديدة",
+"lang": "ar",
+"material": "gold",
+"light": "gallery"
+},
+{
+"text": "محل عود وبخور وعطور شرقية",
+"lang": "ar",
+"material": "gold",
+"light": "rim"
+},
+{
+"text": "شركة استثمار، تقديم لعملاء كبار",
+"lang": "ar",
+"material": "gold",
+"light": "hero"
+},
+{
+"text": "تهنئة العيد للعملا بشكل راقي",
+"lang": "ar",
+"material": "gold",
+"light": "golden_hour"
+},
+{
+"text": "قاعة افراح خمس نجوم",
+"lang": "ar",
+"material": "gold",
+"light": "gallery"
+},
+{
+"text": "دبل وخواتم خطوبة، كولكشن جديد",
+"lang": "ar",
+"material": "gold",
+"light": "softbox"
+},
+{
+"text": "car service centre promo, oil and brakes",
+"lang": "en",
+"material": "chrome",
+"light": "hero"
+},
+{
+"text": "air conditioner company ad, cooling technology",
+"lang": "en",
+"material": "chrome",
+"light": "softbox"
+},
+{
+"text": "fridge and washing machine store video",
+"lang": "en",
+"material": "chrome",
+"light": "softbox"
+},
+{
+"text": "steel factory company profile",
+"lang": "en",
+"material": "chrome",
+"light": "hero"
+},
+{
+"text": "spare parts shop, every screw in place",
+"lang": "en",
+"material": "chrome",
+"light": "rim"
+},
+{
+"text": "3D printer demo video",
+"lang": "en",
+"material": "chrome",
+"light": "softbox"
+},
+{
+"text": "engineering office introduction",
+"lang": "en",
+"material": "chrome",
+"light": "hero"
+},
+{
+"text": "knife set ad for chefs",
+"lang": "en",
+"material": "chrome",
+"light": "softbox"
+},
+{
+"text": "مركز صيانة عربيات، زيت وفرامل",
+"lang": "ar",
+"material": "chrome",
+"light": "hero"
+},
+{
+"text": "شركة تكييفات، تكنولوجيا التبريد",
+"lang": "ar",
+"material": "chrome",
+"light": "softbox"
+},
+{
+"text": "معرض تلاجات وغسالات",
+"lang": "ar",
+"material": "chrome",
+"light": "softbox"
+},
+{
+"text": "بروفايل شركة هندسية ومصنع",
+"lang": "ar",
+"material": "chrome",
+"light": "hero"
+},
+{
+"text": "محل قطع غيار",
+"lang": "ar",
+"material": "chrome",
+"light": "rim"
+},
+{
+"text": "طقم سكاكين للشيفات",
+"lang": "ar",
+"material": "chrome",
+"light": "softbox"
+},
+{
+"text": "promo for an accounting program",
+"lang": "en",
+"material": "glass",
+"light": "softbox"
+},
+{
+"text": "mobile wallet app, pay in one tap",
+"lang": "en",
+"material": "glass",
+"light": "softbox"
+},
+{
+"text": "software company introduction",
+"lang": "en",
+"material": "glass",
+"light": "hero"
+},
+{
+"text": "online doctor booking app",
+"lang": "en",
+"material": "glass",
+"light": "softbox"
+},
+{
+"text": "chatbot for shops, answers customers by itself",
+"lang": "en",
+"material": "glass",
+"light": "hero"
+},
+{
+"text": "dashboard tour for a logistics system",
+"lang": "en",
+"material": "glass",
+"light": "softbox"
+},
+{
+"text": "contact lenses and optics shop",
+"lang": "en",
+"material": "glass",
+"light": "soft"
+},
+{
+"text": "swimming pool company, clear blue water",
+"lang": "en",
+"material": "glass",
+"light": "soft"
+},
+{
+"text": "شركة برمجيات، فيديو تعريفي",
+"lang": "ar",
+"material": "glass",
+"light": "hero"
+},
+{
+"text": "محفظة موبايل، ادفع بلمسة",
+"lang": "ar",
+"material": "glass",
+"light": "softbox"
+},
+{
+"text": "ابلكيشن حجز دكاترة",
+"lang": "ar",
+"material": "glass",
+"light": "softbox"
+},
+{
+"text": "شات بوت بيرد على العملا لوحده",
+"lang": "ar",
+"material": "glass",
+"light": "hero"
+},
+{
+"text": "محل نضارات وعدسات",
+"lang": "ar",
+"material": "glass",
+"light": "soft"
+},
+{
+"text": "شركة حمامات سباحة، مياه زرقا صافية",
+"lang": "ar",
+"material": "glass",
+"light": "soft"
+},
+{
+"text": "teaser, something big is coming, do not show it",
+"lang": "en",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "gaming cafe promo, strong machines",
+"lang": "en",
+"material": "dark",
+"light": "hero"
+},
+{
+"text": "horror escape room advert",
+"lang": "en",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "sports car by night, only the headlights",
+"lang": "en",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "black coffee brand, strong and bitter",
+"lang": "en",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "hacker challenge event trailer",
+"lang": "en",
+"material": "dark",
+"light": "hero"
+},
+{
+"text": "men's grooming brand, black packaging",
+"lang": "en",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "drone light in total darkness, product tease",
+"lang": "en",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "تشويقة، حاجة كبيرة جاية ومش هنقول ايه",
+"lang": "ar",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "سايبر جيمنج، اجهزة جامدة",
+"lang": "ar",
+"material": "dark",
+"light": "hero"
+},
+{
+"text": "لعبة رعب وهروب، اعلان",
+"lang": "ar",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "عربية سبور بالليل، الكشافات بس",
+"lang": "ar",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "منتجات عناية رجالي، علبة سودا",
+"lang": "ar",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "قهوة سودا قوية، مود ليلي",
+"lang": "ar",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "sale video for a mobile phone shop, big prices",
+"lang": "en",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "supermarket weekly offers",
+"lang": "en",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "football academy for teens, join now",
+"lang": "en",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "driving school promo, easy steps",
+"lang": "en",
+"material": "paint",
+"light": "softbox"
+},
+{
+"text": "boxing club, train hard",
+"lang": "en",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "taxi app launch in a new city",
+"lang": "en",
+"material": "paint",
+"light": "softbox"
+},
+{
+"text": "Black Friday countdown, giant numbers",
+"lang": "en",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "bike race event video",
+"lang": "en",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "عروض سوبر ماركت الاسبوعية",
+"lang": "ar",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "تخفيضات محل موبايلات، اسعار كبيرة",
+"lang": "ar",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "اكاديمية كورة للشباب، اشترك",
+"lang": "ar",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "مدرسة تعليم سواقة",
+"lang": "ar",
+"material": "paint",
+"light": "softbox"
+},
+{
+"text": "نادي ملاكمة، اتمرن بجد",
+"lang": "ar",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "عد تنازلي للجمعة البيضا",
+"lang": "ar",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "nursery school advert, happy kids",
+"lang": "en",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "toy shop video for the feast",
+"lang": "en",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "app onboarding for students, cheerful",
+"lang": "en",
+"material": "soft",
+"light": "softbox"
+},
+{
+"text": "kids clothes store reel",
+"lang": "en",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "explainer with little characters for a charity",
+"lang": "en",
+"material": "soft",
+"light": "softbox"
+},
+{
+"text": "indoor play area opening",
+"lang": "en",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "baby food brand mascot",
+"lang": "en",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "chores app for families, points and stars",
+"lang": "en",
+"material": "soft",
+"light": "softbox"
+},
+{
+"text": "اعلان حضانة، عيال مبسوطة",
+"lang": "ar",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "محل لعب اطفال في العيد",
+"lang": "ar",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "ريل لمحل هدوم اطفال",
+"lang": "ar",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "فيديو شرح بشخصيات صغيرة لجمعية خيرية",
+"lang": "ar",
+"material": "soft",
+"light": "softbox"
+},
+{
+"text": "افتتاح كيدز اريا",
+"lang": "ar",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "ابلكيشن للطلبة، مرح وسهل",
+"lang": "ar",
+"material": "soft",
+"light": "softbox"
+},
+{
+"text": "women's clothing store, new season",
+"lang": "en",
+"material": "cloth",
+"light": "gallery"
+},
+{
+"text": "modest fashion brand reel",
+"lang": "en",
+"material": "cloth",
+"light": "gallery"
+},
+{
+"text": "bed sheets and towels offer",
+"lang": "en",
+"material": "cloth",
+"light": "soft"
+},
+{
+"text": "men's shoes and belts shop",
+"lang": "en",
+"material": "cloth",
+"light": "gallery"
+},
+{
+"text": "carpet showroom promo",
+"lang": "en",
+"material": "cloth",
+"light": "soft"
+},
+{
+"text": "fashion designer portfolio, dresses on a runway",
+"lang": "en",
+"material": "cloth",
+"light": "gallery"
+},
+{
+"text": "school uniforms supplier, strong stitching",
+"lang": "en",
+"material": "cloth",
+"light": "gallery"
+},
+{
+"text": "handmade crochet page intro",
+"lang": "en",
+"material": "cloth",
+"light": "soft"
+},
+{
+"text": "محل هدوم حريمي، موسم جديد",
+"lang": "ar",
+"material": "cloth",
+"light": "gallery"
+},
+{
+"text": "براند حجاب وطرح",
+"lang": "ar",
+"material": "cloth",
+"light": "gallery"
+},
+{
+"text": "عروض ملايات وفوط",
+"lang": "ar",
+"material": "cloth",
+"light": "soft"
+},
+{
+"text": "محل جزم وحزامات رجالي",
+"lang": "ar",
+"material": "cloth",
+"light": "gallery"
+},
+{
+"text": "معرض سجاد",
+"lang": "ar",
+"material": "cloth",
+"light": "soft"
+},
+{
+"text": "صفحة كروشيه شغل ايدي",
+"lang": "ar",
+"material": "cloth",
+"light": "soft"
+},
+{
+"text": "cafe with a garden, breakfast mood",
+"lang": "en",
+"material": "natural",
+"light": "golden_hour"
+},
+{
+"text": "flooring and tiles company",
+"lang": "en",
+"material": "natural",
+"light": "gallery"
+},
+{
+"text": "farm products delivered to your door",
+"lang": "en",
+"material": "natural",
+"light": "golden_hour"
+},
+{
+"text": "interior designer reel, before and after",
+"lang": "en",
+"material": "natural",
+"light": "gallery"
+},
+{
+"text": "travel agency, Siwa and the white desert",
+"lang": "en",
+"material": "natural",
+"light": "golden_hour"
+},
+{
+"text": "plant shop, green corners at home",
+"lang": "en",
+"material": "natural",
+"light": "golden_hour"
+},
+{
+"text": "handmade wooden gifts",
+"lang": "en",
+"material": "natural",
+"light": "softbox"
+},
+{
+"text": "law firm introduction, solid and calm",
+"lang": "en",
+"material": "natural",
+"light": "gallery"
+},
+{
+"text": "شركة بورسلين وارضيات",
+"lang": "ar",
+"material": "natural",
+"light": "gallery"
+},
+{
+"text": "منتجات مزارع توصل لحد البيت",
+"lang": "ar",
+"material": "natural",
+"light": "golden_hour"
+},
+{
+"text": "ديكور شقق، قبل وبعد",
+"lang": "ar",
+"material": "natural",
+"light": "gallery"
+},
+{
+"text": "رحلات سيوة والصحرا البيضا",
+"lang": "ar",
+"material": "natural",
+"light": "golden_hour"
+},
+{
+"text": "محل نباتات وزرع بيت",
+"lang": "ar",
+"material": "natural",
+"light": "golden_hour"
+},
+{
+"text": "هدايا خشب شغل يدوي",
+"lang": "ar",
+"material": "natural",
+"light": "softbox"
+},
+{
+"text": "nightclub party poster in motion",
+"lang": "en",
+"material": "liquid",
+"light": "neon"
+},
+{
+"text": "rapper's new single teaser",
+"lang": "en",
+"material": "liquid",
+"light": "neon"
+},
+{
+"text": "motion designer's showreel opener",
+"lang": "en",
+"material": "liquid",
+"light": "hero"
+},
+{
+"text": "festival of digital arts trailer",
+"lang": "en",
+"material": "liquid",
+"light": "neon"
+},
+{
+"text": "hair dye brand, colours pouring and mixing",
+"lang": "en",
+"material": "liquid",
+"light": "rim"
+},
+{
+"text": "AI generated art contest intro, dreamlike",
+"lang": "en",
+"material": "liquid",
+"light": "neon"
+},
+{
+"text": "creative agency intro, we reshape brands",
+"lang": "en",
+"material": "liquid",
+"light": "hero"
+},
+{
+"text": "virtual reality arcade promo",
+"lang": "en",
+"material": "liquid",
+"light": "neon"
+},
+{
+"text": "حفلة دي جي، بوستر متحرك",
+"lang": "ar",
+"material": "liquid",
+"light": "neon"
+},
+{
+"text": "تيزر تراك راب جديد",
+"lang": "ar",
+"material": "liquid",
+"light": "neon"
+},
+{
+"text": "وكالة ابداعية، بنعيد تشكيل البراندات",
+"lang": "ar",
+"material": "liquid",
+"light": "hero"
+},
+{
+"text": "شوريل موشن ديزاينر",
+"lang": "ar",
+"material": "liquid",
+"light": "hero"
+},
+{
+"text": "صالة العاب واقع افتراضي",
+"lang": "ar",
+"material": "liquid",
+"light": "neon"
+},
+{
+"text": "مهرجان فنون رقمية",
+"lang": "ar",
+"material": "liquid",
+"light": "neon"
+}
+]
+}

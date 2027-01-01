@@ -1,0 +1,605 @@
+{
+"about": "Shots written by hand for Orion Alpha, each with what has to be built",
+"shots": [
+{
+"kind": "own_footage",
+"lang": "ar",
+"text": "هقص لقطات العميل وأحط عليها كابشن"
+},
+{
+"kind": "own_footage",
+"lang": "ar",
+"text": "الفيديو اللي صورناه في المحل يتقص لمشاهد قصيرة"
+},
+{
+"kind": "own_footage",
+"lang": "ar",
+"text": "ركّب لقطات الموبايل بتاعتي ورا بعض وظبط الألوان"
+},
+{
+"kind": "own_footage",
+"lang": "ar",
+"text": "مقابلة صاحب الشركة نشيل منها السكتات ونكتب الكلام تحت"
+},
+{
+"kind": "own_footage",
+"lang": "ar",
+"text": "المادة المصورة بتاعة الافتتاح نختار منها أحسن ست لقطات"
+},
+{
+"kind": "own_footage",
+"lang": "en",
+"text": "Tighten the founder's interview and burn in subtitles"
+},
+{
+"kind": "own_footage",
+"lang": "en",
+"text": "Take the clips we shot on Friday and make them one fast montage"
+},
+{
+"kind": "own_footage",
+"lang": "en",
+"text": "The supplied drone recording, colour graded and shortened"
+},
+{
+"kind": "liquid",
+"lang": "ar",
+"text": "اللبن بينزل على القهوة ويعمل دوامة بيضا"
+},
+{
+"kind": "liquid",
+"lang": "ar",
+"text": "عسل تقيل بيسيل من المعلقة ببطء"
+},
+{
+"kind": "liquid",
+"lang": "ar",
+"text": "نقطة مية بتقع في كوباية وتعمل رشة"
+},
+{
+"kind": "liquid",
+"lang": "ar",
+"text": "عصير مانجا بيتصب في كوباية تلج"
+},
+{
+"kind": "liquid",
+"lang": "ar",
+"text": "زيت زيتون بينزل خيط دهبي على السلطة"
+},
+{
+"kind": "liquid",
+"lang": "en",
+"text": "A ribbon of caramel folds onto itself on a cold plate"
+},
+{
+"kind": "liquid",
+"lang": "en",
+"text": "Cold brew blooms through the ice in slow clouds"
+},
+{
+"kind": "liquid",
+"lang": "en",
+"text": "Syrup crawls down a stack of pancakes"
+},
+{
+"kind": "cloth",
+"lang": "ar",
+"text": "ستارة حرير بتتفتح على المنتج"
+},
+{
+"kind": "cloth",
+"lang": "ar",
+"text": "علم بيرفرف فوق المبنى"
+},
+{
+"kind": "cloth",
+"lang": "ar",
+"text": "مفرش أبيض بينزل على الترابيزة بهدوء"
+},
+{
+"kind": "cloth",
+"lang": "ar",
+"text": "قماشة بتتشال من على العربية الجديدة"
+},
+{
+"kind": "cloth",
+"lang": "ar",
+"text": "شال صوف بيطير مع الهوا"
+},
+{
+"kind": "cloth",
+"lang": "en",
+"text": "A linen throw settles over the sofa arm"
+},
+{
+"kind": "cloth",
+"lang": "en",
+"text": "The satin cover is pulled away and the bottle is there"
+},
+{
+"kind": "cloth",
+"lang": "en",
+"text": "A tent wall breathes in the night wind"
+},
+{
+"kind": "chart",
+"lang": "ar",
+"text": "الأرقام بتعد من صفر لألف"
+},
+{
+"kind": "chart",
+"lang": "ar",
+"text": "الأعمدة بتطلع واحد ورا التاني وتبين نمو المبيعات"
+},
+{
+"kind": "chart",
+"lang": "ar",
+"text": "دايرة بتتملي لحد خمسة وسبعين في المية"
+},
+{
+"kind": "chart",
+"lang": "ar",
+"text": "خط بياني بيطلع وعليه تواريخ السنين"
+},
+{
+"kind": "chart",
+"lang": "ar",
+"text": "مقارنة بين سعرين بعمودين"
+},
+{
+"kind": "chart",
+"lang": "en",
+"text": "Two bars race and ours passes the old one"
+},
+{
+"kind": "chart",
+"lang": "en",
+"text": "The mileage readout climbs to ten thousand"
+},
+{
+"kind": "chart",
+"lang": "en",
+"text": "A ring fills to three quarters while the figure keeps pace"
+},
+{
+"kind": "screen",
+"lang": "ar",
+"text": "شاشة التطبيق وهو بيعمل طلب جديد"
+},
+{
+"kind": "screen",
+"lang": "ar",
+"text": "المستخدم بيدوس على زرار الدفع وبتظهر علامة صح"
+},
+{
+"kind": "screen",
+"lang": "ar",
+"text": "صفحة الموقع الرئيسية وهي بتتحرك لتحت"
+},
+{
+"kind": "screen",
+"lang": "ar",
+"text": "إشعار بينور على شاشة الموبايل المقفولة"
+},
+{
+"kind": "screen",
+"lang": "ar",
+"text": "لوحة التحكم وفيها الطلبات بتتحدث"
+},
+{
+"kind": "screen",
+"lang": "en",
+"text": "The booking page scrolls to the calendar and a date is chosen"
+},
+{
+"kind": "screen",
+"lang": "en",
+"text": "A chat thread fills with quick replies"
+},
+{
+"kind": "screen",
+"lang": "en",
+"text": "The checkout flow in three taps"
+},
+{
+"kind": "vapour",
+"lang": "ar",
+"text": "بخار طالع من كوباية شاي الصبح"
+},
+{
+"kind": "vapour",
+"lang": "ar",
+"text": "دخان خفيف حوالين قاعدة المنتج"
+},
+{
+"kind": "vapour",
+"lang": "ar",
+"text": "ضباب بينسحب من على الأرض"
+},
+{
+"kind": "vapour",
+"lang": "ar",
+"text": "نفس ساقع طالع في الهوا"
+},
+{
+"kind": "vapour",
+"lang": "ar",
+"text": "بخار المكواة بيعدي قدام النور"
+},
+{
+"kind": "vapour",
+"lang": "en",
+"text": "Breath of heat curls off the fresh loaf"
+},
+{
+"kind": "vapour",
+"lang": "en",
+"text": "A low fog rolls around the stage"
+},
+{
+"kind": "vapour",
+"lang": "en",
+"text": "Wisps lift from the cup against a dark window"
+},
+{
+"kind": "impact",
+"lang": "ar",
+"text": "حبوب البن بتقع وتتكوم في الطبق"
+},
+{
+"kind": "impact",
+"lang": "ar",
+"text": "كورة بتخبط في صف علب وتوقعهم"
+},
+{
+"kind": "impact",
+"lang": "ar",
+"text": "تفاح بينزل في القفص ويتدحرج"
+},
+{
+"kind": "impact",
+"lang": "ar",
+"text": "مكعبات بتتساقط وتترص فوق بعض"
+},
+{
+"kind": "impact",
+"lang": "ar",
+"text": "عملات معدنية بتنزل على الرخام وتلف"
+},
+{
+"kind": "impact",
+"lang": "en",
+"text": "Almonds tumble into the tin until it overflows"
+},
+{
+"kind": "impact",
+"lang": "en",
+"text": "One domino sets off the whole row of boxes"
+},
+{
+"kind": "impact",
+"lang": "en",
+"text": "The hammer meets the anvil and nails jump"
+},
+{
+"kind": "logo",
+"lang": "ar",
+"text": "لوجو الشركة بيتجمع من خطوط دهبي"
+},
+{
+"kind": "logo",
+"lang": "ar",
+"text": "شعار البراند بيظهر في آخر الفيديو"
+},
+{
+"kind": "logo",
+"lang": "ar",
+"text": "العلامة بتنور على خلفية سودا"
+},
+{
+"kind": "logo",
+"lang": "ar",
+"text": "اللوجو محفور على الخشب والنور بيعدي عليه"
+},
+{
+"kind": "logo",
+"lang": "ar",
+"text": "حروف اسم المحل بتتبني قطعة قطعة وتبقى اللوجو"
+},
+{
+"kind": "logo",
+"lang": "en",
+"text": "The brand's emblem closes the film, lit from behind"
+},
+{
+"kind": "logo",
+"lang": "en",
+"text": "Our mark is pressed into the wax"
+},
+{
+"kind": "logo",
+"lang": "en",
+"text": "The wordmark draws itself and holds"
+},
+{
+"kind": "parts",
+"lang": "ar",
+"text": "الساعة بتتفك لتروس وترجع تتركب"
+},
+{
+"kind": "parts",
+"lang": "ar",
+"text": "أجزاء الموتور بتيجي من كل ناحية وتقفل على بعض"
+},
+{
+"kind": "parts",
+"lang": "ar",
+"text": "السماعة بتتفتح ونشوف اللي جواها"
+},
+{
+"kind": "parts",
+"lang": "ar",
+"text": "الكرسي بيتركب لوحده مسمار مسمار"
+},
+{
+"kind": "parts",
+"lang": "ar",
+"text": "طبقات الجزمة بتتفصل عن بعض في الهوا"
+},
+{
+"kind": "parts",
+"lang": "en",
+"text": "Every layer of the mattress lifts away from the next"
+},
+{
+"kind": "parts",
+"lang": "en",
+"text": "The camera body closes around its sensor and lens"
+},
+{
+"kind": "parts",
+"lang": "en",
+"text": "Gears, springs and case hang in the air, then click home"
+},
+{
+"kind": "words",
+"lang": "ar",
+"text": "كلمة خصم بتنزل كبيرة في نص الشاشة"
+},
+{
+"kind": "words",
+"lang": "ar",
+"text": "الجملة بتتكتب حرف حرف على خلفية سودا"
+},
+{
+"kind": "words",
+"lang": "ar",
+"text": "السعر بيظهر ورقم التليفون تحته"
+},
+{
+"kind": "words",
+"lang": "ar",
+"text": "تلات كلمات ورا بعض على الإيقاع"
+},
+{
+"kind": "words",
+"lang": "ar",
+"text": "العنوان بيتقلب كلمة كلمة"
+},
+{
+"kind": "words",
+"lang": "en",
+"text": "One word per beat, huge, white on black"
+},
+{
+"kind": "words",
+"lang": "en",
+"text": "The tagline types itself and stays"
+},
+{
+"kind": "words",
+"lang": "en",
+"text": "Only the sentence 'We were wrong' on an empty frame"
+},
+{
+"kind": "specks",
+"lang": "ar",
+"text": "شرار دهبي بيطير في الضلمة"
+},
+{
+"kind": "specks",
+"lang": "ar",
+"text": "تراب ناعم بيلمع في شعاع الشمس"
+},
+{
+"kind": "specks",
+"lang": "ar",
+"text": "تلج خفيف بينزل بهدوء"
+},
+{
+"kind": "specks",
+"lang": "ar",
+"text": "نجوم صغيرة بتتجمع حوالين المنتج"
+},
+{
+"kind": "specks",
+"lang": "ar",
+"text": "ورق ورد صغير طاير في الهوا"
+},
+{
+"kind": "specks",
+"lang": "en",
+"text": "Golden motes hang in the workshop light"
+},
+{
+"kind": "specks",
+"lang": "en",
+"text": "Embers climb past the lens"
+},
+{
+"kind": "specks",
+"lang": "en",
+"text": "A slow blizzard of glitter behind the title"
+},
+{
+"kind": "living",
+"lang": "ar",
+"text": "ست كبيرة بتضحك وهي بتعجن"
+},
+{
+"kind": "living",
+"lang": "ar",
+"text": "إيد طفل ماسكة إيد أبوه"
+},
+{
+"kind": "living",
+"lang": "ar",
+"text": "الشيف بيبص للطبق ويهز راسه"
+},
+{
+"kind": "living",
+"lang": "ar",
+"text": "بنت بتجري على الكورنيش"
+},
+{
+"kind": "living",
+"lang": "ar",
+"text": "قطة نايمة على الكنبة"
+},
+{
+"kind": "living",
+"lang": "en",
+"text": "An old tailor threads a needle without looking"
+},
+{
+"kind": "living",
+"lang": "en",
+"text": "Two sisters laugh over the same plate"
+},
+{
+"kind": "living",
+"lang": "en",
+"text": "A runner ties her laces at dawn"
+},
+{
+"kind": "place",
+"lang": "ar",
+"text": "القاهرة من فوق وقت الغروب"
+},
+{
+"kind": "place",
+"lang": "ar",
+"text": "شارع قديم فاضي الصبح بدري"
+},
+{
+"kind": "place",
+"lang": "ar",
+"text": "الصحرا ممتدة لحد الأفق"
+},
+{
+"kind": "place",
+"lang": "ar",
+"text": "صالة الفندق واسعة ومنورة"
+},
+{
+"kind": "place",
+"lang": "ar",
+"text": "المصنع من جوه وخطوط الإنتاج طويلة"
+},
+{
+"kind": "place",
+"lang": "en",
+"text": "The valley at first light, road winding away"
+},
+{
+"kind": "place",
+"lang": "en",
+"text": "An empty theatre seen from the last row"
+},
+{
+"kind": "place",
+"lang": "en",
+"text": "The harbour and its cranes under heavy cloud"
+},
+{
+"kind": "product",
+"lang": "ar",
+"text": "زجاجة البرفان بتلف ببطء تحت نور جانبي"
+},
+{
+"kind": "product",
+"lang": "ar",
+"text": "الجزمة على قاعدة رخام والكاميرا بتقرب"
+},
+{
+"kind": "product",
+"lang": "ar",
+"text": "علبة الشوكولاتة مقفولة والنور بيعدي على الحواف"
+},
+{
+"kind": "product",
+"lang": "ar",
+"text": "الموبايل واقف والانعكاس بيتحرك عليه"
+},
+{
+"kind": "product",
+"lang": "ar",
+"text": "كوباية سيراميك على ترابيزة خشب"
+},
+{
+"kind": "product",
+"lang": "en",
+"text": "The lamp alone on a plinth as the key light sweeps"
+},
+{
+"kind": "product",
+"lang": "en",
+"text": "Slow orbit of a leather bag"
+},
+{
+"kind": "product",
+"lang": "en",
+"text": "A ceramic vase under one soft spot"
+},
+{
+"kind": "graphic",
+"lang": "ar",
+"text": "أيقونات مسطحة بتطلع واحدة ورا التانية"
+},
+{
+"kind": "graphic",
+"lang": "ar",
+"text": "خريطة وعليها خط بيوصل بين الفروع"
+},
+{
+"kind": "graphic",
+"lang": "ar",
+"text": "دواير ملونة بتتحرك وتبدل أماكنها"
+},
+{
+"kind": "graphic",
+"lang": "ar",
+"text": "خطوط بسيطة بترسم شكل بيت"
+},
+{
+"kind": "graphic",
+"lang": "ar",
+"text": "خلفية مربعات بتتقلب ألوانها"
+},
+{
+"kind": "graphic",
+"lang": "en",
+"text": "Flat shapes slide in and lock into a grid"
+},
+{
+"kind": "graphic",
+"lang": "en",
+"text": "A dotted route crosses the map from pin to pin"
+},
+{
+"kind": "graphic",
+"lang": "en",
+"text": "Line drawings of tools swap places on a plain ground"
+}
+]
+}

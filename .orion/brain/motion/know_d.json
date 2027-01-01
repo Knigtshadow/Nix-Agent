@@ -1,0 +1,1831 @@
+{
+ "topics": [
+  {
+   "id": "clean_topology_quads",
+   "area": "three_d_motion",
+   "level": "basic",
+   "name": "Clean topology: quads, edge flow and poles",
+   "when": "Before any model is bevelled, subdivided, rigged or deformed; when shading shows pinches or lumps.",
+   "how": [
+    "Block the silhouette with as few faces as possible, quads only where it will bend or subdivide.",
+    "Run edge loops along the form and around openings (eyes, mouth, joints) so loops follow how the surface moves.",
+    "Keep poles (3 or 5-edge vertices) on flat, hidden areas, never on a crease or highlight.",
+    "Use triangles and n-gons only on flat, rigid, non-deforming faces that will not be subdivided.",
+    "Check with a matcap and Face Orientation overlay: all blue, no red (flipped) faces; recalc with Shift+N."
+   ],
+   "numbers": [
+    "a joint needs 3 loops: one each side of the bend and one on it",
+    "hero asset: 5k-50k quads before subdivision; background: under 2k",
+    "merge by distance 0.0001 m to clear doubles"
+   ],
+   "tools": [
+    "Blender: bpy.ops.mesh.remove_doubles(threshold=0.0001); bpy.ops.mesh.normals_make_consistent(inside=False) in Edit Mode",
+    "Blender: Select > Select All by Trait > Faces by Sides (greater than 4) to find n-gons",
+    "Omni Studio: imported model layers render as given, so fix topology in Blender before export to glTF"
+   ],
+   "pitfalls": [
+    "n-gons on a curved surface that later gets subdivision",
+    "poles on the brightest highlight",
+    "modeling dense too early, which kills iteration"
+   ],
+   "sources": [
+    {
+     "title": "craft notes",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "bevel_and_subdivision",
+   "area": "three_d_motion",
+   "level": "basic",
+   "name": "Bevel and subdivision for believable edges",
+   "when": "Any hard-surface or product model; real objects never have perfectly sharp edges, and a thin bevel catches light.",
+   "how": [
+    "Apply scale first (Ctrl+A > Scale) so bevel width is the same on every axis.",
+    "Add a Bevel modifier, limit method Angle at 30 degrees, width about 1-2 percent of the object size.",
+    "Use 2-3 segments for close-ups, 1 segment plus Harden Normals for mid shots.",
+    "For organic or soft shapes use Subdivision Surface instead, with support loops close to edges that must stay tight.",
+    "Shade Auto Smooth / Smooth by Angle at 30 degrees, then check highlights with a studio HDRI."
+   ],
+   "numbers": [
+    "bevel width 1-3 mm on a 10 cm product",
+    "segments 2-4",
+    "Subdivision viewport 1, render 2 (3 only for hero close-ups)",
+    "each subdivision level multiplies faces by 4"
+   ],
+   "tools": [
+    "Blender: m = obj.modifiers.new('Bevel', 'BEVEL'); m.width = 0.002; m.segments = 3; m.limit_method = 'ANGLE'; m.harden_normals = True",
+    "Blender: s = obj.modifiers.new('Subd', 'SUBSURF'); s.levels = 1; s.render_levels = 2",
+    "Blender 4.1+: bpy.ops.object.shade_smooth_by_angle(angle=0.5236)",
+    "Omni Studio: keep rough at 30-50 on model layers so bevel highlights read"
+   ],
+   "pitfalls": [
+    "unapplied scale gives uneven bevels",
+    "bevel wider than the thinnest wall makes overlaps",
+    "subdividing a mesh without support loops turns a box into a blob"
+   ],
+   "sources": [
+    {
+     "title": "Blender Manual: Bevel Modifier",
+     "url": "https://docs.blender.org/manual/en/latest/modeling/modifiers/generate/bevel.html"
+    }
+   ]
+  },
+  {
+   "id": "boolean_hard_surface",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "Boolean cuts for hard-surface detail",
+   "when": "Cutting ports, vents, buttons, grooves and panel lines into a product or machine.",
+   "how": [
+    "Model cutters as separate closed meshes; set their display to Wire and hide them from render.",
+    "Add a Boolean modifier, operation Difference, solver Exact, pick the cutter object or a cutter collection.",
+    "Put the Boolean before the Bevel modifier in the stack so the cut edges get bevelled too.",
+    "Use Bevel with limit method Weight or Angle and Harden Normals, or a Weighted Normal modifier, to clean shading.",
+    "Apply only at the end; keep cutters live while design changes."
+   ],
+   "numbers": [
+    "Exact solver for clean results, Fast only for heavy previews",
+    "Weighted Normal modifier weight 50, keep sharp on",
+    "cutters overlap the surface by at least 1 mm, never coplanar"
+   ],
+   "tools": [
+    "Blender: b = obj.modifiers.new('Cut', 'BOOLEAN'); b.operation = 'DIFFERENCE'; b.solver = 'EXACT'; b.object = cutter",
+    "Blender: b.operand_type = 'COLLECTION'; b.collection = bpy.data.collections['Cutters']",
+    "Blender: cutter.display_type = 'WIRE'; cutter.hide_render = True",
+    "Blender: obj.modifiers.new('WN', 'WEIGHTED_NORMAL')"
+   ],
+   "pitfalls": [
+    "coplanar faces between cutter and target cause holes",
+    "non-manifold cutters give garbage",
+    "applying booleans on a subdivided mesh produces shading artifacts"
+   ],
+   "sources": [
+    {
+     "title": "Blender Manual: Boolean Modifier",
+     "url": "https://docs.blender.org/manual/en/latest/modeling/modifiers/generate/booleans.html"
+    }
+   ]
+  },
+  {
+   "id": "arrays_and_curves",
+   "area": "three_d_motion",
+   "level": "basic",
+   "name": "Array and Curve modifiers for repeats and paths",
+   "when": "Chains, stairs, tracks, grids of tiles, cables and logos made of repeated parts.",
+   "how": [
+    "Model one unit at the origin, apply scale.",
+    "Add an Array modifier: relative offset 1.0 on the axis of repetition, set Count or Fit Curve.",
+    "Enable Merge with a small distance when units should weld.",
+    "Add a Curve modifier after the Array, pick the curve, set deform axis to the array axis.",
+    "Clear the curve location (Alt+G) or apply it so the unit starts at the curve start; apply Array before Curve if you must apply."
+   ],
+   "numbers": [
+    "relative offset 1.0 = units touching, 1.1 = 10 percent gap",
+    "merge distance 0.001 m",
+    "a 360 degree radial array: empty rotated 360/count degrees as Object Offset"
+   ],
+   "tools": [
+    "Blender: a = obj.modifiers.new('Array', 'ARRAY'); a.count = 12; a.relative_offset_displace = (1.0, 0, 0); a.use_merge_vertices = True",
+    "Blender: a.fit_type = 'FIT_CURVE'; a.curve = path",
+    "Blender: c = obj.modifiers.new('Curve', 'CURVE'); c.object = path; c.deform_axis = 'POS_X'",
+    "Omni Studio: repeated 2D elements are better done with duplicated layers and staggered keys"
+   ],
+   "pitfalls": [
+    "wrong deform axis twists the chain",
+    "low curve resolution makes kinks; raise resolution_u to 24+",
+    "object origin far from the mesh breaks offsets"
+   ],
+   "sources": [
+    {
+     "title": "How to Make an Object Follow a Curve in Blender",
+     "url": "https://holotna.com/articles/how-to-make-an-object-follow-a-curve-in-blender/"
+    },
+    {
+     "title": "Blender Manual: Array Modifier",
+     "url": "https://docs.blender.org/manual/en/latest/modeling/modifiers/generate/array.html"
+    }
+   ]
+  },
+  {
+   "id": "pbr_glass",
+   "area": "three_d_motion",
+   "level": "basic",
+   "name": "Principled BSDF values for glass and liquids",
+   "when": "Bottles, glasses, lenses, water, perfume and cosmetic product shots.",
+   "how": [
+    "Give the glass real thickness (Solidify 2-3 mm); single planes refract wrong.",
+    "Principled BSDF: Transmission Weight 1.0, Roughness 0.0, IOR 1.45-1.52, Base Color near white.",
+    "For liquid inside glass, make the liquid slightly larger than the inner wall so surfaces overlap a hair, IOR 1.33 for water.",
+    "Frosted glass: Roughness 0.2-0.4.",
+    "Light glass from behind and the sides with long soft boxes; glass shows what it reflects, not its own color.",
+    "In Cycles raise Transmission bounces; in Eevee turn on raytracing / screen-space refraction for the material."
+   ],
+   "numbers": [
+    "glass IOR 1.45-1.52",
+    "water 1.33",
+    "diamond 2.42",
+    "Cycles transmission bounces 12+, total max bounces 12-16",
+    "tinted glass: Base Color saturation under 30 percent"
+   ],
+   "tools": [
+    "Blender 4.0+: bsdf.inputs['Transmission Weight'].default_value = 1.0; bsdf.inputs['Roughness'].default_value = 0.0; bsdf.inputs['IOR'].default_value = 1.5",
+    "Blender: scene.cycles.transmission_bounces = 12",
+    "Omni Studio: model layer with metal 0 and rough 5-10 picks up the built-in studio reflections for a glassy look"
+   ],
+   "pitfalls": [
+    "glass against a plain black or plain white world looks fake",
+    "old tutorials use the Transmission socket name from before Blender 4.0",
+    "too few bounces turn glass black"
+   ],
+   "sources": [
+    {
+     "title": "Principled BSDF - Blender Manual",
+     "url": "https://docs.blender.org/manual/en/latest/render/shader_nodes/shader/principled.html"
+    }
+   ]
+  },
+  {
+   "id": "pbr_metal_plastic",
+   "area": "three_d_motion",
+   "level": "basic",
+   "name": "Principled BSDF values for metal, plastic and rubber",
+   "when": "Any product, device, logo or prop material.",
+   "how": [
+    "Metal: Metallic 1.0, Base Color is the reflection color (gold, copper, steel), Roughness sets the polish.",
+    "Plastic: Metallic 0, Roughness 0.3-0.5 matte or 0.05-0.15 glossy, saturated Base Color allowed.",
+    "Rubber: Metallic 0, Roughness 0.7-0.9, dark Base Color.",
+    "Car paint or lacquer: add Coat Weight 1.0 with Coat Roughness 0.03 over a base.",
+    "Break up perfection: add a subtle noise or grunge texture into Roughness, range plus or minus 0.05-0.1."
+   ],
+   "numbers": [
+    "metals are either 0 or 1 Metallic, never in between for clean metal",
+    "brushed aluminum roughness 0.25-0.35 with anisotropic 0.5-0.8",
+    "chrome roughness 0.02-0.05",
+    "non-metal Base Color brightness between sRGB 30 and 240"
+   ],
+   "tools": [
+    "Blender: bsdf.inputs['Metallic'].default_value = 1.0; bsdf.inputs['Base Color'].default_value = (1.0, 0.77, 0.34, 1)",
+    "Blender 4.0+: bsdf.inputs['Coat Weight'].default_value = 1.0; bsdf.inputs['Anisotropic'].default_value = 0.6",
+    "Omni Studio: model layer metal 0-100 and rough 0-100 map to metalness and roughness in percent; metal 90 rough 25 reads as brushed metal"
+   ],
+   "pitfalls": [
+    "pure black or pure white base colors",
+    "metal in a scene with nothing to reflect looks gray and dead",
+    "uniform roughness looks CG"
+   ],
+   "sources": [
+    {
+     "title": "Principled BSDF - Blender Manual",
+     "url": "https://docs.blender.org/manual/en/latest/render/shader_nodes/shader/principled.html"
+    }
+   ]
+  },
+  {
+   "id": "uv_and_textures",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "UV unwrapping and texture sets",
+   "when": "Labels, logos, wood, fabric and any texture that must not stretch.",
+   "how": [
+    "Mark seams on hidden edges (bottom, back, along natural breaks).",
+    "Unwrap (angle based), then check with a checker texture for stretching.",
+    "Pack islands with a margin and keep texel density equal across parts.",
+    "Label areas get their own straight, upright island so artwork lands square.",
+    "Connect color maps as sRGB and roughness, metallic and normal maps as Non-Color."
+   ],
+   "numbers": [
+    "island margin 0.005-0.01",
+    "texel density: 1024 px per meter for background, 4096+ per meter for hero closeups",
+    "normal map strength 0.5-1.0"
+   ],
+   "tools": [
+    "Blender: bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.01) for quick work",
+    "Blender: bpy.ops.uv.unwrap(method='ANGLE_BASED', margin=0.01) after marking seams with bpy.ops.mesh.mark_seam()",
+    "Blender: img.colorspace_settings.name = 'Non-Color' for data maps",
+    "Omni Studio: model layers load textures from the model folder; export glTF with textures embedded or beside it"
+   ],
+   "pitfalls": [
+    "normal maps set to sRGB look lumpy",
+    "seams across the label face",
+    "different texel density makes one part look blurry"
+   ],
+   "sources": [
+    {
+     "title": "Blender Manual: UV Operators",
+     "url": "https://docs.blender.org/manual/en/latest/modeling/meshes/editing/uv.html"
+    }
+   ]
+  },
+  {
+   "id": "product_turntable",
+   "area": "three_d_motion",
+   "level": "basic",
+   "name": "Product turntable that loops clean",
+   "when": "Showing a product all around for ads, stores and social loops.",
+   "how": [
+    "Parent the product to an Empty at the product center (or rotate the product itself around its true center).",
+    "Key rotation Z 0 degrees at frame 1 and 360 degrees at frame N+1, render frames 1 to N so the loop has no doubled frame.",
+    "Set the keys to Linear so speed is constant.",
+    "Camera at product height or slightly above (5-15 degrees down), long lens, product filling 60-70 percent of the frame.",
+    "Lights stay still while the product turns, so highlights travel across the surface."
+   ],
+   "numbers": [
+    "one full turn in 6-10 s (144-240 frames at 24 fps)",
+    "lens 85-135 mm equivalent",
+    "camera tilt 5-15 degrees down",
+    "loop: key 360 degrees at frame_end + 1"
+   ],
+   "tools": [
+    "Blender: pivot.rotation_euler[2] = 0; pivot.keyframe_insert('rotation_euler', index=2, frame=1); pivot.rotation_euler[2] = math.radians(360); pivot.keyframe_insert('rotation_euler', index=2, frame=241)",
+    "Blender: bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR' before keying",
+    "Omni Studio: model layer with keys ry [[0,0],[8,360]]; note Omni eases between keys, so split the turn into many short keys or accept ease at the ends"
+   ],
+   "pitfalls": [
+    "eased keys make the loop stop and start",
+    "rotating around a wrong origin makes the product wobble",
+    "moving the lights with the product kills the highlight travel"
+   ],
+   "sources": [
+    {
+     "title": "craft notes",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "exploded_view",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "Exploded views that explain a product",
+   "when": "Tech explainers, product launches and showing what is inside.",
+   "how": [
+    "Split the model into logical parts with their origins set to each part's center.",
+    "Decide the explode axis per part (usually along the assembly direction, often one main axis).",
+    "Key the assembled pose, then the exploded pose 1-2 s later, with ease in and out.",
+    "Stagger parts by 2-4 frames from the outside in so it reads as a sequence.",
+    "Hold the exploded pose 1.5-3 s for labels, then reassemble faster than it came apart."
+   ],
+   "numbers": [
+    "gap between parts 20-50 percent of part size",
+    "stagger 2-4 frames per part",
+    "explode move 24-48 frames",
+    "hold 36-72 frames"
+   ],
+   "tools": [
+    "Blender: bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS') per part, then keyframe_insert('location')",
+    "Blender: Graph Editor ease with bpy.ops.graph.easing_type(easing='EASE_IN_OUT')",
+    "Omni Studio: model layer 'explode' property 0-100 is keyable, e.g. keys explode [[1,0],[2.5,100],[5,100],[6,0]]",
+    "Omni Studio: add text layers as labels that appear during the hold"
+   ],
+   "pitfalls": [
+    "all parts moving at once looks like a blast, not an explanation",
+    "parts crossing through each other",
+    "no hold, so viewers never read it"
+   ],
+   "sources": [
+    {
+     "title": "craft notes",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "camera_on_curve",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "Camera flying on a curve with a look-at target",
+   "when": "Fly-throughs, orbit reveals, architectural walkthroughs and smooth product passes.",
+   "how": [
+    "Draw a Bezier or NURBS path with few control points; smooth curves give smooth moves.",
+    "Add a Follow Path constraint on the camera, target the path, turn on Fixed Position.",
+    "Key Offset Factor from 0 to 1 over the shot; edit the curve in the Graph Editor for ease.",
+    "Add a Track To constraint to an Empty (track -Z, up Y) and animate that Empty to steer the look.",
+    "Preview at final speed; adjust path points, not the camera, to fix bumps."
+   ],
+   "numbers": [
+    "3-6 control points for a 5-10 s move",
+    "path resolution_u 24-64",
+    "Offset Factor 0 to 1",
+    "keep camera speed under about one product width per second for close product work"
+   ],
+   "tools": [
+    "Blender: fp = cam.constraints.new('FOLLOW_PATH'); fp.target = path; fp.use_fixed_location = True; fp.offset_factor = 0.0; fp.keyframe_insert('offset_factor', frame=1)",
+    "Blender: tt = cam.constraints.new('TRACK_TO'); tt.target = aim; tt.track_axis = 'TRACK_NEGATIVE_Z'; tt.up_axis = 'UP_Y'",
+    "Omni Studio: a camera layer with keyed x, y, z and rotation; layers marked three follow it; keep keys 1-2 s apart for smooth motion"
+   ],
+   "pitfalls": [
+    "too many path points make a jittery move",
+    "Follow Curve plus Track To fighting each other",
+    "camera roll flips at the top of a loop; steer with an up target"
+   ],
+   "sources": [
+    {
+     "title": "Follow Path Constraint - Blender Manual",
+     "url": "https://docs.blender.org/manual/en/latest/animation/constraints/relationship/follow_path.html"
+    },
+    {
+     "title": "Scripting Curves In Blender With Python",
+     "url": "https://behreajj.medium.com/scripting-curves-in-blender-with-python-c487097efd13"
+    }
+   ]
+  },
+  {
+   "id": "studio_lighting_3d_product",
+   "area": "three_d_motion",
+   "level": "basic",
+   "name": "Studio light setup for 3D products",
+   "when": "Any product or logo render that should look like a photo studio shot.",
+   "how": [
+    "Start with a dark or neutral world (strength 0.1-0.3) so your lights do the work.",
+    "Key: large Area light 45 degrees to one side and above.",
+    "Rim: a narrow strip Area light behind the product to draw the edge.",
+    "Fill: a big weak light or a white bounce card on the opposite side.",
+    "For glossy products add long strip lights whose reflections shape the form; move them while watching the reflections."
+   ],
+   "numbers": [
+    "key:fill ratio 4:1 for drama, 2:1 for catalog",
+    "area light size 1-3x the product size",
+    "rim 1.5-3x the key energy for a bright edge",
+    "world strength 0.1-0.3"
+   ],
+   "tools": [
+    "Blender: l = bpy.data.lights.new('Key', 'AREA'); l.energy = 500; l.size = 1.5; l.shape = 'RECTANGLE'; l.size_y = 0.3",
+    "Blender: world node Background strength 0.2; or an HDRI via ShaderNodeTexEnvironment",
+    "Omni Studio: light layers with light 'spot' or 'sun' for key and rim, 'ambient' low for fill; model layers get a built-in soft-box studio reflection"
+   ],
+   "pitfalls": [
+    "a single point light makes hard, cheap shadows",
+    "lighting only from the camera flattens the shape",
+    "bright world washes out reflections"
+   ],
+   "sources": [
+    {
+     "title": "Lighting and Color in Animation Films",
+     "url": "https://www.animationmentor.com/blog/lighting-and-color-in-animation-films/"
+    }
+   ]
+  },
+  {
+   "id": "hdri_world_lighting",
+   "area": "three_d_motion",
+   "level": "basic",
+   "name": "HDRI world lighting and reflections",
+   "when": "Fast realistic light, outdoor scenes, and giving metal and glass something to reflect.",
+   "how": [
+    "In World nodes add Environment Texture, load an .hdr or .exr, plug into Background.",
+    "Rotate with a Mapping node Z rotation until the sun or main window is where the key should be.",
+    "Set strength 0.5-1.5; add your own key light if you need control.",
+    "Hide the HDRI from camera with Light Path: Is Camera Ray mixing to a plain color, or use film transparent."
+   ],
+   "numbers": [
+    "HDRI at least 4k for reflections on glossy surfaces, 8-16k if seen in background",
+    "strength 0.5-1.5",
+    "rotate in 15-30 degree steps to find the best highlights"
+   ],
+   "tools": [
+    "Blender: env = world.node_tree.nodes.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load(path)",
+    "Blender: scene.render.film_transparent = True to drop the background",
+    "Omni Studio: no HDRI loader; model layers use the engine's studio reflection, tune metal and rough instead"
+   ],
+   "pitfalls": [
+    "a busy HDRI shows up in every reflection",
+    "blurry low-res HDRI behind the product",
+    "forgetting the HDRI's sun makes two competing shadows"
+   ],
+   "sources": [
+    {
+     "title": "craft notes",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "eevee_vs_cycles",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "Eevee vs Cycles: which renderer",
+   "when": "Choosing a render engine for a deadline, a look and a hardware budget.",
+   "how": [
+    "Pick Cycles for glass, caustic-like light, accurate bounce light, product hero shots and final stills.",
+    "Pick Eevee for stylized work, motion graphics, previews, long animations on a tight deadline.",
+    "In Eevee (4.2+), enable raytracing for reflections and turn on shadows per light; check the look before committing.",
+    "Match looks by using the same color management (AgX or Filmic) in both.",
+    "Test one hero frame in both and time it; multiply by frame count to plan."
+   ],
+   "numbers": [
+    "Eevee: often under 10 s per 1080p frame on a mid GPU",
+    "Cycles: 30 s to several minutes per frame",
+    "1 minute at 24 fps = 1440 frames",
+    "Cycles GPU usually 3-10x faster than CPU"
+   ],
+   "tools": [
+    "Blender: scene.render.engine = 'CYCLES'; scene.cycles.device = 'GPU'",
+    "Blender 4.2-4.5: scene.render.engine = 'BLENDER_EEVEE_NEXT'; Blender 5.x: 'BLENDER_EEVEE'",
+    "Blender: scene.view_settings.view_transform = 'AgX'",
+    "Omni Studio: its three.js engine is real time, like Eevee; use Blender Cycles when glass or true bounce light matters"
+   ],
+   "pitfalls": [
+    "expecting Eevee to match Cycles glass",
+    "choosing Cycles for a 3 minute motion piece with no render time planned",
+    "different color management between test and final"
+   ],
+   "sources": [
+    {
+     "title": "Blender Render Settings: Cycles and Eevee Guide",
+     "url": "https://superrendersfarm.com/article/blender-render-settings-optimization-guide"
+    },
+    {
+     "title": "EEVEE - Blender 4.2 LTS Manual",
+     "url": "https://docs.blender.org/manual/en/4.2/render/eevee/index.html"
+    }
+   ]
+  },
+  {
+   "id": "render_samples_denoise",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "Cycles samples, noise threshold and denoise",
+   "when": "Final renders that must be clean without wasting hours.",
+   "how": [
+    "Turn on Noise Threshold (adaptive sampling) and set max samples as a ceiling.",
+    "Stills: threshold 0.01 or lower; animation: 0.01-0.03 with more samples, because denoise flickers on low samples.",
+    "Enable Denoise with OpenImageDenoise, passes Albedo and Normal, prefilter Accurate.",
+    "For animation turn on animated seed so leftover noise reads as grain, not a fixed pattern.",
+    "Clamp indirect light to kill fireflies and raise light or lamp size before raising samples."
+   ],
+   "numbers": [
+    "noise threshold 0.1 to 0.001, default 0.01",
+    "max samples 256-1024 for most animation, up to 4096 stills",
+    "clamp indirect 3-10",
+    "light paths: diffuse 4, glossy 4, transmission 12 for glass"
+   ],
+   "tools": [
+    "Blender: scene.cycles.use_adaptive_sampling = True; scene.cycles.adaptive_threshold = 0.01; scene.cycles.samples = 512",
+    "Blender: scene.cycles.use_denoising = True; scene.cycles.denoiser = 'OPENIMAGEDENOISE'; scene.cycles.use_animated_seed = True",
+    "Blender: scene.cycles.sample_clamp_indirect = 5.0",
+    "Omni Studio: real-time, no samples; for grain-free 3D stays in Omni"
+   ],
+   "pitfalls": [
+    "denoising on very low samples gives blotchy, swimming frames",
+    "fireflies from tiny bright lights seen in glossy surfaces",
+    "huge max samples with adaptive off"
+   ],
+   "sources": [
+    {
+     "title": "Sampling - Blender Manual",
+     "url": "https://docs.blender.org/manual/en/latest/render/cycles/render_settings/sampling.html"
+    }
+   ]
+  },
+  {
+   "id": "render_passes_compositing",
+   "area": "three_d_motion",
+   "level": "pro",
+   "name": "Render passes and AOVs for compositing",
+   "when": "When the shot will be graded or composited and you want control without re-rendering.",
+   "how": [
+    "Enable passes: Diffuse, Glossy, Emission, Mist, Z, Normal, AO and Cryptomatte Object and Material.",
+    "Save as multilayer OpenEXR, 16-bit half float, so every pass is in one file.",
+    "Use Cryptomatte to isolate any object for grading without masks.",
+    "Use Mist or Z for depth fog and depth of field in comp; use Glossy to push or pull reflections.",
+    "Keep the beauty unchanged; rebuild it from passes only if you need per-light control (use light groups)."
+   ],
+   "numbers": [
+    "EXR half float 16-bit",
+    "Cryptomatte levels 6",
+    "mist start and depth in meters matched to set size"
+   ],
+   "tools": [
+    "Blender: vl = bpy.context.view_layer; vl.use_pass_z = True; vl.use_pass_normal = True; vl.use_pass_mist = True; vl.use_pass_cryptomatte_object = True",
+    "Blender: scene.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; scene.render.image_settings.color_depth = '16'",
+    "Blender: vl.lightgroups.add(name='key') then light.lightgroup = 'key'",
+    "Resolve or After Effects: read EXR layers and Cryptomatte"
+   ],
+   "pitfalls": [
+    "rendering PNG 8-bit and trying to grade hard",
+    "forgetting passes and re-rendering the whole shot",
+    "huge files; pick only passes you will use"
+   ],
+   "sources": [
+    {
+     "title": "Blender Manual: Render Passes",
+     "url": "https://docs.blender.org/manual/en/latest/render/layers/passes.html"
+    }
+   ]
+  },
+  {
+   "id": "color_management_agx",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "Color management: AgX, Filmic, exposure",
+   "when": "Every render; controls how bright lights roll off and whether colors clip.",
+   "how": [
+    "Use AgX (4.0+) or Filmic as view transform for natural highlight roll-off; Standard only for flat graphics that must match exact hex colors.",
+    "Set exposure in Color Management, not by cranking every light.",
+    "Choose a Look (Punchy, contrast levels) for contrast, then finish in the grade.",
+    "Check the brightest highlights desaturate gracefully instead of clipping to a flat color."
+   ],
+   "numbers": [
+    "exposure adjustments in 0.5 stop steps",
+    "Standard view for logo colors that must match brand hex",
+    "AgX default look is None, contrast looks from Very Low to Very High"
+   ],
+   "tools": [
+    "Blender: scene.view_settings.view_transform = 'AgX'; scene.view_settings.exposure = 0.5; scene.view_settings.look = 'AgX - Punchy'",
+    "Blender: scene.view_settings.view_transform = 'Standard' for brand-exact graphics",
+    "Omni Studio: brand colors stay exact on flat layers; grade 3D with adjustment layers"
+   ],
+   "pitfalls": [
+    "brand red goes orange under AgX or Filmic",
+    "using Standard for realistic lighting makes harsh clipping",
+    "mixing transforms between shots"
+   ],
+   "sources": [
+    {
+     "title": "Color Management - Blender Manual",
+     "url": "https://docs.blender.org/manual/en/latest/render/color_management/index.html"
+    }
+   ]
+  },
+  {
+   "id": "depth_of_field_3d",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "Camera depth of field and focus pulls in 3D",
+   "when": "Close product shots, macro looks and guiding attention.",
+   "how": [
+    "Turn on DOF on the camera, set focus to an Empty placed on the subject.",
+    "Use a real f-stop: low numbers for shallow focus; DOF depends on scene scale, so model at real size.",
+    "Animate the Empty or the focus distance to pull focus between two subjects over 12-24 frames.",
+    "Add aperture blades (6-8) and a slight rotation for shaped bokeh."
+   ],
+   "numbers": [
+    "f/1.4-2.8 shallow, f/5.6-8 product catalog, f/11+ deep",
+    "focus pull 12-24 frames",
+    "real-scale scenes: 1 Blender unit = 1 m"
+   ],
+   "tools": [
+    "Blender: cam.data.dof.use_dof = True; cam.data.dof.focus_object = empty; cam.data.dof.aperture_fstop = 2.0; cam.data.dof.aperture_blades = 7",
+    "Blender: cam.data.dof.keyframe_insert('focus_distance', frame=10)",
+    "Omni Studio: fake DOF with a blur effect on a background layer"
+   ],
+   "pitfalls": [
+    "toy-like miniature look from a model at wrong scale",
+    "focus on nothing important",
+    "shallow focus on a whole product so half is blurry"
+   ],
+   "sources": [
+    {
+     "title": "Blender Manual: Camera Depth of Field",
+     "url": "https://docs.blender.org/manual/en/latest/render/cameras.html"
+    }
+   ]
+  },
+  {
+   "id": "motion_blur_3d",
+   "area": "three_d_motion",
+   "level": "basic",
+   "name": "Motion blur and shutter in 3D",
+   "when": "Fast spins, fly-bys, and anything that strobes at 24 or 30 fps.",
+   "how": [
+    "Enable motion blur in render properties.",
+    "Shutter 0.5 frames = 180 degree shutter, the film standard.",
+    "Lower to 0.25 for crisp action, raise toward 1.0 for dreamy streaks.",
+    "Check fast rotations: spinning wheels may need more motion steps for curved blur."
+   ],
+   "numbers": [
+    "shutter 0.5 = 180 degrees",
+    "0.25 = 90 degrees crisp",
+    "motion steps 2-4 for rotation (Cycles)"
+   ],
+   "tools": [
+    "Blender: scene.render.use_motion_blur = True; scene.render.motion_blur_shutter = 0.5",
+    "Blender Cycles: obj.cycles.motion_steps = 3 for spinning objects",
+    "Omni Studio: add a motion blur or directional blur effect on fast layers"
+   ],
+   "pitfalls": [
+    "turning blur off and getting strobing",
+    "blur on a compositing pass that does not match the beauty",
+    "extreme shutter making text unreadable"
+   ],
+   "sources": [
+    {
+     "title": "Blender Manual: Motion Blur",
+     "url": "https://docs.blender.org/manual/en/latest/render/cycles/render_settings/motion_blur.html"
+    }
+   ]
+  },
+  {
+   "id": "geometry_nodes_scatter",
+   "area": "three_d_motion",
+   "level": "pro",
+   "name": "Geometry Nodes scatter and procedural motion",
+   "when": "Fields of objects, grass, particles of logos, abstract motion graphics backgrounds.",
+   "how": [
+    "Add a Geometry Nodes modifier; inside: Distribute Points on Faces then Instance on Points with a collection.",
+    "Randomize rotation and scale with Random Value nodes; use seed to vary.",
+    "Drive motion with the Scene Time node or with noise fields for waves.",
+    "Realize Instances only when you must edit geometry; instances render faster.",
+    "Bake heavy simulations (Simulation Zone) before final render."
+   ],
+   "numbers": [
+    "density: start at 10 points per square meter and raise",
+    "random scale 0.7-1.3",
+    "rotation random 0-360 degrees on Z only for ground objects"
+   ],
+   "tools": [
+    "Blender: gn = obj.modifiers.new('Scatter', 'NODES'); tree = bpy.data.node_groups.new('Scatter', 'GeometryNodeTree'); gn.node_group = tree",
+    "Blender nodes: GeometryNodeDistributePointsOnFaces, GeometryNodeInstanceOnPoints, FunctionNodeRandomValue, GeometryNodeInputSceneTime",
+    "Omni Studio: for 2D particle fields use its particle effects instead"
+   ],
+   "pitfalls": [
+    "millions of realized instances crash memory",
+    "uniform random looks fake; use density textures",
+    "no bake and changing sim between frames on a farm"
+   ],
+   "sources": [
+    {
+     "title": "craft notes",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "logo_3d_extrude",
+   "area": "three_d_motion",
+   "level": "basic",
+   "name": "3D logo from a vector file",
+   "when": "Brand intros and logo stings.",
+   "how": [
+    "Import the SVG (File > Import > SVG); it arrives as curves, tiny in scale, so scale up and apply.",
+    "Set curve Extrude for depth and Bevel Depth for rounded edges.",
+    "Convert to mesh if you need booleans or exact bevel control; remove doubles.",
+    "Give front and side faces different materials (e.g. gold face, dark edge).",
+    "Animate a reveal: rotate in 20-40 degrees with a light sweep across the face."
+   ],
+   "numbers": [
+    "extrude 5-15 percent of logo height",
+    "bevel depth 1-2 percent of height, resolution 4",
+    "sting length 3-5 s"
+   ],
+   "tools": [
+    "Blender: bpy.ops.import_curve.svg(filepath=path); then curve.data.extrude = 0.05; curve.data.bevel_depth = 0.005",
+    "Blender: bpy.ops.object.convert(target='MESH')",
+    "Omni Studio: export the logo to glTF and load as a model layer; key ry and z for a reveal, metal 80 rough 20 for a gold look"
+   ],
+   "pitfalls": [
+    "SVG imported at 1/1000 scale so bevel values look broken",
+    "overlapping paths cause bad fills",
+    "changing brand colors because of AgX; check in Standard"
+   ],
+   "sources": [
+    {
+     "title": "Importing and Exporting Files - Blender Manual",
+     "url": "https://docs.blender.org/manual/en/latest/files/import_export/index.html"
+    }
+   ]
+  },
+  {
+   "id": "explainer_3d_scene_build",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "3D explainer shot structure",
+   "when": "Tech, science and SaaS explainers that use 3D objects to show an idea.",
+   "how": [
+    "Write one idea per shot; the shot shows one object doing one thing.",
+    "Use a limited palette and simple materials (clay, matte plastic) so motion reads first.",
+    "Animate with a clear order: enter, act, hold for the voiceover point, exit or transition.",
+    "Connect shots with camera moves or match cuts on shape.",
+    "Overlay 2D labels and arrows in compositing or Omni, not in 3D."
+   ],
+   "numbers": [
+    "shot length 3-6 s",
+    "hold 1-2 s after each action",
+    "2-3 main colors plus one accent",
+    "voiceover about 150 words per minute"
+   ],
+   "tools": [
+    "Blender: render with film_transparent True so shots composite over 2D backgrounds",
+    "Omni Studio: mix model layers (three) with text and shape layers in one comp; camera layer for push-ins",
+    "ffmpeg: join shots after render"
+   ],
+   "pitfalls": [
+    "photoreal detail that distracts from the idea",
+    "too many objects moving at once",
+    "labels baked into 3D that cannot be edited"
+   ],
+   "sources": [
+    {
+     "title": "craft notes",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "instancing_and_scene_weight",
+   "area": "three_d_motion",
+   "level": "pro",
+   "name": "Keeping heavy 3D scenes light",
+   "when": "Scenes that lag, run out of memory or take too long to render.",
+   "how": [
+    "Use linked duplicates (Alt+D) or collection instances for repeated objects.",
+    "Decimate or use lower subdivision for far objects; use camera-based culling where possible.",
+    "Downsize textures that never appear large on screen.",
+    "Turn on persistent data for animation renders so scene data stays in memory between frames.",
+    "Check the status bar stats for triangles and memory."
+   ],
+   "numbers": [
+    "background textures 1k-2k, hero 4k",
+    "Decimate ratio 0.2-0.5 for distant props",
+    "keep GPU memory use under 80 percent"
+   ],
+   "tools": [
+    "Blender: bpy.ops.object.duplicate_move_linked(); bpy.ops.object.collection_instance_add(collection='Props')",
+    "Blender: d = obj.modifiers.new('Dec', 'DECIMATE'); d.ratio = 0.3",
+    "Blender: scene.render.use_persistent_data = True",
+    "Omni Studio: export lighter glTF models; heavy meshes slow the live preview"
+   ],
+   "pitfalls": [
+    "full copies (Shift+D) of a dense mesh hundreds of times",
+    "8k textures on tiny props",
+    "subdivision render level 3 on everything"
+   ],
+   "sources": [
+    {
+     "title": "craft notes",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "gltf_export_to_omni",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "Getting Blender models into Omni Studio",
+   "when": "Using a Blender asset inside an Omni composition.",
+   "how": [
+    "Apply modifiers and scale, set origin to the object's base or center.",
+    "Use only Principled BSDF materials; procedural nodes do not export, so bake them to textures.",
+    "Export glTF 2.0 (.glb) with Y up, apply modifiers on.",
+    "In Omni add a model layer pointing to the file, mark it 3D (three), set size, metal and rough.",
+    "Light it with Omni light layers and frame it with a camera layer."
+   ],
+   "numbers": [
+    "under 100k triangles for smooth preview",
+    "textures 2k or less",
+    "one material per part so Omni can tint parts"
+   ],
+   "tools": [
+    "Blender: bpy.ops.export_scene.gltf(filepath='part.glb', export_format='GLB', export_apply=True, export_yup=True)",
+    "Blender: bake procedural textures with bpy.ops.object.bake(type='DIFFUSE')",
+    "Omni Studio: model layer fields src, size, metal, rough, explode, shadow; keys on rx, ry, rz, z"
+   ],
+   "pitfalls": [
+    "procedural materials arrive as flat grey",
+    "unapplied scale makes the model tiny or huge",
+    "giant meshes freeze the browser"
+   ],
+   "sources": [
+    {
+     "title": "glTF 2.0 - Blender Manual",
+     "url": "https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html"
+    }
+   ]
+  },
+  {
+   "id": "cloth_and_softbody_motion",
+   "area": "three_d_motion",
+   "level": "pro",
+   "name": "Cloth reveals and soft simulations",
+   "when": "A cloth pulled off a product, flags, fabric banners, soft-body bounces.",
+   "how": [
+    "Make a subdivided plane for the cloth and mark the product as Collision.",
+    "Pin a vertex group where the cloth is pulled and animate a hook or the pin target.",
+    "Use a preset (Cotton, Silk) and raise quality steps for fast moves.",
+    "Bake the cache, scrub, then tweak; never render unbaked sims on a farm.",
+    "Add a Subdivision and Solidify after the cloth modifier for thickness."
+   ],
+   "numbers": [
+    "cloth plane 50x50 to 100x100 faces",
+    "quality steps 5 default, 10-15 for fast motion",
+    "collision distance 0.005-0.015 m",
+    "cloth thickness via Solidify 2-5 mm"
+   ],
+   "tools": [
+    "Blender: obj.modifiers.new('Cloth', 'CLOTH'); prod.modifiers.new('Collision', 'COLLISION')",
+    "Blender: cloth.settings.quality = 10; cloth.settings.vertex_group_mass = 'pin'",
+    "Blender: bpy.ops.ptcache.bake_all(bake=True)",
+    "Omni Studio: render the sim in Blender with alpha and place as a video layer"
+   ],
+   "pitfalls": [
+    "cloth passing through the product from low quality",
+    "simulating at the wrong scale",
+    "unbaked sims varying between render nodes"
+   ],
+   "sources": [
+    {
+     "title": "Blender Manual: Cloth Simulation",
+     "url": "https://docs.blender.org/manual/en/latest/physics/cloth/index.html"
+    }
+   ]
+  },
+  {
+   "id": "rigid_body_product_motion",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "Rigid body drops, stacks and falls",
+   "when": "Products dropping into frame, cubes tumbling, satisfying physics loops.",
+   "how": [
+    "Add Rigid Body Active to falling objects, Passive to floors.",
+    "Model at real scale and set real mass; scale matters to how fast things fall.",
+    "Use Convex Hull or Mesh shape; raise substeps for fast or thin objects.",
+    "Bake to keyframes when you need to tweak or loop it.",
+    "Time the impact to music by shifting the simulation start frame."
+   ],
+   "numbers": [
+    "gravity 9.81 m/s2",
+    "substeps per frame 10-20 for fast objects",
+    "friction 0.5, bounciness 0.1-0.4",
+    "a 1 m drop takes about 0.45 s, about 11 frames at 24 fps"
+   ],
+   "tools": [
+    "Blender: bpy.ops.rigidbody.object_add(type='ACTIVE'); obj.rigid_body.mass = 0.3; obj.rigid_body.collision_shape = 'CONVEX_HULL'",
+    "Blender: scene.rigidbody_world.substeps_per_frame = 20",
+    "Blender: bpy.ops.rigidbody.bake_to_keyframes(frame_start=1, frame_end=120)",
+    "Omni Studio: fake a drop with z and y keys plus a small overshoot key"
+   ],
+   "pitfalls": [
+    "objects at 100x scale fall in slow motion",
+    "thin objects tunnel through floors",
+    "sim randomly changes after edits; bake it"
+   ],
+   "sources": [
+    {
+     "title": "craft notes",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "story_reel_animatic",
+   "area": "three_d_film",
+   "level": "basic",
+   "name": "Story reels and animatics",
+   "when": "Before any 3D work on a film, short or ad; this is where the timing of the whole piece is decided.",
+   "how": [
+    "Draw boards per shot: framing, action, camera move arrows, key dialogue.",
+    "Cut boards to scratch voice and temp music in an editor; one board per key pose or beat.",
+    "Time every shot to the frame and lock shot lengths before layout.",
+    "Watch it without sound: if the story still reads, the staging works.",
+    "Version it (reel_v01, v02) and keep notes per shot."
+   ],
+   "numbers": [
+    "boards per minute: about 50-150 for a feature-style reel",
+    "shot list with exact frame counts at 24 fps",
+    "lock lengths within 2-4 frames before layout"
+   ],
+   "tools": [
+    "Blender: Grease Pencil storyboarding, Video Sequencer to cut boards with bpy.ops.sequencer.image_strip_add",
+    "Resolve or Premiere: cut boards to temp audio",
+    "Omni Studio: quick animatics from image layers and camera zoom keys"
+   ],
+   "pitfalls": [
+    "skipping the reel and discovering story problems in animation",
+    "boards too polished to change",
+    "no temp sound, so timing is guessed"
+   ],
+   "sources": [
+    {
+     "title": "3D Animation Storyboard: From Boards to Blocking",
+     "url": "https://www.screenweaver.ai/blog/3d-animation-storyboard"
+    },
+    {
+     "title": "The Animation Pipeline Steps Every Project Follows",
+     "url": "https://www.vainnewyork.com/post/animation-pipeline-steps"
+    }
+   ]
+  },
+  {
+   "id": "layout_3d_cameras",
+   "area": "three_d_film",
+   "level": "advanced",
+   "name": "3D layout: cameras and rough staging",
+   "when": "After the animatic is locked and before animation; turns boards into real 3D cameras.",
+   "how": [
+    "Import the locked animatic into the sequencer as reference and match shot lengths.",
+    "Place proxy sets and stand-in characters at real scale.",
+    "Build each shot camera with its final lens, height and move.",
+    "Block character positions per shot (no acting yet) to check screen direction and the 180 degree line.",
+    "Use camera markers to switch cameras on one timeline for a quick cut of the sequence."
+   ],
+   "numbers": [
+    "real scale: 1 unit = 1 m, a character about 1.7 m",
+    "camera heights: eye level 1.5-1.7 m",
+    "layout shot lengths equal to animatic within 0-2 frames"
+   ],
+   "tools": [
+    "Blender: m = scene.timeline_markers.new('sh010', frame=1); m.camera = cam_010 (bind camera to marker)",
+    "Blender: bpy.ops.sequencer.movie_strip_add(filepath='animatic.mp4', frame_start=1)",
+    "Omni Studio: camera layer per shot with model layers as proxies"
+   ],
+   "pitfalls": [
+    "changing lenses in animation and breaking cuts",
+    "crossing the line between shots",
+    "proxy scale wrong, so lens choices lie"
+   ],
+   "sources": [
+    {
+     "title": "The Animation Pipeline Steps Every Project Follows",
+     "url": "https://www.vainnewyork.com/post/animation-pipeline-steps"
+    }
+   ]
+  },
+  {
+   "id": "blocking_pose_to_pose",
+   "area": "three_d_film",
+   "level": "basic",
+   "name": "Blocking: pose to pose with stepped keys",
+   "when": "First animation pass of any acting or body mechanics shot.",
+   "how": [
+    "Study reference (film yourself) and thumbnail the key poses.",
+    "Set new keys to Constant so poses snap with no in-betweens.",
+    "Key the story poses first, then extremes, then breakdowns.",
+    "Key all controls on every pose so nothing drifts later.",
+    "Show blocking to the director before splining; fix timing here where it is cheap."
+   ],
+   "numbers": [
+    "a key pose every 6-12 frames in a normal action",
+    "holds at least 6-8 frames to read",
+    "blocking-plus: a pose every 2-3 frames before spline"
+   ],
+   "tools": [
+    "Blender: bpy.context.preferences.edit.keyframe_new_interpolation_type = 'CONSTANT'",
+    "Blender: bpy.ops.anim.keyframe_insert_by_name(type='WholeCharacter') on a rigified character in Pose Mode",
+    "Omni Studio: layer keys are smoothed, so block with hold keys (same value twice) for snappy pose tests"
+   ],
+   "pitfalls": [
+    "going to spline with too few poses and getting mush",
+    "keying only changed controls so the spline drifts",
+    "no reference"
+   ],
+   "sources": [
+    {
+     "title": "Blocking Animation, Spline and Polish: The Passes",
+     "url": "https://anim.works/blocking-spline-polish-animation-passes/"
+    },
+    {
+     "title": "F-Curves - Blender Manual",
+     "url": "https://docs.blender.org/manual/en/latest/editors/graph_editor/fcurves/index.html"
+    }
+   ]
+  },
+  {
+   "id": "spline_pass",
+   "area": "three_d_film",
+   "level": "advanced",
+   "name": "Spline pass: from stepped to smooth",
+   "when": "After blocking is approved.",
+   "how": [
+    "Switch all keys to Bezier; expect floaty motion at first.",
+    "In the Graph Editor fix overshoots between keys and flatten tangents on holds.",
+    "Add moving holds: drift 2-5 percent during a hold so the character never freezes dead.",
+    "Offset body parts: hips lead, chest then head and arms follow by 1-3 frames.",
+    "Check every control's curve for unwanted bumps; a curve with no reason to bump should be smooth."
+   ],
+   "numbers": [
+    "overlap offsets 1-3 frames per chain link",
+    "moving hold drift 2-5 percent",
+    "auto-clamped handles as the safe default"
+   ],
+   "tools": [
+    "Blender: bpy.ops.graph.interpolation_type(type='BEZIER') in the Graph Editor",
+    "Blender: bpy.ops.graph.handle_type(type='AUTO_CLAMPED')",
+    "Blender: Graph Editor > Key > Clean Channels to remove noise",
+    "Omni Studio: easing between keys is built in; add mid keys to shape the motion"
+   ],
+   "pitfalls": [
+    "floaty spline with no accents",
+    "perfectly flat holds look dead",
+    "fixing in the viewport instead of the curves"
+   ],
+   "sources": [
+    {
+     "title": "Blocking Animation, Spline and Polish: The Passes",
+     "url": "https://anim.works/blocking-spline-polish-animation-passes/"
+    }
+   ]
+  },
+  {
+   "id": "arcs_and_motion_paths",
+   "area": "three_d_film",
+   "level": "basic",
+   "name": "Arcs and motion paths",
+   "when": "Checking heads, hands, tails and props during spline and polish.",
+   "how": [
+    "Show motion paths for the wrist, head and nose controls.",
+    "Natural actions follow arcs; straight lines look mechanical unless the motion is mechanical.",
+    "Fix a broken arc by adjusting breakdowns, not by adding many keys.",
+    "Check spacing dots along the path: close dots mean slow, far apart mean fast."
+   ],
+   "numbers": [
+    "update paths every pass",
+    "frame range for paths equal to shot range",
+    "spacing should change smoothly between dots"
+   ],
+   "tools": [
+    "Blender: bpy.ops.pose.paths_calculate(display_type='RANGE', range='SCENE') in Pose Mode",
+    "Blender: bpy.ops.object.paths_calculate() for objects",
+    "Omni Studio: key x and y together at breakdown times to push a path into an arc"
+   ],
+   "pitfalls": [
+    "zig-zags in the path from gimbal flips",
+    "adding keys on every frame to fake an arc",
+    "forgetting to recalc paths after edits"
+   ],
+   "sources": [
+    {
+     "title": "Blender Manual: Motion Paths",
+     "url": "https://docs.blender.org/manual/en/latest/animation/motion_paths.html"
+    }
+   ]
+  },
+  {
+   "id": "polish_pass",
+   "area": "three_d_film",
+   "level": "pro",
+   "name": "Polish: overlap, contacts and details",
+   "when": "The final animation pass after spline is approved.",
+   "how": [
+    "Lock contacts: feet and hands never slide when planted.",
+    "Add overlap and follow-through on hair, clothes, tails and fingers.",
+    "Polish fingers, eye darts and blinks.",
+    "Check silhouettes from the render camera each pose.",
+    "Watch at full speed, then frame by frame for pops."
+   ],
+   "numbers": [
+    "blinks 4-8 frames, close faster than open",
+    "eye darts 2-3 frames",
+    "fingers offset 1-2 frames from the wrist"
+   ],
+   "tools": [
+    "Blender: IK foot controls with Child Of or IK constraints to lock contacts",
+    "Blender: bpy.ops.graph.euler_filter() to fix rotation flips",
+    "Omni Studio: secondary layers keyed 2-3 frames after the main layer"
+   ],
+   "pitfalls": [
+    "foot slide",
+    "identical timing on both hands (twinning)",
+    "polishing before the director approves spline"
+   ],
+   "sources": [
+    {
+     "title": "Blocking Animation, Spline and Polish: The Passes",
+     "url": "https://anim.works/blocking-spline-polish-animation-passes/"
+    }
+   ]
+  },
+  {
+   "id": "timing_spacing_principles",
+   "area": "three_d_film",
+   "level": "basic",
+   "name": "Timing and spacing for weight",
+   "when": "Any action where weight, force and character must read.",
+   "how": [
+    "Decide the timing (how many frames) from reference before keying.",
+    "Spacing sets weight: heavy objects ease out slowly and stop hard; light objects change direction fast.",
+    "Use anticipation before big actions and settle after.",
+    "Squash and stretch on impact, keep volume.",
+    "Act out the shot and count frames with a stopwatch."
+   ],
+   "numbers": [
+    "anticipation 4-12 frames",
+    "settle 6-12 frames",
+    "a 2 m jump for a human: airborne about 10-14 frames at 24 fps",
+    "animate on 1s for smooth, on 2s for a stylized look"
+   ],
+   "tools": [
+    "Blender: Dope Sheet to slide keys; Graph Editor for spacing",
+    "Blender: bpy.ops.action.frame_jump() and scrubbing; Timeline playback at real speed with Sync to Audio",
+    "Omni Studio: 'back' easing for overshoot on layer entries"
+   ],
+   "pitfalls": [
+    "everything moving at the same speed",
+    "no anticipation, so actions feel like they come from nowhere",
+    "volume changing in squash"
+   ],
+   "sources": [
+    {
+     "title": "Animation styles (Houdini docs)",
+     "url": "https://www.sidefx.com/docs/houdini/anim/anim_styles.html"
+    },
+    {
+     "title": "craft notes",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "lip_sync_visemes",
+   "area": "three_d_film",
+   "level": "advanced",
+   "name": "Lip sync with visemes",
+   "when": "Any character dialogue.",
+   "how": [
+    "Load the dialogue into the sequencer, scrub and mark phonemes on the timeline.",
+    "Block jaw open and close first on the stressed syllables only.",
+    "Add mouth shapes (visemes), not letters; many sounds share one shape.",
+    "Hit every M, B, P with lips fully closed and F, V with lip on teeth.",
+    "Lead the sound by 1-2 frames and hold important shapes a little longer."
+   ],
+   "numbers": [
+    "6-8 visemes minimum, 10-15 for high quality",
+    "mouth shape 1-2 frames before the sound",
+    "typical speech: about 3-5 syllables per second"
+   ],
+   "tools": [
+    "Blender: bpy.ops.sequencer.sound_strip_add(filepath='line.wav', frame_start=1, channel=1); scene.sync_mode = 'AUDIO_SYNC'",
+    "Blender: sk = face.shape_key_add(name='MBP'); face.data.shape_keys.key_blocks['MBP'].keyframe_insert('value', frame=12)",
+    "Rhubarb Lip Sync to pre-place mouth shapes",
+    "Omni Studio: 2D mouth swaps as image layers shown per frame"
+   ],
+   "pitfalls": [
+    "animating every letter, so the mouth chatters",
+    "missing the closed M/B/P",
+    "sync exactly on the sound looks late"
+   ],
+   "sources": [
+    {
+     "title": "Lip Sync Animation: Matching Mouths to Dialogue",
+     "url": "https://www.figma.com/resource-library/lip-sync-animation/"
+    },
+    {
+     "title": "How Lip-Sync Works in 2D Animation",
+     "url": "https://www.kasradesign.com/how-lip-sync-works-in-2d-animation-and-the-tools/"
+    }
+   ]
+  },
+  {
+   "id": "rigging_basics",
+   "area": "three_d_film",
+   "level": "basic",
+   "name": "Rigging basics: armature, skinning, IK",
+   "when": "Making a character or creature move.",
+   "how": [
+    "Model in a T or A pose with apply scale, facing -Y, at real size.",
+    "Add an armature; bones follow joints; name with .L and .R for symmetry.",
+    "Parent mesh to armature with Automatic Weights, then fix weights in Weight Paint.",
+    "Add IK on legs (chain 2) with pole targets for knees.",
+    "Test extreme poses before animating."
+   ],
+   "numbers": [
+    "IK chain count 2 for arms and legs",
+    "pole angle usually -90 or 90 degrees",
+    "extra edge loops at joints: 3"
+   ],
+   "tools": [
+    "Blender: bpy.ops.object.parent_set(type='ARMATURE_AUTO') with mesh then armature selected",
+    "Blender: ik = pbone.constraints.new('IK'); ik.target = rig; ik.subtarget = 'foot_ik.L'; ik.chain_count = 2",
+    "Blender: bpy.ops.object.mode_set(mode='WEIGHT_PAINT')",
+    "Omni Studio: parent flat layers to null layers for simple puppet rigs"
+   ],
+   "pitfalls": [
+    "unapplied transforms break weights",
+    "knees flipping without a pole target",
+    "bad topology at joints that no weights can fix"
+   ],
+   "sources": [
+    {
+     "title": "craft notes",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "rigify_workflow",
+   "area": "three_d_film",
+   "level": "advanced",
+   "name": "Rigify: metarig to animator rig",
+   "when": "Fast production-quality humanoid or quadruped rigs in Blender.",
+   "how": [
+    "Enable the Rigify add-on.",
+    "Add a Human metarig, scale and fit bones to the character in Edit Mode (use X-Axis Mirror).",
+    "Click Generate Rig in the Armature properties; keep the metarig for later regeneration.",
+    "Parent mesh to the generated rig with Automatic Weights (the DEF bones deform).",
+    "Set the Target Rig so regeneration overwrites the same rig."
+   ],
+   "numbers": [
+    "character facing -Y",
+    "apply scale 1.0 before generating",
+    "heel bone placed at the back of the foot on the ground"
+   ],
+   "tools": [
+    "Blender: bpy.ops.preferences.addon_enable(module='rigify')",
+    "Blender: bpy.ops.object.armature_human_metarig_add(); then bpy.ops.pose.rigify_generate()",
+    "Blender: generated rig gets name 'rig' or 'RIG-' prefix"
+   ],
+   "pitfalls": [
+    "deleting the metarig",
+    "heavily editing the generated rig by hand so it cannot be regenerated",
+    "bones misplaced at elbows and knees give bad bends"
+   ],
+   "sources": [
+    {
+     "title": "Basic Usage - Rigify, Blender Manual",
+     "url": "https://docs.blender.org/manual/en/latest/addons/rigify/basics.html"
+    }
+   ]
+  },
+  {
+   "id": "facial_rig_shape_keys",
+   "area": "three_d_film",
+   "level": "pro",
+   "name": "Facial rigs with shape keys and drivers",
+   "when": "Expressions and dialogue on stylized or realistic characters.",
+   "how": [
+    "Sculpt shape keys for brows, lids, cheeks, mouth corners and visemes from a neutral basis.",
+    "Split shapes into left and right with vertex groups.",
+    "Drive shape keys from bone controls so animators use one rig UI.",
+    "Combine bones (jaw, eyes) with shapes (lips, cheeks).",
+    "Test combinations: a smile plus open jaw must still look good; add corrective shapes."
+   ],
+   "numbers": [
+    "basic face: 20-40 shape keys; film quality: 100+",
+    "driver range 0 to 1",
+    "corrective shapes for the worst 5-10 combos"
+   ],
+   "tools": [
+    "Blender: face.shape_key_add(name='Basis'); face.shape_key_add(name='Smile.L')",
+    "Blender: d = key_block.driver_add('value'); v = d.driver.variables.new(); v.type = 'TRANSFORMS'",
+    "ARKit 52 blendshapes as a naming reference for face capture"
+   ],
+   "pitfalls": [
+    "shapes that double up when combined",
+    "no left/right split",
+    "animators having to key hundreds of sliders"
+   ],
+   "sources": [
+    {
+     "title": "Drivers Workflow and Examples (corrective shape keys) - Blender Manual",
+     "url": "https://docs.blender.org/manual/en/dev/animation/drivers/workflow_examples.html"
+    },
+    {
+     "title": "Facial Animation for Games: Expressions, Lip Sync and Visemes",
+     "url": "https://cada-edu.com/guides/facial-animation-for-games-expressions-lip-sync-and-visemes"
+    }
+   ]
+  },
+  {
+   "id": "mocap_retargeting",
+   "area": "three_d_film",
+   "level": "pro",
+   "name": "Mocap import, retargeting and cleanup",
+   "when": "Using motion capture (BVH or FBX) on your own character.",
+   "how": [
+    "Import BVH or FBX, check scale and frame rate match the scene.",
+    "Put both rigs in the same rest pose (T or A) before retargeting; mismatch causes twisted limbs.",
+    "Map bones source to target with Copy Rotation constraints (or a retarget add-on), root with Copy Location.",
+    "Bake the result to the character's controls (Bake Action, visual keying), then remove constraints.",
+    "Clean: fix foot contacts, reduce jitter with a smoothing pass, then push poses for appeal; use NLA layers for edits."
+   ],
+   "numbers": [
+    "mocap usually 30, 60 or 120 fps; resample to 24 or 30",
+    "clean with a Smooth filter or decimate keys 50-80 percent",
+    "foot contact lock tolerance about 1 cm"
+   ],
+   "tools": [
+    "Blender: bpy.ops.import_anim.bvh(filepath='take.bvh', global_scale=0.01, use_fps_scale=True)",
+    "Blender: c = pbone.constraints.new('COPY_ROTATION'); c.target = src; c.subtarget = 'Hips'",
+    "Blender: bpy.ops.nla.bake(frame_start=1, frame_end=240, visual_keying=True, clear_constraints=True, bake_types={'POSE'})",
+    "Blender: bpy.ops.graph.smooth() or bpy.ops.graph.decimate(mode='RATIO', factor=0.5)"
+   ],
+   "pitfalls": [
+    "scale mismatch making the character float or sink",
+    "different rest poses twisting arms",
+    "keeping raw mocap without pushing poses; it looks floaty"
+   ],
+   "sources": [
+    {
+     "title": "Importing and Exporting Files - Blender Manual",
+     "url": "https://docs.blender.org/manual/en/latest/files/import_export/index.html"
+    },
+    {
+     "title": "craft notes",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "staging_silhouette",
+   "area": "three_d_film",
+   "level": "basic",
+   "name": "Staging and silhouette",
+   "when": "Every pose and every shot; the audience must read the action in a glance.",
+   "how": [
+    "Show one idea per shot and place it where the eye lands.",
+    "Check the pose as a solid black silhouette; the action must still read.",
+    "Angle the character 3/4 to camera; avoid twinned symmetrical poses.",
+    "Use contrast of value and color to separate the character from the set.",
+    "Keep background action quiet during the main beat."
+   ],
+   "numbers": [
+    "rule of thirds for eye placement",
+    "character 3/4 view about 30-45 degrees off camera",
+    "limbs separated from the body in silhouette"
+   ],
+   "tools": [
+    "Blender: Viewport shading Flat with a single color, or Workbench with Object color, to check silhouettes",
+    "Omni Studio: test layer positions with a black fill effect"
+   ],
+   "pitfalls": [
+    "arms in front of the body hiding the gesture",
+    "busy set behind the face",
+    "symmetry"
+   ],
+   "sources": [
+    {
+     "title": "craft notes",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "lens_choice_character",
+   "area": "three_d_film",
+   "level": "advanced",
+   "name": "Lens choice for character shots",
+   "when": "Setting up cameras for acting, action and establishing shots.",
+   "how": [
+    "Use 35-50 mm for natural coverage, 85-135 mm for flattering close-ups.",
+    "Wide lenses (14-24 mm) exaggerate depth and make things feel big, fast or unsettling.",
+    "Keep one lens family per sequence for consistency.",
+    "Match sensor to 36 mm so focal lengths behave like full-frame cameras.",
+    "Move the camera, not the zoom, to change size in frame."
+   ],
+   "numbers": [
+    "sensor width 36 mm (full frame)",
+    "close-up 85-100 mm",
+    "medium 40-50 mm",
+    "wide establishing 18-28 mm",
+    "Blender default 50 mm"
+   ],
+   "tools": [
+    "Blender: cam.data.lens = 85; cam.data.sensor_width = 36",
+    "Blender: cam.data.keyframe_insert('lens') only for deliberate zooms",
+    "Omni Studio: camera layer 'zoom' (percent) narrows the field of view like a longer lens"
+   ],
+   "pitfalls": [
+    "wide lens on a face distorts the nose",
+    "random lens changes between cuts",
+    "zooming when a dolly was wanted"
+   ],
+   "sources": [
+    {
+     "title": "Blender Manual: Cameras",
+     "url": "https://docs.blender.org/manual/en/latest/render/cameras.html"
+    }
+   ]
+  },
+  {
+   "id": "camera_moves_animated_film",
+   "area": "three_d_film",
+   "level": "advanced",
+   "name": "Camera moves in animated film",
+   "when": "Adding motion to layout cameras: push-ins, pans, tracking shots, handheld feel.",
+   "how": [
+    "Every move needs a motive: follow action, reveal, or push emotion.",
+    "Start and end moves with ease; hold 8-12 frames before a cut-out if possible.",
+    "Rig the camera with parent empties (truck, pan, tilt) so each move is a separate channel.",
+    "For handheld, add low-amplitude noise on rotation only.",
+    "Lead the character: leave more frame space in the direction of movement."
+   ],
+   "numbers": [
+    "push-in over 2-4 s moving 5-15 percent closer",
+    "handheld noise 0.2-0.5 degrees",
+    "pan speed: an object should take 5-7 s to cross the frame to avoid judder at 24 fps"
+   ],
+   "tools": [
+    "Blender: F-Curve Noise modifier: mod = fcurve.modifiers.new('NOISE'); mod.strength = 0.5; mod.scale = 10",
+    "Blender: Camera Rig add-on / nested empties",
+    "Omni Studio: camera layer keys on position and rotation; use small offsets for shake"
+   ],
+   "pitfalls": [
+    "moving the camera for no reason",
+    "fast pans that strobe",
+    "noise on position that makes the shot jittery"
+   ],
+   "sources": [
+    {
+     "title": "Blender Manual: F-Curve Modifiers",
+     "url": "https://docs.blender.org/manual/en/latest/editors/graph_editor/fcurves/modifiers.html"
+    }
+   ]
+  },
+  {
+   "id": "color_script_light_script",
+   "area": "three_d_film",
+   "level": "advanced",
+   "name": "Color scripts and light scripts",
+   "when": "Planning the emotional color and light of a whole film before lighting starts.",
+   "how": [
+    "Paint one small frame per scene or story beat, in order, on one board.",
+    "Map emotion to color and value: warm and bright for safety, cool and dark for danger.",
+    "Plan contrast changes across the film so big moments stand out.",
+    "Lighters use the script as the target for each sequence key shot.",
+    "Revise it with story changes."
+   ],
+   "numbers": [
+    "one frame per scene or beat, often 30-100 for a feature",
+    "thumbnails small enough to see the whole film at once",
+    "3-4 values per frame"
+   ],
+   "tools": [
+    "Blender: quick paint-overs on renders with Grease Pencil",
+    "Omni Studio: a grid of solid and image layers to build the strip",
+    "Resolve: compare graded stills in the gallery"
+   ],
+   "pitfalls": [
+    "every scene equally saturated",
+    "script ignored in lighting",
+    "too detailed to change"
+   ],
+   "sources": [
+    {
+     "title": "Color scripts (Pixar in a Box)",
+     "url": "https://www.khanacademy.org/science/3rd-grade-science-matatag/x54502edf5ba25683:3rd-quartere/x54502edf5ba25683:lesson-4/v/colorscripts"
+    },
+    {
+     "title": "Colorscript. The Incredibles, 2004",
+     "url": "https://www.moma.org/audio/playlist/192/2575"
+    }
+   ]
+  },
+  {
+   "id": "cinematic_3d_lighting",
+   "area": "three_d_film",
+   "level": "pro",
+   "name": "Cinematic lighting for 3D shots",
+   "when": "Lighting character shots in animated film.",
+   "how": [
+    "Start from the motivated source: sun, window, lamp.",
+    "Key the face, then rim to separate from the background, then fill to set the mood ratio.",
+    "Add eye lights (catchlights) linked only to the eyes.",
+    "Use light linking to light the character without spilling on the set.",
+    "Light the key shot of a sequence first, then propagate to other shots and adjust."
+   ],
+   "numbers": [
+    "key:fill 2:1 comedy, 4:1-8:1 drama",
+    "warm key 3200-4500 K with cool fill 6500-8000 K",
+    "rim 1-2 stops brighter than key for backlit shots"
+   ],
+   "tools": [
+    "Blender: light.data.use_temperature and temperature (4.x+), or color set by hand",
+    "Blender 4.0+: obj.light_linking.receiver_collection = bpy.data.collections['Hero']",
+    "Blender: light.data.shadow_soft_size for shadow softness",
+    "Omni Studio: light layers per source; ambient for fill"
+   ],
+   "pitfalls": [
+    "lighting every shot from scratch",
+    "flat front light",
+    "ignoring the color script"
+   ],
+   "sources": [
+    {
+     "title": "Lighting and Color in Animation Films",
+     "url": "https://www.animationmentor.com/blog/lighting-and-color-in-animation-films/"
+    },
+    {
+     "title": "Light Linking - Blender Manual",
+     "url": "https://docs.blender.org/manual/en/latest/render/lights/light_linking.html"
+    }
+   ]
+  },
+  {
+   "id": "set_dressing",
+   "area": "three_d_film",
+   "level": "advanced",
+   "name": "Set dressing that supports the story",
+   "when": "Filling environments so they feel lived in without stealing focus.",
+   "how": [
+    "Dress from the camera: only what the shot sees.",
+    "Tell story with props: who lives here, what happened.",
+    "Group props in clusters with big, medium and small items; avoid even spacing.",
+    "Keep detail low where the character acts; put rich detail in the edges of frame.",
+    "Use linked library assets so one fix updates every shot."
+   ],
+   "numbers": [
+    "clusters of 3-5 props",
+    "70/20/10 split: large, medium, small props",
+    "background detail under 30 percent contrast against the character"
+   ],
+   "tools": [
+    "Blender: Asset Browser; bpy.ops.wm.link(filepath=..., directory=..., filename=...) for linked props",
+    "Blender: collection instances per prop cluster",
+    "Omni Studio: model layers as props; dim them with lower light"
+   ],
+   "pitfalls": [
+    "evenly spaced props",
+    "hero-level detail right behind the face",
+    "copying props instead of linking"
+   ],
+   "sources": [
+    {
+     "title": "craft notes",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "character_acting_choices",
+   "area": "three_d_film",
+   "level": "pro",
+   "name": "Acting choices for animated characters",
+   "when": "Dialogue and emotional shots.",
+   "how": [
+    "Find the subtext: what the character wants versus what they say.",
+    "Film 5-10 takes of yourself acting it, pick the clearest one.",
+    "Plan thought changes; each change gets an eye dart or blink and a new pose.",
+    "Keep gestures few and specific; one clear gesture beats three.",
+    "Let the eyes lead the head by 2-4 frames and the head lead the body."
+   ],
+   "numbers": [
+    "eyes lead head by 2-4 frames",
+    "blink on thought changes",
+    "one main gesture per phrase"
+   ],
+   "tools": [
+    "Blender: load reference video into the camera background: cam.data.show_background_images = True; cam.data.background_images.new()",
+    "Blender: Timeline markers for each thought change",
+    "Omni Studio: show reference video as a layer under the character during blocking"
+   ],
+   "pitfalls": [
+    "acting every word",
+    "cliche gestures",
+    "animating without reference"
+   ],
+   "sources": [
+    {
+     "title": "craft notes",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "shot_continuity_3d",
+   "area": "three_d_film",
+   "level": "basic",
+   "name": "Continuity across cuts in 3D",
+   "when": "Cutting between shot cameras in a sequence.",
+   "how": [
+    "Keep the 180 degree line; move across it only with a shot that shows the crossing.",
+    "Match action: a cut in the middle of a movement hides the cut.",
+    "Keep screen direction of travel consistent.",
+    "Hand off poses: the last frame pose of shot A continues in shot B, overlapping 2-4 frames of animation.",
+    "Check eye lines between characters."
+   ],
+   "numbers": [
+    "animate 4-8 frames of handles past each cut",
+    "cut on action 2-3 frames into the move"
+   ],
+   "tools": [
+    "Blender: one scene per sequence with camera markers; or shots as linked scenes in the sequencer with bpy.ops.sequencer.scene_strip_add(scene='sh020')",
+    "Omni Studio: duplicate the comp and change only the camera to keep continuity"
+   ],
+   "pitfalls": [
+    "props jumping between shots",
+    "flipped screen direction",
+    "no handles, so the editor cannot trim"
+   ],
+   "sources": [
+    {
+     "title": "craft notes",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "render_farm_planning",
+   "area": "three_d_film",
+   "level": "pro",
+   "name": "Render farm and render budget planning",
+   "when": "Before final rendering of any multi-shot 3D film or long animation.",
+   "how": [
+    "Render 3 test frames per shot (start, middle, heaviest) and record time and memory.",
+    "Multiply by frames, add 20-30 percent for re-renders, compare to deadline and machines.",
+    "Render image sequences (EXR or PNG), never a single video file, so a crash loses one frame.",
+    "Pack or make paths relative, bake all sims and caches before sending to a farm.",
+    "Check frames for flicker and missing textures in the first pass; only then render everything."
+   ],
+   "numbers": [
+    "budget = frames x seconds per frame x 1.3",
+    "example: 3 min at 24 fps = 4320 frames x 120 s = 144 hours on one machine",
+    "overscan or handles 4-8 frames per shot"
+   ],
+   "tools": [
+    "Blender: bpy.ops.file.pack_all() or bpy.ops.file.make_paths_relative()",
+    "Blender: scene.render.use_overwrite = False; scene.render.use_placeholder = True lets several machines share a folder",
+    "Blender CLI: blender -b shot.blend -s 1 -e 240 -a",
+    "ffmpeg: join the sequence after render"
+   ],
+   "pitfalls": [
+    "rendering straight to MP4",
+    "absolute paths on a farm",
+    "unbaked simulations",
+    "no time left for a second pass"
+   ],
+   "sources": [
+    {
+     "title": "Blender Render Settings: Cycles and Eevee Guide",
+     "url": "https://superrendersfarm.com/article/blender-render-settings-optimization-guide"
+    }
+   ]
+  },
+  {
+   "id": "production_pipeline_reviews",
+   "area": "three_d_film",
+   "level": "advanced",
+   "name": "Pipeline stages and review gates",
+   "when": "Running a short or feature-style 3D production.",
+   "how": [
+    "Order: story, reel, layout, blocking, spline, polish, lighting, render, comp, grade.",
+    "Put a director review at each gate; do not start the next stage before approval.",
+    "Track shots with statuses (layout, blocking, spline, polish, final).",
+    "Version every file (sh010_anim_v012) and keep a notes log per shot.",
+    "Lookdev approved before lighting, lighting approved before the final render."
+   ],
+   "numbers": [
+    "one review per gate per shot",
+    "version numbers padded to 3 digits",
+    "notes answered within one iteration"
+   ],
+   "tools": [
+    "Blender: File > Save Incremental (Ctrl+Alt+S) or bpy.ops.wm.save_as_mainfile(filepath='sh010_anim_v012.blend')",
+    "Kitsu or a shared spreadsheet for shot tracking",
+    "Omni Studio: task board for shot status"
+   ],
+   "pitfalls": [
+    "director notes after spline that force re-blocking",
+    "no versions, so good work gets overwritten",
+    "starting lighting on unapproved animation"
+   ],
+   "sources": [
+    {
+     "title": "The Animation Pipeline Steps Every Project Follows",
+     "url": "https://www.vainnewyork.com/post/animation-pipeline-steps"
+    },
+    {
+     "title": "Blocking Animation, Spline and Polish: The Passes",
+     "url": "https://anim.works/blocking-spline-polish-animation-passes/"
+    }
+   ]
+  },
+  {
+   "id": "walk_cycle",
+   "area": "three_d_film",
+   "level": "basic",
+   "name": "Walk cycle",
+   "when": "The first test of any rig and character; background walkers.",
+   "how": [
+    "Key contact, down, passing, up for each step.",
+    "Hips move in a figure-eight: down on the down pose, up on passing.",
+    "Arms swing opposite to legs, a few frames behind.",
+    "Make the cycle loop: first and last frame identical, cycle modifier on curves.",
+    "Move the character forward at a speed that matches the feet so they do not slide."
+   ],
+   "numbers": [
+    "normal walk 12 frames per step, 24 per cycle at 24 fps",
+    "fast walk 8-10 per step, slow 16",
+    "hip up/down about 3-5 cm"
+   ],
+   "tools": [
+    "Blender: fcurve.modifiers.new('CYCLES') for looping channels",
+    "Blender: NLA strip repeat for long walks",
+    "Omni Studio: layered 2D walk with looping keys"
+   ],
+   "pitfalls": [
+    "foot sliding from wrong forward speed",
+    "arms swinging in sync",
+    "no weight shift side to side"
+   ],
+   "sources": [
+    {
+     "title": "Blender Manual: F-Curve Modifiers",
+     "url": "https://docs.blender.org/manual/en/latest/editors/graph_editor/fcurves/modifiers.html"
+    }
+   ]
+  },
+  {
+   "id": "stylized_vs_realistic_look",
+   "area": "three_d_film",
+   "level": "pro",
+   "name": "Choosing a stylized or realistic film look",
+   "when": "Setting the look development of a 3D film or series.",
+   "how": [
+    "Decide style by story and budget: stylized forgives animation and render limits.",
+    "Stylized: simple shapes, toon or soft shading, animating on 2s, strong color design.",
+    "Realistic: physical materials, subsurface skin, motion blur, detailed mocap.",
+    "Build 2-3 lookdev frames and get them approved before production.",
+    "Keep shape language consistent across characters and sets."
+   ],
+   "numbers": [
+    "stylized on 2s = 12 drawings per second at 24 fps",
+    "toon shading 2-3 tone bands",
+    "skin subsurface radius small (mm range) at real scale"
+   ],
+   "tools": [
+    "Blender: Shader to RGB plus Color Ramp (Constant) in Eevee for toon bands",
+    "Blender: Line Art modifier or Freestyle for outlines",
+    "Blender: Grease Pencil for 2D/3D hybrid",
+    "Omni Studio: flat color and outline effects on model layers for a graphic look"
+   ],
+   "pitfalls": [
+    "realistic rendering on stylized designs (uncanny)",
+    "mixing styles between shots",
+    "no lookdev approval"
+   ],
+   "sources": [
+    {
+     "title": "craft notes",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "sound_and_timing_in_animation",
+   "area": "three_d_film",
+   "level": "basic",
+   "name": "Working to sound in animation",
+   "when": "Music videos, dialogue and any shot cut to sound.",
+   "how": [
+    "Lock the sound before animation: voice, music or temp track.",
+    "Mark beats and accents with timeline markers.",
+    "Set playback to sync with audio so timing is true.",
+    "Hit big accents on the beat or 1-2 frames before for perceived sync.",
+    "Keep the scene frame rate equal to the final edit frame rate."
+   ],
+   "numbers": [
+    "120 bpm = a beat every 12 frames at 24 fps",
+    "accents 0-2 frames early",
+    "24 fps for film, 25 or 30 for video"
+   ],
+   "tools": [
+    "Blender: scene.sync_mode = 'AUDIO_SYNC'; scene.render.fps = 24",
+    "Blender: scene.timeline_markers.new('beat', frame=13)",
+    "Blender: bpy.ops.sequencer.sound_strip_add(filepath='music.wav', frame_start=1)",
+    "Omni Studio: audio layer and keys placed at beat times"
+   ],
+   "pitfalls": [
+    "animating to sound then changing the sound",
+    "playback dropping frames so timing lies",
+    "frame rate mismatch"
+   ],
+   "sources": [
+    {
+     "title": "craft notes",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  }
+ ]
+}

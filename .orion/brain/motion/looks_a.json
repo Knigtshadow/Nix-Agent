@@ -1,0 +1,1337 @@
+{
+"about": "Briefs with the material family and light that suit them. Written by Claude Opus 5.6 for Orion Alpha.",
+"looks": [
+{
+"text": "jewellery brand teaser, a ring slowly appears out of the dark",
+"lang": "en",
+"material": "gold",
+"light": "rim"
+},
+{
+"text": "award ceremony opener, the trophy rises and the winner's name lands",
+"lang": "en",
+"material": "gold",
+"light": "rim"
+},
+{
+"text": "five star hotel intro, old money feeling",
+"lang": "en",
+"material": "gold",
+"light": "gallery"
+},
+{
+"text": "premium loyalty card reveal for our best customers",
+"lang": "en",
+"material": "gold",
+"light": "hero"
+},
+{
+"text": "perfume launch for evening wear, rich and sensual",
+"lang": "en",
+"material": "gold",
+"light": "rim"
+},
+{
+"text": "luxury watch close ups, every gear shining",
+"lang": "en",
+"material": "gold",
+"light": "softbox"
+},
+{
+"text": "real estate towers for wealthy buyers, prestige and trust",
+"lang": "en",
+"material": "gold",
+"light": "gallery"
+},
+{
+"text": "Ramadan greeting for a bank, lantern and crescent, elegant",
+"lang": "en",
+"material": "gold",
+"light": "golden_hour"
+},
+{
+"text": "anniversary film, 50 years of our company",
+"lang": "en",
+"material": "gold",
+"light": "hero"
+},
+{
+"text": "VIP members club invitation video",
+"lang": "en",
+"material": "gold",
+"light": "rim"
+},
+{
+"text": "high end chocolate box, gift season",
+"lang": "en",
+"material": "gold",
+"light": "softbox"
+},
+{
+"text": "championship cup animation for a football final",
+"lang": "en",
+"material": "gold",
+"light": "hero"
+},
+{
+"text": "عايز انترو لبراند مجوهرات، خاتم بيظهر من الضلمة",
+"lang": "ar",
+"material": "gold",
+"light": "rim"
+},
+{
+"text": "تهنئة رمضان فخمة لشركة، فانوس وهلال",
+"lang": "ar",
+"material": "gold",
+"light": "golden_hour"
+},
+{
+"text": "فيديو لفندق خمس نجوم، احساس غني وراقي",
+"lang": "ar",
+"material": "gold",
+"light": "gallery"
+},
+{
+"text": "حفل توزيع جوايز، الكاس بيطلع والاسم بينور",
+"lang": "ar",
+"material": "gold",
+"light": "hero"
+},
+{
+"text": "ساعة فخمة وعايز لقطات قريبة للتفاصيل",
+"lang": "ar",
+"material": "gold",
+"light": "softbox"
+},
+{
+"text": "برفان سهرة جديد، عايزه يبان غالي اوي",
+"lang": "ar",
+"material": "gold",
+"light": "rim"
+},
+{
+"text": "عيد ميلاد الشركة الخمسين، فيلم صغير فخم",
+"lang": "ar",
+"material": "gold",
+"light": "hero"
+},
+{
+"text": "ابراج سكنية للناس اللي معاها فلوس، هيبة وثقة",
+"lang": "ar",
+"material": "gold",
+"light": "gallery"
+},
+{
+"text": "كارت عضوية مميز لأحسن العملا",
+"lang": "ar",
+"material": "gold",
+"light": "hero"
+},
+{
+"text": "new electric car brand, show precision engineering",
+"lang": "en",
+"material": "chrome",
+"light": "softbox"
+},
+{
+"text": "power tools ad, tough and built to last",
+"lang": "en",
+"material": "chrome",
+"light": "rim"
+},
+{
+"text": "kitchen appliances, clean modern product film",
+"lang": "en",
+"material": "chrome",
+"light": "softbox"
+},
+{
+"text": "robot arm assembling our logo in a factory",
+"lang": "en",
+"material": "chrome",
+"light": "hero"
+},
+{
+"text": "motorcycle workshop intro, raw mechanical energy",
+"lang": "en",
+"material": "chrome",
+"light": "rim"
+},
+{
+"text": "surgical instruments company, exact and sterile",
+"lang": "en",
+"material": "chrome",
+"light": "softbox"
+},
+{
+"text": "gym equipment launch, heavy and strong",
+"lang": "en",
+"material": "chrome",
+"light": "hero"
+},
+{
+"text": "laptop reveal, thin body, machined edges",
+"lang": "en",
+"material": "chrome",
+"light": "softbox"
+},
+{
+"text": "watch repair shop, gears and springs turning",
+"lang": "en",
+"material": "chrome",
+"light": "rim"
+},
+{
+"text": "construction company showreel opener, strength",
+"lang": "en",
+"material": "chrome",
+"light": "hero"
+},
+{
+"text": "espresso machine hero shot for a store page",
+"lang": "en",
+"material": "chrome",
+"light": "softbox"
+},
+{
+"text": "barber shop blades and razors, sharp look",
+"lang": "en",
+"material": "chrome",
+"light": "rim"
+},
+{
+"text": "براند عربيات كهربا، عايز دقة الهندسة تبان",
+"lang": "ar",
+"material": "chrome",
+"light": "softbox"
+},
+{
+"text": "اعلان عدد كهربائية، قوة وتحمل",
+"lang": "ar",
+"material": "chrome",
+"light": "rim"
+},
+{
+"text": "شركة مقاولات، افتتاحية قوية فيها حديد",
+"lang": "ar",
+"material": "chrome",
+"light": "hero"
+},
+{
+"text": "لابتوب جديد جسمه رفيع وحوافه مظبوطة",
+"lang": "ar",
+"material": "chrome",
+"light": "softbox"
+},
+{
+"text": "ورشة موتوسيكلات، طاقة ميكانيكا خام",
+"lang": "ar",
+"material": "chrome",
+"light": "rim"
+},
+{
+"text": "اجهزة جيم تقيلة، عايز احساس القوة",
+"lang": "ar",
+"material": "chrome",
+"light": "hero"
+},
+{
+"text": "مكنة قهوة للمحلات، لقطة بطل للمنتج",
+"lang": "ar",
+"material": "chrome",
+"light": "softbox"
+},
+{
+"text": "ادوات جراحة لشركة طبية، نضيف ودقيق",
+"lang": "ar",
+"material": "chrome",
+"light": "softbox"
+},
+{
+"text": "مصنع وروبوتات بتركب اللوجو بتاعنا",
+"lang": "ar",
+"material": "chrome",
+"light": "hero"
+},
+{
+"text": "web3 project launch, mind bending and futuristic",
+"lang": "en",
+"material": "liquid",
+"light": "neon"
+},
+{
+"text": "album cover in motion for an electronic music artist",
+"lang": "en",
+"material": "liquid",
+"light": "neon"
+},
+{
+"text": "abstract blob that morphs into our symbol",
+"lang": "en",
+"material": "liquid",
+"light": "rim"
+},
+{
+"text": "metaverse event opener, otherworldly shapes",
+"lang": "en",
+"material": "liquid",
+"light": "neon"
+},
+{
+"text": "creative studio showreel intro, flowing shapes that turn into letters",
+"lang": "en",
+"material": "liquid",
+"light": "hero"
+},
+{
+"text": "crypto exchange ad that feels like the year 2080",
+"lang": "en",
+"material": "liquid",
+"light": "neon"
+},
+{
+"text": "sneaker drop, Y2K look, melting logo",
+"lang": "en",
+"material": "liquid",
+"light": "rim"
+},
+{
+"text": "DJ visuals loop for a club screen",
+"lang": "en",
+"material": "liquid",
+"light": "neon"
+},
+{
+"text": "fashion week digital art piece, surreal and fluid",
+"lang": "en",
+"material": "liquid",
+"light": "hero"
+},
+{
+"text": "NFT collection trailer, hypnotic",
+"lang": "en",
+"material": "liquid",
+"light": "neon"
+},
+{
+"text": "experimental type that drips and reforms",
+"lang": "en",
+"material": "liquid",
+"light": "rim"
+},
+{
+"text": "innovation summit title, ideas flowing into one form",
+"lang": "en",
+"material": "liquid",
+"light": "hero"
+},
+{
+"text": "مشروع ويب ثري، عايز حاجة من المستقبل تخطف",
+"lang": "ar",
+"material": "liquid",
+"light": "neon"
+},
+{
+"text": "فيجوال لدي جي على شاشة النايت",
+"lang": "ar",
+"material": "liquid",
+"light": "neon"
+},
+{
+"text": "شكل بيسيح وبيتحول للوجو بتاعنا",
+"lang": "ar",
+"material": "liquid",
+"light": "rim"
+},
+{
+"text": "شوريل لستوديو ابداعي، اشكال بتتدفق وتبقى حروف",
+"lang": "ar",
+"material": "liquid",
+"light": "hero"
+},
+{
+"text": "غلاف البوم مزيكا الكترونية بيتحرك",
+"lang": "ar",
+"material": "liquid",
+"light": "neon"
+},
+{
+"text": "دروب كوتشي ستايل الالفينات واللوجو بيدوب",
+"lang": "ar",
+"material": "liquid",
+"light": "rim"
+},
+{
+"text": "منصة كريبتو، احساس سنة ٢٠٨٠",
+"lang": "ar",
+"material": "liquid",
+"light": "neon"
+},
+{
+"text": "قمة ابتكار، الافكار بتتجمع في شكل واحد",
+"lang": "ar",
+"material": "liquid",
+"light": "hero"
+},
+{
+"text": "AI assistant app launch, clear and smart",
+"lang": "en",
+"material": "glass",
+"light": "softbox"
+},
+{
+"text": "banking app feature tour with floating cards",
+"lang": "en",
+"material": "glass",
+"light": "softbox"
+},
+{
+"text": "hydrating serum, fresh drops and purity",
+"lang": "en",
+"material": "glass",
+"light": "soft"
+},
+{
+"text": "weather app interface floating in space",
+"lang": "en",
+"material": "glass",
+"light": "softbox"
+},
+{
+"text": "data analytics platform, layers of dashboards in depth",
+"lang": "en",
+"material": "glass",
+"light": "hero"
+},
+{
+"text": "boutique eyewear film, light passing through",
+"lang": "en",
+"material": "glass",
+"light": "gallery"
+},
+{
+"text": "mineral water brand, cold and refreshing",
+"lang": "en",
+"material": "glass",
+"light": "soft"
+},
+{
+"text": "cloud software explainer, transparent and trustworthy",
+"lang": "en",
+"material": "glass",
+"light": "softbox"
+},
+{
+"text": "smart home panel floating over a living room",
+"lang": "en",
+"material": "glass",
+"light": "hero"
+},
+{
+"text": "medical lab results app, clean and calm",
+"lang": "en",
+"material": "glass",
+"light": "softbox"
+},
+{
+"text": "whisky on the rocks, slow pour",
+"lang": "en",
+"material": "glass",
+"light": "rim"
+},
+{
+"text": "VPN product, a shield that protects your data",
+"lang": "en",
+"material": "glass",
+"light": "hero"
+},
+{
+"text": "تطبيق ذكاء اصطناعي جديد، واضح وذكي",
+"lang": "ar",
+"material": "glass",
+"light": "softbox"
+},
+{
+"text": "جولة في ابلكيشن بنك، كروت طايرة",
+"lang": "ar",
+"material": "glass",
+"light": "softbox"
+},
+{
+"text": "سيروم مرطب للبشرة، نقط منعشة ونقاء",
+"lang": "ar",
+"material": "glass",
+"light": "soft"
+},
+{
+"text": "شركة مياه معدنية، ساقعة ومنعشة",
+"lang": "ar",
+"material": "glass",
+"light": "soft"
+},
+{
+"text": "منصة تحليل بيانات، داشبورد طبقات فوق بعض",
+"lang": "ar",
+"material": "glass",
+"light": "hero"
+},
+{
+"text": "برنامج حسابات اونلاين، شفاف ويطمن",
+"lang": "ar",
+"material": "glass",
+"light": "softbox"
+},
+{
+"text": "تطبيق حماية بيانات، درع بيحمي موبايلك",
+"lang": "ar",
+"material": "glass",
+"light": "hero"
+},
+{
+"text": "معمل تحاليل، نتايجك على الموبايل",
+"lang": "ar",
+"material": "glass",
+"light": "softbox"
+},
+{
+"text": "mystery product teaser, we only want a hint of the shape",
+"lang": "en",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "gaming headset reveal, stealth and menace",
+"lang": "en",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "black edition of our phone, limited run",
+"lang": "en",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "private security company, silent power",
+"lang": "en",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "esports team intro, intimidating emblem",
+"lang": "en",
+"material": "dark",
+"light": "hero"
+},
+{
+"text": "midnight collection for men, minimal and confident",
+"lang": "en",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "thriller series title card",
+"lang": "en",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "high performance graphics card launch",
+"lang": "en",
+"material": "dark",
+"light": "hero"
+},
+{
+"text": "cigar lounge opening night",
+"lang": "en",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "audio brand, a speaker in total silence then one beat",
+"lang": "en",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "cyber security conference opener, serious",
+"lang": "en",
+"material": "dark",
+"light": "hero"
+},
+{
+"text": "luxury sedan silhouette, only its edges lit",
+"lang": "en",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "تيزر لمنتج سري، عايزين نلمح شكله بس",
+"lang": "ar",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "سماعة جيمنج، شكل مرعب وهادي",
+"lang": "ar",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "نسخة سودا محدودة من الموبايل",
+"lang": "ar",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "انترو فريق ايسبورتس، شعار يخوف",
+"lang": "ar",
+"material": "dark",
+"light": "hero"
+},
+{
+"text": "شركة حراسات خاصة، قوة في صمت",
+"lang": "ar",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "تتر مسلسل اثارة",
+"lang": "ar",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "كولكشن رجالي لليل، بسيط وواثق",
+"lang": "ar",
+"material": "dark",
+"light": "rim"
+},
+{
+"text": "مؤتمر امن سيبراني، افتتاحية جد",
+"lang": "ar",
+"material": "dark",
+"light": "hero"
+},
+{
+"text": "energy drink explosion, loud colours",
+"lang": "en",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "toy race cars speeding round a loop",
+"lang": "en",
+"material": "paint",
+"light": "softbox"
+},
+{
+"text": "sports brand logo sting, fast and bold",
+"lang": "en",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "road trip car rental summer ad",
+"lang": "en",
+"material": "paint",
+"light": "golden_hour"
+},
+{
+"text": "flash sale numbers slamming in, retail",
+"lang": "en",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "helmet and bike gear store promo",
+"lang": "en",
+"material": "paint",
+"light": "softbox"
+},
+{
+"text": "running shoes launch, speed and colour",
+"lang": "en",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "food delivery scooter mascot intro",
+"lang": "en",
+"material": "paint",
+"light": "softbox"
+},
+{
+"text": "football club kit reveal, team colours",
+"lang": "en",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "telecom offer, double data, punchy icons",
+"lang": "en",
+"material": "paint",
+"light": "softbox"
+},
+{
+"text": "go kart track opening, adrenaline",
+"lang": "en",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "big discount week for an electronics store",
+"lang": "en",
+"material": "paint",
+"light": "softbox"
+},
+{
+"text": "مشروب طاقة، انفجار والوان قوية",
+"lang": "ar",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "عروض شركة محمول، ضعف الباقة",
+"lang": "ar",
+"material": "paint",
+"light": "softbox"
+},
+{
+"text": "كوتشي جري جديد، سرعة والوان",
+"lang": "ar",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "تخفيضات يومين بس، ارقام بتخبط في الشاشة",
+"lang": "ar",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "اسكوتر توصيل اكل، شخصية البراند",
+"lang": "ar",
+"material": "paint",
+"light": "softbox"
+},
+{
+"text": "طقم النادي الجديد بالوان الفريق",
+"lang": "ar",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "ايجار عربيات للصيف والسفر",
+"lang": "ar",
+"material": "paint",
+"light": "golden_hour"
+},
+{
+"text": "افتتاح حلبة كارتينج، ادرينالين",
+"lang": "ar",
+"material": "paint",
+"light": "hero"
+},
+{
+"text": "bridal makeup artist reel, delicate and romantic",
+"lang": "en",
+"material": "pearl",
+"light": "soft"
+},
+{
+"text": "baby skincare line, gentle and pure",
+"lang": "en",
+"material": "pearl",
+"light": "soft"
+},
+{
+"text": "dental clinic smile campaign",
+"lang": "en",
+"material": "pearl",
+"light": "softbox"
+},
+{
+"text": "wedding invitation that opens like a shell",
+"lang": "en",
+"material": "pearl",
+"light": "soft"
+},
+{
+"text": "earbuds in a white case, minimal reveal",
+"lang": "en",
+"material": "pearl",
+"light": "softbox"
+},
+{
+"text": "lipstick and blush collection, dreamy",
+"lang": "en",
+"material": "pearl",
+"light": "soft"
+},
+{
+"text": "handmade tableware shop, quiet craft",
+"lang": "en",
+"material": "pearl",
+"light": "gallery"
+},
+{
+"text": "fertility clinic intro, warm and hopeful",
+"lang": "en",
+"material": "pearl",
+"light": "soft"
+},
+{
+"text": "hair removal laser centre offer, clean feminine look",
+"lang": "en",
+"material": "pearl",
+"light": "softbox"
+},
+{
+"text": "spring collection of silk scarves, airy",
+"lang": "en",
+"material": "pearl",
+"light": "soft"
+},
+{
+"text": "bathroom fittings brand, smooth white forms",
+"lang": "en",
+"material": "pearl",
+"light": "softbox"
+},
+{
+"text": "engagement announcement with two rings and soft petals",
+"lang": "en",
+"material": "pearl",
+"light": "soft"
+},
+{
+"text": "ميكب ارتست عرايس، رقيق ورومانسي",
+"lang": "ar",
+"material": "pearl",
+"light": "soft"
+},
+{
+"text": "منتجات عناية للبيبي، ناعمة ونقية",
+"lang": "ar",
+"material": "pearl",
+"light": "soft"
+},
+{
+"text": "عيادة اسنان، حملة ابتسامة",
+"lang": "ar",
+"material": "pearl",
+"light": "softbox"
+},
+{
+"text": "دعوة فرح بتتفتح زي الصدفة",
+"lang": "ar",
+"material": "pearl",
+"light": "soft"
+},
+{
+"text": "سماعات بيضا صغيرة، ظهور بسيط",
+"lang": "ar",
+"material": "pearl",
+"light": "softbox"
+},
+{
+"text": "مجموعة روج وبلاشر، احساس حالم",
+"lang": "ar",
+"material": "pearl",
+"light": "soft"
+},
+{
+"text": "مركز ليزر، عرض بشكل انثوي نضيف",
+"lang": "ar",
+"material": "pearl",
+"light": "softbox"
+},
+{
+"text": "اطباق شغل ايد، هدوء وحرفة",
+"lang": "ar",
+"material": "pearl",
+"light": "gallery"
+},
+{
+"text": "preschool learning app, friendly shapes and numbers",
+"lang": "en",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "cute mascot waving hello for a pet shop",
+"lang": "en",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "budgeting app onboarding, round playful icons",
+"lang": "en",
+"material": "soft",
+"light": "softbox"
+},
+{
+"text": "ice cream truck animation for kids",
+"lang": "en",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "mental health app, calm blobs breathing",
+"lang": "en",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "isometric little city for a delivery startup",
+"lang": "en",
+"material": "soft",
+"light": "softbox"
+},
+{
+"text": "birthday party invitation with balloons",
+"lang": "en",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "language learning game rewards screen",
+"lang": "en",
+"material": "soft",
+"light": "softbox"
+},
+{
+"text": "kids hospital welcome video, not scary",
+"lang": "en",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "cartoon characters explain recycling at school",
+"lang": "en",
+"material": "soft",
+"light": "softbox"
+},
+{
+"text": "sticker pack animation, funny faces",
+"lang": "en",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "how our app works in three simple steps, happy style",
+"lang": "en",
+"material": "soft",
+"light": "softbox"
+},
+{
+"text": "ابلكيشن تعليم اطفال، ارقام واشكال لطيفة",
+"lang": "ar",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "شخصية كيوت بتسلم لمحل حيوانات اليفة",
+"lang": "ar",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "دعوة عيد ميلاد بالونات للعيال",
+"lang": "ar",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "ازاي التطبيق بيشتغل في تلات خطوات، ستايل مرح",
+"lang": "ar",
+"material": "soft",
+"light": "softbox"
+},
+{
+"text": "عربية ايس كريم كرتون",
+"lang": "ar",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "تطبيق صحة نفسية، اشكال بتتنفس بهدوء",
+"lang": "ar",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "مدينة صغيرة لشركة توصيل ناشئة",
+"lang": "ar",
+"material": "soft",
+"light": "softbox"
+},
+{
+"text": "فيديو ترحيب لمستشفى اطفال، مش مخيف",
+"lang": "ar",
+"material": "soft",
+"light": "soft"
+},
+{
+"text": "handbag atelier film, stitches and patience",
+"lang": "en",
+"material": "cloth",
+"light": "gallery"
+},
+{
+"text": "cosy bedding brand, sink into it",
+"lang": "en",
+"material": "cloth",
+"light": "soft"
+},
+{
+"text": "tailored suits, measured by hand",
+"lang": "en",
+"material": "cloth",
+"light": "gallery"
+},
+{
+"text": "theatre opening night, the curtain parts",
+"lang": "en",
+"material": "cloth",
+"light": "rim"
+},
+{
+"text": "saddle maker in the countryside, heritage",
+"lang": "en",
+"material": "cloth",
+"light": "golden_hour"
+},
+{
+"text": "sofa store, comfort for the whole family",
+"lang": "en",
+"material": "cloth",
+"light": "soft"
+},
+{
+"text": "abaya collection, graceful movement",
+"lang": "en",
+"material": "cloth",
+"light": "gallery"
+},
+{
+"text": "outdoor backpack features, tough weave",
+"lang": "en",
+"material": "cloth",
+"light": "softbox"
+},
+{
+"text": "barbershop armchair and old barbers' club mood",
+"lang": "en",
+"material": "cloth",
+"light": "rim"
+},
+{
+"text": "winter knitwear drop, warm and thick",
+"lang": "en",
+"material": "cloth",
+"light": "soft"
+},
+{
+"text": "handmade shoes, the smell of the workshop",
+"lang": "en",
+"material": "cloth",
+"light": "gallery"
+},
+{
+"text": "curtains and upholstery showroom tour",
+"lang": "en",
+"material": "cloth",
+"light": "soft"
+},
+{
+"text": "شنط شغل يدوي، غرز وصبر",
+"lang": "ar",
+"material": "cloth",
+"light": "gallery"
+},
+{
+"text": "مفروشات سرير، نعومة تغطس فيها",
+"lang": "ar",
+"material": "cloth",
+"light": "soft"
+},
+{
+"text": "بدل تفصيل، مقاس بالايد",
+"lang": "ar",
+"material": "cloth",
+"light": "gallery"
+},
+{
+"text": "كولكشن عبايات، حركة راقية",
+"lang": "ar",
+"material": "cloth",
+"light": "gallery"
+},
+{
+"text": "معرض كنب، راحة للعيلة كلها",
+"lang": "ar",
+"material": "cloth",
+"light": "soft"
+},
+{
+"text": "هدوم شتوي تقيلة ودافية",
+"lang": "ar",
+"material": "cloth",
+"light": "soft"
+},
+{
+"text": "افتتاح مسرح والستارة بتتفتح",
+"lang": "ar",
+"material": "cloth",
+"light": "rim"
+},
+{
+"text": "جزم هاند ميد من الورشة",
+"lang": "ar",
+"material": "cloth",
+"light": "gallery"
+},
+{
+"text": "coffee roastery story, from farm to cup",
+"lang": "en",
+"material": "natural",
+"light": "golden_hour"
+},
+{
+"text": "architecture studio portfolio, silent spaces",
+"lang": "en",
+"material": "natural",
+"light": "gallery"
+},
+{
+"text": "organic honey and olive oil brand",
+"lang": "en",
+"material": "natural",
+"light": "golden_hour"
+},
+{
+"text": "interior design company, calm textures",
+"lang": "en",
+"material": "natural",
+"light": "gallery"
+},
+{
+"text": "museum exhibition trailer, ancient Egypt",
+"lang": "en",
+"material": "natural",
+"light": "gallery"
+},
+{
+"text": "eco resort in the desert",
+"lang": "en",
+"material": "natural",
+"light": "golden_hour"
+},
+{
+"text": "furniture maker, joints that fit perfectly",
+"lang": "en",
+"material": "natural",
+"light": "softbox"
+},
+{
+"text": "kitchen worktops supplier, show the veins",
+"lang": "en",
+"material": "natural",
+"light": "gallery"
+},
+{
+"text": "herbal tea, mountain morning",
+"lang": "en",
+"material": "natural",
+"light": "golden_hour"
+},
+{
+"text": "concrete lofts for sale, brutalist mood",
+"lang": "en",
+"material": "natural",
+"light": "gallery"
+},
+{
+"text": "camping gear in the forest",
+"lang": "en",
+"material": "natural",
+"light": "golden_hour"
+},
+{
+"text": "sustainable packaging made from bamboo",
+"lang": "en",
+"material": "natural",
+"light": "softbox"
+},
+{
+"text": "محمصة بن، الحكاية من المزرعة للفنجان",
+"lang": "ar",
+"material": "natural",
+"light": "golden_hour"
+},
+{
+"text": "مكتب معماري، مساحات ساكتة",
+"lang": "ar",
+"material": "natural",
+"light": "gallery"
+},
+{
+"text": "عسل وزيت زيتون بلدي",
+"lang": "ar",
+"material": "natural",
+"light": "golden_hour"
+},
+{
+"text": "معرض اثار مصر القديمة",
+"lang": "ar",
+"material": "natural",
+"light": "gallery"
+},
+{
+"text": "منتجع بيئي في الصحرا",
+"lang": "ar",
+"material": "natural",
+"light": "golden_hour"
+},
+{
+"text": "نجار موبيليا، تعشيق مظبوط",
+"lang": "ar",
+"material": "natural",
+"light": "softbox"
+},
+{
+"text": "شركة رخام مطابخ، بينوا العروق",
+"lang": "ar",
+"material": "natural",
+"light": "gallery"
+},
+{
+"text": "شاي اعشاب، صباح في الجبل",
+"lang": "ar",
+"material": "natural",
+"light": "golden_hour"
+},
+{
+"text": "scented candles for quiet evenings",
+"lang": "en",
+"material": "warm",
+"light": "soft"
+},
+{
+"text": "bakery opening, bread out of the oven",
+"lang": "en",
+"material": "warm",
+"light": "golden_hour"
+},
+{
+"text": "spa day offer, oils and hot stones",
+"lang": "en",
+"material": "warm",
+"light": "soft"
+},
+{
+"text": "caramel dessert dripping slowly",
+"lang": "en",
+"material": "warm",
+"light": "softbox"
+},
+{
+"text": "handmade soap bars, natural ingredients",
+"lang": "en",
+"material": "warm",
+"light": "soft"
+},
+{
+"text": "cheese shop promo, melted slices",
+"lang": "en",
+"material": "warm",
+"light": "golden_hour"
+},
+{
+"text": "yoga retreat, slow breathing",
+"lang": "en",
+"material": "warm",
+"light": "soft"
+},
+{
+"text": "gummy vitamins falling into a jar",
+"lang": "en",
+"material": "warm",
+"light": "softbox"
+},
+{
+"text": "massage centre relaxing intro",
+"lang": "en",
+"material": "warm",
+"light": "soft"
+},
+{
+"text": "oriental sweets, syrup and nuts for the feast",
+"lang": "en",
+"material": "warm",
+"light": "golden_hour"
+},
+{
+"text": "night lamp glowing beside a sleeping baby",
+"lang": "en",
+"material": "warm",
+"light": "soft"
+},
+{
+"text": "cheesecake menu board for a cafe",
+"lang": "en",
+"material": "warm",
+"light": "softbox"
+},
+{
+"text": "شموع معطرة لليالي الهادية",
+"lang": "ar",
+"material": "warm",
+"light": "soft"
+},
+{
+"text": "افتتاح مخبز، عيش طالع من الفرن",
+"lang": "ar",
+"material": "warm",
+"light": "golden_hour"
+},
+{
+"text": "يوم سبا، زيوت وحجارة سخنة",
+"lang": "ar",
+"material": "warm",
+"light": "soft"
+},
+{
+"text": "حلو بالكراميل بينزل ببطء",
+"lang": "ar",
+"material": "warm",
+"light": "softbox"
+},
+{
+"text": "صابون طبيعي شغل بيت",
+"lang": "ar",
+"material": "warm",
+"light": "soft"
+},
+{
+"text": "حلويات شرقي للعيد، شربات ومكسرات",
+"lang": "ar",
+"material": "warm",
+"light": "golden_hour"
+},
+{
+"text": "مركز مساج، انترو يريح الاعصاب",
+"lang": "ar",
+"material": "warm",
+"light": "soft"
+},
+{
+"text": "منيو تشيز كيك لكافيه",
+"lang": "ar",
+"material": "warm",
+"light": "softbox"
+}
+]
+}

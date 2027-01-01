@@ -1,0 +1,1913 @@
+{
+ "three_d": [
+  {
+   "id": "product_turntable",
+   "name": "Product turntable",
+   "when": "One product must be seen from every side: shop loops, hero loops, portfolio.",
+   "how": [
+    "Build or load the product (panel parts, or type file) inside one group whose origin is its centre line; an off-centre origin wobbles.",
+    "For a loop: studio_blender output film, seconds 6, fps 30 (180 frames), and spin [0,0,60] on the group = exactly 360 degrees. Orion keys the closing pose on the frame after the last, so no frame is doubled.",
+    "For an ad, do not spin fully: leave spin out and use camera orbit 25 to 40 over 3 s.",
+    "Leave camera.at out so the product is framed with margin; render only:[0,3] first and compare front and back.",
+    "Omni: place the film with loop none; repeat the video layer end to end if the loop must run longer."
+   ],
+   "light": "Key area light at [-4,-5,6] power 900 size 4, fill [6,-4,2] power 300 (about 3:1 in power), rim [1,6,5] power 700. Keep lights still while the product turns so highlights travel over it.",
+   "camera": "Lens 85 (80 to 110 keeps proportions true); camera about 6 degrees above the product; no camera move while it spins.",
+   "seconds": [
+    3,
+    8
+   ],
+   "sound": "ambient bed; one soft shimmer when the logo side faces the camera. No whoosh per turn.",
+   "pitfalls": [
+    "Easing a loop makes it slow down every cycle; spin is linear for that reason",
+    "A wide lens (under 35) bends the near corners"
+   ],
+   "sources": [
+    {
+     "title": "Blender asset turntable workflow",
+     "url": "https://3dskillup.art/blender-asset-turntable-portfolio/"
+    },
+    {
+     "title": "Turntable animation tutorial (focal length)",
+     "url": "https://www.francescomilanese.com/tutorials-en-all/tut-007-en-turntable-animation.html"
+    },
+    {
+     "title": "360 degree turntable guide",
+     "url": "https://sculpty.ai/blog/360-degree-turntable"
+    }
+   ]
+  },
+  {
+   "id": "exploded_view",
+   "name": "Exploded view",
+   "when": "Show what is inside, engineering quality, or how layers work together.",
+   "how": [
+    "Give every part explode [x,y,z] along ONE axis, z for stacked devices: for example lid [0,0,1.6], board [0,0,0.8], battery [0,0,0.3], base [0,0,-0.6]. Uneven gaps stop front parts hiding rear ones.",
+    "Open and close: scene explode {keys:[[0,0],[0.4,0],[1.2,1],[2.2,1],[3.0,0]], stagger:0.05, ease:'cubic'}; that is 24 frames apart, 30 frames to read, 24 frames back.",
+    "Assembly only (stronger as a hook): keys [[0,1],[0.4,0.9],[1.2,0]], stagger 0.04, last_first true.",
+    "Label at most 3 parts in Omni while they are apart: text size 44+, anim fade, thin shape line with reveal keys 0 to 100 over 8 frames.",
+    "Interactive version: output live, then key the model layer's explode 0 to 100."
+   ],
+   "light": "Studio set plus ambient #dfe6f2 at 0.6 so inner faces are not black; key to fill about 2:1.",
+   "camera": "Three-quarter view, lens 50 to 70, orbit 12 to 20 during the hold. Pull back before the parts spread or leave room at the top.",
+   "seconds": [
+    2.5,
+    6
+   ],
+   "sound": "air as it opens; studio_sound puts a lock on parts as they seat and you add one hit at -4 when it is whole.",
+   "pitfalls": [
+    "Parts crossing each other's paths",
+    "Holding a frozen exploded frame for over 1.5 s without camera drift",
+    "More than 8 separate moves: group small screws and chips"
+   ],
+   "sources": [
+    {
+     "title": "Exploded view animation guide",
+     "url": "https://walaa3d.studio/blog/exploded-view-animation/"
+    },
+    {
+     "title": "Exploded view animation: how a product works",
+     "url": "https://www.grafiskadesignstudio.com/post/exploded-view-animation"
+    },
+    {
+     "title": "Motion ideas for exploded product diagrams",
+     "url": "https://framenotion.com/blog/motion-design-ideas-for-exploded-view-product-diagrams"
+    }
+   ]
+  },
+  {
+   "id": "liquid_morph",
+   "name": "Liquid morph (approximation)",
+   "when": "Abstract hooks, beauty, sound or AI themes, a backdrop behind short type.",
+   "how": [
+    "Limit: studio_blender has no metaballs or fluid, and lumpy is a fixed shape without keys. Orion can only suggest liquid with it.",
+    "Cheap version: 4 to 6 spheres, lumpy 0.12 to 0.3, material holo or metal, overlapping around the centre. Key at and scale on each with periods offset by 10 to 15 frames, for example scale [1,1,1] to [1.15,1.15,0.76] and back; equal volume keeps it liquid.",
+    "Turn each blob slowly with spin [0,20,30] so the bumps travel through the highlight.",
+    "Then on the Omni layer add turbulent amount 12 to 25, size 260, speed 0.4 so the edges join in one flow; keep it under 30 or it looks like a filter.",
+    "Real merging: write a bpy script with metaballs or a remesh and noise and run it with blender_script (motion_studio), then bring in the movie. Test 1 frame first.",
+    "To melt picture A into B: turbulent amount keys 0, 160, 0 over 24 frames on both, with opacity crossing in the 8 middle frames."
+   ],
+   "light": "Two large coloured areas (size 6 to 8) at opposite sides and an ambient tint; chrome needs big soft shapes to reflect.",
+   "camera": "Lens 70 to 85, still or a 5% push; blur_background 2.8.",
+   "seconds": [
+    3,
+    8
+   ],
+   "sound": "ambient music, a low air layer; a single sub when it takes its final shape.",
+   "pitfalls": [
+    "Calling it a fluid simulation: it is not",
+    "Fast motion; liquid needs 1.5 s or more per swell",
+    "Glass blobs that overlap turn dark; prefer holo or metal"
+   ],
+   "sources": [
+    {
+     "title": "Motion graphics in Blender: fake fluids with metaballs",
+     "url": "https://www.youtube.com/watch?v=X3pI7ycYN3A"
+    },
+    {
+     "title": "Metaball loop animation",
+     "url": "https://wannathis.medium.com/metaball-loop-animation-17975b8b0123"
+    },
+    {
+     "title": "Seamless loop noise displacement (Blender Artists)",
+     "url": "https://blenderartists.org/t/seamless-loop-noise-based-displacement-in-geometry-nodes/1384536"
+    }
+   ]
+  },
+  {
+   "id": "clay_scene",
+   "name": "Soft clay scene",
+   "when": "Friendly explainers, children, food, health, finance made simple.",
+   "how": [
+    "Build from sphere, cylinder and cube with bevel 0.08 to 0.2 and smooth true; add lumpy 0.02 to 0.05 to break the perfect surface.",
+    "Material matte with rough 0.85 to 0.95, 3 or 4 colours. Kind skin gives a slight waxy depth but is shinier: set its rough to 0.8.",
+    "Stop-motion timing: render the scene at fps 15 inside a 30 fps video, so every pose stays 2 frames (on twos). motion_blur off.",
+    "Move by small steps: 3 to 5 key poses per action, squash 10 to 15% on contact.",
+    "Fingerprints and changing thumb marks are not in the material set. Approximate with lumpy, or make a bump shader in blender_script."
+   ],
+   "light": "lights soft plus a warm key [-3,-4,5] power 500 size 3; ambient #fff1e0 at 0.7. Shadow side about 2:1.",
+   "camera": "Lens 50 to 70 with blur_background 2 to 2.8 so it looks small; camera locked, or moved with the same 15 fps film.",
+   "seconds": [
+    2,
+    6
+   ],
+   "sound": "pop and soft click on contacts, playful pluck music.",
+   "pitfalls": [
+    "Glossy coat makes it plastic toy, not clay",
+    "Smooth 60 fps motion removes the hand-made feel",
+    "Pure white background burns out matte pastel"
+   ],
+   "sources": [
+    {
+     "title": "Blender claymation guide for beginners",
+     "url": "https://scadrenderq.com/2026/10/blender-claymation-a-simple-guide-for-beginners"
+    },
+    {
+     "title": "Carrot Heist: scripted claymation short in Blender",
+     "url": "https://github.com/Free-Palestine-4EVER/carrot-heist"
+    }
+   ]
+  },
+  {
+   "id": "isometric_build",
+   "name": "Isometric build",
+   "when": "Systems, logistics, cities, data flow, how several parts connect.",
+   "how": [
+    "Limit: studio_blender's camera is perspective only. A 200 mm lens from far away is close to isometric; true orthographic needs blender_script (rotation 54.736, 0, 45).",
+    "Camera at [35,-35,35], look [0,0,0.5], lens 200: the equal x, y and z distances give the isometric angle.",
+    "Lay a base panel facing top, 3.4 wide. Add buildings as separate cubes with bevel 0.03; not copies, because copies share one movement.",
+    "Drop each piece: keys at z +1.6 to its place over 9 frames, ease back, starting 3 to 4 frames after the last, lowest and rearmost first.",
+    "Connect pieces with a curve at ground level, material glow, grow [[1.4,0],[2.2,1]].",
+    "Finish: light_up the windows from 2.0 to 2.8 s and hold 1 s."
+   ],
+   "light": "One key from the upper left for the whole piece so every block has the same bright, middle and dark face; ambient 0.6. Supply lights as a list, because presets move away with the far camera.",
+   "camera": "Fixed. Travel by moving at and look together by the same amount; never orbit.",
+   "seconds": [
+    3,
+    7
+   ],
+   "sound": "pop or lock on every second landing, at -9 dB; wave when windows light.",
+   "pitfalls": [
+    "Changing the angle between shots breaks the system",
+    "More than 12 separate landings becomes noise",
+    "Blur from depth of field breaks the diagram look"
+   ],
+   "sources": [
+    {
+     "title": "True isometric camera in Blender",
+     "url": "https://www.blender3darchitect.com/architectural-visualization/create-true-isometric-camera-architecture/"
+    },
+    {
+     "title": "Isometric animation skill (build order and stagger)",
+     "url": "https://github.com/iart-ai/explainer-video-skills/blob/main/skills/isometric-animation/SKILL.md"
+    },
+    {
+     "title": "Isometric build component",
+     "url": "https://remocn.dev/docs/motion-graphics/isometric-build"
+    }
+   ]
+  },
+  {
+   "id": "logo_extrude",
+   "name": "Logo extrude",
+   "when": "Opening sting or the last 3 seconds of a film.",
+   "how": [
+    "studio_blender type logo with src = the mark as a clean transparent PNG at least 1500 px wide, depth 0.25 to 0.35, bevel 0.015 to 0.03.",
+    "0 to 0.4 s: only the rim light on the edge, front dark (key light power keys [[0,0],[0.4,0],[1.0,900]]).",
+    "0.4 to 1.4 s: turn [0,0,-55] to [0,0,0] with ease cubic, scale 0.92 to 1.",
+    "1.4 s: lands front on; Omni lightsweep amount 0.8 width 0.1 across it once. The sweep repeats with speed, so keep the effect only on a short copy of the layer.",
+    "Hold the front view at least 1 s; brand name in flat Omni text under it, anim fade, 8 frames later."
+   ],
+   "light": "dramatic set or one narrow strip [-6,1,5] size 1.5, plus fill at one eighth of the key; metal needs ambient 0.4 or it goes black.",
+   "camera": "Lens 70 to 85, push of 5 to 8% that ends with the turn.",
+   "seconds": [
+    2.5,
+    5
+   ],
+   "sound": "riser ends on 1.4 s, then hit at -4 plus chime in the key of the music.",
+   "pitfalls": [
+    "Bounce makes a serious mark look cheap; ease out instead",
+    "Rotating past the front view so the mark is never flat",
+    "Depth over half the letter width hides counters"
+   ],
+   "sources": [
+    {
+     "title": "Professional logo animation, Blender Guru",
+     "url": "https://www.blenderguru.com/posts/how-to-create-a-professional-logo-animation"
+    },
+    {
+     "title": "The art of the logo reveal in motion",
+     "url": "https://khair.ink/writing/art-of-logo-reveal-motion-657/"
+    }
+   ]
+  },
+  {
+   "id": "glass_refraction",
+   "name": "Glass on dark field",
+   "when": "Perfume, drinks, skincare, lenses, premium tech.",
+   "how": [
+    "Set scene background #050608 and quality best (Cycles). With no background Orion draws glass as clear with no real bending.",
+    "Object material {kind:'glass', rough:0 to 0.04}; Orion fixes refraction near 1.4. Model wall thickness by cutting an inner form out with cut.",
+    "Put one coloured shape or short text 1 to 1.5 units behind the glass: refraction is only visible when it has something to bend.",
+    "Turn the glass 20 to 30 degrees in 3 s so the bent image slides.",
+    "Render only:[1.5] first and check that both edges are bright all the way down."
+   ],
+   "light": "Dark field: two strips as area lights at [-3.5,2.5,1] and [3.5,2.5,1], power 700, size 1, slightly behind; no front light. Orion area lights are square, so stack two per side for a longer strip. ambient #10131a at 0.3.",
+   "camera": "Lens 85, blur_background 4 to 5.6, level with the product; move at most 10 degrees.",
+   "seconds": [
+    2.5,
+    5
+   ],
+   "sound": "shimmer at -14 when light catches the edge; sparse music.",
+   "pitfalls": [
+    "Front light turns clear glass milky",
+    "Black-looking glass: raise the rear strips before the ambient",
+    "Labels need a small soft front light of their own"
+   ],
+   "sources": [
+    {
+     "title": "How to photograph transparent and glass products",
+     "url": "https://retouchable.ai/blog/photographing-glass-transparent-products/"
+    },
+    {
+     "title": "How to photograph glass",
+     "url": "https://lensespro.org/how-to-photograph-glass/"
+    }
+   ]
+  },
+  {
+   "id": "particles_assemble",
+   "name": "Particles assemble",
+   "when": "First appearance of a product, 'made from data', logo from chaos.",
+   "how": [
+    "Use reveal {type:'voxels', from:0, to:1.2, axis:'z', count:1500 to 2300, glow:1.5}: cubes fly in, lock, and the real surface takes over.",
+    "Alternatives: blocks with axis out for protection, dissolve for organic forms, scan for analysis.",
+    "Free-floating dust before it: scatter count 120, size [0.01,0.04], drift 0.5. Limit: scatter pieces cannot travel onto the object; only the reveal's cubes do. A true particle flow needs geometry nodes through blender_script.",
+    "Hold the finished object still for 20 to 30 frames before anything else happens.",
+    "On a flat picture: Omni pixels with v.done [[0,1],[1.2,0]], size 24, order 0.6."
+   ],
+   "light": "Low light while loose (key 200), rising to 900 as it locks, using the light's power keys.",
+   "camera": "Lens 50; start 10% wider, settle at the frame where the object is whole.",
+   "seconds": [
+    1.5,
+    3.5
+   ],
+   "sound": "grain for the length of the build then one hit on the last cube: studio_sound does both.",
+   "pitfalls": [
+    "Longer than 1.5 s of flying cubes loses the viewer",
+    "Cubes in a random colour set; use one accent",
+    "Using it again in the next shot"
+   ],
+   "sources": [
+    {
+     "title": "Particle flow logo animation in Blender",
+     "url": "https://www.youtube.com/watch?v=oC6guqEK9J4"
+    },
+    {
+     "title": "Dynamic cinematic logo reveal in Blender, Mixing Light",
+     "url": "https://mixinglight.com/color-grading-tutorials/blender-for-editors-part-1-logo-reveal/"
+    }
+   ]
+  },
+  {
+   "id": "cloth_reveal",
+   "name": "Cloth reveal (approximation)",
+   "when": "Launches and unveilings where covering builds desire.",
+   "how": [
+    "Limit: studio_blender has no cloth simulation.",
+    "Honest substitute: a dark panel 1.2 times the product, corner 0.3, material matte, lumpy 0.12, in front of the product; tilt it back 12 degrees and pull it up and away with at keys over 18 frames, ease cubic.",
+    "Alternatively cut on a full-frame dark fabric picture moving up with turbulent amount 30, size 400, then show the clean product.",
+    "Real cloth: a bpy script through blender_script with a subdivided plane, collision on a low-poly stand-in, a pinned edge group whose empty moves up; bake, then render. Budget extra time and check a still at the middle.",
+    "Let the silhouette read for 20 frames first, then pull in 15 to 24 frames."
+   ],
+   "light": "Rim light only while covered, key fades up in the 10 frames after the pull.",
+   "camera": "Lens 50 to 70, locked during the pull, then a 5% push on the product.",
+   "seconds": [
+    2.5,
+    5
+   ],
+   "sound": "whoosh with its peak at mid-pull, silence for 5 frames, hit when the product stands clear.",
+   "pitfalls": [
+    "Promising real folds from a bent panel",
+    "Cloth colour close to the product",
+    "Showing the product before the light is up"
+   ],
+   "sources": [
+    {
+     "title": "Cloth reveal animation in Blender 4.4",
+     "url": "https://m.youtube.com/watch?v=aqEY8rfucuQ"
+    }
+   ]
+  },
+  {
+   "id": "macro_detail",
+   "name": "Macro detail",
+   "when": "Prove material and finish; tension before the full product appears.",
+   "how": [
+    "Model the detail region properly: edge 0.01 to 0.03, seams, engraved lines. Close views show every flat face.",
+    "Camera 1.5 to 2.5 units from the surface; set look on the exact detail, since focus follows look.",
+    "Slide sideways: camera.at x -0.25 to 0.25 in 60 to 90 frames; or key look so focus moves from one detail to another.",
+    "Use three details of 0.7 to 1 s each, cut on the beat, then the wide shot.",
+    "Use quality best with samples 64 when blur is strong."
+   ],
+   "light": "Raking light: small area (size 1) 10 to 20 degrees above the surface from one side, fill at one eighth; brushed and paint come alive.",
+   "camera": "Lens 100, blur_background 2 to 2.8 (open to 5.6 if the logo must be sharp).",
+   "seconds": [
+    0.7,
+    2.5
+   ],
+   "sound": "Close, dry click or air; low sub bed.",
+   "pitfalls": [
+    "Low-poly silhouette in frame",
+    "Everything sharp from front to back looks synthetic",
+    "Moving faster than 0.3 units a second at this size"
+   ],
+   "sources": [
+    {
+     "title": "Extreme close-up and detail shot",
+     "url": "https://floniks.com/learn/cinematography/extreme-close-up-and-detail"
+    },
+    {
+     "title": "Cinematography fundamentals: macro",
+     "url": "https://www.numberanalytics.com/blog/cinematography-fundamentals-macro"
+    }
+   ]
+  },
+  {
+   "id": "type_flythrough_3d",
+   "name": "3D type fly-through",
+   "when": "Bold statement of 3 to 5 Latin words, openers, event titles.",
+   "how": [
+    "In Omni: text layers with three true, size 220+, spaced 900 px apart in z (away is positive), alternating x by 120 px.",
+    "Add a camera layer and key its z forward: 900 px in 15 frames, rest 12 to 20 frames at each word, then on.",
+    "Fade a word over its last 5 frames before the camera reaches it, so nothing clips through the lens.",
+    "Solid version: studio_blender text objects depth 0.2, bevel 0.02, spaced 5 units in y, with camera keys at and look moving together; motion_blur true.",
+    "Reading time: about half a second a word, plus rest. Put the key word last and keep it 1 s."
+   ],
+   "light": "Flat Omni text: glow 0.4 only on the key word. Blender text: front key plus rim at equal power to lift the edges.",
+   "camera": "Omni camera zoom 100; Blender lens 28 to 35 for speed. Ease each stage; never drift sideways and forward together.",
+   "seconds": [
+    2.5,
+    6
+   ],
+   "sound": "whoosh with its peak at mid-travel, hit at -10 on each stop, big hit only on the last.",
+   "pitfalls": [
+    "Never stopping, so no word is read",
+    "Two words readable at the same time",
+    "Arabic typed straight into Blender text: see arabic_lettering_3d"
+   ],
+   "sources": [
+    {
+     "title": "Kinetic typography guide",
+     "url": "https://www.devsign8.com/kinetic-typography-guide/"
+    },
+    {
+     "title": "Kinetic typography: general tips",
+     "url": "https://stray-tori.tumblr.com/post/182344720065/kinetic-typography-general-tips"
+    },
+    {
+     "title": "User notes: text styles",
+     "url": "template:Text_Styles_Prompts.md"
+    }
+   ]
+  },
+  {
+   "id": "arabic_lettering_3d",
+   "name": "3D Arabic lettering",
+   "when": "Arabic brand names, Ramadan and national-day pieces, calligraphic heroes.",
+   "how": [
+    "Do not type Arabic in a Blender text object: it does not join or order the letters properly.",
+    "Have the word shaped outside Blender and saved as a transparent PNG, 2000 px or wider, solid colour, dots included; then use type logo with that src, depth 0.15 to 0.25, bevel 0.01 to 0.02.",
+    "Proofread the still (only:[0]) letter by letter against the source: joins, dots, hamza.",
+    "Move the whole word as one body: turn [0,0,30] to [0,0,0] over 30 frames, ease cubic. Blender reveals have no right-to-left axis, so uncover the rendered layer in Omni with wipe v.done 1 to 0 over 24 frames, feather 0.05, testing angle 0 and 180 for the one that starts at the right.",
+    "Dots may arrive last as their own logo object, dropping 0.4 units in 8 frames; the joined body is never split.",
+    "Flat alternative with live text: Omni text with an Arabic font, by word or line, anim blurin."
+   ],
+   "light": "Warm key from upper right so highlights follow the reading direction, rim behind; gold needs ambient 0.4 or more. Key to fill 4:1.",
+   "camera": "Lens 70 to 85, within 20 degrees of front so thin joins stay readable; push 5%.",
+   "seconds": [
+    3,
+    6
+   ],
+   "sound": "shimmer from right to left with the light, soft chime on the final hold.",
+   "pitfalls": [
+    "Letter-by-letter motion or wide spacing breaks joined script",
+    "Deep extrusion fills small counters and touches the dots",
+    "Mirroring the picture"
+   ],
+   "sources": [
+    {
+     "title": "Blender issue 92619: Arabic letters",
+     "url": "https://projects.blender.org/blender/blender/issues/92619"
+    },
+    {
+     "title": "Why Blender does not support writing in Arabic, Developer Forum",
+     "url": "https://devtalk.blender.org/t/why-doesnt-blender-support-writing-in-arabic/45704"
+    },
+    {
+     "title": "Arabic motion graphics skill",
+     "url": "https://github.com/sudadom/arabic-motion-graphics-skill"
+    }
+   ]
+  },
+  {
+   "id": "looping_abstract",
+   "name": "Looping abstract",
+   "when": "Calm background for quotes, music, waiting screens, brand mood.",
+   "how": [
+    "Film 6 s at 30 fps (180 frames). Everything must complete whole turns: spin 60, 120 or 180 degrees a second = 1, 2 or 3 turns.",
+    "Torus or helix with copies {ring:1.6, count:12}; scatter returns to its start by itself.",
+    "Other motion: first and last keys identical, key times 0, 3 and 6 s.",
+    "Leave camera orbit out unless it is 360 with ease linear; a partial orbit jumps at the seam.",
+    "Omni effects with their own speed (clouds, turbulent) do not close a loop; leave them off or cross-fade the last 15 frames over the first.",
+    "Check only:[0, 5.97]: the two should differ by a tiny step, not match exactly."
+   ],
+   "light": "neon or soft set, unmoving; two related hues and one accent.",
+   "camera": "Lens 50 to 85, locked.",
+   "seconds": [
+    4,
+    10
+   ],
+   "sound": "Ambient pad cut to a whole number of bars: 3 bars at 120 BPM = 6 s. Turn off the drop (drop false).",
+   "pitfalls": [
+    "Holding the same frame twice at the seam",
+    "Motion so strong it competes with the words"
+   ],
+   "sources": [
+    {
+     "title": "Seamless loop noise displacement (Blender Artists)",
+     "url": "https://blenderartists.org/t/seamless-loop-noise-based-displacement-in-geometry-nodes/1384536"
+    },
+    {
+     "title": "Blender asset turntable workflow",
+     "url": "https://3dskillup.art/blender-asset-turntable-portfolio/"
+    }
+   ]
+  },
+  {
+   "id": "character_bounce",
+   "name": "Character bounce",
+   "when": "Mascots, app icons, playful product entrances.",
+   "how": [
+    "Build a simple body from spheres and a group. Origin at the feet: put the body 0.5 above the group's zero.",
+    "30 fps keys (seconds): 0.00 rest; 0.10 squash scale [1.12,1.12,0.8]; 0.23 stretch [0.93,0.93,1.16]; 0.43 to 0.50 top at z 1.4, scale 1; 0.67 stretch; 0.73 landing squash [1.15,1.15,0.76] for 2 frames; 0.90 rest.",
+    "Volume: sideways scale = 1 divided by the square root of the height scale.",
+    "Second bounce 35 to 40% as high and quicker; third is only a settle.",
+    "Arms, ears or antenna: child objects with the same keys 2 to 4 frames later.",
+    "Limit: no rig or facial system here. Use simple forms, or a supplied file with its own model."
+   ],
+   "light": "soft set, key to fill 2:1, a contact shadow on a floor or cyc is essential to feel weight.",
+   "camera": "Lens 50, camera low at a third of its height, locked.",
+   "seconds": [
+    0.8,
+    2.5
+   ],
+   "sound": "air on the jump, pop or soft hit on the landing frame, quieter on each bounce.",
+   "pitfalls": [
+    "Slow near the ground: reads as floating",
+    "Using ease bounce AND hand keys",
+    "Squash without widening"
+   ],
+   "sources": [
+    {
+     "title": "How to animate a bouncing ball, step by step",
+     "url": "https://axum-graphics.com/blog/bouncing-ball-animation/"
+    },
+    {
+     "title": "Bouncing ball in Blender with maintained volume",
+     "url": "https://amitkumar3dart.com/how-to-animate-a-bouncing-ball-in-blender-using-maintain-volume-constraint-no-rig-needed/"
+    }
+   ]
+  },
+  {
+   "id": "lid_opens",
+   "name": "Lid or door opens",
+   "when": "Explain how to use a device or package; reveal contents.",
+   "how": [
+    "Put the lid's group origin on the hinge line and parent every lid part to it.",
+    "Key turn from [0,0,0] to [-78,0,0] over 20 frames (the sign depends on the hinge side), overshoot 3 degrees, back in 5 frames.",
+    "Start a light_up on the inside 4 frames after the lid passes half way.",
+    "In a live model set opens [-75,0,0] on the group and key open 0 to 100 on the Omni layer."
+   ],
+   "light": "Hide one warm area light (power 120, size 0.5) inside and raise it with power keys as the lid lifts.",
+   "camera": "Lens 50; rise from 5 to 30 degrees above while the lid opens, look moves to the contents.",
+   "seconds": [
+    1.5,
+    3.5
+   ],
+   "sound": "lock at the first frame of movement, air through the arc, chime when the content lights.",
+   "pitfalls": [
+    "Hinge in the middle of the lid",
+    "Lid leaves the frame at the top",
+    "Opening before the closed product was recognised"
+   ],
+   "sources": [
+    {
+     "title": "Motion ideas for exploded product diagrams",
+     "url": "https://framenotion.com/blog/motion-design-ideas-for-exploded-view-product-diagrams"
+    },
+    {
+     "title": "Blender product animation tutorial",
+     "url": "https://editatease.com/blogs/blender-product-animation-tutorial"
+    }
+   ]
+  },
+  {
+   "id": "podium_product",
+   "name": "Podium product still-life",
+   "when": "Offers, e-commerce, seasonal posts where the product stays simple.",
+   "how": [
+    "Cylinder podium scale [3,3,0.3], bevel 0.03, matte; product stands on it; cyc behind in one colour.",
+    "Add 2 or 3 props in the same colour family, one in front out of focus.",
+    "Product drops 0.5 units in 10 frames with ease cubic; props slide in 3 frames apart.",
+    "Second half: only light moves, key light x from -5 to -2 over 60 frames.",
+    "Leave the upper 30% clear for the price or name, as flat Omni text."
+   ],
+   "light": "One large key upper left, white fill at a third, rim behind. Backdrop one step darker than the product.",
+   "camera": "Lens 70, slightly above the podium edge, push of 5 to 8%.",
+   "seconds": [
+    2.5,
+    5
+   ],
+   "sound": "soft hit when it stands, click on props at -12.",
+   "pitfalls": [
+    "Podium brighter than the product",
+    "More props than the eye can count",
+    "Product floating a hair above the podium"
+   ],
+   "sources": [
+    {
+     "title": "Blender product animation tutorial",
+     "url": "https://editatease.com/blogs/blender-product-animation-tutorial"
+    },
+    {
+     "title": "360 degree turntable guide",
+     "url": "https://sculpty.ai/blog/360-degree-turntable"
+    }
+   ]
+  }
+ ],
+ "film": [
+  {
+   "id": "shot_sizes",
+   "name": "Shot sizes and when to use them",
+   "when": "Every storyboard: choose size by what must be understood.",
+   "how": [
+    "Wide: product or character takes 20 to 35% of the frame height; use it for place and scale.",
+    "Medium: 50 to 60%; use it for action and how something is used.",
+    "Close: 75 to 90%; use it for the message or the decisive feature.",
+    "Extreme close: one detail fills the frame; keep it for one or two moments.",
+    "Change size by at least a third between neighbouring shots; two similar sizes look like a mistake.",
+    "Set it with Omni layer scale, or in studio_blender by lens and camera.at. On a phone, start one size closer than you would for television."
+   ],
+   "light": "Contrast may grow as the shot gets closer: 2:1 wide, up to 4:1 close.",
+   "camera": "Wide 28 to 35, medium 50, close 70 to 85, extreme 100.",
+   "seconds": [
+    0.7,
+    4
+   ],
+   "sound": "Closer picture, closer and drier sound.",
+   "pitfalls": [
+    "All shots medium",
+    "Small text on a wide shot",
+    "An extreme close-up before anyone knows the object, unless it is a deliberate tease"
+   ],
+   "sources": [
+    {
+     "title": "Types of camera shots, StudioBinder",
+     "url": "https://www.studiobinder.com/blog/ultimate-guide-to-camera-shots/"
+    },
+    {
+     "title": "The medium close-up shot, StudioBinder",
+     "url": "https://www.studiobinder.com/blog/medium-close-up-shot/"
+    }
+   ]
+  },
+  {
+   "id": "push_in",
+   "name": "Slow push-in",
+   "when": "The key line, a realisation, making a still object feel important.",
+   "how": [
+    "studio_blender: camera keys at [[0,[0,-9,1]],[3,[0,-7.6,1]]], look unchanged, no camera ease field (the default is soft at both ends).",
+    "Flat Omni: put the shot under a null and key its scale 100 to 108 over the full shot. This enlarges, it has no parallax; use z depth for a real push.",
+    "Begin 6 to 10 frames before the important word, and arrive on it.",
+    "Slow = 3 to 5% a second. Fast shock push = 20% in 8 frames, once a film."
+   ],
+   "light": "Let the background fall a little darker with vignette amount keys 0.2 to 0.5.",
+   "camera": "Lens 50 to 70; travel the camera rather than the lens in 3D.",
+   "seconds": [
+    2,
+    6
+   ],
+   "sound": "Low bed grows 3 dB; the key word lands in a small gap of the music.",
+   "pitfalls": [
+    "Pushing in on every shot",
+    "Stopping early and leaving a frozen frame",
+    "Zooming low-resolution pictures past 115%"
+   ],
+   "sources": [
+    {
+     "title": "Using a dolly shot to transform a scene, Frame.io",
+     "url": "https://blog.frame.io/2016/09/01/how-to-use-a-dolly-shot-to-transform-a-simple-scene/"
+    },
+    {
+     "title": "How to use the dolly shot, Artlist",
+     "url": "https://artlist.io/blog/how-to-use-the-dolly-shot/"
+    }
+   ]
+  },
+  {
+   "id": "parallax_move",
+   "name": "Parallax",
+   "when": "Give depth to illustrations, photos and flat collage.",
+   "how": [
+    "Separate the picture into 3 to 5 layers; fill in what foreground objects hid.",
+    "Set three true and z: foreground -300, subject 0, middle 600, sky 1800. Enlarge far layers so they still cover the frame.",
+    "Move one camera layer x by 80 to 160 px over 3 s. Layers separate by themselves; do not also hand-key each one.",
+    "Without a camera layer: x travel of 100 px front, 60 subject, 25 middle, 10 back, same key times.",
+    "Blur 4 to 8 on the front layer, 3 on the far one."
+   ],
+   "light": "Light from the same side on each cut-out; dropshadow offset 8 to 14 only where layers would touch.",
+   "camera": "Sideways or forward, one direction per shot.",
+   "seconds": [
+    2.5,
+    6
+   ],
+   "sound": "Quiet air matching the direction; ambience.",
+   "pitfalls": [
+    "Holes behind cut-outs",
+    "Far layers faster than near ones",
+    "Soft, haloed cut-out edges"
+   ],
+   "sources": [
+    {
+     "title": "2.5D animation: how it works",
+     "url": "https://www.moonb.io/blog/2-5d-animation"
+    },
+    {
+     "title": "Multiplane camera",
+     "url": "https://en.wikipedia.org/wiki/Multiplane_camera"
+    }
+   ]
+  },
+  {
+   "id": "match_cut_film",
+   "name": "Match cut",
+   "when": "Link two ideas by shape, position or movement: seed to sun, coin to clock.",
+   "how": [
+    "Choose one form both shots share. Write its centre x, y, width and angle at the last frame of A.",
+    "Give B's form the same four values on its first frame; tolerance about 2% of the frame width.",
+    "For motion matches, cut in the middle of the movement and continue in the same direction and speed.",
+    "Omni's key curves stop at each key, so key one long move through the cut on both layers, and set A's end and B's start at the middle.",
+    "Compare the two frames with studio_look, then shift the cut by 1 to 3 frames."
+   ],
+   "light": "Same brightness of the matched form; the backgrounds may differ strongly.",
+   "camera": "Same lens and same height on both sides.",
+   "seconds": [
+    1,
+    4
+   ],
+   "sound": "One sound that spans the cut, or a click exactly on it.",
+   "pitfalls": [
+    "Matching the idea but not the position",
+    "A transition effect on top hides the match",
+    "Three match cuts in a row lose surprise"
+   ],
+   "sources": [
+    {
+     "title": "What is a match cut, Boris FX",
+     "url": "https://borisfx.com/blog/what-is-a-match-cut/"
+    },
+    {
+     "title": "Match cut editing step by step",
+     "url": "https://creatorssuite.ai/blog/match-cut-editing"
+    }
+   ]
+  },
+  {
+   "id": "reveal_shot",
+   "name": "Reveal",
+   "when": "Introduce a product, result or number after a question.",
+   "how": [
+    "Pose the question for 1 to 1.5 s: partial view, silhouette or covered number.",
+    "Choose one reveal: camera pulls back, foreground slides away, light rises, or reveal voxels, scan or blocks in studio_blender.",
+    "Reveal takes 12 to 30 frames; then hold the full view at least 30 frames.",
+    "Name appears 6 to 10 frames after the object, never before.",
+    "Place it at 30 to 40% of the film, or as the final payoff; not both with the same effect."
+   ],
+   "light": "From rim light only to full key (0 to 900 power in 15 frames).",
+   "camera": "Tight 85 pulling back, or static with the light doing the work.",
+   "seconds": [
+    1.5,
+    4
+   ],
+   "sound": "riser ending on the reveal, short gap, then hit.",
+   "pitfalls": [
+    "The caption gives away the answer",
+    "No hold after it",
+    "Hiding for so long that the viewer leaves"
+   ],
+   "sources": [
+    {
+     "title": "Types of camera shots, StudioBinder",
+     "url": "https://www.studiobinder.com/blog/ultimate-guide-to-camera-shots/"
+    },
+    {
+     "title": "What is in a shot list, StudioBinder",
+     "url": "https://www.studiobinder.com/blog/whats-in-your-shot-list/"
+    }
+   ]
+  },
+  {
+   "id": "beat_coverage",
+   "name": "Coverage of one beat",
+   "when": "One feature or action deserves several views without feeling repeated.",
+   "how": [
+    "Shoot the same 3 s event in a wide, a medium and a close version from one scene: keep the objects and send only a new camera under another scene name.",
+    "Order: wide 1.0 s (where), medium 0.8 s (what), close 0.7 s (why it matters), back to wide 1.0 s (result).",
+    "Keep the camera on one side of the action so direction stays the same.",
+    "Cut on movement: leave 3 to 5 frames of the action on each side of the cut.",
+    "Drop any view that adds nothing new."
+   ],
+   "light": "Do not move the key between views; add only a small extra rim for the close one.",
+   "camera": "35, 50, 85 in that order; move at least 30 degrees or change size clearly.",
+   "seconds": [
+    2.5,
+    5
+   ],
+   "sound": "One continuous bed under all views; hit only on the close view.",
+   "pitfalls": [
+    "Screen direction flips",
+    "The action restarts at each cut",
+    "Rendering every view at full quality before choosing"
+   ],
+   "sources": [
+    {
+     "title": "What is in a shot list, StudioBinder",
+     "url": "https://www.studiobinder.com/blog/whats-in-your-shot-list/"
+    },
+    {
+     "title": "Types of camera shots, StudioBinder",
+     "url": "https://www.studiobinder.com/blog/ultimate-guide-to-camera-shots/"
+    }
+   ]
+  },
+  {
+   "id": "story_10s",
+   "name": "Story shape: 10 seconds",
+   "when": "One thought: joke, tip, teaser, single feature.",
+   "how": [
+    "Write the takeaway as one short sentence; if you cannot, the film needs more time.",
+    "0 to 1.0 s hook in motion; 1 to 3 s set-up; 3 to 7 s change or proof; 7 to 10 s payoff. This split is Orion's working rule, not a platform rule.",
+    "4 to 6 shots, up to 20 to 25 words.",
+    "Loop option: end on the composition of frame 1, last sentence leading into the first.",
+    "Enter it in studio_story with those seconds, then studio_look at each shot's first and last frame."
+   ],
+   "light": "One lighting idea throughout.",
+   "camera": "One main camera move for the whole piece.",
+   "seconds": [
+    8,
+    12
+   ],
+   "sound": "No long intro: music starts on its groove; one hit on the payoff.",
+   "pitfalls": [
+    "Logo in the first second",
+    "Two messages",
+    "Payoff shown for under 1 s"
+   ],
+   "sources": [
+    {
+     "title": "Best 15, 30 and 60 s video structures",
+     "url": "https://influencernotes.com/academy/best-short-form-video-structures"
+    },
+    {
+     "title": "Short-form video structure: hook, body, payoff",
+     "url": "https://www.socialync.io/blog/short-form-video-structure-guide-2026"
+    }
+   ]
+  },
+  {
+   "id": "story_15s",
+   "name": "Story shape: 15 seconds",
+   "when": "Ads and product reels with one benefit.",
+   "how": [
+    "0 to 2 s hook; 2 to 5 s problem; 5 to 12 s product and benefit in 3 shots; 12 to 15 s call to action.",
+    "30 to 38 spoken words at most, or 5 short on-screen lines.",
+    "6 to 8 shots of 1.5 to 2.5 s; at 120 BPM cut on whole or half seconds.",
+    "Write the call to action first, then remove everything that does not lead to it."
+   ],
+   "light": "Problem cooler and flatter (2:1), product warmer with more contrast (4:1).",
+   "camera": "Close, medium, close, wide; end still.",
+   "seconds": [
+    13,
+    17
+   ],
+   "sound": "drop at 5 s when the product arrives; resolve at 12 s.",
+   "pitfalls": [
+    "Three benefits in 7 s",
+    "Problem longer than the answer"
+   ],
+   "sources": [
+    {
+     "title": "Video ad scripts by duration: 15, 30, 60 s",
+     "url": "https://www.inreels.ai/blog/video-ad-scripts-by-duration-15s-30s-60s-templates"
+    },
+    {
+     "title": "Video script templates by ad type",
+     "url": "https://ppl.studio/blog/ai-ugc-video-script-templates"
+    }
+   ]
+  },
+  {
+   "id": "story_30s",
+   "name": "Story shape: 30 seconds",
+   "when": "Explain a problem and prove the answer.",
+   "how": [
+    "0 to 3 s hook; 3 to 10 s problem; 10 to 20 s how it works; 20 to 25 s proof; 25 to 30 s action.",
+    "65 to 75 spoken words; 10 to 14 shots.",
+    "Change something larger than a caption every 5 to 7 s: place, colour, size or music density.",
+    "One quiet shot of 2 to 2.5 s just before the proof.",
+    "Make a 15 s version by cutting the problem and one proof, not by speeding up."
+   ],
+   "light": "Three stages: cool and low, neutral, warm and bright.",
+   "camera": "Plan one signature 3D shot at 10 s and keep the rest lighter to render.",
+   "seconds": [
+    27,
+    33
+   ],
+   "sound": "drop at 10 s; thin the music at 19 to 20 s; lift into proof.",
+   "pitfalls": [
+    "Same rhythm for 30 s",
+    "Product name first heard at the end"
+   ],
+   "sources": [
+    {
+     "title": "Video ad scripts by duration: 15, 30, 60 s",
+     "url": "https://www.inreels.ai/blog/video-ad-scripts-by-duration-15s-30s-60s-templates"
+    }
+   ]
+  },
+  {
+   "id": "story_60s",
+   "name": "Story shape: 60 seconds",
+   "when": "Brand story, explainer, case study.",
+   "how": [
+    "0 to 3 s hook; 3 to 13 s problem; 13 to 28 s story or cause; 28 to 48 s product in use; 48 to 55 s result; 55 to 60 s action.",
+    "130 to 150 spoken words; 18 to 28 shots, grouped in 5 sections.",
+    "Give each section one background colour or place and one recurring shape that crosses the section breaks.",
+    "Put a small reward at 15, 30 and 45 s: a reveal, number or joke.",
+    "Blender films are limited to 30 s and 900 frames: render section by section."
+   ],
+   "light": "Section by section on one palette; keep the strongest contrast for 48 s.",
+   "camera": "Wide shots open sections, close shots end them.",
+   "seconds": [
+    50,
+    65
+   ],
+   "sound": "Two builds rather than one: small lift at 28 s, main at 48 s. Full silence once.",
+   "pitfalls": [
+    "Stretching a 30 s idea",
+    "Explaining features before the need is felt"
+   ],
+   "sources": [
+    {
+     "title": "Video ad scripts by duration: 15, 30, 60 s",
+     "url": "https://www.inreels.ai/blog/video-ad-scripts-by-duration-15s-30s-60s-templates"
+    },
+    {
+     "title": "Video script templates by ad type",
+     "url": "https://ppl.studio/blog/ai-ugc-video-script-templates"
+    }
+   ]
+  },
+  {
+   "id": "lighting_setups",
+   "name": "Lighting set-ups",
+   "when": "Choose mood before colour; used in every studio_blender scene.",
+   "how": [
+    "Friendly (2:1): key [-4,-5,6] 900, fill [5,-4,2] 450, rim [1,6,5] 500, size 5.",
+    "Dramatic (4:1): key 900 size 3, fill 220, rim 700.",
+    "Low key (8:1 or more): key 900 size 1.5 from the side, fill 110 or none, rim 900, background #07080c.",
+    "High key: size 8 lights all round, ambient #ffffff at 1.0, background lighter than the subject.",
+    "Presets: studio, soft, dramatic, neon. For exact ratios supply your own list; power is only a guide, since distance and size change the result.",
+    "Judge a still in grey (Omni color saturation 0): the subject must separate without hue."
+   ],
+   "light": "Key 45 degrees to the side and 30 to 45 up; rim opposite and behind. Ratio is lit side against shadow side.",
+   "camera": "Check highlights at the camera's real angle, not from above.",
+   "seconds": [
+    1,
+    30
+   ],
+   "sound": "Low key suits sparse, deep sound; high key suits light percussion.",
+   "pitfalls": [
+    "Equal light everywhere",
+    "Black product on black without rim",
+    "Ambient so high that the ratio disappears"
+   ],
+   "sources": [
+    {
+     "title": "Three-point lighting for video: angles and ratios",
+     "url": "https://martech.zone/how-to-setup-3-point-lighting/"
+    },
+    {
+     "title": "Three-point lighting glossary, Tools for Film",
+     "url": "https://www.toolsforfilm.com/glossary/three-point-lighting"
+    },
+    {
+     "title": "Low-key lighting",
+     "url": "https://en.wikipedia.org/wiki/Low-key_lighting"
+    }
+   ]
+  },
+  {
+   "id": "colour_contrast",
+   "name": "Colour contrast",
+   "when": "Separate subject from background and steer mood.",
+   "how": [
+    "Choose one: warm subject on cool ground, saturated on grey, or light on dark. Not all at full strength.",
+    "Working split: about 60% base, 30% second tone, 10% accent; keep the accent for the thing to look at. A design rule of thumb.",
+    "In Blender colour the rim with the background's opposite and keep the key near white.",
+    "In Omni put cinematic amount 0.3 to 0.5 on an adjustment layer above the pictures and below the text, so brand colours in type stay exact.",
+    "Change the ground colour at section breaks, not at every cut."
+   ],
+   "light": "Warm key #ffe2c0 with cool rim #7fb0ff, or the reverse.",
+   "camera": "Place the accent near the point where the next shot's subject appears.",
+   "seconds": [
+    1,
+    60
+   ],
+   "sound": "Brighten the music when colour opens up.",
+   "pitfalls": [
+    "Teal and orange when nothing in frame is warm",
+    "Red text on saturated blue",
+    "Grading over the logo"
+   ],
+   "sources": [
+    {
+     "title": "Complementary colours in film",
+     "url": "https://flashboards.yaroflasher.com/learn/color/complementary-colors/"
+    },
+    {
+     "title": "Why teal and orange refuses to die",
+     "url": "https://halation.page/blog/teal-and-orange"
+    }
+   ]
+  },
+  {
+   "id": "pacing_and_silence",
+   "name": "Pacing and silence",
+   "when": "When a cut feels breathless or dull; before every main point.",
+   "how": [
+    "Read each shot with no sound: cut when it has been understood and felt, not at a fixed length.",
+    "Starting lengths: fast 0.7 to 1.2 s, medium 1.5 to 2.5 s, calm 3 to 5 s. The notes for reels use 1.2 to 2.2 s fast and 2.5 to 5 s story.",
+    "Vary: three short shots, then one twice as long. The long one carries the message.",
+    "Before the reveal remove motion for 8 to 12 frames and music for 5 to 9.",
+    "Hold text until it can be read twice; at least 1.2 s."
+   ],
+   "light": "A steady frame allows the light to do the change.",
+   "camera": "Fast cuts need simple, centred frames; slow ones need inner movement.",
+   "seconds": [
+    0.7,
+    6
+   ],
+   "sound": "Empty the music rather than the whole track: leave a very low room layer.",
+   "pitfalls": [
+    "Every cut on every beat",
+    "Filling a pause with another effect",
+    "Speeding up text to fit"
+   ],
+   "sources": [
+    {
+     "title": "How an editor controls the rhythm of a film, StudioBinder",
+     "url": "https://www.studiobinder.com/blog/how-does-an-editor-control-the-rhythm-of-a-film/"
+    },
+    {
+     "title": "Murch's rule of six and research on cuts",
+     "url": "https://vinc.ai/blog/walter-murch-rule-of-six"
+    },
+    {
+     "title": "Using silence as an editing tool",
+     "url": "https://noorloops.com/en/blog/using-silence-as-an-editing-tool"
+    },
+    {
+     "title": "User notes: reel styles",
+     "url": "template:Reel_Styles_Prompts.md"
+    }
+   ]
+  },
+  {
+   "id": "end_card",
+   "name": "End card",
+   "when": "Last 2 to 4 seconds: brand and one next step.",
+   "how": [
+    "Order: mark at 0, name at 6 frames, one action line at 12 frames; all still by frame 24.",
+    "Hold it still for 2 to 3 s (1 s in a 6 s film). Count the hold after the animation ends.",
+    "One request, under 10 words; action text 52 to 64 px on a 1080 px frame, logo 25 to 35% of the width.",
+    "Keep everything above the bottom 25% of a vertical frame and 8% from the sides.",
+    "Motion after settling: only loop float on the background, or none. Do not fade to black before the last frame."
+   ],
+   "light": "Even and calm, brand background, 2:1.",
+   "camera": "Locked; at most 2% push.",
+   "seconds": [
+    2,
+    4
+   ],
+   "sound": "Last hit or chime on the mark, tail rings out 1 s; no new music idea.",
+   "pitfalls": [
+    "Logo without an instruction",
+    "Web address, phone, handle and discount together",
+    "Ending while things still move"
+   ],
+   "sources": [
+    {
+     "title": "CTA end card examples",
+     "url": "https://marxx.ai/templates/cta-end-card-examples"
+    },
+    {
+     "title": "How to end a video ad",
+     "url": "https://www.genyad.com/post/how-to-end-a-video-ad"
+    },
+    {
+     "title": "User notes: reel styles",
+     "url": "template:Reel_Styles_Prompts.md"
+    }
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "id": "whip_pan",
+   "name": "Whip pan push",
+   "when": "Energy between two places or topics of equal weight.",
+   "how": [
+    "1080 px wide frame. Both layers get x keys over the same 12 frames: A 540 to -540, B 1620 to 540. They touch at the edge, so no gap shows.",
+    "Adjustment layer above for those 12 frames: fx dirblur angle 0, v.reach [[t,0],[t+0.2,140],[t+0.4,0]].",
+    "Start layer B and keep A until both moves end; music beat on the middle frame.",
+    "Vertical version: y keys 960 to -960 and dirblur angle 90."
+   ],
+   "light": "Similar brightness on both sides.",
+   "camera": "Same direction and speed for both; the next whip may reverse only if the story returns.",
+   "seconds": [
+    0.27,
+    0.5
+   ],
+   "sound": "whoosh, peak at the middle of the move, -6 dB.",
+   "pitfalls": [
+    "Different directions",
+    "Blur on the text layers that follow",
+    "More than 3 in 15 s"
+   ],
+   "sources": [
+    {
+     "title": "Smooth transitions in After Effects",
+     "url": "https://olafmotion.com/tutorials/how-to-create-smooth-transitions-in-after-effects-step-by-step-guide/"
+    },
+    {
+     "title": "Seamless transitions in After Effects",
+     "url": "https://www.chipscat.com/en/blog/seamless-transitions-after-effects/"
+    }
+   ]
+  },
+  {
+   "id": "zoom_through",
+   "name": "Zoom through",
+   "when": "Go deeper into a subject, or jump to the next idea on a beat.",
+   "how": [
+    "A: scale 100 to 180 on keys t-0.3 to t+0.3, but end the layer at t, its fastest frame.",
+    "B: starts at t at scale 118 and settles to 100 by t+0.27 (8 frames). Do not start below 100: the frame edges would show.",
+    "Adjustment layer: zoomblur v.amount [[t-0.2,0],[t,0.45],[t+0.25,0]], x and y on the subject (0 to 1).",
+    "Quick preset: motionOut zoom and motion zoom run up to 0.7 s; keys are tighter."
+   ],
+   "light": "A bright or dark area at the centre hides the seam.",
+   "camera": "Centre of the zoom = the subject, not always the frame centre.",
+   "seconds": [
+    0.3,
+    0.6
+   ],
+   "sound": "whoosh, then hit at -10 on the first settled frame.",
+   "pitfalls": [
+    "Scale under 100 on a full-frame picture shows the background",
+    "Upscaling small images to 180%"
+   ],
+   "sources": [
+    {
+     "title": "Smooth transitions in After Effects",
+     "url": "https://olafmotion.com/tutorials/how-to-create-smooth-transitions-in-after-effects-step-by-step-guide/"
+    },
+    {
+     "title": "Seamless transitions in After Effects",
+     "url": "https://www.chipscat.com/en/blog/seamless-transitions-after-effects/"
+    }
+   ]
+  },
+  {
+   "id": "mask_wipe",
+   "name": "Linear mask wipe",
+   "when": "Before and after, chapter change, clean corporate tone.",
+   "how": [
+    "Put B above A. On B: fx wipe v {done:[[t,1],[t+0.4,0]], angle:0, feather:0.01}; 1 is hidden, 0 is shown.",
+    "Preview once and add 180 to angle if it runs the wrong way; for Arabic pieces start at the right edge.",
+    "Add a thin accent shape (width 6 to 10) with x keys at the same times to make an edge line. Both curves ease alike.",
+    "Keep feather under 0.03 for graphic work, 0.2 for soft footage."
+   ],
+   "light": "glow amount 0.8 only on the edge line.",
+   "camera": "Still, so the comparison stays exact.",
+   "seconds": [
+    0.3,
+    1.0
+   ],
+   "sound": "air along the wipe, soft click at the end.",
+   "pitfalls": [
+    "Edge line and mask with different times",
+    "Before and after not lined up"
+   ],
+   "sources": [
+    {
+     "title": "Wipe (transition)",
+     "url": "https://en.wikipedia.org/wiki/Wipe_(transition)"
+    },
+    {
+     "title": "Smooth transitions in After Effects",
+     "url": "https://olafmotion.com/tutorials/how-to-create-smooth-transitions-in-after-effects-step-by-step-guide/"
+    },
+    {
+     "title": "User notes: graphical effects",
+     "url": "template:Graphical_Effects_Prompts.md"
+    }
+   ]
+  },
+  {
+   "id": "iris_open",
+   "name": "Iris",
+   "when": "Focus on a face, button or product; playful or retro endings.",
+   "how": [
+    "On B above A: iris v {done:[[t,1],[t+0.5,0]], feather:0.01}. The circle is always at the layer's centre.",
+    "Off-centre opening: use a shape ellipse of B's flat colour, scale 0 to 100 from the target point, then cut to B under it.",
+    "To close: B's own iris done 0 to 1 over 12 frames above a solid colour, hold 6 frames."
+   ],
+   "light": "Solid background with clear contrast to the circle.",
+   "camera": "Locked.",
+   "seconds": [
+    0.4,
+    0.8
+   ],
+   "sound": "pop at the start or a short falling whoosh on closing.",
+   "pitfalls": [
+    "Expecting iris to follow a moving target",
+    "Soft feather makes it a vignette, not an iris"
+   ],
+   "sources": [
+    {
+     "title": "Film transition",
+     "url": "https://en.wikipedia.org/wiki/Film_transition"
+    },
+    {
+     "title": "Types of editing transitions, StudioBinder",
+     "url": "https://www.studiobinder.com/blog/types-of-editing-transitions-in-film/"
+    }
+   ]
+  },
+  {
+   "id": "glitch_hit_cut",
+   "name": "Glitch hit",
+   "when": "Tech, gaming, warning, contradiction in the script.",
+   "how": [
+    "Hard cut at t. Adjustment layer from t-0.13 to t+0.1: 4 frames before, 3 after.",
+    "fx glitch v.amount [[t-0.13,0],[t,1.4],[t+0.1,0]], speed 18, bands 24; fx rgbsplit v.amount [[t-0.13,0],[t,14],[t+0.1,0]].",
+    "Optional: 2 frames of invert at t. True datamosh does not exist in Orion; this imitates the broken-signal look."
+   ],
+   "light": "High contrast pictures break up more clearly.",
+   "camera": "shake loop on a parent null for the same 7 frames only.",
+   "seconds": [
+    0.17,
+    0.4
+   ],
+   "sound": "Short hit with a dry digital click; cut the music for 3 frames.",
+   "pitfalls": [
+    "Running the glitch for a second or more",
+    "Flashing full white repeatedly: uncomfortable and unsafe for some viewers"
+   ],
+   "sources": [
+    {
+     "title": "After Effects glitch effect and transitions",
+     "url": "https://glitchology.com/after-effects-glitch/"
+    },
+    {
+     "title": "Glitch effect: meaning and how to make it",
+     "url": "https://flashboards.yaroflasher.com/learn/post-production/glitch-effect/"
+    }
+   ]
+  },
+  {
+   "id": "light_leak_flash",
+   "name": "Light flash",
+   "when": "Change from dark to bright, camera or launch feeling, memory.",
+   "how": [
+    "Adjustment layer across the cut: exposure v.stops [[t-0.13,0],[t,2.2],[t+0.27,0]].",
+    "Add glow amount [[t-0.13,0],[t,2],[t+0.27,0]], radius 90, threshold 0.3.",
+    "Warm leak: solid #ff9a4a, blend screen, opacity 0, 55, 0 over 14 frames with blur 120.",
+    "Cut on the brightest frame."
+   ],
+   "light": "The flash colour should come from a lamp or the sun in the shot.",
+   "camera": "Keep the main subject in the same area on both sides.",
+   "seconds": [
+    0.27,
+    0.6
+   ],
+   "sound": "shimmer or soft air; hit only if something lands.",
+   "pitfalls": [
+    "Pure white full-frame flashes in series",
+    "Flash on calm luxury pieces"
+   ],
+   "sources": [
+    {
+     "title": "Smooth transitions in After Effects",
+     "url": "https://olafmotion.com/tutorials/how-to-create-smooth-transitions-in-after-effects-step-by-step-guide/"
+    },
+    {
+     "title": "Types of editing transitions, StudioBinder",
+     "url": "https://www.studiobinder.com/blog/types-of-editing-transitions-in-film/"
+    }
+   ]
+  },
+  {
+   "id": "object_wipe",
+   "name": "Object passes the lens",
+   "when": "Hidden cut that makes two scenes feel like one take.",
+   "how": [
+    "Use a big shape, card or cut-out that covers 100% of the frame for at least 2 frames.",
+    "Omni: x keys from -900 to 1980 in 14 frames with an 1800 px wide, 2200 high rectangle, or a leaf or hand picture at the same size; dirblur reach 60.",
+    "A ends and B starts on the middle fully covered frame.",
+    "Blender: a sphere or panel passing 0.5 units before the camera at the end of film A and the start of film B; same object, speed and colour."
+   ],
+   "light": "The passing object is dark and out of focus.",
+   "camera": "Continue the camera's movement on both sides.",
+   "seconds": [
+    0.35,
+    0.8
+   ],
+   "sound": "whoosh whose low part matches the object's size.",
+   "pitfalls": [
+    "Object not covering the corners",
+    "Cut one frame early"
+   ],
+   "sources": [
+    {
+     "title": "Foreground wipe",
+     "url": "https://howtofilmschool.com/dictionary/foreground-wipe/"
+    },
+    {
+     "title": "Types of editing transitions, StudioBinder",
+     "url": "https://www.studiobinder.com/blog/types-of-editing-transitions-in-film/"
+    }
+   ]
+  },
+  {
+   "id": "shape_match_cut",
+   "name": "Shape match",
+   "when": "Link icon to product, number to chart, circle to planet.",
+   "how": [
+    "Last frame of A: shape ellipse, for example x 540, y 860, width 420. First frame of B: its round subject at the same centre and size.",
+    "Hard cut, or 4 frames of opacity cross only on the inner detail.",
+    "Colour match: tween is not available for layer colours, so cross two coloured copies over 6 frames.",
+    "Continue one motion through it, such as rz +3 degrees a frame; extend keys past each layer's end so speed does not stop at the cut."
+   ],
+   "light": "Same highlight side.",
+   "camera": "Same scale and lens; no camera move at the cut.",
+   "seconds": [
+    0.05,
+    0.3
+   ],
+   "sound": "Single chime or click on the cut; music continues.",
+   "pitfalls": [
+    "An offset of 20 px is visible",
+    "Too much other detail around the shape"
+   ],
+   "sources": [
+    {
+     "title": "What is a match cut, Boris FX",
+     "url": "https://borisfx.com/blog/what-is-a-match-cut/"
+    },
+    {
+     "title": "Match cut editing step by step",
+     "url": "https://creatorssuite.ai/blog/match-cut-editing"
+    }
+   ]
+  },
+  {
+   "id": "pixel_build",
+   "name": "Pixel or data build",
+   "when": "Digital products, AI, statistics made visible.",
+   "how": [
+    "On B: pixels v {done:[[t,1],[t+0.7,0]], size:34, angle:90, order:0.6, edge:'#7ac2c9'}. Lower order is more random.",
+    "Small elements: size 12 to 18; full frame: 34 to 60.",
+    "Leave with the same effect, done 0 to 1 in 12 frames.",
+    "Related choices: dots (print feel), slices (data rows, push 0.3), scan (analysis line).",
+    "3D objects: use studio_blender reveal voxels instead."
+   ],
+   "light": "Edge colour = accent, one only.",
+   "camera": "Locked, or 3% push.",
+   "seconds": [
+    0.5,
+    1.2
+   ],
+   "sound": "grain through the build, soft hit when it is whole.",
+   "pitfalls": [
+    "Used on small text: unreadable until the end",
+    "pixels, dots and slices all in one film"
+   ],
+   "sources": [
+    {
+     "title": "Particle flow logo animation in Blender",
+     "url": "https://www.youtube.com/watch?v=oC6guqEK9J4"
+    },
+    {
+     "title": "User notes: graphical effects",
+     "url": "template:Graphical_Effects_Prompts.md"
+    }
+   ]
+  },
+  {
+   "id": "scan_reveal_cut",
+   "name": "Scan line",
+   "when": "Security, health, measuring, before to after with a technical tone.",
+   "how": [
+    "On B above A: scan v {done:[[t,1],[t+0.8,0]], angle:270, size:26, band:0.16, edge:'#5fe0e6'}.",
+    "Hold A at least 0.5 s first so viewers know what is being scanned.",
+    "Result text appears 4 frames after the line passes its place."
+   ],
+   "light": "Dark ground so the line reads as light; softglow 0.4.",
+   "camera": "Locked during the scan.",
+   "seconds": [
+    0.6,
+    1.2
+   ],
+   "sound": "scan for exactly the same length, lock at the end.",
+   "pitfalls": [
+    "Line too fast to follow (under 15 frames)",
+    "Scan without a result"
+   ],
+   "sources": [
+    {
+     "title": "User notes: graphical effects",
+     "url": "template:Graphical_Effects_Prompts.md"
+    },
+    {
+     "title": "Wipe (transition)",
+     "url": "https://en.wikipedia.org/wiki/Wipe_(transition)"
+    }
+   ]
+  },
+  {
+   "id": "burn_dissolve",
+   "name": "Burn or soft dissolve",
+   "when": "Time passing, memory, organic subjects, calm films.",
+   "how": [
+    "Soft: overlap the layers by 12 to 18 frames, B on top with opacity [[t,0],[t+0.5,100]]; do not fade A as well, or the background shows through.",
+    "Burn: on B dissolve v {done:[[t,1],[t+0.8,0]], size:90, edge:'#ff8a3c'}.",
+    "Large size (200+) looks like cloud, small (40) like dust."
+   ],
+   "light": "Match average brightness or the middle looks muddy.",
+   "camera": "Slow continuing move under both pictures.",
+   "seconds": [
+    0.4,
+    1.2
+   ],
+   "sound": "Long air or pad overlap; no hit.",
+   "pitfalls": [
+    "Dissolving between two text screens: both unreadable",
+    "Using it because no cut works"
+   ],
+   "sources": [
+    {
+     "title": "Film transition",
+     "url": "https://en.wikipedia.org/wiki/Film_transition"
+    },
+    {
+     "title": "Types of editing transitions, StudioBinder",
+     "url": "https://www.studiobinder.com/blog/types-of-editing-transitions-in-film/"
+    }
+   ]
+  },
+  {
+   "id": "card_flip_swap",
+   "name": "Card flip",
+   "when": "Question and answer, listicle, price before and after.",
+   "how": [
+    "A: ry [[t,0],[t+0.2,90]], layer ends at t+0.2. B: starts there, ry [[t+0.2,-90],[t+0.4,0]].",
+    "Set three true on both for perspective; add dropshadow opacity rising at the middle.",
+    "Preset version: motion flip has a small overshoot, but lasts up to 0.7 s.",
+    "Stagger a grid of cards by 3 frames; keep under 9 cards."
+   ],
+   "light": "Darken to exposure -0.6 at the side-on frame for a sense of turning.",
+   "camera": "Locked.",
+   "seconds": [
+    0.3,
+    0.6
+   ],
+   "sound": "click on the first frame and soft lock on the last; or the user's flashcard flip sound.",
+   "pitfalls": [
+    "Both sides visible together",
+    "Mirrored text on the back"
+   ],
+   "sources": [
+    {
+     "title": "User notes: reel styles",
+     "url": "template:Reel_Styles_Prompts.md"
+    },
+    {
+     "title": "User notes: SFX and audio",
+     "url": "template:SFX_And_Audio_Prompts.md"
+    },
+    {
+     "title": "Types of editing transitions, StudioBinder",
+     "url": "https://www.studiobinder.com/blog/types-of-editing-transitions-in-film/"
+    }
+   ]
+  },
+  {
+   "id": "blinds_swiss",
+   "name": "Blinds and block slices",
+   "when": "Editorial, sport and fashion with strong flat colours.",
+   "how": [
+    "On B: blinds v {done:[[t,1],[t+0.4,0]], count:6, angle:0}. Few wide bands look designed; 20+ look like an old preset.",
+    "Hand-made version: 5 shapes, 216 px wide each, height 0 to 1920 in 9 frames, 2 frames apart, then B beneath them and the same in reverse.",
+    "Use one or two palette colours for the blocks."
+   ],
+   "light": "Flat, no effect.",
+   "camera": "Locked.",
+   "seconds": [
+    0.4,
+    0.8
+   ],
+   "sound": "Five quick clicks at -14 or one air; hit on full cover.",
+   "pitfalls": [
+    "Soft feather or glow",
+    "Bands that ignore the layout grid"
+   ],
+   "sources": [
+    {
+     "title": "Wipe (transition)",
+     "url": "https://en.wikipedia.org/wiki/Wipe_(transition)"
+    },
+    {
+     "title": "Smooth transitions in After Effects",
+     "url": "https://olafmotion.com/tutorials/how-to-create-smooth-transitions-in-after-effects-step-by-step-guide/"
+    }
+   ]
+  },
+  {
+   "id": "hard_cut_on_action",
+   "name": "Hard cut on action",
+   "when": "Default choice; most cuts in a film should be this.",
+   "how": [
+    "Start a move in A and let B continue it: same direction, cut in the middle of the move.",
+    "Omni keys slow to a stop at each key: give both layers one move across t-0.2 to t+0.2, trim A's end and B's start to t.",
+    "Keep the point of interest within 15% of the frame width across the cut.",
+    "Land the cut on a beat, or 1 to 2 frames before it; check with studio_look around t."
+   ],
+   "light": "Deliberate change in brightness is fine; accidental small change is not.",
+   "camera": "Change shot size clearly or stay identical.",
+   "seconds": [
+    0.05,
+    0.4
+   ],
+   "sound": "Often none; at most air at -14. studio_sound adds cut sounds from the storyboard, so lower or replace them if there are many cuts.",
+   "pitfalls": [
+    "A decorative effect on every cut",
+    "Cutting after all movement has stopped"
+   ],
+   "sources": [
+    {
+     "title": "Match cut editing step by step",
+     "url": "https://creatorssuite.ai/blog/match-cut-editing"
+    },
+    {
+     "title": "Murch's rule of six and research on cuts",
+     "url": "https://vinc.ai/blog/walter-murch-rule-of-six"
+    }
+   ]
+  }
+ ],
+ "sound": [
+  {
+   "id": "hit_on_landing",
+   "name": "Hit on landing",
+   "when": "A title, product or logo reaches its final place.",
+   "how": [
+    "Find the first frame where the object is visibly still or touches; set add [{at:that second, kind:'hit', gain:-4}] in studio_sound. The sound's peak is aligned to at.",
+    "With overshoot, use the first contact, not the settled end.",
+    "Hits up to 30 to 100 ms early feel tight; never late (1 to 3 frames at 30 fps).",
+    "Build: click for the attack, hit for body, sub for weight at -6. One big one per section; others at -10 to -14."
+   ],
+   "light": "A brief exposure lift of 0.3 stops may share the frame.",
+   "camera": "2% push or a 4-frame shake on the same frame.",
+   "seconds": [
+    0.1,
+    1.5
+   ],
+   "sound": "hit + click + sub; the music dips by itself through studio_sound.",
+   "pitfalls": [
+    "Same strength for every title",
+    "Aligning the file's start rather than its peak"
+   ],
+   "sources": [
+    {
+     "title": "Motion sound effects study",
+     "url": "https://github.com/Leonxlnx/earshot/blob/main/docs/motion-sfx-study.md"
+    },
+    {
+     "title": "Boom, whoosh, impact and sub drop tutorials, Stradal Audio",
+     "url": "https://stradal-audio.com/en/tutorials/sound-design/"
+    },
+    {
+     "title": "User notes: SFX and audio",
+     "url": "template:SFX_And_Audio_Prompts.md"
+    }
+   ]
+  },
+  {
+   "id": "riser_before_reveal",
+   "name": "Riser before a reveal",
+   "when": "Prepare the main reveal or section change.",
+   "how": [
+    "add {at:reveal second, kind:'riser', long:1.6, gain:-15}: at is where it ENDS.",
+    "Length 0.7 to 2.2 s; the user's notes suggest starting about 0.6 s (36 frames at 60 fps) before a plain cut.",
+    "studio_sound already adds a 1.6 s riser at drop; set drop to the reveal and do not add another there.",
+    "Stop it on the cut, within a frame, so the hit stands alone."
+   ],
+   "light": "Light or glow rises with it.",
+   "camera": "Slow push for the same length.",
+   "seconds": [
+    0.7,
+    2.2
+   ],
+   "sound": "riser, then gap, then hit with sub.",
+   "pitfalls": [
+    "A riser that leads to nothing",
+    "Several in 15 s"
+   ],
+   "sources": [
+    {
+     "title": "Motion sound effects study",
+     "url": "https://github.com/Leonxlnx/earshot/blob/main/docs/motion-sfx-study.md"
+    },
+    {
+     "title": "Building risers using whooshes, Beat Magazine",
+     "url": "https://www.beat-magazine.co.uk/2026/building-risers-using-whooshes-in-beat-production/"
+    },
+    {
+     "title": "User notes: SFX and audio",
+     "url": "template:SFX_And_Audio_Prompts.md"
+    }
+   ]
+  },
+  {
+   "id": "silence_before_drop",
+   "name": "Silence before the drop",
+   "when": "One time per film, before its most important picture.",
+   "how": [
+    "Set drop in studio_sound: it muffles the music before it, then takes it almost out for about 0.2 s and opens at the drop.",
+    "A bigger gap: 0.3 s means no added sounds in the 9 frames before; end the riser at the gap's start.",
+    "Freeze or simplify the picture in those frames too.",
+    "Leave room sound at a very low level unless total silence is the point."
+   ],
+   "light": "Dark or plain frame.",
+   "camera": "Motion stops 4 to 9 frames.",
+   "seconds": [
+    0.15,
+    0.5
+   ],
+   "sound": "Nothing, then hit, sub and full music together.",
+   "pitfalls": [
+    "Gap where a voice is speaking",
+    "Drop off the beat: give bpm",
+    "Gap so long it sounds like a fault"
+   ],
+   "sources": [
+    {
+     "title": "Sound design for trailers",
+     "url": "https://violetrecording.com/sound-design-for-trailers/"
+    },
+    {
+     "title": "Using silence as an editing tool",
+     "url": "https://noorloops.com/en/blog/using-silence-as-an-editing-tool"
+    }
+   ]
+  },
+  {
+   "id": "music_ducking",
+   "name": "Ducking under voice",
+   "when": "Any film with a voice-over or speech.",
+   "how": [
+    "Limit: studio_sound ducks music under its own effects, not under a separate voice layer.",
+    "Key volume on the soundtrack layer: 100 to 32 (about -10 dB) in 3 frames before the line, back over 15 frames after it.",
+    "Range 6 to 12 dB of reduction; under dense speech aim for music 15 to 20 dB below the voice.",
+    "Do not raise music in gaps under 0.6 s; it pumps.",
+    "studio_sound switches off older audio layers longer than 80% of the film. Bring the voice in as separate lines, or turn its layer on again.",
+    "Listen on a phone at low volume; every word must be clear."
+   ],
+   "light": "Not relevant to light; keep the speaker or caption brightest.",
+   "camera": "Simple moves under important speech.",
+   "seconds": [
+    0.5,
+    60
+   ],
+   "sound": "Voice first, then hits, then music. Omit hits on consonants of key words.",
+   "pitfalls": [
+    "One fixed low music level for the entire film",
+    "Ducking the finished score so much that reveals under speech vanish"
+   ],
+   "sources": [
+    {
+     "title": "Audio ducking: how many dB",
+     "url": "https://voicefinder.io/en/blog/audio-ducking"
+    },
+    {
+     "title": "Background music under a voice-over",
+     "url": "https://musicvivo.com/blog/music-under-voiceover"
+    },
+    {
+     "title": "Mix music under a voice-over",
+     "url": "https://mixider.com/blog/mix-music-under-voiceover-audio-ducking"
+    },
+    {
+     "title": "User notes: SFX and audio",
+     "url": "template:SFX_And_Audio_Prompts.md"
+    }
+   ]
+  },
+  {
+   "id": "whoosh_layering",
+   "name": "Whoosh layering",
+   "when": "Large or fast moves and whip transitions.",
+   "how": [
+    "Two or three layers with one peak: whoosh (low body), air (bright edge) at -6 to it, optional shimmer or scan for character.",
+    "Put at on the fastest frame. Omni curves are fastest half way between two keys.",
+    "Size decides pitch: big slow object low and 0.8 s, small card only air and quieter.",
+    "Vary: name different src sounds, listed with list:'whoosh'.",
+    "Let quick moves less than 8 frames pass without a whoosh."
+   ],
+   "light": "Match brightness of the sound to brightness of the picture.",
+   "camera": "Direction of travel; stereo place cannot be set per sound in Orion.",
+   "seconds": [
+    0.25,
+    1.2
+   ],
+   "sound": "whoosh -6, air -12, hit at the end only if it lands.",
+   "pitfalls": [
+    "Peak at the start of the move",
+    "The same file each time",
+    "A whoosh on every text line"
+   ],
+   "sources": [
+    {
+     "title": "Building risers using whooshes, Beat Magazine",
+     "url": "https://www.beat-magazine.co.uk/2026/building-risers-using-whooshes-in-beat-production/"
+    },
+    {
+     "title": "Motion sound effects study",
+     "url": "https://github.com/Leonxlnx/earshot/blob/main/docs/motion-sfx-study.md"
+    },
+    {
+     "title": "Boom, whoosh, impact and sub drop tutorials, Stradal Audio",
+     "url": "https://stradal-audio.com/en/tutorials/sound-design/"
+    }
+   ]
+  },
+  {
+   "id": "room_tone",
+   "name": "Room tone and ambience",
+   "when": "Real places, pauses, documentary or cinematic pieces.",
+   "how": [
+    "Place a licensed ambience file as an Omni audio layer; Orion's own kinds have no room tone.",
+    "Level about -30 to -25 dB, fadeIn 0.3, fadeOut 0.5; loop pieces with 10 ms or longer overlaps.",
+    "Change it with the place: start the next one 6 to 10 frames before the picture.",
+    "If studio_sound is run later, check the layer is still visible; layers over 80% of the film are switched off."
+   ],
+   "light": "Match the scene: night, interior, open sky.",
+   "camera": "Closer shot, slightly quieter surroundings.",
+   "seconds": [
+    2,
+    60
+   ],
+   "sound": "Ambience under music; remove it only for one deliberate total silence.",
+   "pitfalls": [
+    "Hiss that can be heard as noise",
+    "Hard edges at the ends of the file"
+   ],
+   "sources": [
+    {
+     "title": "When to use silence in your edit, Krotos",
+     "url": "https://krotos.studio/blog/no-sound-in-sound-design"
+    },
+    {
+     "title": "Room tone, ProVideo Coalition",
+     "url": "https://www.provideocoalition.com/room-tone-28-weeks-post-audio-week-2/"
+    }
+   ]
+  },
+  {
+   "id": "ui_sounds",
+   "name": "Interface sounds",
+   "when": "App demos, cursors, cards, toggles, typing.",
+   "how": [
+    "click on the frame of press, not release; pop for a card appearing; chime only for success.",
+    "Length 30 to 80 ms for clicks, 150 to 300 ms for success; dry.",
+    "Gain -12 to -16 for ordinary clicks, -9 for the main one.",
+    "Typing: one click every 2 to 3 characters; not each letter.",
+    "Group cards that arrive within 3 frames of each other into one sound."
+   ],
+   "light": "Pressed state: 2 frames darker.",
+   "camera": "Punch in 5% on the main press.",
+   "seconds": [
+    0.05,
+    0.3
+   ],
+   "sound": "click, pop, chime; user files such as cursor click and pill tick fit well.",
+   "pitfalls": [
+    "Reverb on small sounds",
+    "Loud identical clicks",
+    "A sound for hover and press and release"
+   ],
+   "sources": [
+    {
+     "title": "Best practices for game UI sounds",
+     "url": "https://sfxengine.com/blog/best-practices-for-game-ui-sounds"
+    },
+    {
+     "title": "UI sound design skill",
+     "url": "https://lobehub.com/skills/doyoonear-skills-and-agents-ui-sound-design"
+    },
+    {
+     "title": "User notes: SFX and audio",
+     "url": "template:SFX_And_Audio_Prompts.md"
+    }
+   ]
+  },
+  {
+   "id": "mix_targets",
+   "name": "Mix targets",
+   "when": "Before every delivery.",
+   "how": [
+    "studio_sound masters to -14 LUFS; read its loudness result. Target -14 plus or minus 1, peak -1 dBTP or lower.",
+    "That is a common web target, not a law: check what the platform or client asks for.",
+    "After adding a voice or other audio layers the film is louder than the score alone; measure the exported file again.",
+    "Working rule: at least 5 LU between quiet and loud sections and 1.4 to 2 effects a second at most.",
+    "Final checks: phone speaker, headphones, muted. The story must survive muted."
+   ],
+   "light": "Not relevant to light.",
+   "camera": "Not relevant to camera.",
+   "seconds": [
+    1,
+    180
+   ],
+   "sound": "Order of importance: voice, key hits, music, small effects.",
+   "pitfalls": [
+    "Making it louder by crushing it",
+    "Only testing on headphones: sub disappears on phones"
+   ],
+   "sources": [
+    {
+     "title": "Mix music under a voice-over",
+     "url": "https://mixider.com/blog/mix-music-under-voiceover-audio-ducking"
+    },
+    {
+     "title": "Audio ducking: how many dB",
+     "url": "https://voicefinder.io/en/blog/audio-ducking"
+    },
+    {
+     "title": "User notes: SFX and audio",
+     "url": "template:SFX_And_Audio_Prompts.md"
+    }
+   ]
+  },
+  {
+   "id": "music_by_pace",
+   "name": "Music by pace",
+   "when": "Choosing the track before fixing the cut lengths.",
+   "how": [
+    "Calm: 60 to 90 BPM, cuts every 1 or 2 bars. Medium: 90 to 115. Fast: 120 to 140, cuts every 2 or 4 beats.",
+    "30 fps beat length = 1800 divided by BPM: 100 BPM 18 frames, 120 BPM 15 frames. Both are whole; 128 is not.",
+    "For other tempos calculate each cut from the start and round; never add rounded values.",
+    "studio_sound {music, bpm, drop}: put the song's lift on the reveal. Use list:'music' to see what the user owns.",
+    "Keep the last 2 s free for the ending; prefer instrumentals under words.",
+    "Confirm that the user may publish with the song."
+   ],
+   "light": "Slow music carries dark, soft light; fast needs clear, simple frames.",
+   "camera": "Move length = 1, 2 or 4 beats.",
+   "seconds": [
+    5,
+    180
+   ],
+   "sound": "Match density as well as tempo: a sparse 120 can be calmer than a busy 90.",
+   "pitfalls": [
+    "Cutting on every beat",
+    "Music chosen after the edit is locked",
+    "A singer over the voice"
+   ],
+   "sources": [
+    {
+     "title": "BPM for video editors",
+     "url": "https://clipmusic.ai/blog/bpm-video-editing-guide"
+    },
+    {
+     "title": "Syncing music in an edit",
+     "url": "https://www.dl-sounds.com/how-to-sync-music-in-your-edit-like-a-pro/"
+    },
+    {
+     "title": "Cut to the beat",
+     "url": "https://kudoflix.com/blog/2026/10/27/cut-to-the-beat/"
+    },
+    {
+     "title": "User notes: reel styles",
+     "url": "template:Reel_Styles_Prompts.md"
+    }
+   ]
+  },
+  {
+   "id": "sound_leads_picture",
+   "name": "Sound leads the picture (J and L cut)",
+   "when": "Joining sections smoothly, documentary, story films.",
+   "how": [
+    "J: start the next shot's sound 6 to 15 frames before the cut (audio layer start earlier than the picture's).",
+    "L: let the old sound continue 10 to 30 frames under the new picture with fadeOut 0.4.",
+    "In motion graphics: the first click or air of the next idea may come 3 to 6 frames early.",
+    "Do not use it where a hit must match a landing."
+   ],
+   "light": "Next scene's light may also start early, 5 frames.",
+   "camera": "Simple hard cut in the picture.",
+   "seconds": [
+    0.2,
+    1.5
+   ],
+   "sound": "Ambience, voice or a tuned note crossing the cut.",
+   "pitfalls": [
+    "Offsets of 1 to 2 frames: looks like bad sync",
+    "Two voices overlapping"
+   ],
+   "sources": [
+    {
+     "title": "J cut",
+     "url": "https://en.wikipedia.org/wiki/J_cut"
+    },
+    {
+     "title": "L cut",
+     "url": "https://en.wikipedia.org/wiki/L_cut"
+    }
+   ]
+  },
+  {
+   "id": "tuned_details",
+   "name": "Tuned details and restraint",
+   "when": "Give separate small sounds one musical identity.",
+   "how": [
+    "studio_sound makes chime, pop, wave and shimmer in the song's key; give key (for example 'Dm') when there is no music.",
+    "Choose 3 or 4 kinds for the whole film and assign each a meaning: pop = new item, lock = finished, chime = success.",
+    "Score key movements only: about 1.5 sounds a second, fewer in calm films.",
+    "Remove every sound, return them one by one, and leave out those you do not miss."
+   ],
+   "light": "One accent colour per meaning, matched with its sound.",
+   "camera": "Repeated camera move = repeated sound.",
+   "seconds": [
+    0.1,
+    3
+   ],
+   "sound": "Repeat a motif from the opening on the logo.",
+   "pitfalls": [
+    "A new effect type for each event",
+    "Off-key user files over tonal music"
+   ],
+   "sources": [
+    {
+     "title": "Sound design for motion graphics",
+     "url": "https://thebes.media/en/guide/motion-sound-design.html"
+    },
+    {
+     "title": "Motion sound effects study",
+     "url": "https://github.com/Leonxlnx/earshot/blob/main/docs/motion-sfx-study.md"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,554 @@
+[
+{
+"q": "Why does my compositing script crash with AttributeError on scene.node_tree or render a black frame in Blender 5.0+?",
+"a": "Blender 5.0 removed scene.node_tree and deprecated scene.use_nodes, which now always returns True and no longer creates a default tree. Create a CompositorNodeTree with bpy.data.node_groups.new('Final Comp', 'CompositorNodeTree'), assign it to scene.compositing_node_group, add a NodeGroupOutput node instead of the removed CompositorNodeComposite, and add its color output socket via tree.interface.new_socket(name='Image', in_out='OUTPUT', socket_type='NodeSocketColor').",
+"topic": "52",
+"source": "https://www.blender.jp/releasenotes/5_0/python_api"
+},
+{
+"q": "Why do CompositorNodeMixRGB, CompositorNodeGamma, glare.glare_type, or Alpha Over socket indices fail in Blender 5.0+?",
+"a": "Blender 5.0 replaced CompositorNodeMixRGB and CompositorNodeGamma with ShaderNodeMix (set mix.data_type = 'RGBA' before linking) and ShaderNodeGamma, and turned node properties like glare.glare_type into input sockets that expect UI menu labels such as glare.inputs['Type'].default_value = 'Bloom'. On CompositorNodeAlphaOver, always link by name using inputs['Background'], inputs['Foreground'], and inputs['Factor'] because socket order changed, and for headless renders set scene.render.compositor_device = 'CPU'.",
+"topic": "52",
+"source": "https://terminalskills.io/skills/blender-compositing"
+},
+{
+"q": "Why does my multi-pass EXR compositor output script fail on file_slots, base_path, or pass names like DiffCol and Z in Blender 5.0+?",
+"a": "In Blender 5.0, CompositorNodeOutputFile removed base_path, file_slots, and layer_slots, replacing them with directory, file_name, and file_output_items (use file_output_items.new('RGBA', 'Diffuse') and set format.media_type = 'MULTI_LAYER_IMAGE' with format.file_format = 'OPEN_EXR_MULTILAYER'). Abbreviated render pass outputs on CompositorNodeRLayers were also renamed to full names such as 'Diffuse Color', 'Material Index', and 'Depth', and must be enabled on view_layer before linking.",
+"topic": "52",
+"source": "https://www.blender.jp/releasenotes/5_0/python_api"
+},
+{
+"q": "Why does switching to EEVEE with BLENDER_EEVEE_NEXT or reading scene.eevee.gtao_distance fail in Blender 5.0+?",
+"a": "Blender 5.0 renamed the EEVEE render engine identifier back from 'BLENDER_EEVEE_NEXT' to 'BLENDER_EEVEE' on scene.render.engine. It also removed scene.eevee.use_gtao and scene.eevee.gtao_quality, and moved scene.eevee.gtao_distance to view_layer.eevee.ambient_occlusion_distance.",
+"topic": "52",
+"source": "https://www.blender.jp/releasenotes/5_0/python_api"
+},
+{
+"q": "Why does accessing action.fcurves, action.groups, or action.id_root raise AttributeError in Blender 5.0+?",
+"a": "Blender 5.0 removed the legacy flat Action properties action.fcurves, action.groups, and action.id_root in favor of layered, slotted actions. Check action_slot.target_id_type instead of action.id_root, and read existing curves through bpy_extras.anim_utils.action_get_channelbag_for_slot(action, action_slot) before iterating channelbag.fcurves or channelbag.groups.",
+"topic": "52",
+"source": "https://www.blender.jp/releasenotes/5_0/python_api"
+},
+{
+"q": "How do I create or ensure animation F-Curves and channel groups on an Action in Blender 5.0+ without manually building layers and strips?",
+"a": "Call bpy_extras.anim_utils.action_ensure_channelbag_for_slot(action, action_slot) to get an ActionChannelbag (creating a layer and keyframe strip if needed), then call channelbag.fcurves.ensure('location', index=2, group_name='Name') to return an existing curve or create one. Notice that the channel group parameter was renamed from action_group to group_name on both channelbag.fcurves.new() and action.fcurve_ensure_for_datablock(), and Dope Sheet scripts must use context.active_action instead of the removed context.space_data.action.",
+"topic": "52",
+"source": "https://www.blender.jp/releasenotes/5_0/python_api"
+},
+{
+"q": "Why does setting a Geometry Nodes modifier input with mod['Socket_2'] = 5.0 raise TypeError in Blender 5.2?",
+"a": "Blender 5.2 replaced IDProperty dictionary access on Geometry Nodes modifiers with dedicated RNA properties, so mod['Socket_2'] raises TypeError. Assign values via mod.properties.inputs..value = 5.0, switch an input to an attribute with mod.properties.inputs..type = 'ATTRIBUTE' and mod.properties.inputs..attribute_name = 'some_input_attribute', and set output attributes via mod.properties.outputs..attribute_name.",
+"topic": "52",
+"source": "https://www.blender.jp/releasenotes/5_2/python_api"
+},
+{
+"q": "Why do scene['cycles'], dict access on bpy.props, or bpy.data.grease_pencils_v3 fail in Blender 5.0+?",
+"a": "Blender 5.0 removed dictionary-style IDProperty access for properties defined with bpy.props, so use obj.property_unset('cycles') to reset values, obj.bl_system_properties_get() only for versioning legacy data, and get_transform/set_transform callbacks on bpy.props definitions. In addition, Grease Pencil v3 was renamed to bpy.types.GreasePencil and bpy.data.grease_pencils (removing GreasePencilv3 and grease_pencils_v3), while old annotations moved to bpy.types.Annotation, bpy.data.annotations, and Scene.annotation.",
+"topic": "52",
+"source": "https://www.blender.jp/releasenotes/5_0/python_api"
+},
+{
+"q": "Why does my Video Sequencer script edit the wrong scene or fail on strip end_frame and timing properties in Blender 5.0 and 5.1?",
+"a": "Since Blender 5.0, the Video Sequencer can use a different scene than the active window, so read context.sequencer_scene (or context.workspace.sequencer_scene) instead of context.scene, and pass length instead of end_frame when creating image or effect strips. In Blender 5.1, strip timing properties were renamed (old names deprecated for 6.0): use strip.duration instead of frame_final_duration, strip.left_handle instead of frame_final_start, and the new read-only strip.content_end.",
+"topic": "52",
+"source": "https://www.blender.jp/releasenotes/5_0/python_api"
+},
+{
+"q": "How do I use the new Geometry Nodes XPBD physics solver in Blender 5.2 and prevent broken simulation bakes in Python?",
+"a": "Blender 5.2 LTS introduces experimental Geometry Nodes hair and cloth physics powered by GeometryNodeXPBDSolver and bundled dynamics node groups in geometry_nodes_dynamics_assets.blend, and now allows Geometry Nodes modifiers on Empty objects for effectors. Because an uncached Simulation Zone only advances one step when jumping frames, step sequentially from the start frame with scene.frame_set() or bake via bpy.ops.object.geometry_node_bake_single(session_uid=..., modifier_name=..., bake_id=...) inside bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]).",
+"topic": "52",
+"source": "https://github.com/newo-ether/blender-mcp/blob/main/docs/blender-knowledge.md"
+},
+{
+"q": "My Cycles render is crawling even though I have an 8 GB NVIDIA RTX card—how do I make sure it actually uses hardware ray tracing?",
+"a": "Set scene.cycles.device = 'GPU' and preferences.addons['cycles'].preferences.compute_device_type = 'OPTIX' so Cycles uses your NVIDIA RT cores instead of CPU rendering. Call preferences.addons['cycles'].preferences.refresh_devices() and verify your GPU entry has device.use = True, noting that 'OPTIX' requires compute capability 5.0+ and NVIDIA driver 535 or newer in Blender 5.1.",
+"topic": "cycles",
+"source": "https://raw.githubusercontent.com/blender/blender/v5.1.1/intern/cycles/blender/addon/properties.py"
+},
+{
+"q": "Why does my animation still boil in shadowed areas even after I raise Max Samples?",
+"a": "With scene.cycles.use_adaptive_sampling = True, pixels stop early once they meet scene.cycles.adaptive_threshold (default 0.01), so raising scene.cycles.samples (default 4096) has no effect on pixels that already quit early. Enable view_layer.cycles.pass_debug_sample_count = True to inspect where sampling stopped early, then lower scene.cycles.adaptive_threshold (for example to 0.005) or raise scene.cycles.adaptive_min_samples above 0.",
+"topic": "cycles",
+"source": "https://www.blender.farm/blog/blender-animation-flicker"
+},
+{
+"q": "Why does the noise in my moving camera shot look stuck to the screen like a dirty lens?",
+"a": "By default scene.cycles.use_animated_seed is False and scene.cycles.seed is 0, which reuses the exact same noise pattern on every frame. Set scene.cycles.use_animated_seed = True for any shot with camera or object motion (keeping it False only on locked-off static shots), and set scene.cycles.sampling_pattern = 'BLUE_NOISE' or 'AUTOMATIC' instead of 'TABULATED_SOBOL' for smoother noise distribution.",
+"topic": "cycles",
+"source": "https://www.blender.farm/blog/blender-animation-flicker"
+},
+{
+"q": "My 8 GB NVIDIA card runs out of VRAM right at the denoising step—how do I fix that without losing quality?",
+"a": "Keep scene.cycles.use_denoising = True and scene.cycles.denoiser = 'OPENIMAGEDENOISE', but set scene.cycles.denoising_use_gpu = False (the default) so OpenImageDenoise runs on the CPU instead of claiming extra GPU VRAM on top of a heavy scene. Keep scene.cycles.denoising_input_passes = 'RGB_ALBEDO_NORMAL', scene.cycles.denoising_prefilter = 'ACCURATE', and scene.cycles.denoising_quality = 'HIGH' so edges stay sharp and frame-to-frame boiling is minimized.",
+"topic": "cycles",
+"source": "https://raw.githubusercontent.com/blender/blender/v5.1.1/intern/cycles/blender/addon/properties.py"
+},
+{
+"q": "How can I re-tune denoising on a finished animation without re-rendering Cycles from scratch?",
+"a": "Enable view_layer.cycles.denoising_store_passes = True and render to Multi-Layer OpenEXR so Cycles saves the Noisy Image, Denoising Albedo, and Denoising Normal passes in every frame. You can then run a Compositor Denoise node on the saved EXR sequence to test different prefilter or quality settings or mix back subtle grain without re-tracing any rays.",
+"topic": "cycles",
+"source": "https://www.blender.farm/blog/blender-animation-flicker"
+},
+{
+"q": "My motion graphics scene has dozens of area lights and glowing UI panels and looks super noisy—what should I check?",
+"a": "Keep scene.cycles.use_light_tree = True (the default) so Cycles importance-samples multiple lights by estimated contribution at every shading point instead of picking lights uniformly. On small decorative emissive meshes that do not meaningfully light the scene, set material.cycles.emission_sampling = 'NONE' (instead of 'AUTO') so they do not waste light-tree samples.",
+"topic": "cycles",
+"source": "https://raw.githubusercontent.com/blender/blender/v5.1.1/intern/cycles/blender/addon/properties.py"
+},
+{
+"q": "Should I enable Persistent Data for an animation on an 8 GB GPU, and when does it cause crashes?",
+"a": "Setting scene.render.use_persistent_data = True keeps scene geometry, BVH, and images in memory between frames to speed up re-renders and animations. However, if memory climbs over many frames and crashes with out-of-memory errors, set scene.render.use_persistent_data = False so Cycles releases render data between frames.",
+"topic": "cycles",
+"source": "https://irendering.net/blender-cycles-gpu-memory-texture-cache/"
+},
+{
+"q": "My 4K multi-pass render suddenly slows to a crawl or hits out-of-memory on my 8 GB GPU—what buffer setting fixes it?",
+"a": "Lower scene.cycles.tile_size from its default 2048 down to 1024 or 512 so Cycles caches finished tiles to disk and keeps only one smaller tile's render pass buffers in VRAM at a time. Ignore scene.cycles.use_auto_tile because it is deprecated and tiling is always enabled, making scene.cycles.tile_size the active control for frame-buffer VRAM.",
+"topic": "cycles",
+"source": "https://raw.githubusercontent.com/blender/blender/v5.1.1/intern/cycles/blender/addon/properties.py"
+},
+{
+"q": "My scene has lots of 4K and 8K textures and spills out of 8 GB VRAM—how do I cut texture memory in Blender 5.1 and 5.2?",
+"a": "In Blender 5.2 LTS, enable Performance > Texture Cache with Auto Generate (or pre-generate .tx mipmapped tiles via `blender scene.blend --command maketx`) and pair it with a smaller scene.cycles.tile_size such as 1024 or 512 so Cycles loads only the texture tiles each render tile needs. In Blender 5.1, cap render texture size directly with scene.cycles.texture_limit_render = '2048' or '1024', since an 8K image drops from 256 MB to 16 MB at 2K.",
+"topic": "cycles",
+"source": "https://irendering.net/blender-cycles-gpu-memory-texture-cache/"
+},
+{
+"q": "Why are my glass shadow caustics completely missing, or why did turning on caustics flood my render with noise?",
+"a": "For fast refractive shadow caustics (MNEE), all three flags must be enabled—light.cycles.is_caustics_light = True (or world.cycles.is_caustics_light = True), object.cycles.is_caustics_caster = True on a smooth-shaded refractive mesh, and object.cycles.is_caustics_receiver = True on the receiving surface. When a shot does not need general path-traced caustics from mirrors or outside shadows, set scene.cycles.caustics_reflective = False and scene.cycles.caustics_refractive = False to remove heavy caustic noise.",
+"topic": "cycles",
+"source": "https://irendering.net/blender-cycles-caustics-subsurface-scattering-random-walk/"
+},
+{
+"q": "How do I kill bright fireflies that keep adaptive sampling stuck at Max Samples without flattening my specular highlights?",
+"a": "Keep scene.cycles.sample_clamp_direct = 0.0 (unclamped) to preserve direct highlights, and leave scene.cycles.sample_clamp_indirect at 10.0 (the default) or lower it to 5.0 to suppress indirect fireflies. Combine that with scene.cycles.blur_glossy = 1.0 (default) to soften glossy rays after blurry bounces, noting that it is ignored on MNEE shadow-caustic paths.",
+"topic": "cycles",
+"source": "https://raw.githubusercontent.com/blender/blender/v5.1.1/intern/cycles/blender/addon/properties.py"
+},
+{
+"q": "Why did enabling motion blur spike my 8 GB GPU memory or corrupt a procedural mesh?",
+"a": "Each object stores 2^(steps - 1) deformation time steps via object.cycles.motion_steps (range 1 to 7, default 1), so raise object.cycles.motion_steps (for example to 3 for 4 time steps) only on fast curved motion and keep scene.cycles.debug_bvh_time_steps = 0 when VRAM is tight. For any mesh whose topology changes over time (such as remesh or fluid simulations), set object.cycles.use_deform_motion = False—or object.cycles.use_motion_blur = False—so Cycles does not render broken deformation blur.",
+"topic": "cycles",
+"source": "https://irendering.net/blender-cycles-motion-blur-animation/"
+},
+{
+"q": "Why did my Python script stop setting Geometry Nodes modifier inputs in Blender 5.2?",
+"a": "Blender 5.2 removed dictionary-style custom properties on Geometry Nodes modifiers and moved them to real RNA properties under modifier.properties.inputs, so mod[ident] = val now raises a TypeError. Assign mod.node_group before touching properties, find the socket's identifier in tree.interface.items_tree, and write getattr(mod.properties.inputs, ident).value = val (or set type = 'ATTRIBUTE' and attribute_name, with outputs under modifier.properties.outputs), keeping mod[ident] = val only for Blender 5.1 and earlier.",
+"topic": "geo",
+"source": "https://www.3dredboxstudio.com/blog/blender-5-2-geometry-nodes-modifier-api-what-broke"
+},
+{
+"q": "Why do my scripted Geometry Nodes sockets fail to create or link to the wrong input in Blender 5.x?",
+"a": "Legacy tree.inputs.new is gone; create group sockets with tree.interface.new_socket(name, in_out='INPUT', socket_type='NodeSocketFloat') and wire them through NodeGroupInput and NodeGroupOutput nodes. In Blender 5.2, socket identifiers on FunctionNodeCompare and FunctionNodeRandomValue changed, and nodes like ShaderNodeMath share duplicate 'Value' input names, so link ambiguous inputs by index (inputs[0], inputs[1]) or by enabled socket name instead of legacy identifiers.",
+"topic": "geo",
+"source": "https://www.skillsdirectory.com/skills/tmhsdigital-geometry-nodes-python"
+},
+{
+"q": "How do I scatter motion-graphics objects in Python so they never overlap each other?",
+"a": "Create a GeometryNodeDistributePointsOnFaces node and set node.distribute_method = 'POISSON' instead of 'RANDOM'. Drive spacing through inputs['Distance Min'], cap the count with inputs['Density Max'], and pass 0-to-1 mask weights into inputs['Density Factor'], because the standard 'Density' socket is ignored in 'POISSON' mode.",
+"topic": "geo",
+"source": "https://github.com/gokayfem/video-to-blender/blob/main/skills/procedural-blender-nodes/library/scatter.py"
+},
+{
+"q": "How do I give each scattered instance a random shader value and avoid warnings when density animates to zero?",
+"a": "Write a random float onto the scatter points with GeometryNodeStoreNamedAttribute (data_type = 'FLOAT', domain = 'POINT') before GeometryNodeInstanceOnPoints so instances carry it to shaders (adding GeometryNodeRealizeInstances when realized mesh attributes are required). To prevent missing-attribute warnings when density or a mask drops to zero, check GeometryNodeAttributeDomainSize (component = 'POINTCLOUD', output 'Point Count' > 0) and gate the downstream branch with a lazy GeometryNodeSwitch (input_type = 'GEOMETRY').",
+"topic": "geo",
+"source": "https://github.com/gokayfem/video-to-blender/blob/main/skills/procedural-blender-nodes/library/scatter.py"
+},
+{
+"q": "How do I load a custom font and animate text letters one by one in Geometry Nodes from Python?",
+"a": "Create a GeometryNodeStringToCurves node, load the typeface with bpy.data.fonts.load(path), and assign the returned datablock to node.font while setting alignment such as node.align_x = 'CENTER'. Because GeometryNodeStringToCurves outputs each glyph as its own curve instance, animate characters individually with GeometryNodeTranslateInstances, GeometryNodeRotateInstances, or GeometryNodeScaleInstances driven by GeometryNodeInputIndex before converting to solid 3D letters with GeometryNodeFillCurve and GeometryNodeRealizeInstances.",
+"topic": "geo",
+"source": "https://blender.stackexchange.com/questions/256401/how-do-i-change-font-of-string-to-curves-geometry-node-using-blender-python"
+},
+{
+"q": "Why does a Simulation Zone built from Python not pass state between frames or let me add velocity sockets?",
+"a": "Creating GeometryNodeSimulationInput and GeometryNodeSimulationOutput is not enough—you must call sim_in.pair_with_output(sim_out) so the zone links frame-to-frame state. Add extra persistent sockets directly with sim_out.state_items.new('VECTOR', 'Velocity') instead of UI operators, because anonymous attributes that are not stored in state_items disappear on the second frame.",
+"topic": "geo",
+"source": "https://blenderartists.org/t/solved-how-can-i-add-a-new-socket-with-python-to-geometrynodesimulationoutput/1530288"
+},
+{
+"q": "Why does my Geometry Nodes simulation render at the wrong speed or break on a render farm?",
+"a": "Multiply velocities inside the zone by the GeometryNodeSimulationInput node's 'Delta Time' output so motion stays identical across 24 and 60 fps, and avoid jumping directly to a late frame since a Simulation Zone only steps one frame per consecutive evaluation. Before rendering out-of-order frames, set the cache range on the NodesModifier via mod.bakes[0].frame_start and mod.bakes[0].frame_end and bake the simulation to disk.",
+"topic": "geo",
+"source": "https://blender.stackexchange.com/questions/326496/control-simulation-node-bake-settings-in-python"
+},
+{
+"q": "Why does a Repeat Zone created in Python have no Geometry sockets and refuse to iterate?",
+"a": "After instantiating GeometryNodeRepeatInput and GeometryNodeRepeatOutput, immediately call repeat_in.pair_with_output(repeat_out) to create the matching 'Geometry' sockets on both nodes; an unpaired input node exposes only 'Iterations' and never loops. Set repeat_in.inputs['Iterations'].default_value to the loop count and add extra per-iteration state sockets with repeat_out.repeat_items.new('FLOAT', 'Step').",
+"topic": "geo",
+"source": "https://www.skillsdirectory.com/skills/tmhsdigital-geometry-nodes-python"
+},
+{
+"q": "Why does my Python For Each Element zone output the untouched input geometry even though everything is linked?",
+"a": "After calling fin.pair_with_output(fout) on GeometryNodeForeachGeometryElementInput and GeometryNodeForeachGeometryElementOutput (with fout.domain = 'POINT'), the fout.outputs['Geometry'] socket is only the main passthrough of the original geometry. Wire NodeGroupOutput to the generated output socket (such as 'Generation_0') instead, or your per-element generated shapes will never appear in the render.",
+"topic": "geo",
+"source": "https://www.skillsdirectory.com/skills/tmhsdigital-geometry-nodes-python"
+},
+{
+"q": "Why do my growing tapered curves turn into uniform-thickness tubes or leave open end caps when meshed?",
+"a": "Animate the 'Start' or 'End' sockets of GeometryNodeTrimCurve before sweeping with GeometryNodeCurveToMesh and a profile curve, and enable its 'Fill Caps' socket for closed ends. Watch out for two render traps: in Blender 5.3 GeometryNodeCurveToMesh no longer multiplies by spline radius automatically (default 'Scale' = 1.0), so wire GeometryNodeInputRadius into 'Scale' to keep tapers, and weld filled caps if downstream modifiers require a watertight mesh.",
+"topic": "geo",
+"source": "https://github.com/Somiona/OpenVibeModel/blob/main/skills/ovm-blockout-sculpt/references/voxel-sdf-and-volumetric-massing.md"
+},
+{
+"q": "Why does meshing an SDF Grid in Blender 5.x produce empty or eaten-away geometry without my material?",
+"a": "Connect GeometryNodeMeshToSDFGrid (outputs['SDF Grid']) to GeometryNodeGridToMesh (inputs['Grid']), not GeometryNodeVolumeToMesh, which expects a volume geometry socket and silently yields no mesh from a grid. Always set grid_to_mesh.inputs['Threshold'].default_value = 0.0 because the default positive 0.1 threshold eats thin shapes into empty meshes, and append GeometryNodeSetMaterial afterward to reapply materials.",
+"topic": "geo",
+"source": "https://www.skillsdirectory.com/skills/tmhsdigital-geometry-nodes-python"
+},
+{
+"q": "Why does my script fail when wiring SDF Grid Boolean in Union mode or building 5.x Bundles?",
+"a": "On GeometryNodeSDFGridBoolean, operation = 'DIFFERENCE' uses inputs['Grid 1'] and inputs['Grid 2'], whereas setting operation = 'UNION' or 'INTERSECT' disables 'Grid 1' and requires linking all SDF inputs into the multi-input inputs['Grid'] socket. For Blender 5.0+ Bundles, instantiate NodeCombineBundle and NodeSeparateBundle (not the 4.5 experimental GeometryNodeCombineBundle), add fields via node.bundle_items.new('FLOAT', 'Name') instead of node.items, and match item names identically or Separate outputs empty geometry.",
+"topic": "geo",
+"source": "https://github.com/Somiona/OpenVibeModel/blob/main/skills/ovm-blockout-sculpt/references/voxel-sdf-and-volumetric-massing.md"
+},
+{
+"q": "Why is there a weird air gap or black refraction when I put liquid inside a glass in Cycles?",
+"a": "Cycles does not support nested dielectrics, so leaving an air gap between the liquid and inner glass wall creates false total internal reflection, while coplanar faces cause Z-fighting; either expand the liquid mesh 0.2 to 0.5 mm into the glass wall or merge the shared boundary into a single interface surface with IOR equal to IOR_glass / IOR_liquid (about 1.13 for 1.50 glass and 1.33 water). On ShaderNodeBsdfPrincipled, set Transmission Weight to 1.0, IOR to 1.5 for glass and 1.33 for water, Roughness to 0.004 to 0.016, and raise scene.cycles.max_bounces, scene.cycles.transmission_bounces, and scene.cycles.transparent_max_bounces to 16 so multi-wall glass does not render black.",
+"topic": "glass",
+"source": "https://blog.gregzaal.com/2013/10/19/fluid-in-a-glass/"
+},
+{
+"q": "Why do my brushed metal highlights look uniform or stretch the wrong direction?",
+"a": "On ShaderNodeBsdfPrincipled, set Metallic to 1.0, keep distribution at 'MULTI_GGX' so rough metals conserve energy, raise Anisotropic (around 0.5 to 0.7), and wire a ShaderNodeTangent node (UV Map for linear brushing or Radial Z for circular knobs and discs) into Tangent. Anisotropic and Anisotropic Rotation only render in Cycles, and highlights stretch perpendicular to the brush grooves, so shift Anisotropic Rotation by 0.25 (a quarter turn, where 1.0 is a full turn) if the streak runs 90 degrees off.",
+"topic": "glass",
+"source": "https://irendering.net/how-to-create-aluminum-in-blender/"
+},
+{
+"q": "Why does my gold material look like flat yellow paint instead of real metallic gold?",
+"a": "Set Metallic to 1.0 on ShaderNodeBsdfPrincipled, enter a linear Rec.709 Base Color (F0) such as (0.945, 0.755, 0.380, 1.0) for 18K gold instead of a saturated sRGB yellow, and set Specular Tint (F82 edge color) to a warm grazing tint like (0.990, 0.920, 0.740, 1.0) with Roughness between 0.08 and 0.22. In Blender 4.0+ and 5.x, Specular Tint is an RGBA 4-tuple that controls metallic edge tinting, and bare metals should always stay at Metallic = 1.0 rather than fractional values.",
+"topic": "glass",
+"source": "https://github.com/Dalizi2026/blender-commercial-director/blob/main/references/06_universal_pbr_methodology.md"
+},
+{
+"q": "Why does my character's skin look like glowing red wax or lifeless plastic in Cycles?",
+"a": "Subsurface scattering is distance-based in meters, so apply real-world object scale (obj.scale == (1, 1, 1)) before tuning the shader or thin features like ears will glow like wax. On ShaderNodeBsdfPrincipled, set subsurface_method = 'RANDOM_WALK_SKIN', Metallic to 0.0, Roughness to 0.3 to 0.5 with a 'Non-Color' map, Subsurface Weight to 0.3 to 1.0 with a small Subsurface Scale (roughly 0.005 to 0.02 m at real-world scale), and weight Subsurface Radius highest in red (for example (1.0, 0.2, 0.1) or (0.1, 0.05, 0.02)).",
+"topic": "glass",
+"source": "https://www.bevelfish.com/blog/realistic-character-skin-shader-blender"
+},
+{
+"q": "Why does dark velvet or woven fabric look chalky and grey around the silhouette?",
+"a": "Leaving Sheen Tint at default white (1.0, 1.0, 1.0, 1.0) on dark cloth creates a dusty chalk halo; instead, set Sheen Tint to a brightened tint of your Base Color (around 2.5x Base Color, clamped below 1.0). On ShaderNodeBsdfPrincipled, set Metallic to 0.0, IOR to 1.48, Roughness to 0.72 to 0.92, Diffuse Roughness to 0.75 to 0.85 for Oren-Nayar rough diffuse response in Cycles, Sheen Weight to 0.45 to 0.75, and Sheen Roughness to 0.42 to 0.58.",
+"topic": "glass",
+"source": "https://github.com/Dalizi2026/blender-commercial-director/blob/main/references/06_universal_pbr_methodology.md"
+},
+{
+"q": "How do I stop plastic from looking like flat CG or losing detail in blacks and whites under AgX?",
+"a": "On ShaderNodeBsdfPrincipled, keep Metallic at 0.0, IOR around 1.49, and Specular IOR Level at its neutral 0.5 (do not use the removed 3.x Specular input), and clamp linear Base Color between 0.03 and 0.85 so dark plastics still bounce light and whites do not clip under AgX. Use Roughness around 0.32 to 0.46 with Diffuse Roughness near 0.45 for matte ABS (or Roughness 0.05 to 0.18 for glossy plastic), and break up Roughness with subtle multi-scale variation rather than a uniform scalar.",
+"topic": "glass",
+"source": "https://github.com/Dalizi2026/blender-commercial-director/blob/main/references/06_universal_pbr_methodology.md"
+},
+{
+"q": "Why does my varnished wood have black faceted grain and look like bumpy plastic?",
+"a": "Leaving ShaderNodeBump Distance at its 1.0 m default on furniture or product-scale meshes creates harsh black shading facets; lower Distance to real grain depth in meters (roughly 0.00015 to 0.003 m) and connect the wood bump only to the base Normal socket. On ShaderNodeBsdfPrincipled, add Coat Weight at 0.6 to 1.0 and Coat Roughness at 0.03 to 0.12 while leaving Coat Normal unconnected so the glossy varnish reflects smoothly over the textured wood grain underneath.",
+"topic": "glass",
+"source": "https://github.com/Dalizi2026/blender-commercial-director/blob/main/references/06_universal_pbr_methodology.md"
+},
+{
+"q": "How do I make glazed ceramic or porcelain look like fired clay under glass instead of glossy plastic?",
+"a": "Layer a slightly rougher clay base under a mirror-smooth glaze on ShaderNodeBsdfPrincipled by setting Metallic to 0.0, IOR to 1.50, base Roughness to 0.20 to 0.35, Diffuse Roughness to 0.20, Coat Weight to 0.95 to 1.0, and Coat Roughness to 0.03 to 0.05 with an unconnected Coat Normal. For fine porcelain, add Subsurface Weight around 0.12 to 0.15 with Subsurface Scale at 0.002 (2 mm) so thin rims transmit soft light.",
+"topic": "glass",
+"source": "https://github.com/Dalizi2026/blender-commercial-director/blob/main/references/06_universal_pbr_methodology.md"
+},
+{
+"q": "Why isn't my thin-film iridescence or optical lens anti-reflective coating showing up?",
+"a": "On ShaderNodeBsdfPrincipled, Thin Film Thickness is in nanometers and 0.0 disables the effect: use 95 to 135 nm with Thin Film IOR around 1.38 for optical anti-reflective lens coatings, or vary Thin Film Thickness across 200 to 800 nm with Thin Film IOR at 1.33 to 2.0 for soap bubbles, oil slicks, and oxide iridescence. Thin film interference is evaluated in Cycles (not EEVEE), and starting in Blender 5.0 the same Thin Film Thickness and Thin Film IOR inputs are also available on ShaderNodeBsdfMetallic.",
+"topic": "glass",
+"source": "https://note.com/kitaniosam/n/n80d6448b1f09?hl=en"
+},
+{
+"q": "How do I build candy-tinted car paint or clearcoat without blurring the metallic flakes underneath?",
+"a": "On ShaderNodeBsdfPrincipled, give the base layer Roughness of 0.18 to 0.32 and wire fine flake bump into the base Normal only, then set Coat Weight to 1.0, Coat Roughness to 0.03 to 0.06, Coat IOR to 1.50 to 1.54, and leave Coat Normal unconnected so the top coat stays smooth. For candy or tinted lacquer, set Coat Tint to an RGBA absorption color, which naturally deepens saturation at grazing angles as light travels farther through the coat.",
+"topic": "glass",
+"source": "https://geturna.com/en/guides/automotive-rendering-blender"
+},
+{
+"q": "Why does my Python material script crash with KeyError or render wrong roughness and normal maps in Blender 5.0 to 5.2?",
+"a": "Look up ShaderNodeBsdfPrincipled inputs by their 4.0+/5.x string names (Specular IOR Level, Transmission Weight, Coat Weight, Sheen Weight, Subsurface Weight, Emission Color, Emission Strength) rather than 3.x names or fragile integer indices, and always assign 4-tuple (r, g, b, a) values to color sockets. In Blender 5.x, bpy.data.materials.new() already creates mat.node_tree and setting mat.use_nodes = True triggers a deprecation warning (gate it with if bpy.app.version < (5, 0, 0):), and every roughness, metallic, bump, or normal ShaderNodeTexImage must set image.colorspace_settings.name = 'Non-Color'.",
+"topic": "glass",
+"source": "https://github.com/TMHSDigital/Blender-Developer-Tools/blob/main/skills/procedural-materials-and-shaders/SKILL.md"
+},
+{
+"q": "How do I stop a softbox from spilling onto the backdrop and keep its brightness steady when I resize it?",
+"a": "Create an Area light with light.type = 'AREA' and light.shape = 'RECTANGLE', set light.size and light.size_y to match your softbox dimensions (for example 1.2 and 0.8 meters), and lower light.spread from pi radians (180 degrees) to math.radians(60.0) to math.radians(85.0) to act like a honeycomb grid in Cycles. Keep light.normalize = True (the default) so resizing the softbox softens shadows without changing total wattage in light.energy.",
+"topic": "light",
+"source": "https://docs.mint.gg/guides/blender-motion-graphics-camera-rigs-dolly-zoom-and-product-lighting-guide"
+},
+{
+"q": "How do I make a feathered gradient softbox in Blender 5.1+ without hitting use_nodes deprecation warnings?",
+"a": "Skip setting light.use_nodes = True in Blender 5.1+ because Light.use_nodes is deprecated for removal in 6.0, always returns True, and setting it has no effect; build directly inside light.node_tree instead. Wire ShaderNodeTexCoord (UV output) into ShaderNodeSeparateXYZ (X output) into ShaderNodeValToRGB (B_SPLINE interpolation from 1.0 at 0.12 to 0.06 at 0.88) into ShaderNodeEmission and ShaderNodeOutputLight so glossy bevels get smooth liquid-metal roll-off.",
+"topic": "light",
+"source": "https://upbge.org/docs/latest/api/bpy.types.Light.html"
+},
+{
+"q": "How do I hide softboxes and black negative-fill flags from the camera while keeping their reflections on chrome?",
+"a": "Set obj.visible_camera = False while leaving obj.visible_glossy = True on your light or matte-black flag object so it never blocks camera moves but still carves specular highlights or dark contrast strips into reflective surfaces. Keep obj.visible_diffuse = True if the flag or softbox should still affect matte shading.",
+"topic": "light",
+"source": "https://docs.mint.gg/guides/blender-motion-graphics-camera-rigs-dolly-zoom-and-product-lighting-guide"
+},
+{
+"q": "How should I set realistic warm-vs-cool softbox color temperatures and balance key-to-fill ratios in stops?",
+"a": "Enable light.use_temperature = True, leave light.color = (1.0, 1.0, 1.0) so it does not double-tint, and set light.temperature in Kelvin within [800.0, 20000.0] (for example 3200.0 for warm accents against 6500.0 daylight fill). Balance ratios with light.exposure (range [-32.0, 32.0], default 0.0), which scales power by 2^exposure so +1.0 doubles brightness and -1.0 halves it.",
+"topic": "light",
+"source": "https://upbge.org/docs/latest/api/bpy.types.Light.html"
+},
+{
+"q": "How do I restrict a rim light to only hit the hero product and avoid carrying unwanted linked collections when appending lights?",
+"a": "Assign a dedicated linking collection (not a main scene collection) to light_obj.light_linking.receiver_collection so the rim light illuminates only those objects, and optionally set light_obj.light_linking.blocker_collection to control which objects cast shadows from that light. If you append a light from another file and it unexpectedly fails to illuminate your scene, reset both light_obj.light_linking.receiver_collection = None and light_obj.light_linking.blocker_collection = None.",
+"topic": "light",
+"source": "https://blenderartists.org/t/how-do-i-append-only-lights-and-not-other-linked-stuff-with-it/1587122"
+},
+{
+"q": "How do I keep HDRI reflections on my product while rendering a transparent background for compositing?",
+"a": "Set bpy.context.scene.render.film_transparent = True and bpy.context.scene.render.image_settings.color_mode = 'RGBA' so the world HDRI lights and reflects on the product while the background renders as transparent alpha. When pairing an HDRI with studio softboxes, keep the world Background strength around 0.15 to 0.35 so it only fills dark metallic crevices without washing out your directional softbox shaping.",
+"topic": "light",
+"source": "https://blender.stackexchange.com/questions/149710/python-render-object-with-transparent-background"
+},
+{
+"q": "Why is Depth of Field blurring my entire product, and how do I lock focus reliably during a camera move?",
+"a": "Ensure the product is modeled at real-world metric scale (such as 0.15 m for a phone, not 15.0 m) because oversized or unapplied scale breaks physical F-stop optics. Enable camera.data.dof.use_dof = True, assign an Empty on the hero bevel to camera.data.dof.focus_object instead of keyframing static camera.data.dof.focus_distance, and use camera.data.dof.aperture_fstop between 4.0 and 5.6 for macro shots or 8.0 and 11.0 for 3/4 packshots (with optional aperture_blades, aperture_rotation, and aperture_ratio).",
+"topic": "light",
+"source": "https://docs.mint.gg/guides/blender-motion-graphics-camera-rigs-dolly-zoom-and-product-lighting-guide"
+},
+{
+"q": "Why does my camera flip 180 degrees at the top of an overhead product sweep, and how do I fix it?",
+"a": "A TRACK_TO constraint with track_axis = 'TRACK_NEGATIVE_Z' and up_axis = 'UP_Y' keeps the horizon level on horizontal orbits but hits a gimbal singularity when aiming straight down along world Z. Switch that shot's constraint to constraints.new(type='DAMPED_TRACK') with track_axis = 'TRACK_NEGATIVE_Z' so the camera takes the shortest rotational arc over zenith without flipping.",
+"topic": "light",
+"source": "https://docs.mint.gg/guides/blender-motion-graphics-camera-rigs-dolly-zoom-and-product-lighting-guide"
+},
+{
+"q": "How do I set up a dolly-zoom (Vertigo) reveal without the product subtly changing size mid-shot?",
+"a": "Set camera.data.sensor_fit = 'HORIZONTAL' and camera.data.sensor_width = 36.0 (avoiding 'AUTO', which shifts framing in portrait aspect ratios), and place a target Empty directly on the hero silhouette plane. Add a scripted driver via camera.data.driver_add('lens') with a 'LOC_DIFF' variable named dist between the camera and target, using the expression '(dist * 36.0) / 0.80' (replacing 0.80 with your desired frame width in meters).",
+"topic": "light",
+"source": "https://docs.mint.gg/guides/blender-motion-graphics-camera-rigs-dolly-zoom-and-product-lighting-guide"
+},
+{
+"q": "Why do my older Blender 4.x camera animation scripts crash with AttributeError in Blender 5.0, 5.1, and 5.2?",
+"a": "Blender 5.0 removed the legacy action.fcurves and action.groups properties in favor of slotted Actions where each data-block binds both an action and a slot. For camera moves in Blender 5.0 through 5.2, insert keys through cam_obj.keyframe_insert(data_path='location', frame=frame) rather than indexing action.fcurves directly.",
+"topic": "light",
+"source": "https://app.cinevva.com/guides/blender-5-for-game-artists"
+},
+{
+"q": "What are the exact Python strings for AgX and its contrast looks, and when should I test Khronos PBR Neutral instead?",
+"a": "Set scene.view_settings.view_transform = 'AgX' and prefix contrast looks with 'AgX - ', such as 'AgX - Base Contrast' (not 'Medium Contrast') or 'AgX - Medium High Contrast', so intense speculars desaturate cleanly toward white instead of clipping into neon hues. For color-matched e-commerce packshots without broad blown-out reflections, compare 'Khronos PBR Neutral' in view_settings.view_transform to keep brand albedos more faithful.",
+"topic": "light",
+"source": "https://github.com/soupday/cc_blender_tools/blob/main/colorspace.py"
+},
+{
+"q": "How do I adjust overall exposure cleanly and avoid double-applying AgX when bringing rendered frames back into Blender 5.2?",
+"a": "Adjust overall brightness in stops with scene.view_settings.exposure while keeping scene.view_settings.gamma = 1.0 instead of inflating material Base Color values and breaking physical reflectance. If you import a rendered PNG sequence into Blender 5.2's Video Sequencer, Blender switches scene.view_settings.view_transform from 'AgX' to 'Standard' because the view transform is already baked into sRGB PNGs; render linear OpenEXR sequences instead when you want to preserve linear data and keep 'AgX' active.",
+"topic": "light",
+"source": "https://blender.stackexchange.com/questions/348079/why-does-blender-5-2-say-to-convert-a-png-from-agx-when-agx-is-already-baked-int"
+},
+{
+"q": "What resolution should I use for a short product pour so it looks sharp without baking all day?",
+"a": "Keep the domain box tight around the pour and set domain_settings.resolution_max to 64 for layout previews and 128 to 256 for final product renders. Because voxel size equals the domain's longest side divided by resolution_max, shrinking wasted empty space around the product sharpens the liquid without raising bake times.",
+"topic": "liquid",
+"source": "https://www.typingmind.com/skills/el4cteo-blender-simulation"
+},
+{
+"q": "Why does liquid keep leaking through my thin glass, and why does raising Surface Thickness leave a visible gap?",
+"a": "Thin glass walls are narrower than a single simulation voxel, and raising effector_settings.surface_distance to 1.0 stops leaks only by pushing the liquid visibly away from the glass wall. Keep surface_distance low, raise domain_settings.resolution_max to at least 128, and use a thickened duplicate mesh with hide_render set to True as the Effector while removing Fluid physics from the visible glass.",
+"topic": "liquid",
+"source": "https://blenderartists.org/t/mantaflow-liquid-simulation-leaking-container/1289632"
+},
+{
+"q": "Why does fast-pouring liquid shoot straight through my collision mesh or flat tabletop?",
+"a": "Fast FLIP particles can step across thin collision walls between frames, so raise effector_settings.subframes to 10 to 20 on the collider and increase domain_settings.timesteps_max if needed. On any flat or open surface like a tabletop plane, also enable effector_settings.use_plane_init = True so Mantaflow treats the open surface as a solid collider.",
+"topic": "liquid",
+"source": "https://www.surfacedstudio.com/tutorials/fluid-simulations-in-blender-2-9-with-mantaflow/"
+},
+{
+"q": "Why does a real-size 10 cm product glass simulate poorly, and what breaks if I scale the whole scene up?",
+"a": "Mantaflow derives physical scale directly from the domain's actual dimensions rather than a separate real-world size slider, and changing the viewport particle display size has no effect on the simulation. Scaling a 10 cm glass up to around 1 m improves collision stability alongside higher domain_settings.resolution_max, but you must compensate for slower-looking gravity using domain_settings.time_scale or bpy.context.scene.gravity.",
+"topic": "liquid",
+"source": "https://blender.stackexchange.com/questions/325944/liquid-simulation-in-small-scale"
+},
+{
+"q": "When I turn on Viscosity for honey or chocolate sauce, why does the liquid freeze into a solid block?",
+"a": "With domain_settings.use_viscosity = True, keep domain_settings.viscosity_value very low—around 0.05 or less for honey or chocolate sauce. Higher values lock the particles into an immobile block and can slow simulation bakes by roughly 10x.",
+"topic": "liquid",
+"source": "https://www.surfacedstudio.com/tutorials/fluid-simulations-in-blender-2-9-with-mantaflow/"
+},
+{
+"q": "Why does raising Diffusion viscosity past 10 stop making my chocolate thicker, and how do I get a slow, syrupy pour?",
+"a": "Under Diffusion (domain_settings.use_diffusion = True), domain_settings.viscosity_base silently clamps at 10.0, and domain_settings.surface_tension above 0.2 turns liquid into rigid blobs. Keep surface_tension between 0.05 and 0.15, set domain_settings.time_scale to 0.4 to 0.7 for controlled slow flow, and lower bpy.context.scene.gravity to around (0, 0, -2.5) for heavier, syrupy motion.",
+"topic": "liquid",
+"source": "https://github.com/sirdath/DS/blob/main/.claude/skills/blender-mcp-workflow/SKILL.md"
+},
+{
+"q": "Why does my rendered liquid mesh look blobby or show flickering holes between frames?",
+"a": "Increase domain_settings.mesh_scale (Upres Factor) to 2 or 3 to add mesh detail without re-simulating at extreme base resolution, and avoid values of 6 or higher which can crash Blender. Keep domain_settings.mesh_particle_radius around 1.2 to 2.0, because smaller values tear holes in thin sheets while larger values make drops look chunky.",
+"topic": "liquid",
+"source": "https://blenderartists.org/t/fluid-simulation-mesh-issue/1451202"
+},
+{
+"q": "How can I tweak mesh smoothness for a glossy product shot without re-baking the fluid simulation every time?",
+"a": "In the UI, set domain_settings.cache_type = 'MODULAR' and domain_settings.cache_resumable = True before baking data with bpy.ops.fluid.bake_data(), which lets you re-run bpy.ops.fluid.bake_mesh() alone while tuning domain_settings.mesh_smoothen_pos, domain_settings.mesh_smoothen_neg, domain_settings.mesh_concave_upper, and domain_settings.mesh_concave_lower. Apply Shade Smooth to the domain mesh; note that Blender 4.2 and later enable domain_settings.use_mesh = True by default so new liquid domains render as meshes instead of a box.",
+"topic": "liquid",
+"source": "https://www.surfacedstudio.com/tutorials/fluid-simulations-in-blender-2-9-with-mantaflow/"
+},
+{
+"q": "How do I bake a Mantaflow liquid simulation from the command line without it silently doing nothing?",
+"a": "Run blender --background file.blend --python bake.py after saving the .blend file, and in bake.py select the domain, set bpy.context.view_layer.objects.active = domain, set domain_settings.cache_type = 'ALL', call bpy.ops.fluid.bake_all(), and save with bpy.ops.wm.save_mainfile(). Without an active domain object and cache_type = 'ALL', the operator either fails context checks or produces no renderable mesh.",
+"topic": "liquid",
+"source": "https://blender.stackexchange.com/questions/724/bake-fluid-simulation-via-cli-or-python"
+},
+{
+"q": "Why does my headless Python script crash when clearing an old cache or only bake the final frame?",
+"a": "Calling bpy.ops.fluid.free_all() from a script can crash Blender 5.1+ with a Manta::Error (grids still in use), and triggering bpy.ops.fluid.bake_data() with domain_settings.cache_type = 'MODULAR' from Python can skip frames and write only the last frame. Delete the data, mesh, and particles subfolders under bpy.path.abspath(domain_settings.cache_directory) with Python's shutil.rmtree (or switch to a fresh cache_directory), then bake with cache_type = 'ALL' and bpy.ops.fluid.bake_all().",
+"topic": "liquid",
+"source": "https://blenderartists.org/t/how-to-bake-a-fluid-simulation-from-a-script/1638513"
+},
+{
+"q": "How do I stop two liquid domains in the same scene from overwriting each other, and how do I spot an empty bake fast?",
+"a": "Save the .blend file first with bpy.ops.wm.save_mainfile() and assign each domain a unique domain_settings.cache_directory so rebaking one does not overwrite the other's relative cache folder. After a CLI bake, check the cache folder immediately: if 100+ frames finish in seconds with tiny identical files (~1.4 KB data, ~23 bytes mesh) and the domain still has 8 vertices, zero fluid was simulated.",
+"topic": "liquid",
+"source": "https://github.com/sirdath/DS/blob/main/.claude/skills/blender-mcp-workflow/SKILL.md"
+},
+{
+"q": "What changed for liquid sims in Blender 5.0–5.2, and why does keyframing a one-frame inflow often produce no fluid?",
+"a": "Blender 5.0 dropped LZO and LZMA point-cache compression in favor of ZSTD, 5.1 upgraded to Python 3.13 and OpenVDB 13.0, and 5.2 LTS added experimental XPBD node physics for hair and cloth only, so Mantaflow remains the built-in liquid solver. For a single splash or burst of liquid, use flow_settings.flow_behavior = 'GEOMETRY' instead of keyframing flow_settings.use_inflow off on frame 2, which can cause empty caches or early termination during baking.",
+"topic": "liquid",
+"source": "https://releasebot.io/updates/blender"
+},
+{
+"q": "Why does Cycles GPU rendering fail or fall back to CPU on my machine in Blender 5.2?",
+"a": "Blender 5.2 LTS requires an NVIDIA card with compute capability 5.0 or higher (GeForce 900+) and driver 575+ for OptiX, an AMD RDNA1+ GPU with Radeon Software 24.9.1 / PRO 24.Q4 on Windows (24.30 or ROCm 6.3 on Linux) for HIP, Intel Arc A/B-Series for oneAPI, or Apple Silicon on macOS 13+ for Metal (Intel Macs were dropped in 5.0). In Python, set bpy.context.preferences.addons['cycles'].preferences.compute_device_type to 'OPTIX', 'CUDA', 'HIP', 'ONEAPI', or 'METAL' and set scene.cycles.device = 'GPU'.",
+"topic": "need",
+"source": "https://geturna.com/en/guides/blender-5"
+},
+{
+"q": "How do I run a headless render from the command line without opening a Blender window and make sure errors don't fail silently?",
+"a": "Run blender -b scene.blend -E CYCLES -o //renders/frame_#### -F PNG -f 1 (or -a for an animation), keeping --background (-b) first, the .blend file before options that apply to it, and -f or -a last because Blender executes arguments in order. Add --python-exit-code 1 so script exceptions return a non-zero exit code, --factory-startup so local preferences do not alter output, and --disable-autoexec when opening untrusted files.",
+"topic": "need",
+"source": "https://www.skillsdirectory.com/skills/terminalskills-blender-render-automation"
+},
+{
+"q": "Why does my headless EEVEE render fail on Windows or crawl at software speed on Linux in Blender 5.2?",
+"a": "EEVEE renders only on one GPU per frame and needs a hardware graphics context: headless Linux works via EGL, but headless Windows without a signed-in desktop session is not supported, and a render log showing Mesa or llvmpipe means it fell back to slow software OpenGL. Also note that Blender 5.0 renamed the EEVEE engine identifier back from BLENDER_EEVEE_NEXT to BLENDER_EEVEE, so set scene.render.engine = 'BLENDER_EEVEE' and verify accepted engine names with blender -b -E help.",
+"topic": "need",
+"source": "https://irendering.net/eevee-next-headless-dilemma-cloud-render-farm-guide/"
+},
+{
+"q": "How do I make sure a headless Python script actually activates my GPU in Cycles?",
+"a": "After setting prefs = bpy.context.preferences.addons['cycles'].preferences and prefs.compute_device_type = 'OPTIX' (or 'CUDA', 'HIP', 'ONEAPI', 'METAL'), you must call prefs.get_devices() to refresh the hardware list before setting device.use = True on your GPU devices. Then set scene.render.engine = 'CYCLES' and scene.cycles.device = 'GPU', or override the Cycles device from the CLI after a lone -- using -- --cycles-device OPTIX.",
+"topic": "need",
+"source": "https://www.skillsdirectory.com/skills/terminalskills-blender-render-automation"
+},
+{
+"q": "Why did my FBX import script slow down or warn about legacy code in Blender 5.2, and how do I export FBX with textures?",
+"a": "Blender 5.0 replaced the default FBX importer with a native C++ ufbx importer that also reads ASCII FBX files, so scripts should switch from the deprecated Python bpy.ops.import_scene.fbx to bpy.ops.wm.fbx_import. FBX export still uses the bundled Python add-on (bpy.ops.export_scene.fbx): connect image textures to Principled BSDF (procedural nodes do not export), set Path Mode to Copy with Embed Textures enabled so models do not turn gray on other machines, and turn off Apply Modifiers if you need to keep facial shape keys.",
+"topic": "need",
+"source": "https://geturna.com/en/guides/export-fbx-gltf-blender"
+},
+{
+"q": "Why do my old COLLADA (.dae) import and export scripts throw an error in Blender 5.2?",
+"a": "Blender 5.0 removed built-in COLLADA (.dae) import and export, so bpy.ops.wm.collada_import and bpy.ops.wm.collada_export no longer exist unless you install a third-party extension or stay on Blender 4.5 LTS. For modern interchange, switch to the bundled glTF 2.0 add-on (bpy.ops.import_scene.gltf / bpy.ops.export_scene.gltf), native C++ USD (bpy.ops.wm.usd_import / bpy.ops.wm.usd_export), Alembic (.abc) for baked simulations, or native C++ OBJ (bpy.ops.wm.obj_import / bpy.ops.wm.obj_export).",
+"topic": "need",
+"source": "https://geturna.com/en/guides/export-fbx-gltf-blender"
+},
+{
+"q": "Why are my modifiers, lights, or animations missing when I export a GLB/glTF file from Blender 5.2?",
+"a": "In Blender's bundled glTF 2.0 add-on (bpy.ops.export_scene.gltf), Apply Modifiers, Cameras, and Punctual Lights are all off by default, and Area lights and World lighting are not exported. Actions are exported only if they are active on an object or stashed on an NLA track, and Blender 5.2 also adds Meshopt compression alongside Draco for smaller .glb files.",
+"topic": "need",
+"source": "https://geturna.com/en/guides/export-fbx-gltf-blender"
+},
+{
+"q": "How do I set a wide-gamut or ACEScg working color space in Blender 5.2 without messing up my project colors?",
+"a": "Blender 5.0 added a per-file working color space stored in bpy.data.colorspace.working_space supporting 'Linear Rec.709' (default), 'Linear Rec.2020', and 'ACEScg', which you can switch via bpy.ops.wm.set_working_color_space(working_space='ACEScg'). Set it at the start of a project because converting existing colors later is only approximate, and after relinking textures verify that roughness, normal, and height maps stay on 'Non-Color' in image.colorspace_settings.name.",
+"topic": "need",
+"source": "https://irendering.net/blender-5-color-management-render-machine-agx-aces-ocio/"
+},
+{
+"q": "Why do my renders look different on another machine or lose highlight detail when grading in Blender 5.2?",
+"a": "In Blender 5.x, working space, scene.view_settings.view_transform ('AgX', 'ACES 2.0', 'Khronos PBR Neutral', 'Standard'), scene.view_settings.look, scene.view_settings.exposure, and scene.display_settings.display_device ('sRGB', 'Display P3', 'Rec.2100-PQ', 'Rec.2100-HLG') travel inside the .blend file, but a custom OpenColorIO config set via the OCIO environment variable does not—copy the config and set OCIO on the render machine. For anything you plan to composite or grade, render scene-linear data with scene.render.image_settings.file_format = 'OPEN_EXR' rather than PNG or video, which bake in the view transform and compress highlights into 0–1.",
+"topic": "need",
+"source": "https://irendering.net/blender-5-color-management-render-machine-agx-aces-ocio/"
+},
+{
+"q": "Why does setting file_format = 'FFMPEG' fail in my Blender 5.2 Python render script?",
+"a": "Blender 5.0 added scene.render.image_settings.media_type with values 'IMAGE', 'MULTI_LAYER_IMAGE', and 'VIDEO', and setting scene.render.image_settings.file_format = 'FFMPEG' fails unless you first set scene.render.image_settings.media_type = 'VIDEO'. Once media_type is 'VIDEO', configure a widely compatible MP4 using scene.render.ffmpeg.format = 'MPEG4', scene.render.ffmpeg.codec = 'H264', scene.render.ffmpeg.constant_rate_factor = 'HIGH', and scene.render.ffmpeg.ffmpeg_preset = 'MEDIUM'.",
+"topic": "need",
+"source": "https://www.skillsdirectory.com/skills/terminalskills-blender-render-automation"
+},
+{
+"q": "How do I export HDR video or video with a transparent background in Blender 5.2 without getting a broken file?",
+"a": "Render animations to an image sequence first (single-layer PNG or OpenEXR, since the Video Sequencer cannot read multi-layer EXR) and then encode to video with scene.render.image_settings.media_type = 'VIDEO'. For HDR video (added in 5.0), set scene.display_settings.display_device to 'Rec.2100-PQ' or 'Rec.2100-HLG' and encode 10-bit or 12-bit H.265/HEVC or AV1; for transparency, enable scene.render.film_transparent = True and scene.render.image_settings.color_mode = 'RGBA' with an alpha-capable codec such as VP9, FFV1, PNG, or QuickTime Animation, because Blender's ProRes output does not support alpha.",
+"topic": "need",
+"source": "https://irendering.net/how-to-convert-an-image-sequence-into-a-video-file-in-blender/"
+},
+{
+"q": "Why does my headless physics bake finish in the background but disappear when I open the file to render?",
+"a": "Point caches baked via bpy.ops.ptcache.bake_all(bake=True) stay in memory unless you save the file or enable disk caching. Call bpy.ops.ptcache.free_bake_all(), then bpy.ops.ptcache.bake_all(bake=True), and finish with bpy.ops.wm.save_mainfile() so the baked cache persists.",
+"topic": "rigid",
+"source": "https://blender.stackexchange.com/questions/309307/python-script-to-access-soft-body-modifier-ptcache-free-bake"
+},
+{
+"q": "How do I bake just one cloth, soft body, or particle modifier from Python without opening Blender's UI?",
+"a": "Calling bpy.ops.ptcache.free_bake() or bpy.ops.ptcache.bake(bake=True) directly in background mode fails with a context error because no Properties panel is open. Wrap both calls inside with bpy.context.temp_override(scene=scene, active_object=obj, point_cache=cache):, passing modifier.point_cache for cloth or soft body and modifier.particle_system.point_cache for particles.",
+"topic": "rigid",
+"source": "https://blender.stackexchange.com/questions/309307/python-script-to-access-soft-body-modifier-ptcache-free-bake"
+},
+{
+"q": "My rigid body objects stop simulating at frame 250 even though my scene is 600 frames long—how do I fix that in Python?",
+"a": "Rigid body caching uses its own frame range separate from scene.frame_end. Sync scene.rigidbody_world.point_cache.frame_start = scene.frame_start and scene.rigidbody_world.point_cache.frame_end = scene.frame_end before calling bpy.ops.ptcache.bake_all(bake=True).",
+"topic": "rigid",
+"source": "https://upbge.org/docs/latest/api/bpy.types.RigidBodyWorld.html"
+},
+{
+"q": "Why do fast-moving rigid bodies pass through floors or jitter apart, and which world settings fix it?",
+"a": "Increase scene.rigidbody_world.substeps_per_frame from its default 10 to 20–60 and raise scene.rigidbody_world.solver_iterations from its default 10 to 20–50. If overlapping objects still launch apart violently on impact, enable scene.rigidbody_world.use_split_impulse = True (default False) to prevent extra rebound velocity.",
+"topic": "rigid",
+"source": "https://upbge.org/docs/latest/api/bpy.types.RigidBodyWorld.html"
+},
+{
+"q": "Why does my scripted rigid body scene still explode even with zero collision margin and clean spacing?",
+"a": "Deleted or unlinked rigid body objects can remain hidden inside scene.rigidbody_world.collection and silently collide with new geometry. Before baking, purge stale objects from scene.rigidbody_world.collection that are no longer in your scene, then run bpy.ops.outliner.orphans_purge().",
+"topic": "rigid",
+"source": "https://blender.stackexchange.com/questions/346324/rigid-body-simulation-still-explodes-even-with-zero-collision-margin-and-proper"
+},
+{
+"q": "Which rigid body collision shape and margin settings prevent gaps or unstable bounces?",
+"a": "Use obj.rigid_body.collision_shape = 'CONVEX_HULL' (or primitives like 'BOX' and 'SPHERE') for moving parts and reserve 'MESH' for concave static colliders, setting obj.rigid_body.mesh_source = 'FINAL' if modifiers alter the shape. Enable obj.rigid_body.use_margin = True and set obj.rigid_body.collision_margin to a small positive value such as 0.001–0.01 instead of 0.0 so Bullet stays stable.",
+"topic": "rigid",
+"source": ""
+},
+{
+"q": "Why do scaled objects behave like giant balloons or fly off the floor in rigid body and cloth sims?",
+"a": "Unapplied non-unit scale distorts collision margins, mass distribution, and spring lengths in both rigid body and cloth solvers. Before adding or baking physics, select the mesh and run bpy.ops.object.transform_apply(location=False, rotation=False, scale=True), and for rigid bodies also run bpy.ops.object.origin_set(type='ORIGIN_CENTER_OF_MASS').",
+"topic": "rigid",
+"source": "https://blender.stackexchange.com/questions/346324/rigid-body-simulation-still-explodes-even-with-zero-collision-margin-and-proper"
+},
+{
+"q": "How do I stop cloth from clipping through a moving collider in a headless script?",
+"a": "Raise cloth_mod.settings.quality from its default 5 to 10–15 and increase cloth_mod.collision_settings.collision_quality to 4–6 so fast motion does not tunnel between substeps. Match cloth_mod.collision_settings.distance_min (typically 0.005–0.015) with collider_obj.collision.thickness_outer (around 0.01–0.02) on the obstacle's Collision modifier.",
+"topic": "rigid",
+"source": "https://www.varsitytutors.com/learner/subjects/blender/lessons/set-up-basic-cloth-simulation-and-collision-objects-intro"
+},
+{
+"q": "Why does my dense cloth mesh spike and explode as soon as I turn on self-collision?",
+"a": "When cloth_mod.collision_settings.self_distance_min is larger than the distance between neighboring vertices, adjacent vertices immediately repel each other and destabilize the mesh. Keep cloth_mod.collision_settings.use_self_collision = True only when needed and set cloth_mod.collision_settings.self_distance_min to less than half your smallest edge length (for example 0.002–0.005 on dense fabrics).",
+"topic": "rigid",
+"source": ""
+},
+{
+"q": "How do I add volume-preserving springs or stitch cloth panels together from Python?",
+"a": "For soft inflatable or rubbery meshes, enable cloth_mod.settings.use_internal_springs = True so Blender creates interior springs between opposite faces. To pull separate fabric panels together along loose connecting edges during simulation, enable cloth_mod.settings.use_sewing_springs = True and set cloth_mod.settings.sewing_force_max to a non-zero cap such as 5.0–15.0.",
+"topic": "rigid",
+"source": ""
+},
+{
+"q": "Can I tear cloth natively in Blender 5.2, and did the Python API change for node-based physics?",
+"a": "Blender's legacy CLOTH modifier has no built-in tearing, while Blender 5.2 LTS introduces an experimental Geometry Nodes XPBD cloth and hair solver that supports procedural tearing and effectors. If your headless script drives a Geometry Nodes physics modifier in 5.2, stop using dictionary writes like mod['Socket_2'] = val (which now raise TypeError) and set mod.properties.inputs['Socket_2'].value after assigning mod.node_group.",
+"topic": "rigid",
+"source": "https://www.3dredboxstudio.com/blog/blender-5-2-geometry-nodes-modifier-api-what-broke"
+},
+{
+"q": "Why does a soft body float in place instead of falling, and how do I stop particles from tunneling through thin colliders?",
+"a": "Soft bodies default to sb_mod.settings.use_goal = True, which pins vertices to their unsimulated position; set sb_mod.settings.use_goal = False, enable sb_mod.settings.use_edges = True with pull and push around 0.5–0.9, and raise sb_mod.settings.step_min (e.g. 20) and sb_mod.settings.step_max (e.g. 300) for stiff springs. For fast Newtonian particles (psys.settings.physics_type = 'NEWTON'), increase psys.settings.subframes from 0 to 4–10 (keeping psys.settings.timestep at 0.04) and bake via bpy.context.temp_override(point_cache=psys.point_cache) before rendering.",
+"topic": "rigid",
+"source": ""
+}
+]
