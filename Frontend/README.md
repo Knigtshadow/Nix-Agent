@@ -39,6 +39,8 @@ The previous frontend is kept locally in `archive/NABackup1/` (gitignored).
 | `js/panel.js` | Overview, review, files, terminal and browser panel. |
 | `js/pages.js` | Automations, plugins, settings, search and sign-in. |
 | `js/main.js` | Routing, shortcuts and boot. |
+| `js/connection.js` | Notices when the server stops answering, shows the reconnecting bar and picks up again. |
+| `css/access.css` | Text direction, touch sizes, phone settings and screen-reader text. Loads last. |
 | `bootstrap.js` | Native WebView2 bridge and title bar. |
 | `swarm_board/`, `narrator_bootstrap.js`, `assets/` | Standalone extras and static assets. |
 

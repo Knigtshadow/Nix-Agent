@@ -37,14 +37,22 @@
     const running = state.run && state.run.cid === c.id;
     const pin = isPinned(c.id);
     const row = h(`<div class="row conv${flat ? ' flat' : ''}${c.id === state.cid && state.route === 'chat' ? ' on' : ''}" role="button" tabindex="0">
-      <span title="${esc(c.title || '')}">${esc(N.shortTitle(c.title))}</span>
-      ${running ? '<b class="dot" title="Running"></b>' : N.asks.all()[c.id] ? '<b class="dot wait" title="Waiting for your answer"></b>' : `<small class="age">${age(c.updated)}</small>`}
+      <span dir="auto" title="${esc(c.title || '')}">${esc(N.shortTitle(c.title))}</span>
+      ${running ? '<b class="dot" title="Running"></b>' : N.asks.all()[c.id] ? '<b class="dot wait" title="Waiting for your answer"></b>' : N.composer.hasDraft(c.id) ? '<small class="age" title="Has a message you have not sent">Draft</small>' : `<small class="age">${age(c.updated)}</small>`}
       <button class="row-x pin-x${pin ? ' on' : ''}" title="${pin ? 'Unpin chat' : 'Pin chat'}" aria-label="${pin ? 'Unpin chat' : 'Pin chat'}">${N.icon('pin')}</button>
-      <button class="row-x" title="Delete conversation" aria-label="Delete conversation">${N.icon('trash')}</button></div>`);
+      <button class="row-x" title="Delete conversation" aria-label="Delete conversation">${N.icon('trash')}</button>
+      <button class="row-more" aria-label="Chat actions">${N.icon('more')}</button></div>`);
     if (painted && !seen.has(c.id)) row.classList.add('fresh');
     seen.add(c.id);
     row.onclick = () => emit('open-conversation', c.id);
-    row.onkeydown = e => { if (e.key === 'Enter') emit('open-conversation', c.id); };
+    row.onkeydown = e => { if (e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); emit('open-conversation', c.id); } };
+    /* right click, long press or the button shown on touch screens */
+    const actions = anchor => N.menu(anchor, [
+      { label: pin ? 'Unpin chat' : 'Pin chat', icon: 'pin', run: () => togglePin(c.id) },
+      { label: 'Delete conversation', icon: 'trash', run: () => remove(c) }
+    ]);
+    row.oncontextmenu = e => { e.preventDefault(); actions(row); };
+    N.$('.row-more', row).onclick = e => { e.stopPropagation(); actions(e.currentTarget); };
     N.$('.pin-x', row).onclick = e => { e.stopPropagation(); togglePin(c.id); };
     N.$('.row-x:not(.pin-x)', row).onclick = e => { e.stopPropagation(); remove(c); };
     return row;
@@ -71,6 +79,7 @@
       try {
         await api.del('/api/conversations/' + encodeURIComponent(c.id));
         if (state.cid === c.id) emit('new-conversation');
+        emit('chat-deleted', c.id);
         await refresh();
       } catch (e) { toast('Delete failed: ' + e.message); }
     });

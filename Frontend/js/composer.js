@@ -5,6 +5,49 @@
   const input = () => $('#input');
   let queued = null;
 
+  /* ---------- drafts ---------- */
+  /* One unsent message per chat. The text is kept on disk; files and mentions last until the window closes. */
+  function draftBook(store) {
+    let texts = store.json('orion.drafts', {});
+    const extras = new Map();
+    const read = key => ({ text: texts[key] || '', attachments: [...(extras.get(key)?.attachments || [])], calls: [...(extras.get(key)?.calls || [])] });
+    function save(key, { text, attachments, calls }) {
+      texts = store.json('orion.drafts', {}); /* another window may have saved since */
+      delete texts[key]; /* written again at the end, so the oldest is the first to go */
+      if (text.trim()) texts[key] = text;
+      attachments.length || calls.length ? extras.set(key, { attachments: [...attachments], calls: [...calls] }) : extras.delete(key);
+      Object.keys(texts).slice(0, -50).forEach(k => delete texts[k]);
+      store.setJson('orion.drafts', texts);
+    }
+    return {
+      read, save,
+      has: key => key in texts || extras.has(key),
+      add(key, d) { const was = read(key); save(key, { text: [was.text, d.text].filter(s => s.trim()).join('\n'), attachments: [...was.attachments, ...d.attachments], calls: [...was.calls, ...d.calls] }); },
+      move(from, to) { const d = read(from); save(from, { text: '', attachments: [], calls: [] }); save(to, d); }
+    };
+  }
+  /* end of draftBook */
+  const book = draftBook(store);
+  let shown = 'new', saving = 0; /* the chat whose draft is in the box */
+  function keepDraft() {
+    clearTimeout(saving);
+    book.save(shown, { text: input().value, attachments: state.attachments, calls: state.calls });
+  }
+  function loadDraft(key) {
+    shown = key;
+    const d = book.read(key);
+    input().value = d.text; state.attachments = d.attachments; state.calls = d.calls;
+    dropSuggest(); paintChips(); grow(); sync();
+  }
+  on('chat-switched', () => { const key = state.cid || 'new'; if (key !== shown) { keepDraft(); loadDraft(key); } });
+  /* a new chat has its id now: what was typed or queued meanwhile belongs to it */
+  on('chat-created', ({ cid, here }) => {
+    if (queued && queued.cid === null) queued.cid = cid;
+    if (here && shown === 'new') { keepDraft(); book.move('new', cid); shown = cid; }
+  });
+  on('chat-deleted', cid => book.save(cid, { text: '', attachments: [], calls: [] }));
+  addEventListener('pagehide', keepDraft);
+
   /* ---------- models and permissions ---------- */
   const current = () => state.models.find(m => m.id === state.model);
 
@@ -239,10 +282,12 @@
       $('button', el).onclick = () => { queued = null; sync(); };
       q.appendChild(el);
     }
+    clearTimeout(saving); saving = setTimeout(keepDraft, 300);
   }
 
   function grow() {
     const t = input();
+    t.dir = N.dirOf(t.value);
     t.style.height = 'auto';
     t.style.height = Math.min(t.scrollHeight, 220) + 'px';
   }
@@ -281,6 +326,17 @@
     dropSuggest(); closeMenu(); paintChips(); grow(); sync();
   }
 
+  /* Stop: the message that waited goes back into the box, neither sent nor lost. */
+  function unqueue() {
+    if (!queued) return;
+    const t = input(), back = queued;
+    queued = null;
+    t.value = [back.text, t.value].filter(s => s.trim()).join('\n');
+    state.attachments = [...back.attachments, ...state.attachments];
+    state.calls = [...back.calls, ...state.calls];
+    paintChips(); grow(); sync();
+  }
+
   /* A task asked for by voice: sent or queued without touching what is typed. */
   function say(text) {
     if (!state.run) return dispatch(text, []);
@@ -293,8 +349,8 @@
     if (!queued) return sync();
     const next = queued;
     queued = null;
-    if (next.cid === state.cid || next.cid === null) dispatch(next.text, next.attachments, next.calls);
-    else { input().value = next.text; grow(); }
+    if (next.cid === state.cid) dispatch(next.text, next.attachments, next.calls);
+    else { book.add(next.cid || 'new', next); N.sidebar.render(); toast('Your waiting message is kept as a draft in its chat'); }
     sync();
   });
   on('run-state', sync);
@@ -366,14 +422,15 @@
       } catch (e) { toast(e.message || 'Refinement failed'); }
       finally { btn.disabled = false; btn.classList.remove('busy'); }
     };
-    $('#stopBtn').onclick = () => { queued = null; N.chat.stop(); };
+    $('#stopBtn').onclick = () => { unqueue(); N.chat.stop(); };
     $('#addBtn').onclick = addMenu;
     $('#modelBtn').onclick = () => N.picker.open();
     $('#permBtn').onclick = permMenu;
     $('#micBtn').onclick = toggleMic;
     $('#fileInput').onchange = e => { upload([...e.target.files]); e.target.value = ''; };
-    paintPills(); sync();
+    loadDraft('new');
+    paintPills();
   }
 
-  N.composer = { init, use, loadModels, loadPermissions, setPermission, paintPills, say };
+  N.composer = { init, use, loadModels, loadPermissions, setPermission, paintPills, say, hasDraft: cid => cid !== shown && book.has(cid) };
 })();

@@ -59,7 +59,7 @@
     const box = $('#homeMore');
     const recent = [...state.conversations].sort((a, b) => b.updated - a.updated).slice(0, 3);
     box.innerHTML = (recent.length ? `<div class="home-recent"><h2>Continue where you left off</h2>${recent.map(c =>
-      `<button data-cid="${esc(c.id)}" title="${esc(c.title || '')}"><span>${esc(N.shortTitle(c.title))}</span><small>${N.age(c.updated)}</small></button>`).join('')}</div>` : '') +
+      `<button data-cid="${esc(c.id)}" title="${esc(c.title || '')}"><span dir="auto">${esc(N.shortTitle(c.title))}</span><small>${N.age(c.updated)}</small></button>`).join('')}</div>` : '') +
       `<div class="home-starters">${STARTERS.map(([label], i) => `<button class="pill" data-start="${i}">${label}</button>`).join('')}</div>`;
   }
   $('#homeMore').onclick = e => {
@@ -76,7 +76,7 @@
     const conv = state.conversations.find(c => c.id === state.cid);
     const project = state.cid ? N.sidebar.projectOf(state.cid) : state.project;
     const title = state.route !== 'chat' ? TITLES[state.route] : conv ? conv.title : state.cid ? 'Conversation' : 'New Conversation';
-    $('#crumbs').innerHTML = (state.route === 'chat' && project ? `<span class="proj">${esc(project)}</span><span class="sep">/</span>` : '') + `<span class="title" title="${esc(title)}">${esc(state.route === 'chat' && conv ? N.shortTitle(title) : title)}</span>`;
+    $('#crumbs').innerHTML = (state.route === 'chat' && project ? `<span class="proj">${esc(project)}</span><span class="sep">/</span>` : '') + `<span class="title" dir="auto" title="${esc(title)}">${esc(state.route === 'chat' && conv ? N.shortTitle(title) : title)}</span>`;
     $('#moreBtn').hidden = !(state.route === 'chat' && state.cid) && !isCompact();
     document.title = state.route === 'chat' && conv ? `${N.shortTitle(conv.title)} — Orion` : 'Orion';
     paintHome();
@@ -142,7 +142,7 @@
     { label: 'Delete conversation', icon: 'trash', run: () => {
       const cid = state.cid;
       N.confirmBox('Delete conversation?', 'Its messages will be removed. This cannot be undone.', 'Delete', async () => {
-        try { await api.del('/api/conversations/' + encodeURIComponent(cid)); N.chat.reset(); await N.sidebar.refresh(); }
+        try { await api.del('/api/conversations/' + encodeURIComponent(cid)); N.chat.reset(); emit('chat-deleted', cid); await N.sidebar.refresh(); }
         catch (e) { toast(e.message); }
       });
     } }
@@ -213,6 +213,12 @@
     };
   }
   on('security-changed', refreshSecurityPill);
+
+  /* one short line for screen readers; the reply itself is not read out word by word */
+  const tell = text => { $('#spoken').textContent = text; };
+  on('task-start', () => tell('Orion is working'));
+  on('run-activity', ({ ev }) => { if (ev === 'approval' || ev === 'question') tell('Orion needs your answer'); });
+  on('run-ended', () => tell('Orion has finished'));
 
   on('route', go);
   on('crumbs', crumbs);

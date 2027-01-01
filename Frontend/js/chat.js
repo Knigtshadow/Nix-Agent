@@ -40,7 +40,7 @@
   }
 
   function userBubble(text, attachments) {
-    const el = h(`<div class="user-bubble"><div class="say">${esc(text)}</div></div>`);
+    const el = h(`<div class="user-bubble"><div class="say" dir="${N.dirOf(text)}">${esc(text)}</div></div>`);
     /* a long message shows its first lines; a click opens it */
     const say = $('.say', el);
     N.mentions.decorate(say);
@@ -86,10 +86,12 @@
     box.classList.add('history');
   }
 
-  let openSeq = 0;
+  let openSeq = 0, failed = null;
   async function open(cid) {
     const seq = ++openSeq;
+    failed = null;
     state.cid = cid;
+    emit('chat-switched');
     emit('route', 'chat');
     if (state.run && state.run.cid === cid) {
       thread().replaceChildren(...state.run.history, state.run.container);
@@ -97,8 +99,10 @@
       return;
     }
     N.sidebar.render(); emit('crumbs'); emit('run-state');
+    /* never leave the last chat's messages under this chat's name */
+    const slow = setTimeout(() => { if (seq === openSeq) { thread().replaceChildren(h('<div class="working">Opening conversation</div>')); renderChecklist([]); setHome(false); } }, 180);
     try {
-      const d = await api.get('/api/conversations/' + encodeURIComponent(cid));
+      const d = await api.get('/api/conversations/' + encodeURIComponent(cid)).finally(() => clearTimeout(slow));
       if (seq !== openSeq) return;
       state.artifacts = d.artifacts || [];
       renderHistory(d.messages || [], d.conversation && d.conversation.updated);
@@ -113,12 +117,20 @@
       }
       /* a stored final answer means the run is over; replaying it would repeat old cards */
       if (last && !(last.role === 'assistant' && last.content && !last.tool_calls)) reattach(cid);
-    } catch (e) { if (seq === openSeq) toast('Could not open conversation: ' + e.message); }
+    } catch (e) {
+      if (seq !== openSeq) return;
+      failed = cid;
+      state.artifacts = []; renderChecklist([]); emit('artifacts');
+      thread().replaceChildren(errorBox('Could not open this conversation: ' + e.message, () => open(cid)));
+      setHome(false);
+    }
   }
+  on('link-back', () => { if (failed && failed === state.cid) open(failed); });
 
   function reset() {
-    openSeq++;
+    openSeq++; failed = null;
     state.cid = null; state.artifacts = [];
+    emit('chat-switched');
     thread().replaceChildren();
     renderChecklist([]);
     setHome(true);
@@ -163,9 +175,9 @@
     const q = (Array.isArray(d.questions) && d.questions[0]) || d;
     const multi = !!(q.is_multi_select || d.is_multi_select);
     const options = (q.options || d.options || []).map(o => typeof o === 'string' ? o : o.label || o.text || JSON.stringify(o));
-    const el = h(`<div class="ask"><h4>${esc(q.question || d.question || 'Question')}</h4>${d.context ? `<p class="note">${esc(d.context)}</p>` : ''}
-      <div class="opts">${options.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>
-      <div class="acts"><input type="text" placeholder="Or type your answer"><button class="btn primary">Send</button></div></div>`);
+    const el = h(`<div class="ask"><h4 dir="auto">${esc(q.question || d.question || 'Question')}</h4>${d.context ? `<p class="note" dir="auto">${esc(d.context)}</p>` : ''}
+      <div class="opts">${options.map((o, i) => `<button class="opt" dir="auto" data-i="${i}">${esc(o)}</button>`).join('')}</div>
+      <div class="acts"><input type="text" dir="auto" placeholder="Or type your answer" aria-label="Your answer"><button class="btn primary">Send</button></div></div>`);
     const chosen = new Set();
     if (d.followup) el.dataset.followup = '1';
     const send = async answer => {
@@ -235,7 +247,9 @@
         run.cid = d.conversation_id;
         run.readOnly = d.permission_mode === 'plan';
         if (isNew) {
-          if (state.cid === null && thread().contains(run.container)) state.cid = run.cid;
+          const here = state.cid === null && thread().contains(run.container);
+          if (here) state.cid = run.cid;
+          emit('chat-created', { cid: run.cid, here });
           N.sidebar.tag(run.cid, run.project);
           emit('conversations-changed');
         }
@@ -286,7 +300,7 @@
   }
 
   function errorBox(message, retry) {
-    const el = h(`<div class="error-box"><span>${esc(message)}</span>${retry ? '<button class="btn">Retry</button>' : ''}</div>`);
+    const el = h(`<div class="error-box" role="alert"><span>${esc(message)}</span>${retry ? '<button class="btn">Retry</button>' : ''}</div>`);
     if (retry) $('.btn', el).onclick = () => { el.remove(); retry(); };
     return el;
   }
@@ -345,8 +359,9 @@
     if (payload.conversation_id) N.asks.clear(payload.conversation_id);
     const run = newRun(state.cid);
     run.project = state.project;
-    run.retry = () => send(payload, attachments);
-    run.container.prepend(userBubble(payload.message, attachments));
+    /* the same message again in the same chat: already on the page, and "retry" says it is already stored */
+    run.retry = () => send({ ...payload, conversation_id: run.cid || payload.conversation_id, retry: true }, attachments);
+    if (!payload.retry) run.container.prepend(userBubble(payload.message, attachments));
     const box = thread();
     run.history = [...box.children];
     box.appendChild(run.container);
@@ -368,7 +383,7 @@
           await pump(run, res);
         }
       } catch (e) {
-        if (!run.abort.signal.aborted && !run.cid) { run.finished = true; run.turn.card(errorBox('Could not reach Orion: ' + e.message)); }
+        if (!run.abort.signal.aborted && !run.cid) { run.finished = true; emit('link-lost'); run.turn.card(errorBox('Could not reach Orion: ' + e.message, run.retry)); }
       }
       if (!run.finished && !run.stopped) await followEvents(run);
       if (!run.finished && !run.stopped) run.turn.card(errorBox('The reply ended unexpectedly. Reopen the conversation to check on it.'));

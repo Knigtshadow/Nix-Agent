@@ -47,7 +47,7 @@ kbd{font:12px var(--mono);border:1px solid var(--card-border);background:var(--s
 .set-close{position:absolute;right:16px;top:16px;z-index:2}
 .set-page select.input{max-width:260px;font-size:13px}
 .set-page .mp-meter{max-width:420px}
-@media (max-width:700px){.set-nav{width:170px}.set-page{padding:20px 16px}.set-page .item-row{flex-wrap:wrap}}
+@media (max-width:700px){.set-page .item-row{flex-wrap:wrap}}
 
 /* ---------- plugins page ---------- */
 .column.wide{max-width:828px}

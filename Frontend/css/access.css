@@ -1,0 +1,54 @@
+/* Text direction, connection bar, keyboard, touch and phone. Loads last, so it can adjust the other sheets. */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- direction: code and paths always read left to right ---------- */
+.code,.term{direction:ltr;text-align:left}
+.prose :not(pre)>code{direction:ltr;unicode-bidi:isolate}
+.user-bubble .say,.prose,.thought{text-align:start}
+
+/* ---------- connection ---------- */
+.linkbar{display:flex;align-items:center;gap:10px;flex:none;margin:0 var(--gap) 8px 0;padding:6px 6px 6px 14px;border-radius:var(--r-md);font-size:13px;
+  background:color-mix(in srgb,var(--warn) 14%,var(--card));box-shadow:0 0 0 1px color-mix(in srgb,var(--warn) 40%,transparent);animation:fade .2s ease}
+.side-closed .linkbar{margin-left:var(--gap)}
+.linkbar>span:nth-child(2){flex:1;min-width:0}
+.linkdot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none;animation:shimmer 1.4s ease-in-out infinite}
+
+/* ---------- keyboard ---------- */
+.conv:is(:focus-visible,:has(:focus-visible)) .row-x{display:grid}
+.conv:is(:focus-visible,:has(:focus-visible)) .age{display:none}
+.menu .item:focus-visible{background:var(--secondary);outline-offset:-2px}
+.row-x,.conv .row-x,.project .row-x{width:24px;height:24px}
+.row-more{display:none}
+
+/* ---------- touch: nothing hides behind a hover, and a finger fits ---------- */
+@media (hover:none),(pointer:coarse){
+  .conv .row-x,.conv:hover .row-x{display:none}
+  .conv:hover .age{display:block}
+  .row-more{display:grid;place-items:center;width:40px;height:40px;margin:-4px -6px -4px 0;border-radius:var(--r-pill);color:var(--muted-fg);flex:none}
+  .project .row-x{opacity:1;width:40px;height:40px;margin:-4px -6px -4px 0}
+  .row{min-height:44px}
+  .ibtn,.group-head .ibtn,.code-head .ibtn{width:40px;height:40px}
+  .ibtn.tool{width:auto}
+  .pill,.homebar .pill{height:40px}
+  .btn{height:40px}
+  .send,.stop,.live-toggle,.to-bottom{width:40px;height:40px}
+  .to-bottom{top:-50px}
+  .menu .item,.home-recent button,.ask .opt{min-height:44px}
+  .home-recent button{align-items:center}
+  /* under 16px a phone zooms the page when the box is tapped */
+  .composer textarea,.input,.field input,.field textarea,.ask input[type=text]{font-size:16px}
+}
+
+/* ---------- settings on a phone: sections in a strip, the page below at full width ---------- */
+@media (max-width:700px){
+  .scrim:has(.modal.settings){padding:0}
+  .modal.settings{position:relative;flex-direction:column;width:100%;height:100%;border-radius:0}
+  .set-nav{width:auto;border-right:0;border-bottom:1px solid var(--border);padding:10px 12px 8px}
+  .set-nav .input{margin-right:48px}
+  .set-list{flex:none;flex-direction:row;gap:4px;overflow:auto hidden;scrollbar-width:none}
+  .set-list .row{width:auto}
+  .set-group,.set-user{display:none}
+  .set-main{position:static}
+  .set-close{right:10px;top:8px}
+  .set-page{padding:20px 16px 32px}
+}

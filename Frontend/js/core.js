@@ -21,11 +21,14 @@
 
   async function request(method, url, body) {
     if (method === 'GET') url = inProject(url);
-    const res = await fetch(url, {
-      method, credentials: 'same-origin',
-      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body)
-    });
+    let res;
+    try {
+      res = await fetch(url, {
+        method, credentials: 'same-origin',
+        headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body)
+      });
+    } catch { N.emit('link-lost'); throw new Error('Orion is not responding'); }
     const text = await res.text();
     let data = {};
     try { data = text ? JSON.parse(text) : {}; } catch { data = { error: text.slice(0, 200) }; }
@@ -72,13 +75,35 @@
   function dismiss(el) {
     el.classList.add('leaving');
     el.inert = true;
+    holdPage();
     const done = () => el.remove();
     Promise.allSettled(el.getAnimations().map(a => a.finished)).then(done);
     setTimeout(done, 300);
   }
-  function closeMenu() { if (openMenu) { dismiss(openMenu.el); openMenu = null; } }
+  function closeMenu() {
+    if (!openMenu) return;
+    const { el, anchor } = openMenu;
+    openMenu = null;
+    if (anchor.getAttribute('aria-expanded') === 'true' && el.getAttribute('role') === 'menu') anchor.setAttribute('aria-expanded', 'false');
+    /* whoever was using the menu by keyboard goes back to the button it came from */
+    if (el.contains(document.activeElement)) anchor.focus({ preventScroll: true });
+    dismiss(el);
+  }
+  const menuItems = el => $$('.item', el).filter(b => !b.disabled && !b.hidden);
+  function menuKeys(e) {
+    const el = e.currentTarget, items = menuItems(el), i = items.indexOf(document.activeElement);
+    const typing = e.target.tagName === 'INPUT';
+    const to = { ArrowDown: i + 1, ArrowUp: i < 0 ? items.length - 1 : i - 1, ...(typing ? {} : { Home: 0, End: items.length - 1 }) }[e.key];
+    if (to !== undefined && items.length) { e.preventDefault(); items[(to + items.length) % items.length].focus(); }
+    else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); closeMenu(); }
+  }
+  /* opened with the mouse, a menu leaves the focus alone; the down arrow still steps into it */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' && openMenu && openMenu.el.getAttribute('role') === 'menu' && document.activeElement === openMenu.anchor) { e.preventDefault(); menuItems(openMenu.el)[0]?.focus(); }
+  });
   function menu(anchor, items, opts = {}) {
     const again = openMenu && openMenu.anchor === anchor && !opts.replace;
+    const byKeys = anchor.matches(':focus-visible') || !!openMenu?.el.contains(document.activeElement);
     closeMenu();
     if (again || !items.length) return null;
     const el = document.createElement('div');
@@ -107,6 +132,10 @@
     el.style.top = Math.max(8, up ? a.top - m.height - 6 : a.bottom + 6) + 'px';
     el.style.transformOrigin = up ? 'left bottom' : 'left top';
     openMenu = { el, anchor };
+    el.addEventListener('keydown', menuKeys);
+    anchor.setAttribute('aria-haspopup', 'menu');
+    anchor.setAttribute('aria-expanded', 'true');
+    if (byKeys) menuItems(el)[0]?.focus({ preventScroll: true });
     return el;
   }
   /* A drop-down drawn like every other menu; the browser's own list ignores the theme. */
@@ -126,12 +155,6 @@
       el.style.minWidth = b.offsetWidth + 'px';
       const items = $$('.item', el);
       items[Math.max(0, options.findIndex(o => o[0] === b.value))]?.focus();
-      el.onkeydown = e => {
-        const i = items.indexOf(document.activeElement);
-        const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
-        if (to !== undefined) { e.preventDefault(); items[(to + items.length) % items.length].focus(); }
-        else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); closeMenu(); b.focus(); }
-      };
     };
     return b;
   }
@@ -148,12 +171,6 @@
     m.style.minWidth = el.offsetWidth + 'px';
     const items = $$('.item', m);
     items[Math.max(0, el.selectedIndex)]?.focus();
-    m.onkeydown = e => {
-      const i = items.indexOf(document.activeElement);
-      const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
-      if (to !== undefined) { e.preventDefault(); items[(to + items.length) % items.length].focus(); }
-      else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); closeMenu(); el.focus({ preventScroll: true }); }
-    };
   }
   const ownSelect = e => { const el = e.target.closest?.('select'); return el && !el.multiple && !el.disabled && el.size <= 1 ? el : null; };
   document.addEventListener('mousedown', e => {
@@ -179,10 +196,26 @@
   });
   addEventListener('resize', closeMenu);
 
+  /* While a window is open the page behind it cannot be clicked, tabbed to or read out; afterwards the focus goes back. */
+  let cameFrom = null;
+  function holdPage() {
+    const open = !!$('#modalRoot .scrim:not(.leaving)');
+    $('#app').inert = open;
+    if (open || !cameFrom) return;
+    const back = cameFrom, now = document.activeElement;
+    cameFrom = null;
+    if (back.isConnected && (!now || now === document.body || now.closest('.leaving'))) back.focus({ preventScroll: true });
+  }
+  new MutationObserver(holdPage).observe($('#modalRoot'), { childList: true });
+
   function modal(html) {
+    const from = document.activeElement;
+    if (!cameFrom && from && from !== document.body && !from.closest('#modalRoot')) cameFrom = from;
     const scrim = h(`<div class="scrim"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`);
     const close = () => dismiss(scrim);
     scrim.addEventListener('pointerdown', e => { if (e.target === scrim) close(); });
+    const name = $('h3', scrim)?.textContent || $('input', scrim)?.getAttribute('aria-label');
+    if (name) $('.modal', scrim).setAttribute('aria-label', name);
     $('#modalRoot').replaceChildren(scrim);
     const f = $('input,textarea,button', scrim);
     if (f) f.focus();

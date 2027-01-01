@@ -284,7 +284,7 @@
     modalRef = N.modal(`<aside class="set-nav"><input class="input" type="search" placeholder="Search settings" aria-label="Search settings"><div class="set-list"></div><div class="set-user"></div></aside>
       <section class="set-main"><button class="ibtn set-close" aria-label="Close settings"><i data-icon="close"></i></button><div class="set-page"></div></section>`);
     const el = modalRef.el;
-    $('.modal', el).classList.add('settings');
+    $('.modal', el).classList.add('settings'); $('.modal', el).setAttribute('aria-label', 'Settings');
     $('.set-close', el).onclick = modalRef.close;
     api.get('/api/auth/status').then(a => {
       const u = a.user || {};
@@ -318,7 +318,12 @@
     const item = ALL.find(i => i[0] === key && i[4]) || ALL[0];
     const mine = ++seq, el = modalRef.el, page = $('.set-page', el);
     store.set('orion.settingsPage', item[0]);
-    $$('.set-list .row', el).forEach(b => b.classList.toggle('on', b.dataset.key === item[0]));
+    $$('.set-list .row', el).forEach(b => {
+      const on = b.dataset.key === item[0];
+      b.classList.toggle('on', on);
+      on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+      if (on) b.scrollIntoView({ block: 'nearest', inline: 'center' });
+    });
     const box = h('<div></div>');
     box.append(h(`<h3>${esc(item[1])}</h3>`), h(`<p class="set-about">${esc(item[3])}</p>`));
     try { await item[4](box, () => show(item[0])); }
