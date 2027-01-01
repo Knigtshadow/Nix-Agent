@@ -1,6 +1,6 @@
 """Persistent multi-agent Swarm Engine with message board, git worktrees, and SSE fan-out.
 
-Persists each swarm under ``D:\\AI projects\\Nix-Agent-2\\data\\swarms\\<swarm_id>\\``
+Persists each swarm under ``D:\\AI projects\\Orion\\data\\swarms\\<swarm_id>\\``
 with ``state.json``, ``board.json``, and ``plan.json``.
 """
 from __future__ import annotations

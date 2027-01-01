@@ -1,6 +1,6 @@
-"""Google Gemini Desktop App Bridge for Nix-Agent-2 (Windows).
+"""Google Gemini Desktop App Bridge for Orion (Windows).
 
-Connects Nix-Agent-2 directly to the installed Google Gemini Desktop App
+Connects Orion directly to the installed Google Gemini Desktop App
 (%LOCALAPPDATA%\\Google\\Gemini\\app-*\\Gemini.exe) so NA2 can generate responses
 using the user's Gemini Desktop App session and quota without paid API keys.
 """

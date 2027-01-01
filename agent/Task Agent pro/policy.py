@@ -48,8 +48,8 @@ _IPI_PATTERNS = [
 _logger = logging.getLogger(__name__)
 DEFAULT_MAX_COMMAND_LENGTH = 4096
 _SHELL_METACHAR_RE = re.compile(r"&&|\|\||\$\(|[;&|`><\r\n]")
-_BP_PATH_ATTR_RE = re.compile(r"""<nix_(?:file|edit)\s+[^>]*path\s*=\s*["']([^"']+)["']""", re.S | re.I)
-_BP_CMD_TAG_RE = re.compile(r"""<nix_cmd(?:\s+([^>]*))?>\s*(.*?)\s*</nix_cmd>""", re.S | re.I)
+_BP_PATH_ATTR_RE = re.compile(r"""<orion_(?:file|edit)\s+[^>]*path\s*=\s*["']([^"']+)["']""", re.S | re.I)
+_BP_CMD_TAG_RE = re.compile(r"""<orion_cmd(?:\s+([^>]*))?>\s*(.*?)\s*</orion_cmd>""", re.S | re.I)
 _BP_CWD_ATTR_RE = re.compile(r"""\bcwd\s*=\s*["']([^"']*)["']""", re.I)
 
 _SECRET_PATTERNS = [
@@ -163,11 +163,11 @@ class PolicyEngine:
                     return True, "Recursive delete shell command requires explicit HITL approval."
         elif tool_name == "blueprint_apply":
             raw_bp = str((args or {}).get("blueprint") or "")
-            for m in re.finditer(r"<nix_cmd(?:\s+[^>]*)?>(.*?)</nix_cmd>", raw_bp, re.S | re.I):
+            for m in re.finditer(r"<orion_cmd(?:\s+[^>]*)?>(.*?)</orion_cmd>", raw_bp, re.S | re.I):
                 cmd = _normalize_command(m.group(1))
                 for rx in _RECURSIVE_DELETE_PATTERNS:
                     if rx.search(cmd):
-                        return True, "Blueprint <nix_cmd> recursive delete requires explicit HITL approval."
+                        return True, "Blueprint <orion_cmd> recursive delete requires explicit HITL approval."
         return False, ""
 
     def explain_decision(self, tool_name: str, args: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:

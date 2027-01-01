@@ -1,0 +1,961 @@
+{
+ "recipes": [
+  {
+   "id": "blur_rise",
+   "name": "Blur rise",
+   "feel": "soft, premium, like a lens finding focus",
+   "best_for": [
+    "opening lines",
+    "luxury and calm brands",
+    "quotes",
+    "Arabic headlines"
+   ],
+   "arabic": "word",
+   "omni": {
+    "anim": "blurin",
+    "animOut": "blurin",
+    "by": "word",
+    "animTime": 0.6,
+    "stagger": 0.08
+   },
+   "hold_seconds": [
+    1.5,
+    4
+   ],
+   "how": "blurin only sharpens and shrinks the text to size; it does not lift it. For the rise, also set the layer's motion to rise (120 px over 0.7 s). Two to six words. If the background is busy, put a soft dark shape behind. Arabic: same settings by word, or by line with stagger 0.15 for a calmer read; blur never breaks the joins.",
+   "pitfalls": [
+    "The blur is about 14 px, so on type over 200 px it looks weak: add a blur effect with keyed radius 24 to 0",
+    "Text cannot be read until it is sharp, so start the hold count after the last word lands",
+    "The matching blurin exit takes as long as the entrance: use animOut none and motionOut fade when time is short"
+   ],
+   "sources": [
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    },
+    {
+     "title": "Kinetic Typography: Examples, Rules and How to Make It",
+     "url": "https://kinomo.app/blog/kinetic-typography"
+    },
+    {
+     "title": "Arabic Motion Graphics: Common Typography Problems and Best Practices",
+     "url": "https://animus-agency.com/insights/blog-arabic-motion-graphics"
+    }
+   ]
+  },
+  {
+   "id": "word_pop",
+   "name": "Word pop",
+   "feel": "lively, spoken, confident",
+   "best_for": [
+    "captions on a voice",
+    "hooks",
+    "lists of short words",
+    "social ads"
+   ],
+   "arabic": "word",
+   "omni": {
+    "anim": "pop",
+    "animOut": "fade",
+    "by": "word",
+    "animTime": 0.32,
+    "stagger": 0.1
+   },
+   "hold_seconds": [
+    0.8,
+    2.5
+   ],
+   "how": "pop overshoots about 10 percent and settles inside animTime. In Latin text every letter of the word swells round its own centre, so for a true whole-word pop use one text layer per word, anim none, with scale keys 0 s 60, 0.13 s 110, 0.23 s 97, 0.33 s 100, each word starting 0.1 s after the last. With a voice, start each word 1-2 frames before it is spoken. Arabic: works directly, each joined word pops whole; lay out words from right to left if you split them into layers.",
+   "pitfalls": [
+    "Popping every word removes emphasis: keep the big pop for the key word and fade the rest",
+    "Leave room beside words, the overshoot makes them about 10 percent wider",
+    "Raising stagger above 0.12 makes a normal sentence drag"
+   ],
+   "sources": [
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    },
+    {
+     "title": "Kinetic Typography: Examples, Rules and How to Make It",
+     "url": "https://kinomo.app/blog/kinetic-typography"
+    },
+    {
+     "title": "Kinetic typography: how to animate text that holds attention",
+     "url": "https://silvertake.video/en/blog/tipografia-cinetica-motion-graphics"
+    },
+    {
+     "title": "How to Create Bounce and Overshoot Expressions in After Effects",
+     "url": "https://aftereffectscloud.com/2026/08/09/how-to-create-bounce-and-overshoot-expressions-in-adobe-after-effects/"
+    }
+   ]
+  },
+  {
+   "id": "line_mask_rise",
+   "name": "Line mask rise",
+   "feel": "clean, editorial, precise",
+   "best_for": [
+    "headlines of two or three lines",
+    "editorial and corporate films",
+    "section titles"
+   ],
+   "arabic": "line",
+   "omni": {
+    "anim": "rise",
+    "animOut": "fade",
+    "by": "line",
+    "animTime": 0.6,
+    "stagger": 0.12
+   },
+   "hold_seconds": [
+    1.5,
+    4
+   ],
+   "how": "The settings alone are an approximation: lines rise and fade in, with no hard edge. For the real mask, make one text layer per line with anim none. Key y from its resting place plus 1.2 x size to its resting place over 0.6 s (add the layer's start to key times). Add the wipe effect with angle 90, feather 0.001 and a fixed done = 1 - (y of the edge / frame height), the edge sitting just under the descenders: everything below that frame line is hidden, so the words appear from behind it. Start each line 0.12 s after the one above. On a flat background a rectangle in the background colour above the text does the same job. Arabic: move whole lines and put the edge lower, because Arabic tails hang deeper than Latin ones.",
+   "pitfalls": [
+    "An edge placed too high cuts off g, y or Arabic tails for the whole hold",
+    "The wipe line is fixed to the frame, so do not move the camera or text block while it is on",
+    "Keep opacity at 100 in the masked version: a fade spoils the crisp edge"
+   ],
+   "sources": [
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    },
+    {
+     "title": "After Effects text animation: motion graphics techniques",
+     "url": "https://trydemotion.com/blog/after-effects-text-animation-tutorial"
+    },
+    {
+     "title": "Arabic Motion Graphics: Common Typography Problems and Best Practices",
+     "url": "https://animus-agency.com/insights/blog-arabic-motion-graphics"
+    }
+   ]
+  },
+  {
+   "id": "typewriter",
+   "name": "Typewriter",
+   "feel": "curious, tense, someone is writing now",
+   "best_for": [
+    "prompts and search bars",
+    "code and messages",
+    "dates and places",
+    "short confessions"
+   ],
+   "arabic": "word",
+   "omni": {
+    "anim": "typewriter",
+    "animOut": "none",
+    "by": "letter",
+    "animTime": 0.05,
+    "stagger": 0.055
+   },
+   "hold_seconds": [
+    1,
+    3
+   ],
+   "how": "Letters appear one by one at about 18 a second and nothing slides. Align left so the start stays put. There is no built-in caret: add a thin rectangle shape and key its x with pairs of close keys per letter for steps, or simply place it at the end of the finished line and blink its opacity after typing. Cut out, or use motionOut fade. Arabic: Omni shows it word by word, never letter by letter; use by word with stagger 0.28 and align right.",
+   "pitfalls": [
+    "Forty letters take over two seconds: keep it to one short line",
+    "Centred lines look odd because typing starts in the middle of nowhere",
+    "Key sound on every letter gets tiring; use a soft bed of taps"
+   ],
+   "sources": [
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    },
+    {
+     "title": "Typewriter Captions for Videos",
+     "url": "https://www.videocaptions.ai/caption-styles/typewriter"
+    },
+    {
+     "title": "Kinetic Typography: Examples, Rules and How to Make It",
+     "url": "https://kinomo.app/blog/kinetic-typography"
+    }
+   ]
+  },
+  {
+   "id": "decode_scramble",
+   "name": "Decode",
+   "feel": "technical, secret, data being cracked",
+   "best_for": [
+    "tech and security",
+    "game titles",
+    "codes and IDs",
+    "single key words"
+   ],
+   "arabic": "word",
+   "omni": {
+    "anim": "decode",
+    "animOut": "fade",
+    "by": "letter",
+    "animTime": 0.45,
+    "stagger": 0.04
+   },
+   "hold_seconds": [
+    1.2,
+    3
+   ],
+   "how": "Each letter shows changing signs in its final place, then locks from left to right. Best with one to three words in a wide or monospaced font, all capitals. Add glow amount 0.6 for a screen feel. The signs change about 22 times a second and cannot be slowed. Arabic: Omni swaps each word for running digits, then shows the joined word whole; use by word, animTime 0.5, stagger 0.15.",
+   "pitfalls": [
+    "Never use it on text that must be read quickly",
+    "In narrow or proportional fonts the wide random signs overlap their neighbours",
+    "Over 20 letters the wait becomes longer than the reading"
+   ],
+   "sources": [
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    },
+    {
+     "title": "Scramble Captions Generator: Decode Effect",
+     "url": "https://www.videocaptions.ai/caption-styles/scramble"
+    }
+   ]
+  },
+  {
+   "id": "wave_float",
+   "name": "Wave float",
+   "feel": "gentle, dreamy, playful",
+   "best_for": [
+    "music and children's topics",
+    "water, air and sleep",
+    "one-word loops",
+    "end cards"
+   ],
+   "arabic": "word",
+   "omni": {
+    "anim": "wave",
+    "animOut": "wave",
+    "by": "letter",
+    "animTime": 0.6,
+    "stagger": 0.04
+   },
+   "hold_seconds": [
+    1.5,
+    5
+   ],
+   "how": "The text fades in while letters ride a sine wave of 16 percent of the size, about two waves in three seconds, and it never stops during the layer. Keep animOut on wave: any other exit makes the letters jump to the line first. The height and speed are fixed; for a smaller wave use anim fade with the wave effect at height 6, reach 400, speed 0.4. Arabic: words bob as whole units with by word; for a finer ripple through joined letters use anim fade plus that gentle wave effect on the line.",
+   "pitfalls": [
+    "Text that keeps moving is slower to read: one to four words only",
+    "Do not add the float loop on top, the two movements fight",
+    "Thin fonts shimmer when they move all the time"
+   ],
+   "sources": [
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    },
+    {
+     "title": "Kinetic Typography: Examples, Rules and How to Make It",
+     "url": "https://kinomo.app/blog/kinetic-typography"
+    }
+   ]
+  },
+  {
+   "id": "flip_cards",
+   "name": "Flip cards",
+   "feel": "snappy, mechanical, a reveal",
+   "best_for": [
+    "before and after",
+    "comparisons",
+    "prices and dates",
+    "quiz answers"
+   ],
+   "arabic": "word",
+   "omni": {
+    "anim": "none",
+    "animOut": "fade",
+    "by": "word",
+    "animTime": 0.2,
+    "stagger": 0,
+    "keys": {
+     "rx": [
+      [
+       0,
+       -90
+      ],
+      [
+       0.3,
+       10
+      ],
+      [
+       0.45,
+       0
+      ]
+     ]
+    }
+   },
+   "hold_seconds": [
+    1,
+    2.5
+   ],
+   "how": "The keys tilt the layer from edge-on to flat with a small overshoot, in real perspective. They turn the whole layer, so use one text layer per word, starting 0.1 s apart. For a card, put a rounded rectangle under each word with the same keys. To change a card's word, turn the old layer to 90 in 0.2 s, cut, and start the new one. The built-in anim flip only squeezes each letter's width; use it for a quick cheap version. Arabic: works fully because the joined word turns as one picture; start with the right-hand word.",
+   "pitfalls": [
+    "A layer holding a whole paragraph swings like a door: split it",
+    "Card and word must share the same centre and keys or they drift apart",
+    "Do not flip more than five cards in a row"
+   ],
+   "sources": [
+    {
+     "title": "3D Character Flip Reveal",
+     "url": "https://webdevpuneet.com/ui-snippets/char-flip-reveal-3d/"
+    },
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    }
+   ]
+  },
+  {
+   "id": "tracking_spread",
+   "name": "Tracking spread",
+   "feel": "cinematic, slow, expensive",
+   "best_for": [
+    "film titles",
+    "brand names",
+    "chapter titles",
+    "short capitals"
+   ],
+   "arabic": "no",
+   "omni": {
+    "anim": "fade",
+    "animOut": "fade",
+    "by": "line",
+    "animTime": 0.7,
+    "stagger": 0,
+    "keys": {
+     "spacing": [
+      [
+       0,
+       60
+      ],
+      [
+       1.4,
+       8
+      ]
+     ]
+    }
+   },
+   "hold_seconds": [
+    1.5,
+    4
+   ],
+   "how": "Spacing closes from 60 to 8 px while the line fades in, then stays still for reading. To open instead, swap the values (0 to 40 over 2 s). Values are pixels: scale them to about 0.5 and 0.08 of the size. Use one to three words in capitals. Arabic: spacing does not apply, since it would pull joined letters apart. Use a line fade with scale keys 108 to 100 over 1.4 s, or type a longer kashida into the word by hand.",
+   "pitfalls": [
+    "Check the width at the widest moment, or the ends leave the frame",
+    "Lower case words fall apart when wide",
+    "Stop the spacing before the viewer has to read a long title"
+   ],
+   "sources": [
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    },
+    {
+     "title": "Tracking In: CSS Text Animation",
+     "url": "https://www.aicssanimations.com/directory/Text-Animations/tracking-in"
+    },
+    {
+     "title": "How To Create Cinematic Titles in After Effects",
+     "url": "https://www.miracamp.com/learn/after-effects/create-cinematic-titles"
+    },
+    {
+     "title": "Kinetic Typography: Examples, Rules and How to Make It",
+     "url": "https://kinomo.app/blog/kinetic-typography"
+    }
+   ]
+  },
+  {
+   "id": "scale_slam",
+   "name": "Scale slam",
+   "feel": "heavy, loud, final",
+   "best_for": [
+    "hooks",
+    "big numbers",
+    "trailers",
+    "the drop in the music"
+   ],
+   "arabic": "line",
+   "omni": {
+    "anim": "fade",
+    "animOut": "fade",
+    "by": "line",
+    "animTime": 0.1,
+    "stagger": 0,
+    "keys": {
+     "scale": [
+      [
+       0,
+       240
+      ],
+      [
+       0.2,
+       95
+      ],
+      [
+       0.28,
+       102
+      ],
+      [
+       0.36,
+       100
+      ]
+     ]
+    }
+   },
+   "hold_seconds": [
+    0.7,
+    2
+   ],
+   "how": "The line starts at 240 percent, hits on 0.2 s and settles by 0.36 s. Put the drum hit on 0.2 s, not on the layer start. For the shake, parent text and picture to a null and key its x and y from the hit: 14, -10, 6, -3, 0 px, two frames apart. The shake loop never fades, so do not leave it on. Add a dirblur or zoomblur copy during the first 0.2 s for speed. Arabic: slam the whole word or line; the joins stay intact.",
+   "pitfalls": [
+    "More than one slam every few seconds stops feeling big",
+    "Long lines leave the frame at 240 percent: one to three words",
+    "A slam with no sound looks like a mistake"
+   ],
+   "sources": [
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    },
+    {
+     "title": "Video Bounce Effect Tutorial: Dynamic Motion Graphics",
+     "url": "https://domer.io/blog/video-bounce-effect-tutorial-motion-graphics"
+    },
+    {
+     "title": "How to Create Bounce and Overshoot Expressions in After Effects",
+     "url": "https://aftereffectscloud.com/2026/08/09/how-to-create-bounce-and-overshoot-expressions-in-adobe-after-effects/"
+    }
+   ]
+  },
+  {
+   "id": "stack_build",
+   "name": "Stack build",
+   "feel": "rhythmic, growing, a poster being built",
+   "best_for": [
+    "manifestos",
+    "lists of benefits",
+    "song lyrics",
+    "editorial posters"
+   ],
+   "arabic": "line",
+   "omni": {
+    "anim": "rise",
+    "animOut": "fade",
+    "by": "line",
+    "animTime": 0.4,
+    "stagger": 0.3
+   },
+   "hold_seconds": [
+    1.5,
+    3.5
+   ],
+   "how": "One text layer with a line break after each phrase; each line rises 0.3 s after the last. Set stagger to the beat (0.5 at 120 BPM). Lines stay in place: Omni does not push older lines up. For that, use one layer per line, parent them to a null and key the null's y up by one line height each time. Different sizes per line also need separate layers. Arabic: works directly by line; align right.",
+   "pitfalls": [
+    "Lines of very different length leave holes: break by meaning and adjust the size",
+    "More than four lines become a paragraph",
+    "The hold must cover the last line, not the first"
+   ],
+   "sources": [
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    },
+    {
+     "title": "After Effects text animation: motion graphics techniques",
+     "url": "https://trydemotion.com/blog/after-effects-text-animation-tutorial"
+    },
+    {
+     "title": "Kinetic Typography: Examples, Rules and How to Make It",
+     "url": "https://kinomo.app/blog/kinetic-typography"
+    }
+   ]
+  },
+  {
+   "id": "highlight_swipe",
+   "name": "Highlight swipe",
+   "feel": "clear, teaching, look here",
+   "best_for": [
+    "documentary and news",
+    "quotes and articles",
+    "one key word in a sentence"
+   ],
+   "arabic": "word",
+   "omni": {
+    "anim": "fade",
+    "animOut": "fade",
+    "by": "word",
+    "animTime": 0.35,
+    "stagger": 0.05
+   },
+   "hold_seconds": [
+    1.5,
+    4
+   ],
+   "how": "The settings are for the text; the marker is an extra layer directly below it. Add a shape of kind path with points [[-w/2,0],[w/2,0]], w being the word's width plus 30 px, stroke in the marker colour, strokeWidth about 1.05 x text size, placed at the word's centre. Key reveal 0 to 100 over 0.4 s, starting about 0.2 s after the sentence has landed. Its round ends look like a pen. For a square box use a rect: key width from 1 to w and, with the same times, x from the left edge to the centre. Use blend multiply on paper backgrounds. Words have no automatic position: check with studio_look, or put the key word on its own layer. Arabic: list the points from right to left, [[w/2,0],[-w/2,0]].",
+   "pitfalls": [
+    "Dark marker under dark text kills contrast",
+    "Highlight one phrase per screen",
+    "If the text moves after the swipe, parent the marker to it"
+   ],
+   "sources": [
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    },
+    {
+     "title": "How to Make a Highlight Text Animation for Video",
+     "url": "https://autoae.online/blog/how-to-make-highlight-text-animation-video"
+    }
+   ]
+  },
+  {
+   "id": "count_up",
+   "name": "Count up",
+   "feel": "proof, progress, growing excitement",
+   "best_for": [
+    "statistics",
+    "money and growth",
+    "scores",
+    "year in review"
+   ],
+   "arabic": "line",
+   "omni": {
+    "anim": "none",
+    "animOut": "fade",
+    "by": "line",
+    "animTime": 0.25,
+    "stagger": 0,
+    "keys": {
+     "scale": [
+      [
+       0,
+       108
+      ],
+      [
+       0.2,
+       100
+      ]
+     ]
+    }
+   },
+   "hold_seconds": [
+    1.5,
+    3
+   ],
+   "how": "Omni cannot run a number inside one layer, so build it from steps. Make 12 to 20 text layers in the same place, anim and animOut none, each ending exactly when the next starts. Spread values by v = final x (1 - (1 - p)^3), p going from 0 to 1, over 1.0 to 1.4 s, and make the last three steps longer. The settings above belong to the last layer, the true value, which lands with a small bump and stays. Put the unit or label on its own still layer. Use a font with equal-width digits, or keep the number centred and the same number of digits. Arabic: numbers may use Arabic-Indic digits in every step; bring the label in as a whole line.",
+   "pitfalls": [
+    "Never end on a rounded or wrong value: check the last layer",
+    "Gaps between steps cause a flicker",
+    "Counting takes attention, so do not show another sentence at the same time"
+   ],
+   "sources": [
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    },
+    {
+     "title": "Remotion counter animation",
+     "url": "https://snapcn.dev/remotion-counter-animation"
+    },
+    {
+     "title": "6 ways to animate a changing number",
+     "url": "https://vibedesign.tips/035-number-transitions/"
+    }
+   ]
+  },
+  {
+   "id": "drop_bounce",
+   "name": "Drop bounce",
+   "feel": "fun, heavy, physical",
+   "best_for": [
+    "games and food",
+    "children and sport",
+    "playful brand names",
+    "sale words"
+   ],
+   "arabic": "word",
+   "omni": {
+    "anim": "drop",
+    "animOut": "fade",
+    "by": "word",
+    "animTime": 0.35,
+    "stagger": 0.09,
+    "keys": {
+     "scale": [
+      [
+       0,
+       100
+      ],
+      [
+       0.3,
+       100
+      ],
+      [
+       0.38,
+       94
+      ],
+      [
+       0.48,
+       102
+      ],
+      [
+       0.58,
+       100
+      ]
+     ]
+    }
+   },
+   "hold_seconds": [
+    0.8,
+    2.5
+   ],
+   "how": "The settings are an approximation: drop has no bounce, so the scale keys give the block one landing dip. For a real bounce use one text layer per word with anim none, parented to a null at its resting place and with x 0. Key y (now measured from the null): 0 s -900, 0.28 s 0, 0.40 s -90, 0.52 s 0, 0.60 s -22, 0.68 s 0. Start words 0.08 s apart. Omni scales width and height together, so there is no squash and stretch on text. Arabic: same build with whole words, the right-hand word first.",
+   "pitfalls": [
+    "Two rebounds are enough; more looks like rubber",
+    "The hit sound belongs on 0.28 s, the first contact",
+    "Do not bounce serious or sad messages"
+   ],
+   "sources": [
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    },
+    {
+     "title": "Video Bounce Effect Tutorial: Dynamic Motion Graphics",
+     "url": "https://domer.io/blog/video-bounce-effect-tutorial-motion-graphics"
+    },
+    {
+     "title": "How to Create Bounce and Overshoot Expressions in After Effects",
+     "url": "https://aftereffectscloud.com/2026/08/09/how-to-create-bounce-and-overshoot-expressions-in-adobe-after-effects/"
+    }
+   ]
+  },
+  {
+   "id": "spin_in",
+   "name": "Spin in",
+   "feel": "energetic, cheeky, mechanical",
+   "best_for": [
+    "one-word titles",
+    "sport and games",
+    "logos and badges"
+   ],
+   "arabic": "word",
+   "omni": {
+    "anim": "spin",
+    "animOut": "fade",
+    "by": "letter",
+    "animTime": 0.45,
+    "stagger": 0.035
+   },
+   "hold_seconds": [
+    0.8,
+    2
+   ],
+   "how": "Each letter turns 120 degrees while it grows to size. Only for one short word. For a tougher strike, use anim none on a one-word layer with rz keys 0 s -16, 0.2 s 3, 0.32 s 0 and scale keys 0 s 135, 0.2 s 98, 0.32 s 100. Arabic: words turn as whole units; the strike version is better, since a long joined word turning 120 degrees sweeps over its neighbours.",
+   "pitfalls": [
+    "Tiny spinning letters are unreadable until the end: keep the total under 0.8 s",
+    "Do not add the spin loop, it never lands",
+    "Full turns look dated unless the style is retro"
+   ],
+   "sources": [
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    },
+    {
+     "title": "Kinetic Typography: Examples, Rules and How to Make It",
+     "url": "https://kinomo.app/blog/kinetic-typography"
+    }
+   ]
+  },
+  {
+   "id": "outline_fill",
+   "name": "Outline to fill",
+   "feel": "building up, from idea to real",
+   "best_for": [
+    "launches",
+    "sport and fashion",
+    "before and after",
+    "repeating a key word"
+   ],
+   "arabic": "word",
+   "omni": {
+    "anim": "fade",
+    "animOut": "fade",
+    "by": "word",
+    "animTime": 0.35,
+    "stagger": 0.12
+   },
+   "hold_seconds": [
+    1.2,
+    3
+   ],
+   "how": "Needs two layers in the same place. Below: the outline copy, color #000000, stroke in the bright colour and blend screen, so its black fill disappears on a dark background; on a light one set color to the background colour instead. Above, starting 0.5 s later: the filled copy with these settings, filling word by word. For a sweep fill use anim none on the filled copy plus the wipe effect with angle 180 and done keyed 1 to 0 over 0.7 s (done covers the whole frame, so start and end it at the text's edges; effect keys use composition seconds). The line cannot be drawn on like a pen. Arabic: the word stays joined in both layers; use wipe angle 0 so it fills from the right.",
+   "pitfalls": [
+    "Both copies need the same text, font, size and spacing",
+    "The stroke is always 8 percent of the size, so thin fonts turn into blobs",
+    "Some fonts show overlaps where Arabic letters join: test the font first"
+   ],
+   "sources": [
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    },
+    {
+     "title": "How to Add a Stroke or Outline in After Effects",
+     "url": "https://leggerolab.com/layerstyles-pro/guides/stroke-outline-after-effects"
+    }
+   ]
+  },
+  {
+   "id": "light_sweep",
+   "name": "Light sweep",
+   "feel": "polished, premium, a short gleam",
+   "best_for": [
+    "logos",
+    "luxury and metal looks",
+    "the end card",
+    "awards"
+   ],
+   "arabic": "line",
+   "omni": {
+    "anim": "fade",
+    "animOut": "fade",
+    "by": "line",
+    "animTime": 0.5,
+    "stagger": 0,
+    "fx": [
+     {
+      "type": "lightsweep",
+      "v": {
+       "amount": 0.9,
+       "width": 0.1,
+       "angle": 20,
+       "speed": 0.35
+      }
+     }
+    ]
+   },
+   "hold_seconds": [
+    2,
+    3.5
+   ],
+   "how": "The beam crosses the middle of the frame 0.5 / speed seconds after the layer starts, here 1.4 s, and returns every 1 / speed seconds, here 2.9 s. Keep the layer shorter than 4 s for one pass, or key amount to 0 after it. The text must be mid-tone, such as #b9b2a3 or gold: pure white cannot get brighter and black never lights up. Add bevel depth 1 for metal. Arabic: works on the whole line; the beam always travels left to right, so for a right-to-left pass turn angle to 90 and let it travel vertically instead, or accept the direction.",
+   "pitfalls": [
+    "On white text nothing is visible",
+    "One pass is elegant, a loop looks like a cheap banner",
+    "A wide beam simply flashes the word"
+   ],
+   "sources": [
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    },
+    {
+     "title": "How to use the CC Light Sweep effect in After Effects",
+     "url": "https://effectscollective.com/article/how-to-use-the-cc-light-sweep-effect-in-after-effects/"
+    }
+   ]
+  },
+  {
+   "id": "glitch_hit",
+   "name": "Glitch hit",
+   "feel": "broken, urgent, digital",
+   "best_for": [
+    "beat hits",
+    "tech and gaming",
+    "cuts between scenes",
+    "a warning word"
+   ],
+   "arabic": "line",
+   "omni": {
+    "anim": "none",
+    "animOut": "none",
+    "by": "line",
+    "animTime": 0.05,
+    "stagger": 0,
+    "fx": [
+     {
+      "type": "glitch",
+      "v": {
+       "amount": 1.4,
+       "speed": 24,
+       "bands": 22
+      }
+     },
+     {
+      "type": "rgbsplit",
+      "v": {
+       "amount": 7,
+       "angle": 0
+      }
+     }
+    ]
+   },
+   "hold_seconds": [
+    0.8,
+    2
+   ],
+   "how": "These settings are for a burst, not for the whole title. Cut the title into three layers in a row: clean, a burst copy of 0.13 to 0.2 s with these effects on the beat, and clean again. Or use one layer and key both amounts 0, up, 0 (effect keys use composition seconds). The tearing is random and is quiet on nearly half its ticks, so check the frame with studio_look and shift the burst or change speed if it is empty. Arabic: safe, because the effect works on the finished picture; keep amount under 1 so dots stay with their letters.",
+   "pitfalls": [
+    "Two or three bursts in a few seconds are plenty",
+    "Never flash more than three times in one second",
+    "A big colour split looks like a broken export"
+   ],
+   "sources": [
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    },
+    {
+     "title": "Glitch Text Effect in After Effects",
+     "url": "https://www.toolskite.com/blog/glitch-text-effect-after-effects"
+    },
+    {
+     "title": "Kinetic Typography: Examples, Rules and How to Make It",
+     "url": "https://kinomo.app/blog/kinetic-typography"
+    }
+   ]
+  },
+  {
+   "id": "depth_push",
+   "name": "Depth push",
+   "feel": "immersive, epic, travelling",
+   "best_for": [
+    "trailers",
+    "openers",
+    "a chain of short words",
+    "3D product scenes"
+   ],
+   "arabic": "line",
+   "omni": {
+    "anim": "fade",
+    "animOut": "fade",
+    "by": "line",
+    "animTime": 0.35,
+    "stagger": 0,
+    "keys": {
+     "z": [
+      [
+       0,
+       3000
+      ],
+      [
+       0.9,
+       0
+      ],
+      [
+       3,
+       -120
+      ]
+     ]
+    }
+   },
+   "hold_seconds": [
+    1,
+    2.5
+   ],
+   "how": "A single line comes from far away, lands at 0.9 s and keeps creeping forward so the hold stays alive. To fly through words, set three to true, put words at z 0, 1400 and 2800, add a camera and key its z forward by 1400 per word, slowing down at each one. Key each word's opacity to 0 as the camera reaches it, before it fills the frame. If the scene has lights they also light the text: add an ambient light. The letters are flat cards with no thickness; real thick type must be a model from studio_blender. Arabic: whole words or lines are flat cards too, so joins are safe.",
+   "pitfalls": [
+    "Words far away are too small to read: count reading time from the landing",
+    "Do not let the camera turn much, flat letters become thin",
+    "Constant speed feels like a screensaver: slow down for each word"
+   ],
+   "sources": [
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    },
+    {
+     "title": "How to Make Text Fly Through 3D Space in After Effects",
+     "url": "https://aejuice.com/blog/how-to-make-text-fly-through-3d-space-in-after-effects/"
+    }
+   ]
+  },
+  {
+   "id": "echo_repeat",
+   "name": "Echo repeat",
+   "feel": "rhythmic, bold, musical",
+   "best_for": [
+    "music and fashion",
+    "one-word hooks",
+    "sport",
+    "posters in motion"
+   ],
+   "arabic": "line",
+   "omni": {
+    "anim": "rise",
+    "animOut": "fade",
+    "by": "line",
+    "animTime": 0.45,
+    "stagger": 0
+   },
+   "hold_seconds": [
+    0.8,
+    2
+   ],
+   "how": "The settings are for the front word; the echo is built from copies, as Omni has no echo effect. Put three to five copies below it. For a trail, use the same settings and place, start each copy 0.05 s later with opacity 45, 28, 15: they show only while the word moves. For a standing repeat, also move each copy 0.9 x size further down, start them 0.07 s apart, and make them outlines (color #000000, a stroke, blend screen). End the copies first. Arabic: same build with the whole word; leave 1.2 x size between copies so dots and tails do not collide.",
+   "pitfalls": [
+    "Echoes as bright as the front word make both unreadable",
+    "Remember to change the text in every copy",
+    "More than six copies is clutter on a phone"
+   ],
+   "sources": [
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    },
+    {
+     "title": "Text Trail Effect in After Effects",
+     "url": "https://m.youtube.com/watch?v=Iq9A7fFHOw0"
+    }
+   ]
+  },
+  {
+   "id": "word_swap",
+   "name": "Word swap",
+   "feel": "smart, flexible, one idea with many answers",
+   "best_for": [
+    "value propositions",
+    "who it is for",
+    "feature lists",
+    "app launches"
+   ],
+   "arabic": "word",
+   "omni": {
+    "anim": "rise",
+    "animOut": "drop",
+    "by": "word",
+    "animTime": 0.28,
+    "stagger": 0
+   },
+   "hold_seconds": [
+    0.9,
+    2.5
+   ],
+   "how": "The fixed part of the line is one still text layer. Each changing word is its own layer with these settings: it comes from below and leaves upwards, because drop used as an exit goes up. Start the next word about 0.1 s before the last one ends. Align left, and place each word so its left edge matches: x is the centre, so x = left edge + half its width. Give the slot the width of the longest word, or put it last or on its own line. For a hard slot edge use the wipe mask from line_mask_rise. Three to five words, the best one last and held longest. Arabic: match right edges instead, x = right edge minus half the width, and check that every word agrees in gender and number with the fixed part.",
+   "pitfalls": [
+    "If the fixed words shift at each change, the eye has to read again",
+    "Words of very different length leave a hole in the line",
+    "Swapping faster than one word in 0.8 s cannot be read"
+   ],
+   "sources": [
+    {
+     "title": "Rotating text animation in WordPress: timing and layout",
+     "url": "https://motionkit.io/blog/rotating-text-animation-wordpress"
+    },
+    {
+     "title": "CSS Text Animation: Free Effects to Copy",
+     "url": "https://we.inc/components/collections/css-text-animation"
+    },
+    {
+     "title": "Text styles master prompts (user's notes)",
+     "url": "template:Text_Styles_Prompts.md"
+    }
+   ]
+  }
+ ]
+}

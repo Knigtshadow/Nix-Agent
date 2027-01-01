@@ -11,13 +11,22 @@
       "port": 3000
     },
     {
-      "name": "nix-backend",
+      "name": "orion-backend",
       "runtimeExecutable": "cmd",
       "runtimeArgs": [
         "/c",
-        "scripts\\start_nix2.cmd"
+        "scripts\\start_orion2.cmd"
       ],
       "port": 8082
+    },
+    {
+      "name": "orion-bench",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set PYTHONUTF8=1&& set ORION_HOST=127.0.0.1&& set ORION_PORT=8097&& set ORION_CLAUDE_ONLY=0&& set ORION_ENGINE_PROXY=http://127.0.0.1:8645&& (if not exist bench_work mkdir bench_work)&& set ORION_WORKSPACE=%CD%\\bench_work&& python tools\\server.py"
+      ],
+      "port": 8097
     }
   ]
 }

@@ -4,7 +4,7 @@
   const { $, esc, h, api, state } = N;
   let data = null, asked = 0, names = null;
 
-  /* our own marks for the plugins that ship with Nix */
+  /* our own marks for the plugins that ship with Orion */
   const OWN = {
     swarm: 'M12 3.2l3.4 2v3.900L12 11 8.6 9.100V5.200zM7.6 12.200l3.4 2v3.900l-3.400 1.900-3.400-1.900v-3.900zM16.4 12.200l3.4 2v3.900l-3.400 1.900-3.400-1.900v-3.900z',
     code_assistant: 'M8.5 7L3.500 12l5 5M15.5 7l5 5-5 5', security_audit: 'M12 3l7 2.700V11c0 4.600-2.900 8.300-7 10-4.100-1.700-7-5.400-7-10V5.700zM9 11.800l2.200 2.200 4-4.200',

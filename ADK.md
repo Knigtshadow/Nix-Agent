@@ -1,12 +1,12 @@
-# Nix Agent 2 — High-Tier ADK Multi-Agent Engine Plan
-> **Target Repository:** `D:\AI projects\Nix-Agent-2\`  
-> **Scope:** Autonomous **Coding / App & Plugin Development**, **Video Editing & Motion Graphics**, and **Graphic Design & Presentations** — powered by an ADK-style multi-agent engine with full **Chat / Tasks** parity and shared backend support for **Nix Studio**.
+# Orion — High-Tier ADK Multi-Agent Engine Plan
+> **Target Repository:** `D:\AI projects\Orion\`  
+> **Scope:** Autonomous **Coding / App & Plugin Development**, **Video Editing & Motion Graphics**, and **Graphic Design & Presentations** — powered by an ADK-style multi-agent engine with full **Chat / Tasks** parity and shared backend support for **Orion Studio**.
 
 ---
 
-## 1. Model Strategy (Antigravity / Nix Model Lineup)
+## 1. Model Strategy (Antigravity / Orion Model Lineup)
 
-Instead of routing every step to one model, Nix Agent 2 separates **Orchestration (thinking & planning)** from **Execution (fast tool calls & parallel work)**:
+Instead of routing every step to one model, Orion separates **Orchestration (thinking & planning)** from **Execution (fast tool calls & parallel work)**:
 
 | Role | Recommended Model | Effort | Responsibilities |
 | :--- | :--- | :--- | :--- |
@@ -21,11 +21,11 @@ Instead of routing every step to one model, Nix Agent 2 separates **Orchestratio
 
 ## 2. Core ADK-Inspired Engine Architecture
 
-Model the Nix Agent 2 backend (`tools/server.py` + `tools/adk_engine/`) on Google's **Agent Development Kit (ADK)** patterns:
+Model the Orion backend (`tools/server.py` + `tools/adk_engine/`) on Google's **Agent Development Kit (ADK)** patterns:
 
 ```mermaid
 flowchart TD
-    UI["Nix Agent 2 UI & Nix Studio\n(Chat Mode | Tasks Mode | Live Voice)"]
+    UI["Orion UI & Orion Studio\n(Chat Mode | Tasks Mode | Live Voice)"]
     API["JSON-RPC / SSE Gateway\n(tools/server.py)"]
     ORCH["OrchestratorAgent\n(Gemini 4 Carbon / Neon)"]
     SEQ["SequentialAgent\n(Plan -> Build -> Verify -> Deliver)"]
@@ -76,7 +76,7 @@ flowchart TD
 ## 4. Specialized Subagent Domains
 
 ### A. Coding, Applications & Plugins Subagent
-- **Capabilities**: Full-stack web apps, Python backends, Android/Capacitor apps, Antigravity/Nix plugins & MCP servers.
+- **Capabilities**: Full-stack web apps, Python backends, Android/Capacitor apps, Antigravity/Orion plugins & MCP servers.
 - **Tools**: Filesystem read/write/edit, sandboxed terminal, Git diff/review, internal Browser visual verification.
 - **Verification Loop**: Automatic syntax checks (`node --check`, `py_compile`), unit tests, and live headless UI verification before marking complete.
 
@@ -94,19 +94,19 @@ flowchart TD
 
 ---
 
-## 5. Memory, Reliability & Shared Nix Studio Protocol
+## 5. Memory, Reliability & Shared Orion Studio Protocol
 
 - **CoALA 4-Tier Memory Bank**:
   - *Working*: Active task state, selected project folder, open files.
   - *Episodic*: Past task run traces (what succeeded or failed).
   - *Semantic*: User preferences, brand colors, typography, coding conventions.
-  - *Procedural*: Reusable skills & templates (e.g., "YouTube Short Template", "Nix Plugin Scaffold").
+  - *Procedural*: Reusable skills & templates (e.g., "YouTube Short Template", "Orion Plugin Scaffold").
 - **Unified JSON-RPC / SSE Contract**:
-  - Both **Nix Agent 2** (full local dev workbench) and **Nix Studio** (streamlined creative/media workspace) connect to the same backend engine endpoints (`/api/agent/tasks/run`, `/api/agent/stream`, `/api/mcp/*`, `/api/memories`), emitting unified events (`plan`, `step`, `thought`, `tool`, `artifact`, `diff`, `verify`).
+  - Both **Orion** (full local dev workbench) and **Orion Studio** (streamlined creative/media workspace) connect to the same backend engine endpoints (`/api/agent/tasks/run`, `/api/agent/stream`, `/api/mcp/*`, `/api/memories`), emitting unified events (`plan`, `step`, `thought`, `tool`, `artifact`, `diff`, `verify`).
 
 ---
 
-## 6. Phased Implementation Roadmap (in `D:\AI projects\Nix-Agent-2\`)
+## 6. Phased Implementation Roadmap (in `D:\AI projects\Orion\`)
 
 ### Phase 1 — Core ADK Engine, Auto-Selector & Orchestrator (`tools/adk_engine/`)
 - [x] Create `tools/adk_engine/base.py` (`AgentContext`, `AgentEvent`, `BaseAgent`, `ToolRegistry`).
@@ -115,7 +115,7 @@ flowchart TD
 - [x] Create `tools/adk_engine/orchestrator.py` with auto-selection and model routing (`Gemini 4 Carbon`/`Neon` Orchestrator + `Gemini 4 Hydrogen` Executor).
 
 ### Phase 2 — Domain Subagents & Real Execution Bridges
-- [x] Build `tools/adk_engine/llm_bridge.py` connecting subagents to `nix_cli_engine` (with clean local fallback).
+- [x] Build `tools/adk_engine/llm_bridge.py` connecting subagents to `orion_cli_engine` (with clean local fallback).
 - [x] Build `tools/adk_engine/agents/coder.py` (coding, app & plugin scaffolding + syntax verification).
 - [x] Build `tools/adk_engine/agents/video.py` (FFmpeg real 1080p `.mp4` preview renderer + After Effects `ae_render.jsx` + `ae-ppro` MCP).
 - [x] Build `tools/adk_engine/agents/design.py` (real 3-slide `python-pptx` `.pptx` deck + interactive `deck_preview.html` + vector `.svg`).
@@ -129,13 +129,13 @@ flowchart TD
 - [x] Connect CoALA memory recall (`tools/adk_engine/memory_bridge.py`) before planning and record episodic runs after completion.
 - [x] Add one-click **"Save as Reusable Skill"** (`POST /api/adk/skills/save`, `GET /api/adk/skills`) in the Tasks UI.
 
-### Phase 5 — Verification & Nix Studio Bridge
+### Phase 5 — Verification & Orion Studio Bridge
 - [x] Run end-to-end automated tests across all 4 verticals (`code`, `video`, `design`, `research`) including real `.mp4` + `.pptx` generation, AutoSelector, memory, guardrails, async task sessions, and Viral Reel Engine in `tools/test_adk_engine.py` + `tools/test_strong_agent.py` (**16/16 pytest passing**).
-- [x] Expose the shared JSON-RPC/SSE client spec (`tools/adk_engine/studio_protocol.py`) for **Nix Studio**.
+- [x] Expose the shared JSON-RPC/SSE client spec (`tools/adk_engine/studio_protocol.py`) for **Orion Studio**.
 
 ### Phase 6 — Gemini Desktop Parity, Viral Reel Engine & Offline Media Models
 - [x] **Async Background Task Sessions & Guardrails** (`tools/adk_engine/task_manager.py`, `guardrails.py`): Independent task lifecycles (`queued/in_progress/requires_action/paused/completed/cancelled`), HITL approval gates, strict workspace sandboxing, and adversarial `CriticSubagent` + ACE reflection lessons.
 - [x] **Gemini Task UI Parity** (`frontend/components.js`, `frontend/app.js`): Sandboxed `/api/adk/artifact` preview server, inline interactive preview card (`.nw-inline-preview` with prev/next/Export/Fullscreen), vertical wrench-icon timeline (`.nw-spark-steps`), and top-right `Computer` / `Complete` pills.
 - [x] **Viral Reel & Video Montage Engine** (`tools/adk_engine/viral_reel_engine.py`, `agents/video.py`): Automated 9:16 high-retention montage blueprints (A-roll vs B-roll rules, 4-layer character cutout z-stack for text-behind-subject, kinetic captions, and After Effects `ae_render.jsx` generation).
 - [x] **Offline Media & Vision Model Downloader** (`tools/adk_engine/model_downloader.py`, `GET/POST /api/adk/media-models`, Settings → Models UI): Local management and download of `rvm-mobilenetv3`, `birefnet-lite`, `sam2-tiny`, `faster-whisper-small`, and `realesrgan-x2`.
-- [x] **Electron Desktop Wrapper** (`electron/main.js`, `scripts/start_nix2_electron.cmd`): Organized desktop launch entry point with archived legacy backups/logs.
+- [x] **Electron Desktop Wrapper** (`electron/main.js`, `scripts/start_orion2_electron.cmd`): Organized desktop launch entry point with archived legacy backups/logs.

@@ -1,4 +1,4 @@
-"""Dual-layer Memory Bank & Context Engineering Engine for Nix-Agent-2 (stdlib only).
+"""Dual-layer Memory Bank & Context Engineering Engine for Orion (stdlib only).
 
 Implements Google-style Context Engineering & Memory Bank patterns:
   1. Working Memory (Session): tracks active task goals, <current_plan> steps,

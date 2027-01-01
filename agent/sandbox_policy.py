@@ -1,4 +1,4 @@
-"""Nix Agent 2 — Command Sandbox Policy Engine (stdlib only).
+"""Orion — Command Sandbox Policy Engine (stdlib only).
 
 Evaluates shell commands before execution:
   - When `sandbox_enabled=True`:
@@ -9,10 +9,10 @@ Evaluates shell commands before execution:
         or any path resolving outside `workspace_root` via `Out-File`, `Set-Content`,
         `Add-Content`, `Remove-Item`, `Clear-Content`, `Move-Item`, `Copy-Item`,
         `New-Item`, `del`, `rmdir`, `rm`, or shell redirection (`>`, `>>`).
-      * Injects `NIX_SANDBOX=1` and `NIX_SANDBOX_ROOT=<workspace_root>`.
+      * Injects `ORION_SANDBOX=1` and `ORION_SANDBOX_ROOT=<workspace_root>`.
   - When `sandbox_enabled=False`:
       * Allows full unrestricted host shell execution.
-      * Injects `NIX_SANDBOX=0`.
+      * Injects `ORION_SANDBOX=0`.
 """
 from __future__ import annotations
 
@@ -192,15 +192,15 @@ def evaluate_command(
             "allowed": True,
             "sandboxed": False,
             "reason": "Sandbox disabled; full unrestricted host shell execution allowed.",
-            "env_overrides": {"NIX_SANDBOX": "0"},
+            "env_overrides": {"ORION_SANDBOX": "0"},
             "effective_cwd": str(requested_cwd),
         }
 
     # Clamp effective_cwd strictly inside workspace_root
     effective_cwd = requested_cwd if _is_within_workspace(requested_cwd, ws_root) else ws_root
     env_overrides = {
-        "NIX_SANDBOX": "1",
-        "NIX_SANDBOX_ROOT": str(ws_root),
+        "ORION_SANDBOX": "1",
+        "ORION_SANDBOX_ROOT": str(ws_root),
     }
 
     cmd_text = (command or "").strip()
@@ -281,8 +281,8 @@ def get_sandbox_status(sandbox_enabled: bool, workspace_root: str) -> dict[str, 
             "mode": "sandboxed",
             "workspace_root": str(ws_root),
             "env_overrides": {
-                "NIX_SANDBOX": "1",
-                "NIX_SANDBOX_ROOT": str(ws_root),
+                "ORION_SANDBOX": "1",
+                "ORION_SANDBOX_ROOT": str(ws_root),
             },
             "protections": [
                 "Workspace directory boundary clamping",
@@ -297,7 +297,7 @@ def get_sandbox_status(sandbox_enabled: bool, workspace_root: str) -> dict[str, 
         "sandbox_enabled": False,
         "mode": "unrestricted",
         "workspace_root": str(ws_root),
-        "env_overrides": {"NIX_SANDBOX": "0"},
+        "env_overrides": {"ORION_SANDBOX": "0"},
         "protections": [],
         "summary": "Sandbox OFF — full unrestricted host shell execution is enabled.",
     }

@@ -40,7 +40,7 @@
   }
 
   function userBubble(text, attachments) {
-    const el = h(`<div class="user-bubble"><div class="say">${esc(text)}</div></div>`);
+    const el = h(`<div class="user-bubble"><div class="say" dir="${N.dirOf(text)}">${esc(text)}</div></div>`);
     /* a long message shows its first lines; a click opens it */
     const say = $('.say', el);
     N.mentions.decorate(say);
@@ -86,10 +86,12 @@
     box.classList.add('history');
   }
 
-  let openSeq = 0;
+  let openSeq = 0, failed = null;
   async function open(cid) {
     const seq = ++openSeq;
+    failed = null;
     state.cid = cid;
+    emit('chat-switched');
     emit('route', 'chat');
     if (state.run && state.run.cid === cid) {
       thread().replaceChildren(...state.run.history, state.run.container);
@@ -97,22 +99,38 @@
       return;
     }
     N.sidebar.render(); emit('crumbs'); emit('run-state');
+    /* never leave the last chat's messages under this chat's name */
+    const slow = setTimeout(() => { if (seq === openSeq) { thread().replaceChildren(h('<div class="working">Opening conversation</div>')); renderChecklist([]); setHome(false); } }, 180);
     try {
-      const d = await api.get('/api/conversations/' + encodeURIComponent(cid));
+      const d = await api.get('/api/conversations/' + encodeURIComponent(cid)).finally(() => clearTimeout(slow));
       if (seq !== openSeq) return;
       state.artifacts = d.artifacts || [];
       renderHistory(d.messages || [], d.conversation && d.conversation.updated);
       renderChecklist([]);
       setHome(false); follow(true); emit('artifacts');
       const last = (d.messages || []).at(-1);
+      const ask = N.asks.all()[cid];
+      if (ask) {
+        /* a later message from the user means the question was answered or dropped */
+        if ((d.messages || []).some(m => m.role === 'user' && m.created > ask.at)) { N.asks.clear(cid); N.sidebar.render(); }
+        else { const back = { cid }; [].concat(ask.d).forEach(d => thread().appendChild(questionCard(back, d))); }
+      }
       /* a stored final answer means the run is over; replaying it would repeat old cards */
       if (last && !(last.role === 'assistant' && last.content && !last.tool_calls)) reattach(cid);
-    } catch (e) { if (seq === openSeq) toast('Could not open conversation: ' + e.message); }
+    } catch (e) {
+      if (seq !== openSeq) return;
+      failed = cid;
+      state.artifacts = []; renderChecklist([]); emit('artifacts');
+      thread().replaceChildren(errorBox('Could not open this conversation: ' + e.message, () => open(cid)));
+      setHome(false);
+    }
   }
+  on('link-back', () => { if (failed && failed === state.cid) open(failed); });
 
   function reset() {
-    openSeq++;
+    openSeq++; failed = null;
     state.cid = null; state.artifacts = [];
+    emit('chat-switched');
     thread().replaceChildren();
     renderChecklist([]);
     setHome(true);
@@ -157,12 +175,30 @@
     const q = (Array.isArray(d.questions) && d.questions[0]) || d;
     const multi = !!(q.is_multi_select || d.is_multi_select);
     const options = (q.options || d.options || []).map(o => typeof o === 'string' ? o : o.label || o.text || JSON.stringify(o));
-    const el = h(`<div class="ask"><h4>${esc(q.question || d.question || 'Question')}</h4>${d.context ? `<p class="note">${esc(d.context)}</p>` : ''}
-      <div class="opts">${options.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>
-      <div class="acts"><input type="text" placeholder="Or type your answer"><button class="btn primary">Send</button></div></div>`);
+    const el = h(`<div class="ask"><h4 dir="auto">${esc(q.question || d.question || 'Question')}</h4>${d.context ? `<p class="note" dir="auto">${esc(d.context)}</p>` : ''}
+      <div class="opts">${options.map((o, i) => `<button class="opt" dir="auto" data-i="${i}">${esc(o)}</button>`).join('')}</div>
+      <div class="acts"><input type="text" dir="auto" placeholder="Or type your answer" aria-label="Your answer"><button class="btn primary">Send</button></div></div>`);
     const chosen = new Set();
+    if (d.followup) el.dataset.followup = '1';
     const send = async answer => {
       if (!answer) return;
+      /* the run that asked is already over: the answer goes as the next message */
+      if (d.followup) {
+        if (state.run) return toast('Wait for the current task to finish');
+        const near = el.parentElement;
+        el.replaceWith(h(`<div class="note">Answered: ${esc(answer)}</div>`));
+        /* several questions at once: the answers go together, or the work would start with one still open */
+        const said = (run.answers = run.answers || []);
+        said.push(`My answer to "${q.question}": ${answer}`);
+        if (near && $('[data-followup]', run.container && run.container.contains(near) ? run.container : near)) return;
+        const message = said.splice(0).join('\n');
+        const turbo = state.permMode === 'turbo' || state.permMode === 'auto';
+        return N.chat.send({
+          conversation_id: state.cid, message,
+          model: state.model, engine: state.engine, effort: state.effort, profile: 'pro',
+          preset: turbo ? 'turbo' : 'review', perm_mode: state.permMode, auto_approve: turbo, project: N.sidebar.active(), orchestra: N.picker.orchestra()
+        });
+      }
       try {
         await api.post('/api/answer', { conversation_id: run.cid, call_id: d.id || d.qid, qid: d.id || d.qid, answer });
         el.replaceWith(h(`<div class="note">Answered: ${esc(answer)}</div>`));
@@ -215,8 +251,11 @@
       case 'start': {
         const isNew = !run.cid;
         run.cid = d.conversation_id;
+        run.readOnly = d.permission_mode === 'plan';
         if (isNew) {
-          if (state.cid === null && thread().contains(run.container)) state.cid = run.cid;
+          const here = state.cid === null && thread().contains(run.container);
+          if (here) state.cid = run.cid;
+          emit('chat-created', { cid: run.cid, here });
           N.sidebar.tag(run.cid, run.project);
           emit('conversations-changed');
         }
@@ -233,7 +272,7 @@
         t.endText(); t.tool(d.id, d.name, d.args, !d.status || d.status === 'running' ? 'running' : 'done', d.output, d.ok, d.parent);
         /* the headless Antigravity agent cannot ask for approval, so it refuses: say so */
         if (d.ok === false && String(d.output).includes('headless mode') || String(d.output).includes('user denied permission')) {
-          t.card(h('<div class="note">Command blocked: the headless engine cannot ask for approval here. Switch permissions in Security Center or Permissions to run commands.</div>'));
+          t.card(h('<div class="note">Command blocked: ' + (run.readOnly ? 'plan mode is read-only.' : 'the headless engine cannot ask for approval here. Switch permissions in Security Center or Permissions to run commands.') + '</div>'));
         }
         const plan = d.name === 'update_plan' && parseArgs(d.args).plan;
         if (plan) t.plan(planSteps(plan), 'Plan');
@@ -244,7 +283,7 @@
       case 'focus': if (d.focus) { t.label = String(d.focus); t.tick(); } break;
       case 'steps': t.plan(d.steps || [], d.title); break;
       case 'approval': t.card(approvalCard(run, d)); break;
-      case 'question': t.card(questionCard(run, d)); break;
+      case 'question': if (d.followup && run.cid) { N.asks.set(run.cid, run.asked = [...(run.asked || []), d]); N.sidebar.render(); } t.card(questionCard(run, d)); break;
       case 'auto_approved': t.note(`Auto-approved ${d.name || 'action'}`); break;
       case 'auto_decided': t.note(`Auto-${d.allowed ? 'allowed' : 'rejected'} ${d.name || 'action'}`); break;
       case 'subagent':
@@ -255,6 +294,7 @@
       case 'swarm':
       case 'swarm_message': t.note(`${d.agent || 'Swarm'}: ${d.text || d.summary || d.title || ''}`); break;
       case 'browser': t.note(`${d.action || 'Browser'} ${d.url || d.title || ''}`); break;
+      case 'router': t.card(h('<div class="note">' + esc(d.text || '') + '</div>')); break;
       case 'model_fallback': toast(`Model unavailable — switching to ${d.model}`); break;
       case 'mode': toast(`${d.command}: ${d.label}`); break;
       case 'artifact': t.artifacts.push(d); if (run.cid) refreshArtifacts(run.cid); break;
@@ -267,7 +307,7 @@
   }
 
   function errorBox(message, retry) {
-    const el = h(`<div class="error-box"><span>${esc(message)}</span>${retry ? '<button class="btn">Retry</button>' : ''}</div>`);
+    const el = h(`<div class="error-box" role="alert"><span>${esc(message)}</span>${retry ? '<button class="btn">Retry</button>' : ''}</div>`);
     if (retry) $('.btn', el).onclick = () => { el.remove(); retry(); };
     return el;
   }
@@ -304,7 +344,7 @@
     for (let i = 1; i <= 4 && !run.finished && !run.stopped && run.cid; i++) {
       await new Promise(r => setTimeout(r, 700 * i));
       try {
-        const res = await fetch(`/api/conversations/${encodeURIComponent(run.cid)}/events?after=${run.seq}`, { signal: run.abort.signal });
+        const res = await fetch(`/api/conversations/${encodeURIComponent(run.cid)}/events?after=${run.seq}`, { credentials: 'same-origin', signal: run.abort.signal });
         if (!isStream(res)) return;
         await pump(run, res);
       } catch { if (run.abort.signal.aborted) return; }
@@ -323,10 +363,12 @@
   /* payload is the /api/chat body */
   async function send(payload, attachments) {
     if (state.run) return false;
+    if (payload.conversation_id) N.asks.clear(payload.conversation_id);
     const run = newRun(state.cid);
     run.project = state.project;
-    run.retry = () => send(payload, attachments);
-    run.container.prepend(userBubble(payload.message, attachments));
+    /* the same message again in the same chat: already on the page, and "retry" says it is already stored */
+    run.retry = () => send({ ...payload, conversation_id: run.cid || payload.conversation_id, retry: true }, attachments);
+    if (!payload.retry) run.container.prepend(userBubble(payload.message, attachments));
     const box = thread();
     run.history = [...box.children];
     box.appendChild(run.container);
@@ -348,7 +390,7 @@
           await pump(run, res);
         }
       } catch (e) {
-        if (!run.abort.signal.aborted && !run.cid) { run.finished = true; run.turn.card(errorBox('Could not reach Axon: ' + e.message)); }
+        if (!run.abort.signal.aborted && !run.cid) { run.finished = true; emit('link-lost'); run.turn.card(errorBox('Could not reach Orion: ' + e.message, run.retry)); }
       }
       if (!run.finished && !run.stopped) await followEvents(run);
       if (!run.finished && !run.stopped) run.turn.card(errorBox('The reply ended unexpectedly. Reopen the conversation to check on it.'));
@@ -361,7 +403,7 @@
     if (state.run) return;
     let res;
     const abort = new AbortController();
-    try { res = await fetch(`/api/conversations/${encodeURIComponent(cid)}/events?after=0`, { signal: abort.signal }); }
+    try { res = await fetch(`/api/conversations/${encodeURIComponent(cid)}/events?after=0`, { credentials: 'same-origin', signal: abort.signal }); }
     catch { return; }
     if (!isStream(res) || state.cid !== cid || state.run) { abort.abort(); return; }
     const run = newRun(cid);

@@ -5,9 +5,9 @@ import vm from 'node:vm';
 
 const m = (id, name) => ({ id, name, provider: 'antigravity', efforts: ['Low', 'Medium', 'High', 'Extra High'] });
 const state = { effort: 'High', model: 'gemini-4-neon-medium', models: [
-  m('gemini-4-neon-high', 'Gemini Neon (High) (Nix CLI)'), m('gemini-4-neon-xhigh', 'Gemini Neon (XHigh) (Nix CLI)'),
-  m('gemini-4-neon-medium', 'Gemini Neon (Medium) (Nix CLI)'), m('gemini-4-neon-low', 'Gemini Neon (Low) (Nix CLI)'),
-  m('gemini-helium-low', 'Gemini Helium (Low) (Nix CLI)'), m('claude-opus-5-5-high', 'Claude Opus 5.5 (High) (Nix CLI)'),
+  m('gemini-4-neon-high', 'Gemini Neon (High) (Orion CLI)'), m('gemini-4-neon-xhigh', 'Gemini Neon (XHigh) (Orion CLI)'),
+  m('gemini-4-neon-medium', 'Gemini Neon (Medium) (Orion CLI)'), m('gemini-4-neon-low', 'Gemini Neon (Low) (Orion CLI)'),
+  m('gemini-helium-low', 'Gemini Helium (Low) (Orion CLI)'), m('claude-opus-5-5-high', 'Claude Opus 5.5 (High) (Orion CLI)'),
   { id: 'x/solar:free', name: 'Solar (free)', provider: 'nous', efforts: ['High', 'Low'] }] };
 const N = { $: () => null, $$: () => [], esc: String, state, api: {}, toast() {}, on() {}, store: { get() {}, set() {}, json: () => ({}), setJson() {} } };
 vm.runInNewContext(readFileSync(new URL('../Frontend/js/modelpicker.js', import.meta.url), 'utf8'),

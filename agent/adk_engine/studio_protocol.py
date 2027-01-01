@@ -1,4 +1,4 @@
-"""Shared JSON-RPC 2.0 / SSE Protocol Spec for Nix Agent 2 & Nix Studio."""
+"""Shared JSON-RPC 2.0 / SSE Protocol Spec for Orion & Orion Studio."""
 
 from __future__ import annotations
 
@@ -23,8 +23,8 @@ def build_jsonrpc_error(req_id: Any, code: int, message: str) -> Dict[str, Any]:
 
 
 STUDIO_PROTOCOL_SPEC: Dict[str, Any] = {
-    "protocol": "nix-adk-jsonrpc-sse/1.0",
-    "clients": ["nix-agent-2", "nix-studio"],
+    "protocol": "orion-adk-jsonrpc-sse/1.0",
+    "clients": ["orion", "orion-studio"],
     "endpoints": {
         "status": "GET /api/adk/status",
         "auto_select": "POST /api/adk/auto-select",

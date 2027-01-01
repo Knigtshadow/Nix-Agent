@@ -1,4 +1,4 @@
-"""Nix Agent Asset & Image Creation Engine (pure stdlib, zero pip dependencies).
+"""Orion Asset & Image Creation Engine (pure stdlib, zero pip dependencies).
 
 Provides real image & asset creation on workspace and authorized storage paths:
   * Online AI Image Generation via Google Gemini / Imagen REST API when a
@@ -361,12 +361,12 @@ def _render_procedural_png(
     return cv.to_png()
 
 
-def generate_svg_asset(title: str = "Nix App", colors: list[str] | None = None, shape: str = "icon", width: int = 512, height: int = 512) -> str:
+def generate_svg_asset(title: str = "Orion App", colors: list[str] | None = None, shape: str = "icon", width: int = 512, height: int = 512) -> str:
     pal = colors or ["#2563eb", "#7c3aed", "#38bdf8"]
     c1 = pal[0]
     c2 = pal[1] if len(pal) > 1 else "#0f172a"
     c3 = pal[2] if len(pal) > 2 else "#38bdf8"
-    label = (title or "NIX").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")[:24]
+    label = (title or "ORION").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")[:24]
     cx, cy = width // 2, height // 2
     r = int(min(width, height) * 0.26)
     if shape == "banner":

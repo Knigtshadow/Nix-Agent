@@ -1,6 +1,6 @@
-"""Anthropic-Style Harness-First Runner for Nix-Agent-2 (Planner -> Generator -> Independent Evaluator).
+"""Anthropic-Style Harness-First Runner for Orion (Planner -> Generator -> Independent Evaluator).
 
-Implements March 2026 Harness Engineering patterns on top of Nix-Agent-2's SQLite durability:
+Implements March 2026 Harness Engineering patterns on top of Orion's SQLite durability:
 - Explicit Sprint Contracts (`sprint_contract.json`) with measurable pass/fail criteria per milestone.
 - Clean Context Resets between milestones (handing off strictly via structured `progress.json` on disk
   instead of dragging bloated chat transcripts across long autonomous runs).

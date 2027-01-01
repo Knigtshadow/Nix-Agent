@@ -14,7 +14,7 @@
 /* ---------- menus and pickers ---------- */
 .menu{padding:4px;border-radius:12px}
 .menu .item{padding:5px 9px;border-radius:8px}
-.mp{width:330px;border-radius:12px;padding:4px}
+.mp{width:256px;border-radius:12px;padding:4px}
 
 /* ---------- segmented control, radio, key cap ---------- */
 .seg{display:inline-flex;gap:2px;padding:2px;border-radius:var(--r-pill);border:1px solid var(--card-border);flex:none}
@@ -47,7 +47,7 @@ kbd{font:12px var(--mono);border:1px solid var(--card-border);background:var(--s
 .set-close{position:absolute;right:16px;top:16px;z-index:2}
 .set-page select.input{max-width:260px;font-size:13px}
 .set-page .mp-meter{max-width:420px}
-@media (max-width:700px){.set-nav{width:170px}.set-page{padding:20px 16px}.set-page .item-row{flex-wrap:wrap}}
+@media (max-width:700px){.set-page .item-row{flex-wrap:wrap}}
 
 /* ---------- plugins page ---------- */
 .column.wide{max-width:828px}
@@ -203,7 +203,7 @@ html[data-theme="light"] .taskcard li.done .mark{background-image:url("data:imag
 
 /* the start screen's picker row: the frame of the message box grown upward */
 .homebar{display:none}
-.view-chat.is-home .homebar{display:flex;gap:2px;margin:0 -5px -14px;padding:5px 6px 19px;border-radius:24px 24px 0 0;background:var(--cframe);box-shadow:0 0 0 1px var(--cedge);animation:rise .4s var(--ease-out) backwards}
+.view-chat.is-home .homebar{display:flex;flex-wrap:wrap;gap:2px;margin:0 -5px -14px;padding:5px 6px 19px;border-radius:24px 24px 0 0;background:var(--cframe);box-shadow:0 0 0 1px var(--cedge);animation:rise .4s var(--ease-out) backwards}
 .homebar .pill{color:var(--fg2);height:26px;padding:0 8px}
 .homebar .pill>svg.ic:last-child{width:13px;height:13px}
 .menu-find{display:flex;align-items:center;gap:8px;padding:5px 9px 7px;color:var(--muted-fg)}

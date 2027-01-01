@@ -1,0 +1,22 @@
+{
+ "reader.onnx": "ead7f0c6cc17bf578869551638273bb3527541b270f5b7658ccd042699d03094",
+ "reader_tokens.json": "f499ea8f3bbc1d8bb86637315aa370755a31c844ad5ca5a17fe686b176e9a360",
+ "heat": 1.2,
+ "share": 0.6,
+ "near": 0.795,
+ "same": 0.938,
+ "reader_run": "alpha",
+ "reader_kind": "int8_channel",
+ "heads": {
+  "style": 40,
+  "recipe": 20,
+  "palette": 10,
+  "pace": 3,
+  "depth": 3,
+  "sound": 8,
+  "kind": 36,
+  "job": 8,
+  "area": 13
+ },
+ "model.npz": "8ee379d84bc3e545b3180c089580128e059f8c684f70c63e94f96079bee525b7"
+}

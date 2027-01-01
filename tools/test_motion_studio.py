@@ -28,13 +28,24 @@ class MotionStudioTests(unittest.TestCase):
             self.assertIn("reel_studio", engine.studios.wanted(text), text)
         self.assertEqual(engine.studios.wanted("fix the login page"), [])
         self.assertIn("blender_film", engine.studios.brief("blender scene"))
-        self.assertIn("get-bridge-status", engine.studios.brief("make a reel"))
+        self.assertIn("get-bridge-status", engine.studios.brief("make a reel in After Effects"))
 
     def test_paths_outside_workspace_are_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             engine._DEPS["workspace"] = tmp
             with self.assertRaises(ValueError):
                 engine._inside_workspace("../x.py")
+
+    def test_a_film_job_is_sent_to_the_studio(self):
+        import video_gates
+
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(video_gates.wrong_maker(Path(tmp)), "")
+            video_gates.begin(Path(tmp), "Make a 7 second 3D promo reel for a coffee roastery: beans fall into a bowl")
+            said = call("blender_film", {"spec_path": "film.json", "mode": "check"}, tmp)
+            self.assertIn("studio_blender", said)
+            video_gates.begin(Path(tmp), "what is in film.json?")
+            self.assertEqual(video_gates.wrong_maker(Path(tmp)), "")
 
     def test_check_mode_renders_example(self):
         try:

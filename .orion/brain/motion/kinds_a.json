@@ -1,0 +1,1646 @@
+{
+ "kinds": [
+  {
+   "id": "promo_ad",
+   "name": "Promo or advert",
+   "name_ar": "إعلان ترويجي",
+   "summary": "A short advert that sells one offer, shop or brand with one message and one next step.",
+   "goal": "Make a stranger stop, understand the offer and know exactly how to get it.",
+   "seconds": [
+    6,
+    45
+   ],
+   "frame": [
+    "9:16",
+    "1:1",
+    "16:9"
+   ],
+   "structure": [
+    {
+     "beat": "hook",
+     "share": 0.12,
+     "what": "The product, the price or the problem fills the frame at once; no slow logo opening"
+    },
+    {
+     "beat": "offer",
+     "share": 0.23,
+     "what": "Say in one line what is being sold and who it is for, with the brand visible"
+    },
+    {
+     "beat": "proof",
+     "share": 0.35,
+     "what": "Two or three quick shots or cards that make the claim believable: the item in use, a number, a detail"
+    },
+    {
+     "beat": "terms",
+     "share": 0.12,
+     "what": "Price, discount and end date, large and still long enough to read twice"
+    },
+    {
+     "beat": "action",
+     "share": 0.18,
+     "what": "One instruction only: visit, call, order or scan, with the logo and contact held to the last frame"
+    }
+   ],
+   "needs": [
+    "The exact offer: product, price or discount, and end date",
+    "Logo and brand colours",
+    "Product photos or clips",
+    "Where to buy: address, phone, link or app"
+   ],
+   "ask": [
+    "What is the one offer, with its price and end date?",
+    "Where will it run: reels and stories, YouTube, or a shop screen?",
+    "Do you have product photos or clips, or should it be built from type and graphics only?"
+   ],
+   "styles": [
+    "kinetic_type",
+    "swiss_editorial",
+    "product_hero_3d",
+    "ugc_lofi",
+    "mixed_media_live"
+   ],
+   "recipes": [
+    "scale_slam",
+    "highlight_swipe",
+    "word_pop",
+    "count_up"
+   ],
+   "routes": [
+    "omni",
+    "timeline_editor",
+    "blender",
+    "user_films"
+   ],
+   "route_note": "Omni builds the whole advert from type, logo and product photos. Real customers, staff or a working shop must be filmed by the client. Rebuild the product and every main picture in real 3D with Blender, as layers, unless the user wants it flat.",
+   "captions": "Put the offer in on-screen words so it works muted; keep text clear of the app buttons at the bottom and right edge.",
+   "sound_note": "One strong beat with a hit on the price; duck the music under any voice. Use music licensed for advertising.",
+   "pitfalls": [
+    "Two or three offers in one advert, so none is remembered",
+    "Logo animation before the hook",
+    "Price on screen for less than about two seconds",
+    "Inventing a discount, rating or claim the client did not give"
+   ],
+   "sources": [
+    {
+     "title": "About the ABCDs of effective video ads - Google Ads Help",
+     "url": "https://support.google.com/google-ads/answer/14783551?hl=en"
+    },
+    {
+     "title": "How Do You Make a Promo Video? Structure, Length, Music, CTA",
+     "url": "https://rend.ai/blog/how-to-make-a-promo-video"
+    }
+   ]
+  },
+  {
+   "id": "product_demo",
+   "name": "Product demo",
+   "name_ar": "عرض منتج",
+   "summary": "Shows a physical product close up and proves what it does by doing it.",
+   "goal": "Let the viewer see how it works and picture owning it.",
+   "seconds": [
+    20,
+    120
+   ],
+   "frame": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "structure": [
+    {
+     "beat": "result first",
+     "share": 0.12,
+     "what": "The product doing its most convincing job, or the whole object in one clean shot"
+    },
+    {
+     "beat": "the need",
+     "share": 0.13,
+     "what": "The everyday annoyance it removes, in one shot or one line"
+    },
+    {
+     "beat": "how it works",
+     "share": 0.4,
+     "what": "Two to four functions, one shot each: a hand or a moving part, a label, then the effect"
+    },
+    {
+     "beat": "close details",
+     "share": 0.17,
+     "what": "Material, size next to something familiar, what is in the box"
+    },
+    {
+     "beat": "end card",
+     "share": 0.18,
+     "what": "Product name, main benefit, price or link"
+    }
+   ],
+   "needs": [
+    "Product photos from several sides, or a 3D or CAD model",
+    "The two to four functions that matter, in order",
+    "True sizes, materials and specifications",
+    "Logo and where to buy"
+   ],
+   "ask": [
+    "Do you have a 3D model, photos only, or the product in hand to film?",
+    "Which function must people remember?",
+    "Is this for a shop page or for a social advert?"
+   ],
+   "styles": [
+    "product_hero_3d",
+    "cinematic_live_action",
+    "swiss_editorial",
+    "luxury_minimal",
+    "stop_motion"
+   ],
+   "recipes": [
+    "line_mask_rise",
+    "light_sweep",
+    "count_up",
+    "blur_rise"
+   ],
+   "routes": [
+    "blender",
+    "omni",
+    "user_films",
+    "timeline_editor"
+   ],
+   "route_note": "Blender for turns, cutaways and exploded views, which need a model or enough photos to build one. Omni is enough for photos with callouts. Real hands, liquids or food being handled must be filmed.",
+   "captions": "Short labels beside the part they name, three or four words; no paragraph of specifications.",
+   "sound_note": "Real sounds of the product, clicks, pours and snaps, sold louder than the music.",
+   "pitfalls": [
+    "Describing a feature instead of showing it",
+    "A modelled product that differs from the real one",
+    "Camera orbiting so fast that no detail is seen",
+    "Listing every specification"
+   ],
+   "sources": [
+    {
+     "title": "Product Demo Video: Types, Length, Tools and Examples",
+     "url": "https://jusnod.com/product-demo-video"
+    },
+    {
+     "title": "How long should a product demo video be? Lengths by use",
+     "url": "https://www.shotdemo.com/guides/how-long-should-a-product-demo-video-be"
+    }
+   ]
+  },
+  {
+   "id": "app_demo",
+   "name": "App or website demo",
+   "name_ar": "عرض تطبيق أو موقع",
+   "summary": "Walks through software on screen: one user, one task, one result.",
+   "goal": "Show that a real task gets done quickly, so the viewer wants to try it.",
+   "seconds": [
+    20,
+    150
+   ],
+   "frame": [
+    "16:9",
+    "9:16",
+    "1:1"
+   ],
+   "structure": [
+    {
+     "beat": "problem",
+     "share": 0.12,
+     "what": "The messy way people do the task today, or the finished result on screen"
+    },
+    {
+     "beat": "meet the app",
+     "share": 0.1,
+     "what": "Name, one-line promise and a clean full view of the main screen"
+    },
+    {
+     "beat": "task walkthrough",
+     "share": 0.48,
+     "what": "Three to five actions of one real task; enlarge the control being used, then return to the full view"
+    },
+    {
+     "beat": "payoff",
+     "share": 0.15,
+     "what": "The finished result: order placed, report ready, time saved"
+    },
+    {
+     "beat": "try it",
+     "share": 0.15,
+     "what": "Logo, store badges or web address, and one action"
+    }
+   ],
+   "needs": [
+    "Clean screenshots or a screen recording in high resolution",
+    "A demo account with believable sample data, never real customers",
+    "The one task to show, step by step",
+    "Logo, interface colours and font"
+   ],
+   "ask": [
+    "Which single task should the viewer see from start to finish?",
+    "Do you have a screen recording, or should the screens be rebuilt from screenshots?",
+    "Is it for the website, an app store or social?"
+   ],
+   "styles": [
+    "saas_ui",
+    "glassmorphism",
+    "swiss_editorial",
+    "gradient_aura",
+    "isometric_3d"
+   ],
+   "recipes": [
+    "line_mask_rise",
+    "word_swap",
+    "typewriter",
+    "blur_rise"
+   ],
+   "routes": [
+    "omni",
+    "timeline_editor",
+    "user_films",
+    "after_effects"
+   ],
+   "route_note": "Omni rebuilds the screens as layers so cursor, cards and zooms stay sharp. Use the editor when the client has a good recording. People using the phone in real places must be filmed.",
+   "captions": "One short line per step, away from the control in use; enlarge interface text until it reads on a phone.",
+   "sound_note": "Light pulse with soft clicks tied to cursor presses; a voice at about 150 words a minute.",
+   "pitfalls": [
+    "Touring every menu",
+    "Zooming on every click until the viewer is lost",
+    "Small interface text in a vertical frame",
+    "Showing features that do not exist yet or real customer data"
+   ],
+   "sources": [
+    {
+     "title": "Demo Video Best Practices: Captions, Pacing, Length",
+     "url": "https://usenook.live/blog/demo-video-best-practices"
+    },
+    {
+     "title": "How to Make a Product Demo Video, Step by Step",
+     "url": "https://chatcut.io/blog/how-to-make-a-product-demo-video"
+    }
+   ]
+  },
+  {
+   "id": "explainer",
+   "name": "Explainer",
+   "name_ar": "فيديو شرح",
+   "summary": "Makes one idea, service or process clear with a voice and simple pictures.",
+   "goal": "After watching once, the viewer can repeat the idea in a sentence.",
+   "seconds": [
+    45,
+    180
+   ],
+   "frame": [
+    "16:9",
+    "9:16",
+    "1:1"
+   ],
+   "structure": [
+    {
+     "beat": "question",
+     "share": 0.12,
+     "what": "A question or surprising fact the audience already cares about"
+    },
+    {
+     "beat": "why it matters",
+     "share": 0.15,
+     "what": "The problem or cost, shown through one person or one example"
+    },
+    {
+     "beat": "how it works",
+     "share": 0.43,
+     "what": "Three linked steps, one picture idea that grows instead of new pictures each time"
+    },
+    {
+     "beat": "example",
+     "share": 0.17,
+     "what": "The same steps on a real case, with a number if there is one"
+    },
+    {
+     "beat": "takeaway",
+     "share": 0.13,
+     "what": "The idea in one sentence, then the next step"
+    }
+   ],
+   "needs": [
+    "The topic and who it is for",
+    "The facts, or a source that can be trusted",
+    "A script or key points; about 130-150 spoken words per minute",
+    "Voice: recorded, generated, or none"
+   ],
+   "ask": [
+    "Who is watching and what do they already know?",
+    "What one sentence must they remember?",
+    "Voice-over, or text and music only?"
+   ],
+   "styles": [
+    "flat_explainer",
+    "isometric_3d",
+    "hand_drawn",
+    "documentary_news",
+    "eye_guide_flow"
+   ],
+   "recipes": [
+    "line_mask_rise",
+    "highlight_swipe",
+    "word_pop",
+    "count_up"
+   ],
+   "routes": [
+    "omni",
+    "blender",
+    "ai_video",
+    "timeline_editor"
+   ],
+   "route_note": "Omni covers flat, drawn and diagram explainers. Blender when the process has depth, such as a machine, an organ or a building. Generated clips only for scenes nobody can film, and only with a service the client has.",
+   "captions": "Show key words, not the whole script, beside the picture; add full captions for muted viewing.",
+   "sound_note": "Clear voice first, quiet steady music far under it, small sounds when a new part appears.",
+   "pitfalls": [
+    "Explaining three ideas at once",
+    "Pictures that repeat the voice word for word",
+    "Jargon left unexplained",
+    "Facts invented to fill a gap"
+   ],
+   "sources": [
+    {
+     "title": "Effective Educational Videos: Principles and Guidelines for Maximizing Student Learning from Video Content",
+     "url": "https://www.lifescied.org/doi/10.1187/cbe.16-03-0125"
+    },
+    {
+     "title": "What Is an Explainer Video? Meaning, Types, Examples and Length",
+     "url": "https://www.markstudios.com/blog/what-is-an-explainer-video"
+    }
+   ]
+  },
+  {
+   "id": "tutorial_howto",
+   "name": "Tutorial or how-to",
+   "name_ar": "درس أو شرح خطوات",
+   "summary": "Teaches someone to do a task by showing each step in order, including recipes made at home.",
+   "goal": "The viewer can do it alone, pausing the video as they go.",
+   "seconds": [
+    30,
+    600
+   ],
+   "frame": [
+    "16:9",
+    "9:16"
+   ],
+   "structure": [
+    {
+     "beat": "finished result",
+     "share": 0.08,
+     "what": "Show what they will have at the end"
+    },
+    {
+     "beat": "what you need",
+     "share": 0.12,
+     "what": "Tools, ingredients or settings laid out with amounts"
+    },
+    {
+     "beat": "steps",
+     "share": 0.58,
+     "what": "One action per shot, numbered, seen from the doer's side; slow down at the difficult one"
+    },
+    {
+     "beat": "common mistake",
+     "share": 0.1,
+     "what": "The thing that usually goes wrong and how to fix it"
+    },
+    {
+     "beat": "check and recap",
+     "share": 0.12,
+     "what": "How to know it worked, with the steps listed on one card"
+    }
+   ],
+   "needs": [
+    "The steps in the right order, checked by someone who does it",
+    "Amounts, settings, tools and times",
+    "Footage of the hands or a screen recording, or drawings to replace them",
+    "Safety warnings when there is heat, blades, power or medicine"
+   ],
+   "ask": [
+    "Is the viewer a beginner or someone who has tried before?",
+    "Can you film the hands or screen, or should the steps be drawn?",
+    "Short vertical version, or a full lesson?"
+   ],
+   "styles": [
+    "hand_drawn",
+    "flat_explainer",
+    "cinematic_live_action",
+    "mixed_media_live",
+    "listicle_cards"
+   ],
+   "recipes": [
+    "line_mask_rise",
+    "highlight_swipe",
+    "stack_build",
+    "word_pop"
+   ],
+   "routes": [
+    "user_films",
+    "timeline_editor",
+    "omni",
+    "blender"
+   ],
+   "route_note": "Real hand skills need real footage: Orion gives the shot list, then cuts and labels it. Omni is right for drawn steps and screen lessons. Blender for assembly or repair seen inside an object.",
+   "captions": "Step number and action on screen all through the step; amounts and temperatures always written.",
+   "sound_note": "Calm voice, natural sounds kept as cues (click, sizzle), music low or off.",
+   "pitfalls": [
+    "Skipping a step that seems obvious",
+    "Hands covering the thing being shown",
+    "Speeding up the difficult part",
+    "One long take with no numbered breaks"
+   ],
+   "sources": [
+    {
+     "title": "Effective Educational Videos: Principles and Guidelines for Maximizing Student Learning from Video Content",
+     "url": "https://www.lifescied.org/doi/10.1187/cbe.16-03-0125"
+    },
+    {
+     "title": "Segmenting Principle - Learning Design Wiki",
+     "url": "https://wiki.learningdesignalliance.org/principles/segmenting/"
+    }
+   ]
+  },
+  {
+   "id": "listicle",
+   "name": "List of tips or picks",
+   "name_ar": "قائمة نصائح أو اختيارات",
+   "summary": "A counted set of tips, facts, mistakes or picks, one clear item at a time.",
+   "goal": "Be easy to follow, finish and save for later.",
+   "seconds": [
+    20,
+    75
+   ],
+   "frame": [
+    "9:16",
+    "1:1",
+    "4:5"
+   ],
+   "structure": [
+    {
+     "beat": "promise",
+     "share": 0.1,
+     "what": "The number and the subject in a few big words"
+    },
+    {
+     "beat": "first items",
+     "share": 0.3,
+     "what": "Start with a strong one; numeral, short label, one picture"
+    },
+    {
+     "beat": "middle items",
+     "share": 0.3,
+     "what": "Same layout, but change colour, side or size so it does not drag"
+    },
+    {
+     "beat": "best item",
+     "share": 0.18,
+     "what": "The most useful or surprising one, held longest"
+    },
+    {
+     "beat": "save and follow",
+     "share": 0.12,
+     "what": "All items on one card, or one line asking to save"
+    }
+   ],
+   "needs": [
+    "The items, true and in order; three to seven works best",
+    "A short label and one sentence for each",
+    "A picture or icon per item, or permission to draw them"
+   ],
+   "ask": [
+    "Count up, or count down to the best one?",
+    "Do you have the items written, or should they be drafted for your approval?",
+    "Is someone speaking, or only text and music?"
+   ],
+   "styles": [
+    "listicle_cards",
+    "kinetic_type",
+    "flat_explainer",
+    "swiss_editorial",
+    "ugc_lofi"
+   ],
+   "recipes": [
+    "flip_cards",
+    "stack_build",
+    "word_pop",
+    "drop_bounce"
+   ],
+   "routes": [
+    "omni",
+    "timeline_editor",
+    "user_films"
+   ],
+   "route_note": "Omni builds the cards, numbers and icons. Use the editor when a person speaks the list and their own clips need cutting. Places and real objects need the client's photos or footage.",
+   "captions": "Keep the number visible during each item; label of about three words with one line under it.",
+   "sound_note": "A small repeated sound on each new number, over a light even beat.",
+   "pitfalls": [
+    "More items than the time allows",
+    "Every item with the same weight and length",
+    "Long sentences on a card for two seconds",
+    "Facts or rankings nobody checked"
+   ],
+   "sources": [
+    {
+     "title": "Countdown listicle: 5 items in 45 seconds, best one last, numbers on screen",
+     "url": "https://superduperai.co/library/listicle-countdown-format/"
+    },
+    {
+     "title": "Listicle talking head video: how to shoot, edit, and prompt it",
+     "url": "https://www.usevyra.com/formats/listicle-talking-head"
+    }
+   ]
+  },
+  {
+   "id": "testimonial",
+   "name": "Testimonial",
+   "name_ar": "شهادة عميل",
+   "summary": "A real customer, patient or student tells what was wrong, what changed and how life is now.",
+   "goal": "Win trust by letting a believable person give specific proof.",
+   "seconds": [
+    30,
+    120
+   ],
+   "frame": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "structure": [
+    {
+     "beat": "best line",
+     "share": 0.1,
+     "what": "The strongest honest sentence from the interview, with name and role"
+    },
+    {
+     "beat": "before",
+     "share": 0.2,
+     "what": "What they struggled with, over pictures of their work or life"
+    },
+    {
+     "beat": "the choice",
+     "share": 0.15,
+     "what": "Why they decided, including what made them hesitate"
+    },
+    {
+     "beat": "the change",
+     "share": 0.35,
+     "what": "A specific result in their own words, with a number or a small story"
+    },
+    {
+     "beat": "advice and brand",
+     "share": 0.2,
+     "what": "What they would tell someone unsure, then logo and contact"
+    }
+   ],
+   "needs": [
+    "The person on camera, a voice note, or their exact written words",
+    "Signed permission to use face, name and words",
+    "Name, role and a photo",
+    "Pictures of the place, product or result"
+   ],
+   "ask": [
+    "Is there a recorded clip, a voice note, or only written words?",
+    "What changed for them, in one true fact or number?",
+    "Has the person agreed to be shown by name?"
+   ],
+   "styles": [
+    "ugc_lofi",
+    "cinematic_live_action",
+    "clean_corporate",
+    "photo_parallax",
+    "mixed_media_live"
+   ],
+   "recipes": [
+    "highlight_swipe",
+    "line_mask_rise",
+    "blur_rise",
+    "typewriter"
+   ],
+   "routes": [
+    "user_films",
+    "timeline_editor",
+    "omni"
+   ],
+   "route_note": "The person has to be real: film them or use their own recording. With written words only, Omni makes a quote film with their photo and it is labelled as a written review. Never generate a fake customer.",
+   "captions": "Full captions, with the key phrase marked; name and role for three seconds at first appearance.",
+   "sound_note": "Clean voice, room noise reduced, warm soft music that drops for the key sentence.",
+   "pitfalls": [
+    "Scripted praise that sounds like an advert",
+    "Editing words so the meaning changes",
+    "General compliments with no fact",
+    "Medical or money promises shown as typical results"
+   ],
+   "sources": [
+    {
+     "title": "Testimonial Video Production: 7 Steps, Interview Questions and Story Structures",
+     "url": "https://no-lang.com/en/learn/testimonial-video-guide"
+    },
+    {
+     "title": "Video Testimonials: 3-Part Structure, Questions, Examples",
+     "url": "https://prooflet.io/blog/video-testimonials-guide"
+    }
+   ]
+  },
+  {
+   "id": "podcast_clip",
+   "name": "Podcast clip",
+   "name_ar": "مقطع من بودكاست",
+   "summary": "One complete thought cut from a long talk, captioned and reframed for phones.",
+   "goal": "Stand alone as a good minute and send people to the full episode.",
+   "seconds": [
+    20,
+    90
+   ],
+   "frame": [
+    "9:16",
+    "1:1",
+    "16:9"
+   ],
+   "structure": [
+    {
+     "beat": "hook line",
+     "share": 0.08,
+     "what": "Start on the claim or question, not the greeting"
+    },
+    {
+     "beat": "context",
+     "share": 0.15,
+     "what": "One sentence so a stranger understands who is talking and about what"
+    },
+    {
+     "beat": "the point",
+     "share": 0.47,
+     "what": "The story or argument, pauses tightened, framing changes with the speaker"
+    },
+    {
+     "beat": "payoff",
+     "share": 0.2,
+     "what": "The punchline, lesson or answer, with a beat of silence after it"
+    },
+    {
+     "beat": "full episode",
+     "share": 0.1,
+     "what": "Show name, guest and where to listen"
+    }
+   ],
+   "needs": [
+    "The episode file, video or audio, in best quality",
+    "Time of the moment, or permission to choose",
+    "Speaker names and spelling",
+    "Show cover and colours"
+   ],
+   "ask": [
+    "Do you have video of the speakers, or audio only?",
+    "Which moment, or should the strongest one be picked?",
+    "How many clips and for which platform?"
+   ],
+   "styles": [
+    "ugc_lofi",
+    "kinetic_type",
+    "mixed_media_live",
+    "gradient_aura",
+    "swiss_editorial"
+   ],
+   "recipes": [
+    "word_pop",
+    "highlight_swipe",
+    "line_mask_rise",
+    "blur_rise"
+   ],
+   "routes": [
+    "timeline_editor",
+    "omni"
+   ],
+   "route_note": "The editor cuts, reframes and captions a real recording. Audio only goes to Omni: waveform, cover and moving words. Without the recording there is no clip to make.",
+   "captions": "Large burned-in captions of a few words at a time, timed to speech, one key word coloured; fix names by hand.",
+   "sound_note": "Even out both voices, remove hum; music very low or none.",
+   "pitfalls": [
+    "Cutting before the answer arrives",
+    "Removing context so the speaker seems to say something else",
+    "Captions over the mouth or under app buttons",
+    "Splitting a wide two-shot so both faces are cropped"
+   ],
+   "sources": [
+    {
+     "title": "Podcast Clips: How to Clip a Podcast Into Shorts That Work",
+     "url": "https://rend.ai/blog/podcast-clips"
+    },
+    {
+     "title": "Best Podcast Clip Length for TikTok, Reels, and Shorts",
+     "url": "https://clippified.com/blog/best-podcast-clip-length"
+    }
+   ]
+  },
+  {
+   "id": "talking_head",
+   "name": "Talking to camera",
+   "name_ar": "متحدث أمام الكاميرا",
+   "summary": "One person speaks straight to the viewer, supported by captions and a few inserts.",
+   "goal": "Build trust in the speaker and land one message.",
+   "seconds": [
+    20,
+    300
+   ],
+   "frame": [
+    "9:16",
+    "16:9"
+   ],
+   "structure": [
+    {
+     "beat": "first sentence",
+     "share": 0.1,
+     "what": "The point or a sharp question, already in close framing"
+    },
+    {
+     "beat": "who and why",
+     "share": 0.1,
+     "what": "Name line on screen, reason to listen, one breath long"
+    },
+    {
+     "beat": "main points",
+     "share": 0.5,
+     "what": "Up to three points; change framing or add an insert at each one"
+    },
+    {
+     "beat": "example",
+     "share": 0.17,
+     "what": "A story, object or screen that proves it"
+    },
+    {
+     "beat": "close",
+     "share": 0.13,
+     "what": "Repeat the message in new words and give one request"
+    }
+   ],
+   "needs": [
+    "A take with clear sound, or a person ready to film",
+    "Script or points",
+    "Name and title as they should be written",
+    "Photos, screens or clips for the inserts"
+   ],
+   "ask": [
+    "Is it already filmed, or do you need a script and filming plan?",
+    "What should the viewer do or believe at the end?",
+    "Plain and honest, or branded with graphics?"
+   ],
+   "styles": [
+    "ugc_lofi",
+    "clean_corporate",
+    "mixed_media_live",
+    "cinematic_live_action",
+    "swiss_editorial"
+   ],
+   "recipes": [
+    "highlight_swipe",
+    "word_pop",
+    "line_mask_rise",
+    "stack_build"
+   ],
+   "routes": [
+    "user_films",
+    "timeline_editor",
+    "omni",
+    "ai_video"
+   ],
+   "route_note": "The speaker must be filmed; a phone near a window with a small mic is enough. The editor tightens it and Omni adds titles. A generated presenter needs an outside service and the person's consent, and must be labelled.",
+   "captions": "Full captions on phone versions; name line early; key words only on wide versions.",
+   "sound_note": "Voice is everything: mic close, no echo; music barely heard.",
+   "pitfalls": [
+    "Long greeting before the point",
+    "Reading from a screen beside the lens",
+    "A jump cut every second",
+    "Graphics covering the face"
+   ],
+   "sources": [
+    {
+     "title": "How to Hide Jump Cuts in an Interview Video",
+     "url": "https://www.heyeddie.ai/learn/fundamentals/hide-jump-cuts-in-interviews"
+    },
+    {
+     "title": "Shot Craft: The Talking Head - Shooting Interviews (American Society of Cinematographers)",
+     "url": "https://theasc.com/articles/shot-craft-the-talking-head-shooting-interviews"
+    }
+   ]
+  },
+  {
+   "id": "interview",
+   "name": "Interview",
+   "name_ar": "مقابلة",
+   "summary": "A conversation of questions and answers between two or more people, filmed or rebuilt from audio.",
+   "goal": "Let the viewer feel they met the guest and learned something only the guest can say.",
+   "seconds": [
+    60,
+    2400
+   ],
+   "frame": [
+    "16:9",
+    "9:16"
+   ],
+   "structure": [
+    {
+     "beat": "best answer",
+     "share": 0.05,
+     "what": "A short strong line from later in the talk"
+    },
+    {
+     "beat": "introduction",
+     "share": 0.1,
+     "what": "Who the guest is and why now, with name line and place"
+    },
+    {
+     "beat": "opening questions",
+     "share": 0.25,
+     "what": "Easy, factual answers that set the scene, with pictures of their work"
+    },
+    {
+     "beat": "heart of it",
+     "share": 0.42,
+     "what": "The hard or personal question; stay on the face, show the listener reacting"
+    },
+    {
+     "beat": "last question",
+     "share": 0.18,
+     "what": "A short closing answer, then thanks and links"
+    }
+   ],
+   "needs": [
+    "Recordings from every camera and microphone",
+    "Names and titles",
+    "Questions, or topics to keep and to avoid",
+    "Extra pictures: hands, room, work, archive photos",
+    "Agreement from everyone on camera"
+   ],
+   "ask": [
+    "Is it filmed already, and with how many cameras?",
+    "Full conversation, short cut, or both?",
+    "Should the questions be heard, shown as text, or removed?"
+   ],
+   "styles": [
+    "cinematic_live_action",
+    "documentary_news",
+    "clean_corporate",
+    "swiss_editorial",
+    "mixed_media_live"
+   ],
+   "recipes": [
+    "line_mask_rise",
+    "highlight_swipe",
+    "typewriter",
+    "blur_rise"
+   ],
+   "routes": [
+    "user_films",
+    "timeline_editor",
+    "omni"
+   ],
+   "route_note": "Needs real people on camera: two angles on the same side of the eye line, one wider and one closer. The editor syncs and cuts; Omni adds question cards and names, or pictures an audio-only talk.",
+   "captions": "Name lines for each person; subtitles when languages or accents mix; questions as short cards if the interviewer is cut.",
+   "sound_note": "A microphone per person, one level for all; let answers start under the previous picture.",
+   "pitfalls": [
+    "Crossing the eye line so both look the same way",
+    "Cutting away during an emotional moment",
+    "Changing an answer by joining unrelated parts",
+    "Filler pictures with no link to the words"
+   ],
+   "sources": [
+    {
+     "title": "Shot Craft: The Talking Head - Shooting Interviews (American Society of Cinematographers)",
+     "url": "https://theasc.com/articles/shot-craft-the-talking-head-shooting-interviews"
+    },
+    {
+     "title": "How to Edit an Interview Video: 5 Techniques",
+     "url": "https://cuttothepoint.com/blog/interview-editing-techniques/"
+    }
+   ]
+  },
+  {
+   "id": "event_recap",
+   "name": "Event recap",
+   "name_ar": "ملخص فعالية",
+   "summary": "The energy and the key facts of something that already happened.",
+   "goal": "Make guests proud, absent people sorry, and sponsors visible.",
+   "seconds": [
+    30,
+    180
+   ],
+   "frame": [
+    "16:9",
+    "9:16",
+    "1:1"
+   ],
+   "structure": [
+    {
+     "beat": "peak moment",
+     "share": 0.08,
+     "what": "The loudest or most beautiful second, with the event name"
+    },
+    {
+     "beat": "arrival",
+     "share": 0.15,
+     "what": "Venue wide, doors, badges, faces"
+    },
+    {
+     "beat": "what happened",
+     "share": 0.42,
+     "what": "Stage, talks, activities and crowd in short groups, two to four seconds a shot"
+    },
+    {
+     "beat": "voices and numbers",
+     "share": 0.18,
+     "what": "One or two guest lines, attendance or results as large figures"
+    },
+    {
+     "beat": "closing",
+     "share": 0.17,
+     "what": "Last applause or group photo, thanks, sponsors, next date"
+    }
+   ],
+   "needs": [
+    "Footage or photos of the venue, stage, crowd and details",
+    "Event name, date, place and correct figures",
+    "Sponsor logos and speaker names",
+    "A few seconds of guests speaking, if recorded"
+   ],
+   "ask": [
+    "Do you have video clips, only photos, or both?",
+    "Who is it for: guests, sponsors, or next year's audience?",
+    "Any people or logos that must appear or must not?"
+   ],
+   "styles": [
+    "cinematic_live_action",
+    "mixed_media_live",
+    "photo_parallax",
+    "kinetic_type",
+    "clean_corporate"
+   ],
+   "recipes": [
+    "scale_slam",
+    "count_up",
+    "line_mask_rise",
+    "echo_repeat"
+   ],
+   "routes": [
+    "timeline_editor",
+    "omni",
+    "user_films"
+   ],
+   "route_note": "Cut the client's real clips in the editor. Photos only: Omni gives them depth and rhythm. If the event is still to come, send a shot list. Do not generate a crowd that was not there.",
+   "captions": "Event title, speaker names and a few figures; captions for spoken lines.",
+   "sound_note": "Music with one clear rise, natural applause and laughter mixed in, a real ending rather than a fade in mid-phrase.",
+   "pitfalls": [
+    "Following the schedule minute by minute",
+    "Empty seats in the wide shots",
+    "Ten speeches with no reaction from the crowd",
+    "Wrong names, titles or sponsor order"
+   ],
+   "sources": [
+    {
+     "title": "How Long Should an Event Recap Video Be? Shot List, Structure",
+     "url": "https://rend.ai/blog/event-recap-video"
+    },
+    {
+     "title": "Event Recap Video: How to Plan, Shoot, and Edit One",
+     "url": "https://www.indirap.com/blog/event-recap-video"
+    }
+   ]
+  },
+  {
+   "id": "event_invite",
+   "name": "Event invitation",
+   "name_ar": "دعوة فعالية",
+   "summary": "Announces something with a date and place and asks people to come, register or buy a ticket.",
+   "goal": "The viewer remembers what, when and where, and replies.",
+   "seconds": [
+    10,
+    60
+   ],
+   "frame": [
+    "9:16",
+    "1:1",
+    "16:9"
+   ],
+   "structure": [
+    {
+     "beat": "what it is",
+     "share": 0.2,
+     "what": "Name of the event and its mood in one picture"
+    },
+    {
+     "beat": "why come",
+     "share": 0.3,
+     "what": "Host, guests, programme or what people will feel, two or three items at most"
+    },
+    {
+     "beat": "when and where",
+     "share": 0.3,
+     "what": "Weekday, date, time, venue and city, still on screen"
+    },
+    {
+     "beat": "reply",
+     "share": 0.2,
+     "what": "Register, ticket link, map or phone; the last frame works as a poster"
+    }
+   ],
+   "needs": [
+    "Exact title, weekday, date, time and venue",
+    "Names of hosts or guests, spelled correctly",
+    "Link, number or code for replies",
+    "Logo, invitation card or theme"
+   ],
+   "ask": [
+    "What are the exact date, time and place?",
+    "Is it private and formal, or public with tickets?",
+    "Should it be Arabic, English or both?"
+   ],
+   "styles": [
+    "luxury_minimal",
+    "arabic_calligraphic",
+    "kinetic_type",
+    "gradient_aura",
+    "watercolor_ink"
+   ],
+   "recipes": [
+    "line_mask_rise",
+    "blur_rise",
+    "tracking_spread",
+    "scale_slam"
+   ],
+   "routes": [
+    "omni",
+    "blender",
+    "user_films",
+    "timeline_editor"
+   ],
+   "route_note": "Omni covers nearly all invitations: names, date, pattern and a printed card brought to life. Blender for an envelope, hall or object in 3D. Last year's crowd needs last year's footage.",
+   "captions": "The text is the message: date and place together, at least four seconds, with a weekday; online events also need a time zone.",
+   "sound_note": "Formal: strings, oud or quiet piano. Public: a beat that lands on the date.",
+   "pitfalls": [
+    "Date shown once and too fast",
+    "Missing city, time or reply method",
+    "Wrong order of hosts' names",
+    "Long description instead of an invitation"
+   ],
+   "sources": [
+    {
+     "title": "How to Make an Animated Event Promo Video",
+     "url": "https://www.videotto.com/blog/how-to-make-an-animated-event-promo"
+    },
+    {
+     "title": "How to Make an Event Promo Video That Helps Sell Tickets",
+     "url": "https://loopyah.com/blog/marketing/event-promo-video"
+    }
+   ]
+  },
+  {
+   "id": "wedding",
+   "name": "Wedding or family celebration",
+   "name_ar": "فيلم زفاف أو مناسبة عائلية",
+   "summary": "A film of a wedding, engagement, henna or family day, or a photo story for one.",
+   "goal": "Give the family back how the day felt, for many years.",
+   "seconds": [
+    45,
+    480
+   ],
+   "frame": [
+    "16:9",
+    "9:16"
+   ],
+   "structure": [
+    {
+     "beat": "opening mood",
+     "share": 0.1,
+     "what": "Place, light and one spoken line or the couple's names"
+    },
+    {
+     "beat": "getting ready",
+     "share": 0.17,
+     "what": "Dress, suit, henna, hands, parents helping"
+    },
+    {
+     "beat": "the vows or contract",
+     "share": 0.28,
+     "what": "Entrance, first look, signing or vows, with real sound"
+    },
+    {
+     "beat": "celebration",
+     "share": 0.3,
+     "what": "Zaffa, dancing, food, laughing faces, cut on the music"
+    },
+    {
+     "beat": "quiet ending",
+     "share": 0.15,
+     "what": "The couple alone, one last line, names and date"
+    }
+   ],
+   "needs": [
+    "Clips from the day, or good photos",
+    "Names and date as the family wants them",
+    "Recorded vows, speeches or messages",
+    "The song, and family wishes about who may be shown"
+   ],
+   "ask": [
+    "Do you have video, or only photos?",
+    "Short teaser for sharing, or the longer family film?",
+    "Are there guests, rooms or moments that must stay private?"
+   ],
+   "styles": [
+    "cinematic_live_action",
+    "photo_parallax",
+    "watercolor_ink",
+    "luxury_minimal",
+    "arabic_calligraphic"
+   ],
+   "recipes": [
+    "blur_rise",
+    "tracking_spread",
+    "line_mask_rise",
+    "outline_fill"
+   ],
+   "routes": [
+    "timeline_editor",
+    "user_films",
+    "omni"
+   ],
+   "route_note": "The day itself must be filmed by someone; it cannot be recreated. The editor shapes the clips. Omni makes photo stories, name titles and save-the-date openings.",
+   "captions": "Very few words: names, date, maybe one line; subtitle a speech if relatives speak another language.",
+   "sound_note": "Choose the song first, lower it under two or three spoken lines; check the licence before posting online.",
+   "pitfalls": [
+    "Using every clip in order",
+    "Effects stronger than the faces",
+    "Showing women's sections or children without permission",
+    "Popular song that gets the post muted"
+   ],
+   "sources": [
+    {
+     "title": "How to Edit a Wedding Highlight Film: Step-by-Step Guide",
+     "url": "https://wecutmedia.com/blog/how-to-edit-wedding-highlight-film/"
+    },
+    {
+     "title": "How Long Is a Wedding Video? (UK Guide)",
+     "url": "https://www.emotionweddings.co.uk/journal/what-is-in-a-wedding-film/"
+    }
+   ]
+  },
+  {
+   "id": "travel_vlog",
+   "name": "Travel or day vlog",
+   "name_ar": "فلوق سفر أو يوميات",
+   "summary": "A place, a trip or an ordinary day told by the person living it.",
+   "goal": "Make the viewer feel they came along and want to go.",
+   "seconds": [
+    30,
+    720
+   ],
+   "frame": [
+    "9:16",
+    "16:9"
+   ],
+   "structure": [
+    {
+     "beat": "best moment",
+     "share": 0.07,
+     "what": "The view, the surprise or the question of the trip"
+    },
+    {
+     "beat": "setting off",
+     "share": 0.13,
+     "what": "Who, where and the plan; a map line or packed bag"
+    },
+    {
+     "beat": "discoveries",
+     "share": 0.45,
+     "what": "Three or four scenes, each with a wide, a person and two details"
+    },
+    {
+     "beat": "small trouble",
+     "share": 0.15,
+     "what": "Something lost, late, funny or tiring"
+    },
+    {
+     "beat": "what stays",
+     "share": 0.2,
+     "what": "The best memory, costs or tips, a last wide shot"
+    }
+   ],
+   "needs": [
+    "Clips or photos of the trip, landscape or vertical",
+    "The order of places and their names",
+    "A voice note or a few lines of what happened",
+    "Costs or tips, if they will be shown"
+   ],
+   "ask": [
+    "Do you have clips, or only photos?",
+    "One short reel, or a full episode with your voice?",
+    "Personal story, or practical guide with prices?"
+   ],
+   "styles": [
+    "cinematic_live_action",
+    "mixed_media_live",
+    "photo_parallax",
+    "paper_collage",
+    "retro_vhs"
+   ],
+   "recipes": [
+    "highlight_swipe",
+    "word_pop",
+    "tracking_spread",
+    "typewriter"
+   ],
+   "routes": [
+    "user_films",
+    "timeline_editor",
+    "omni",
+    "ai_video"
+   ],
+   "route_note": "A vlog needs the traveller's own footage. The editor tells the story; Omni adds maps and place names, or animates photos. Generated views of a real place must not be passed off as the trip.",
+   "captions": "Place names, day number, prices; captions for speech in wind or traffic.",
+   "sound_note": "Keep real street, sea and market sound; music changes with the place, licensed for posting.",
+   "pitfalls": [
+    "Every day given the same time",
+    "Pretty views with no person or event",
+    "Shaky walking shots in a row",
+    "Wind over the voice"
+   ],
+   "sources": [
+    {
+     "title": "The Travel Vlog Shortcut: How To Create Cinematic Edits In Half The Time",
+     "url": "https://nomadicfilmworks.com/the-travel-vlog-shortcut/"
+    },
+    {
+     "title": "How to Edit a Travel Vlog: Pacing, Beat Cuts & Log Color",
+     "url": "https://pireel.com/en/blog/how-to-edit-travel-vlog-video"
+    }
+   ]
+  },
+  {
+   "id": "real_estate",
+   "name": "Property video",
+   "name_ar": "فيديو عقاري",
+   "summary": "Shows a home, office, building or interior to someone who may buy, rent or book it.",
+   "goal": "Let people understand the space and ask for a visit.",
+   "seconds": [
+    20,
+    180
+   ],
+   "frame": [
+    "9:16",
+    "16:9"
+   ],
+   "structure": [
+    {
+     "beat": "best view",
+     "share": 0.1,
+     "what": "The strongest room, facade or view, with area and district"
+    },
+    {
+     "beat": "arrival",
+     "share": 0.13,
+     "what": "Street, entrance, door opening"
+    },
+    {
+     "beat": "living spaces",
+     "share": 0.35,
+     "what": "Walk in the order a visitor would: living, kitchen, terrace, three to five seconds a shot"
+    },
+    {
+     "beat": "private rooms",
+     "share": 0.2,
+     "what": "Bedrooms and bathrooms, one clean wide each and one detail"
+    },
+    {
+     "beat": "facts and contact",
+     "share": 0.22,
+     "what": "Size, rooms, location, price if public, agent's number"
+    }
+   ],
+   "needs": [
+    "Wide, bright photos or stabilised clips of each room",
+    "Size, rooms, floor, location and price",
+    "Plan, or model for a building not yet built",
+    "Agent's name, number and logo"
+   ],
+   "ask": [
+    "Is it finished, or only on plans?",
+    "Photos, filmed walkthrough, or a 3D model?",
+    "May the price and exact address be shown?"
+   ],
+   "styles": [
+    "cinematic_live_action",
+    "luxury_minimal",
+    "photo_parallax",
+    "isometric_3d",
+    "swiss_editorial"
+   ],
+   "recipes": [
+    "line_mask_rise",
+    "count_up",
+    "tracking_spread",
+    "blur_rise"
+   ],
+   "routes": [
+    "user_films",
+    "timeline_editor",
+    "blender",
+    "omni"
+   ],
+   "route_note": "A finished place should be filmed, or use its photos with gentle depth in Omni. Unbuilt projects need plans and Blender, clearly marked as a visual impression. Do not generate rooms that do not exist.",
+   "captions": "Area, rooms and district as small steady labels; some listing services want a version with no agent branding.",
+   "sound_note": "Calm music, no voice needed; footsteps, a door and birds add presence.",
+   "pitfalls": [
+    "Stretched wide lens that lies about size",
+    "Room order that confuses the plan",
+    "Dark rooms and open toilet lids",
+    "Fast spins through doors"
+   ],
+   "sources": [
+    {
+     "title": "Listing Video Shot List: 42 Shots, Room by Room",
+     "url": "https://echopulse.media/blog/listing-video-shot-list-room-by-room"
+    },
+    {
+     "title": "How Long Should a Listing Video Be? Tours vs. Reels",
+     "url": "https://umediaservices.com/blog/how-long-should-a-listing-video-be"
+    }
+   ]
+  },
+  {
+   "id": "food",
+   "name": "Food or restaurant",
+   "name_ar": "طعام أو مطعم",
+   "summary": "Makes a dish, a menu or a kitchen look worth going out for.",
+   "goal": "Create appetite, then say where and how to order.",
+   "seconds": [
+    10,
+    60
+   ],
+   "frame": [
+    "9:16",
+    "1:1",
+    "16:9"
+   ],
+   "structure": [
+    {
+     "beat": "the bite",
+     "share": 0.15,
+     "what": "Steam, pour, pull or crunch, very close, in the first second"
+    },
+    {
+     "beat": "making",
+     "share": 0.35,
+     "what": "Raw ingredients, fire, hands; short shots that grow closer"
+    },
+    {
+     "beat": "the dish",
+     "share": 0.22,
+     "what": "Finished plate, turned or uncovered, held still to enjoy"
+    },
+    {
+     "beat": "the place",
+     "share": 0.13,
+     "what": "Table, people, chef or packaging"
+    },
+    {
+     "beat": "order",
+     "share": 0.15,
+     "what": "Dish name, price, branch or delivery link"
+    }
+   ],
+   "needs": [
+    "Close clips or sharp photos of the real dishes",
+    "Dish names and prices",
+    "Logo, branches and ordering link",
+    "Cooking footage if the process matters"
+   ],
+   "ask": [
+    "Do you have footage or photos of the dishes?",
+    "One hero dish, or the whole menu?",
+    "Should people visit, or order delivery?"
+   ],
+   "styles": [
+    "cinematic_live_action",
+    "stop_motion",
+    "ugc_lofi",
+    "paper_collage",
+    "kinetic_type"
+   ],
+   "recipes": [
+    "word_pop",
+    "scale_slam",
+    "drop_bounce",
+    "highlight_swipe"
+   ],
+   "routes": [
+    "user_films",
+    "timeline_editor",
+    "omni",
+    "ai_video"
+   ],
+   "route_note": "Steam, cheese and fire sell best when filmed: side light, one overhead and one low angle. Good photos become a menu film in Omni. Generated food needs an outside service and should not stand for a dish that is served differently.",
+   "captions": "Dish name and price only; leave the food uncovered.",
+   "sound_note": "Sizzle, crack and pour up front; rhythm under it.",
+   "pitfalls": [
+    "Cold or flat light",
+    "All overhead shots, no depth",
+    "Text on top of the dish",
+    "Photos of food the restaurant does not serve"
+   ],
+   "sources": [
+    {
+     "title": "The Gear We Use For Recipe Videos - Food Blogger Pro",
+     "url": "https://www.foodbloggerpro.com/blog/recipe-video-gear/"
+    },
+    {
+     "title": "Making Food Videos: Tips and Tools of the Trade",
+     "url": "https://www.adorama.com/alc/making-food-videos-tips-and-tools-of-the-trade"
+    }
+   ]
+  },
+  {
+   "id": "fashion_lookbook",
+   "name": "Fashion or beauty lookbook",
+   "name_ar": "لوك بوك أزياء وجمال",
+   "summary": "Shows clothes, jewellery or beauty looks as a collection with one mood.",
+   "goal": "Make the pieces desirable and recognisable enough to order.",
+   "seconds": [
+    15,
+    90
+   ],
+   "frame": [
+    "9:16",
+    "4:5",
+    "16:9"
+   ],
+   "structure": [
+    {
+     "beat": "mood",
+     "share": 0.12,
+     "what": "Texture, walk or face that sets the world of the collection"
+    },
+    {
+     "beat": "first looks",
+     "share": 0.3,
+     "what": "Full figure, then half, then a detail for each look"
+    },
+    {
+     "beat": "movement",
+     "share": 0.25,
+     "what": "Turns, fabric in air, light on metal or skin"
+    },
+    {
+     "beat": "key piece",
+     "share": 0.18,
+     "what": "The item to sell most, slow and clear, with its name"
+    },
+    {
+     "beat": "collection card",
+     "share": 0.15,
+     "what": "Collection title, brand, date or shop link"
+    }
+   ],
+   "needs": [
+    "Photos or clips of each look, full figure and close",
+    "Names, prices or codes of the pieces",
+    "Logo and collection title",
+    "Model permission"
+   ],
+   "ask": [
+    "Photos only, or can you film models moving?",
+    "How many looks, and which one leads?",
+    "Calm and elegant, or fast and street?"
+   ],
+   "styles": [
+    "luxury_minimal",
+    "swiss_editorial",
+    "cinematic_live_action",
+    "y2k_chrome",
+    "paper_collage"
+   ],
+   "recipes": [
+    "tracking_spread",
+    "line_mask_rise",
+    "echo_repeat",
+    "blur_rise"
+   ],
+   "routes": [
+    "user_films",
+    "timeline_editor",
+    "omni",
+    "ai_video"
+   ],
+   "route_note": "Fabric on a moving body must be filmed, 60 frames a second or more for slow motion. Photo sets work well in Omni. Jewellery can be modelled in Blender from drawings. Generated models need an outside service and may change the garment.",
+   "captions": "Small type at the edge: look number, piece, price; never across the garment.",
+   "sound_note": "One track with attitude; cloth, heels and clasps as light accents.",
+   "pitfalls": [
+    "Cuts so fast the clothes are not seen",
+    "Colour grade that changes the real colour",
+    "Same pose for each look",
+    "Heavy effects over the detail"
+   ],
+   "sources": [
+    {
+     "title": "Fashion Lookbook Video: How to Plan, Shoot and Edit One",
+     "url": "https://www.mariapanina.com/fashion-lookbook-video/"
+    },
+    {
+     "title": "Fashion Brand Video Production: E-Commerce & Lookbook Videos That Sell",
+     "url": "https://www.videoproductionlosangeles.com/resources/fashion-brand-video-production-guide"
+    }
+   ]
+  },
+  {
+   "id": "music_video",
+   "name": "Music video",
+   "name_ar": "فيديو كليب",
+   "summary": "Pictures for a whole song: performance, story, an animated world, or a mix.",
+   "goal": "Give the song an image people remember and replay.",
+   "seconds": [
+    90,
+    330
+   ],
+   "frame": [
+    "16:9",
+    "9:16"
+   ],
+   "structure": [
+    {
+     "beat": "intro",
+     "share": 0.08,
+     "what": "One striking image and the world's rules, artist and title"
+    },
+    {
+     "beat": "verse one",
+     "share": 0.22,
+     "what": "Start the story or the artist in the first place; longer shots"
+    },
+    {
+     "beat": "chorus",
+     "share": 0.2,
+     "what": "Open up: new colour, wider space, stronger movement"
+    },
+    {
+     "beat": "verse two",
+     "share": 0.2,
+     "what": "Same world, something has changed"
+    },
+    {
+     "beat": "bridge",
+     "share": 0.12,
+     "what": "Break the pattern: stillness, darkness or another look"
+    },
+    {
+     "beat": "last chorus and out",
+     "share": 0.18,
+     "what": "Biggest version, then one final image that answers the first"
+    }
+   ],
+   "needs": [
+    "The final mixed song and the right to use it",
+    "Lyrics and what the song means to the artist",
+    "Performance footage, or agreement that there is none",
+    "References for mood, and release format"
+   ],
+   "ask": [
+    "Will the artist appear on camera?",
+    "Is it a story, a performance, or an animated world?",
+    "Is the song final, and how long is it?"
+   ],
+   "styles": [
+    "cinematic_live_action",
+    "anime_cel",
+    "surreal_dream",
+    "retro_vhs",
+    "mixed_media_live"
+   ],
+   "recipes": [
+    "echo_repeat",
+    "glitch_hit",
+    "scale_slam",
+    "tracking_spread"
+   ],
+   "routes": [
+    "user_films",
+    "timeline_editor",
+    "omni",
+    "ai_video"
+   ],
+   "route_note": "Performance must be filmed: whole song several times with playback. Omni can carry a drawn or graphic video, Blender a 3D world. Generated scenes need a service the client has and steady characters are hard; plan short shots.",
+   "captions": "Artist and title at the start; lyrics only if asked, otherwise it becomes a lyric video.",
+   "sound_note": "The song is untouched and leads; mark bars and sections before cutting, and do not cut on every beat.",
+   "pitfalls": [
+    "Using the best image in the first ten seconds and repeating it",
+    "A cut on every beat for three minutes",
+    "Lips out of sync",
+    "Story so literal it copies each word"
+   ],
+   "sources": [
+    {
+     "title": "Music Video Production: Treatment, Playback and Editing",
+     "url": "https://creativehut.org/library/music-video-production/"
+    },
+    {
+     "title": "How to Direct a Music Video: From Concept to Release",
+     "url": "https://imagestudio.com/editorial/post/how-to-direct-a-music-video/"
+    }
+   ]
+  }
+ ]
+}

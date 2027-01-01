@@ -22,7 +22,7 @@ from .nous_swarm import NousSwarm
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="nous-portal", description="Nous Portal OAuth + free model swarm")
-    parser.add_argument("--workspace", default=os.environ.get("NIX_WORKSPACE", os.getcwd()))
+    parser.add_argument("--workspace", default=os.environ.get("ORION_WORKSPACE", os.getcwd()))
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_login = sub.add_parser("login", help="Sign in with the device-code flow")

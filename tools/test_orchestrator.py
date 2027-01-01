@@ -12,13 +12,13 @@ import server  # noqa: E402
 
 class OrchestratorTest(unittest.TestCase):
     def test_the_pick_runs_the_local_agent_in_lead_mode(self):
-        self.assertEqual(server._split_orchestrator("nix-orchestrator"), (server.CLAUDE_AGENT_SDK_PUBLIC_MODEL, True))
+        self.assertEqual(server._split_orchestrator("orion-orchestrator"), (server.CLAUDE_AGENT_SDK_PUBLIC_MODEL, True))
         self.assertEqual(server._split_orchestrator("gemini-cli/gemini-2.5-pro"), ("gemini-cli/gemini-2.5-pro", False))
-        self.assertEqual(server._chat_engine("auto", "nix-orchestrator"), "claude_agent_sdk")
+        self.assertEqual(server._chat_engine("auto", "orion-orchestrator"), "claude_agent_sdk")
 
     def test_the_model_list_offers_it(self):
         entry = server._orchestrator_model_entry()
-        self.assertEqual((entry["id"], entry["name"], entry["usable"]), ("nix-orchestrator", "Orchestrator", True))
+        self.assertEqual((entry["id"], entry["name"], entry["usable"]), ("orion-orchestrator", "Orchestrator", True))
 
     def _system_prompt(self, orchestrate):
         seen = []
@@ -129,7 +129,7 @@ class TwoModels(unittest.TestCase):
             handler = server.Handler.__new__(server.Handler)
             handler.wfile, handler.headers = io.BytesIO(), {}
             handler.send_response = handler.send_header = handler.end_headers = lambda *a: None
-            handler.handle_chat({"message": "hello", "model": "nix-orchestrator", "engine": "auto", **body})
+            handler.handle_chat({"message": "hello", "model": "orion-orchestrator", "engine": "auto", **body})
             text = handler.wfile.getvalue().decode()
         import json
         frames = [f.split("\ndata: ", 1) for f in text.split("\n\n") if "\ndata: " in f]
@@ -155,7 +155,7 @@ class TwoModels(unittest.TestCase):
         import asyncio
         asked = []
         with mock.patch.dict(engine._DEPS, {"permission_check": lambda *a: asked.append(a[3]) or ("deny", "no"), "cid": "t"}):
-            asyncio.run(engine._can_use_tool("mcp__nix__ask_partner", {"prompt": "x"}, None))
+            asyncio.run(engine._can_use_tool("mcp__orion__ask_partner", {"prompt": "x"}, None))
         self.assertEqual(asked, ["ask_antigravity"])
 
     def test_the_helper_command_uses_the_chosen_model(self):

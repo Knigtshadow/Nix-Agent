@@ -1,4 +1,4 @@
-"""Nix-Agent-2 Unified Autonomous Viral Reel Pipeline (100% Local, Termux-Safe).
+"""Orion Unified Autonomous Viral Reel Pipeline (100% Local, Termux-Safe).
 
 Replaces the legacy 720x1280 placeholder renderer in VideoSubagent with the real
 production stack:
@@ -146,7 +146,7 @@ def _find_models_dir(workspace: Path) -> Path:
     candidates = [
         workspace / "data" / "adk" / "models",
         Path(__file__).resolve().parents[2] / "data" / "adk" / "models",
-        Path.cwd() / "nix_run" / "data" / "adk" / "models",
+        Path.cwd() / "orion_run" / "data" / "adk" / "models",
     ]
     for c in candidates:
         if c.exists():
@@ -557,7 +557,7 @@ def _build_qa_contact_sheet(video_path: Path, qa_sheet_png: Path, frames_count: 
         if dur <= 0.2:
             return False
         thumbs: List[Image.Image] = []
-        with tempfile.TemporaryDirectory(prefix="nix_qa_") as td:
+        with tempfile.TemporaryDirectory(prefix="orion_qa_") as td:
             for i in range(frames_count):
                 ts = max(0.15, min(dur - 0.15, dur * (i + 0.5) / frames_count))
                 fp = Path(td) / f"f_{i}.jpg"
@@ -662,7 +662,7 @@ def render_autonomous_viral_reel(
     refined_beats: Optional[List[Dict[str, Any]]] = None,
     creative_plan: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """End-to-end 100% local Nix-Agent-2 viral reel production pipeline."""
+    """End-to-end 100% local Orion viral reel production pipeline."""
     in_path = Path(input_video).resolve()
     out_mp4 = Path(output_mp4).resolve()
     qa_png = Path(qa_sheet_png).resolve()

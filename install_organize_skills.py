@@ -21,7 +21,7 @@ for repo, targets in repos:
         req = urllib.request.Request(f'https://api.github.com/repos/{repo}/zipball', headers={'User-Agent': UA})
         with urllib.request.urlopen(req, timeout=45) as resp:
             data = resp.read()
-        tmp = Path(r'D:\AI projects\Nix-Agent-2\_tmp_skill_dl')
+        tmp = Path(r'D:\AI projects\Orion\_tmp_skill_dl')
         if tmp.exists(): shutil.rmtree(tmp)
         tmp.mkdir(parents=True)
         with zipfile.ZipFile(io.BytesIO(data)) as zf:

@@ -15,7 +15,7 @@ class DeclinedToolTests(unittest.TestCase):
             engine._DEPS.clear()
             engine._DEPS.update(cid="t", wait_approval=lambda cid, aid: False)
             engine._permission_decision = lambda *a: ("ask", "")
-            for name in ("mcp__nix__write_file", "mcp__after-effects__create_composition"):
+            for name in ("mcp__orion__write_file", "mcp__after-effects__create_composition"):
                 result = asyncio.run(engine._can_use_tool(name, {}, None))
                 self.assertFalse(result.interrupt, name)
                 self.assertIn("declined", result.message, name)
@@ -34,7 +34,7 @@ class DeclinedToolTests(unittest.TestCase):
             engine._DEPS.clear()
             engine._DEPS.update(cid="t", read_only=True)
             engine._permission_decision = lambda *a: ("deny", "read-only")
-            result = asyncio.run(engine._can_use_tool("mcp__nix__ask_gemini", {}, None))
+            result = asyncio.run(engine._can_use_tool("mcp__orion__ask_gemini", {}, None))
             self.assertEqual((result.behavior, result.interrupt), ("deny", False))
         finally:
             engine._DEPS.clear()

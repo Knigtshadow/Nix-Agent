@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and sign the native Nix Agent Android APK (Nix-Agent.apk)."""
+"""Build and sign the native Orion Android APK (Orion.apk)."""
 from __future__ import annotations
 
 import os
@@ -11,8 +11,8 @@ import zipfile
 
 ANDROID_DIR = pathlib.Path(__file__).resolve().parent
 APP_ROOT = ANDROID_DIR.parent
-CACHE_DIR = pathlib.Path.home() / ".cache" / "nix-android-sdk"
-BUILD_DIR = pathlib.Path("/tmp/nix_apk_build")
+CACHE_DIR = pathlib.Path.home() / ".cache" / "orion-android-sdk"
+BUILD_DIR = pathlib.Path("/tmp/orion_apk_build")
 
 # Official Google Android SDK Platform 34 (for android.jar) and R8/D8 (pure Java DEX compiler)
 PLATFORM_34_URL = "https://dl.google.com/android/repository/platform-34-ext7_r02.zip"
@@ -71,8 +71,8 @@ def main() -> None:
 
     # Copy resources & embedded UI assets
     shutil.copy2(ANDROID_DIR / "res" / "values" / "styles.xml", res_dir / "values" / "styles.xml")
-    shutil.copy2(APP_ROOT / "assets" / "nix-logo-mark.png", res_dir / "drawable" / "ic_launcher.png")
-    shutil.copy2(APP_ROOT / "nix_ui.html", assets_dir / "nix_ui.html")
+    shutil.copy2(APP_ROOT / "assets" / "orion-logo-mark.png", res_dir / "drawable" / "ic_launcher.png")
+    shutil.copy2(APP_ROOT / "orion_ui.html", assets_dir / "orion_ui.html")
     shutil.copy2(APP_ROOT / "assets" / "vendor" / "three.min.js", assets_dir / "assets" / "vendor" / "three.min.js")
     for fn in (APP_ROOT / "assets" / "fonts").glob("*.woff"):
         shutil.copy2(fn, assets_dir / "assets" / "fonts" / fn.name)
@@ -118,7 +118,7 @@ def main() -> None:
     ])
 
     # 4. Package resources + assets into unaligned APK, then add classes.dex
-    unaligned_apk = BUILD_DIR / "nix-unaligned.apk"
+    unaligned_apk = BUILD_DIR / "orion-unaligned.apk"
     run([
         "aapt", "package", "-f",
         "-M", str(manifest),
@@ -130,40 +130,40 @@ def main() -> None:
     run(["aapt", "add", str(unaligned_apk), "classes.dex"], cwd=dex_dir)
 
     # 5. Zipalign
-    aligned_apk = BUILD_DIR / "nix-aligned.apk"
+    aligned_apk = BUILD_DIR / "orion-aligned.apk"
     run(["zipalign", "-f", "4", str(unaligned_apk), str(aligned_apk)])
 
     # 6. Generate persistent signing keystore if needed, sign with apksigner, and verify
-    keystore = CACHE_DIR / "nix-agent-release.jks"
+    keystore = CACHE_DIR / "orion-release.jks"
     if not keystore.is_file():
         run([
             "keytool", "-genkeypair", "-v",
             "-keystore", str(keystore),
-            "-alias", "nixagent",
+            "-alias", "orionagent",
             "-keyalg", "RSA", "-keysize", "2048", "-validity", "10000",
-            "-storepass", "nixagent2026", "-keypass", "nixagent2026",
-            "-dname", "CN=Nix Agent, OU=Nix, O=Nix Agent, L=Local, ST=Local, C=US",
+            "-storepass", "orionagent2026", "-keypass", "orionagent2026",
+            "-dname", "CN=Orion, OU=Orion, O=Orion, L=Local, ST=Local, C=US",
         ])
 
-    signed_apk = BUILD_DIR / "Nix-Agent.apk"
+    signed_apk = BUILD_DIR / "Orion.apk"
     run([
         "apksigner", "sign",
         "--ks", str(keystore),
-        "--ks-key-alias", "nixagent",
-        "--ks-pass", "pass:nixagent2026",
-        "--key-pass", "pass:nixagent2026",
+        "--ks-key-alias", "orionagent",
+        "--ks-pass", "pass:orionagent2026",
+        "--key-pass", "pass:orionagent2026",
         "--out", str(signed_apk),
         str(aligned_apk),
     ])
     run(["apksigner", "verify", "--verbose", str(signed_apk)])
 
-    # 7. Publish Nix-Agent.apk to all convenient locations on the tablet
+    # 7. Publish Orion.apk to all convenient locations on the tablet
     targets = [
-        APP_ROOT / "Nix-Agent.apk",
-        APP_ROOT / "setup" / "Nix-Agent.apk",
-        APP_ROOT / "updates" / "latest" / "Nix-Agent.apk",
-        pathlib.Path("/mnt/shared/Nix-Agent.apk"),
-        pathlib.Path("/mnt/shared/AI Built Apps/Nix Agent.apk"),
+        APP_ROOT / "Orion.apk",
+        APP_ROOT / "setup" / "Orion.apk",
+        APP_ROOT / "updates" / "latest" / "Orion.apk",
+        pathlib.Path("/mnt/shared/Orion.apk"),
+        pathlib.Path("/mnt/shared/AI Built Apps/Orion.apk"),
     ]
     for dst in targets:
         try:
@@ -173,7 +173,7 @@ def main() -> None:
         except OSError as e:
             print(f"Skipped optional APK target {dst}: {e}")
 
-    print("\nNIX_AGENT_APK_BUILD_OK")
+    print("\nORION_APK_BUILD_OK")
 
 
 if __name__ == "__main__":

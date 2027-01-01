@@ -220,7 +220,7 @@
       if (!chunk) return;
       this.beat = Date.now();
       if (!this.thought) {
-        const el = h(`<details class="step think running"${this.historic ? '' : ' open'}><summary><span class="verb">Thinking</span><i data-icon="chevRight"></i></summary><div class="thought"></div></details>`);
+        const el = h(`<details class="step think running"${this.historic ? '' : ' open'}><summary><span class="verb">Thinking</span><i data-icon="chevRight"></i></summary><div class="thought" dir="auto"></div></details>`);
         (this.work ? $('.work-body', this.work) : this.el).appendChild(el);
         this.thought = $('.thought', el);
         this.thought.t0 = Date.now();
@@ -358,10 +358,14 @@
       this.raw = all;
       this.paint();
     }
-    paint() { this.dirty = true; if (!this.frame) this.frame = requestAnimationFrame(() => this.flush()); }
+    /* one very long block (a big file in one code block) is slow to draw: draw it less often instead of holding up the page */
+    paint() {
+      this.dirty = true;
+      if (!this.frame) this.frame = this.cost > 8 ? setTimeout(() => this.flush(), this.cost * 3) : requestAnimationFrame(() => this.flush());
+    }
     flush() {
       this.frame = 0;
-      if (this.text && this.dirty) { this.text.innerHTML = md(this.raw); this.text.raw = this.raw; this.dirty = false; N.chat.follow(); }
+      if (this.text && this.dirty) { const t0 = performance.now(); N.mdPaint(this.text, this.raw); this.cost = performance.now() - t0; this.text.raw = this.raw; this.dirty = false; N.chat.follow(); }
     }
     endText() { if (this.text) { this.flush(); this.text.classList.remove('active','typing'); this.text = null; } }
     card(el) { this.endText(); this.closeWork(); this.add(el); }
@@ -398,8 +402,12 @@
       for (const el of this.steps.values()) {
         const { name, args, output, ok, running } = el.stepData, n = toolName(name), path = filePath(args);
         if (!EDITS.has(n) || !path || ok === false || running) continue;
-        const key = path.replace(/\\/g, '/'), [add, del] = lineDelta(n, args, output), f = files.get(key) || { path, add: 0, del: 0 };
-        f.add += add; f.del += del;
+        const key = path.replace(/\\/g, '/'), [add, del] = lineDelta(n, args, output), seen = files.get(key);
+        /* the server's write_file says only "wrote x (n chars)" when the file did not exist */
+        const f = seen || { path, add: 0, del: 0, isNew: n === 'write_file' && /^wrote .+ \(\d+ chars\)/.test(output || '') };
+        /* a file this reply created has no earlier lines to lose: later edits only change its length */
+        if (seen && f.isNew) f.add = Math.max(0, f.add + add - del);
+        else { f.add += add; f.del += del; }
         files.set(key, f);
       }
       return [...files.values()];
@@ -484,7 +492,8 @@
         html: `<p class="note">${esc(file)}</p>${before ? N.codeBlock(before, 'before') : ''}${N.codeBlock(after, before ? 'after' : lang)}${plainRows(a)}`
       };
     }
-    return { title: `Use ${words(name)}`, html: plainRows(a) };
+    const note = name === 'studio_pictures' ? '<p class="note">The descriptions and reference pictures go to the Gemini app. Gemini brings its pictures to this PC through your own Google Drive, so copies stay there.</p>' : '';
+    return { title: `Use ${words(name)}`, html: plainRows(a) + note };
   }
 
   Object.assign(N, { Turn, toolName, parseArgs, request });

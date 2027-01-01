@@ -1,4 +1,4 @@
-"""Intelligent Auto-Selection Router for Nix ADK Engine.
+"""Intelligent Auto-Selection Router for Orion ADK Engine.
 
 Automatically selects the optimal model tier, thinking effort, workflow topology
 (`single` | `sequential` | `parallel` | `dag`), specialist subagents, and LoopAgent
@@ -128,7 +128,7 @@ def auto_select_plan(goal: str, available_models: Optional[List[str]] = None) ->
         score += 1
     score = max(1, min(10, score))
 
-    # Pick models from Antigravity / Nix lineup
+    # Pick models from Antigravity / Orion lineup
     if score >= 6 or len(domains) >= 2:
         orch_model = MODEL_ROUTING["orchestrator"]["model"]  # gemini-4-carbon
         exec_model = MODEL_ROUTING["executor"]["model"]      # gemini-4-hydrogen

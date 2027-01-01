@@ -10,7 +10,7 @@ CUT_JUMP = 18.0  # mean pixel change between samples that counts as a cut
 FLAT = 6.0       # standard deviation below this is a blank screen
 
 
-def _samples(video: Path, step: float = 0.1) -> tuple[list[tuple[float, np.ndarray]], float, tuple[int, int]]:
+def _samples(video: Path, step: float = 0.1, short: int = 270) -> tuple[list[tuple[float, np.ndarray]], float, tuple[int, int]]:
     """(time, full frame shrunk) every `step` seconds, the length in seconds and the frame size."""
     capture = cv2.VideoCapture(str(video))
     try:
@@ -24,7 +24,8 @@ def _samples(video: Path, step: float = 0.1) -> tuple[list[tuple[float, np.ndarr
             if not ok:
                 break
             if index % every == 0:
-                frames.append((index / fps, cv2.resize(frame, (270, 480))))
+                k = short / min(frame.shape[:2])
+                frames.append((index / fps, cv2.resize(frame, (round(frame.shape[1] * k), round(frame.shape[0] * k)), interpolation=cv2.INTER_AREA)))
             index += 1
         return frames, index / fps, size
     finally:

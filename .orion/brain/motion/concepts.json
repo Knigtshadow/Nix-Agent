@@ -1,0 +1,1005 @@
+{
+ "note": "One idea, many words, in both languages. Matches the start of a word. Written from general knowledge, not from the test briefs.",
+ "concepts": {
+  "scent_beauty": {
+   "en": [
+    "perfum",
+    "fragran",
+    "scent",
+    "oud",
+    "cologne",
+    "skincare",
+    "serum",
+    "cosmetic",
+    "makeup",
+    "lipstick",
+    "beauty",
+    "salon",
+    "spa"
+   ],
+   "ar": [
+    "عطر",
+    "عطور",
+    "عود",
+    "بخور",
+    "تجميل",
+    "مكياج",
+    "بشره",
+    "سيروم",
+    "صالون",
+    "سبا"
+   ]
+  },
+  "jewel_luxury": {
+   "en": [
+    "jewel",
+    "diamond",
+    "gold",
+    "ring",
+    "necklace",
+    "watch",
+    "luxur",
+    "elegan",
+    "premium",
+    "exclusive",
+    "haute",
+    "refined",
+    "classy"
+   ],
+   "ar": [
+    "مجوهرات",
+    "الماس",
+    "ذهب",
+    "خاتم",
+    "ساعه",
+    "ساعات",
+    "فخم",
+    "فاخر",
+    "فخامه",
+    "راقي",
+    "اناقه",
+    "انيق",
+    "حصري"
+   ]
+  },
+  "fashion": {
+   "en": [
+    "fashion",
+    "cloth",
+    "dress",
+    "abaya",
+    "outfit",
+    "streetwear",
+    "sneaker",
+    "shoe",
+    "collection",
+    "boutique",
+    "wear"
+   ],
+   "ar": [
+    "ازياء",
+    "ملابس",
+    "فستان",
+    "عبايه",
+    "عبايات",
+    "حذاء",
+    "كوليكشن",
+    "بوتيك",
+    "موضه",
+    "لبس"
+   ]
+  },
+  "food_drink": {
+   "en": [
+    "food",
+    "restaurant",
+    "burger",
+    "pizza",
+    "coffee",
+    "cafe",
+    "roast",
+    "bakery",
+    "dessert",
+    "chocolate",
+    "juice",
+    "drink",
+    "menu",
+    "kitchen",
+    "recipe"
+   ],
+   "ar": [
+    "طعام",
+    "اكل",
+    "مطعم",
+    "برجر",
+    "بيتزا",
+    "قهوه",
+    "كافيه",
+    "مخبز",
+    "حلويات",
+    "شوكولاته",
+    "عصير",
+    "مشروب",
+    "منيو",
+    "مطبخ",
+    "وصفه"
+   ]
+  },
+  "app_software": {
+   "en": [
+    "app",
+    "software",
+    "saas",
+    "dashboard",
+    "platform",
+    "crm",
+    "feature",
+    "screen",
+    "interface",
+    "login",
+    "website",
+    "tool",
+    "plugin"
+   ],
+   "ar": [
+    "تطبيق",
+    "برنامج",
+    "منصه",
+    "لوحه",
+    "نظام",
+    "شاشه",
+    "واجهه",
+    "موقع",
+    "اداه",
+    "ميزه"
+   ]
+  },
+  "finance": {
+   "en": [
+    "bank",
+    "finance",
+    "invest",
+    "trading",
+    "stock",
+    "crypto",
+    "wallet",
+    "payment",
+    "loan",
+    "insur",
+    "fintech",
+    "budget",
+    "saving",
+    "money"
+   ],
+   "ar": [
+    "بنك",
+    "مصرف",
+    "استثمار",
+    "تداول",
+    "اسهم",
+    "عملات",
+    "محفظه",
+    "دفع",
+    "قرض",
+    "تامين",
+    "ميزانيه",
+    "ادخار",
+    "فلوس",
+    "مال"
+   ]
+  },
+  "numbers": {
+   "en": [
+    "statistic",
+    "number",
+    "percent",
+    "chart",
+    "graph",
+    "growth",
+    "compar",
+    "survey",
+    "report",
+    "result",
+    "data",
+    "figure",
+    "infographic"
+   ],
+   "ar": [
+    "احصائي",
+    "ارقام",
+    "رقم",
+    "نسبه",
+    "بالمئه",
+    "رسم",
+    "بياني",
+    "نمو",
+    "مقارنه",
+    "تقرير",
+    "نتائج",
+    "بيانات",
+    "انفوجرافيك"
+   ]
+  },
+  "list_tips": {
+   "en": [
+    "tips",
+    "mistakes",
+    "steps",
+    "ways",
+    "reasons",
+    "things",
+    "list",
+    "top",
+    "habits",
+    "hacks",
+    "checklist"
+   ],
+   "ar": [
+    "نصائح",
+    "نصايح",
+    "اخطاء",
+    "خطوات",
+    "طرق",
+    "اسباب",
+    "اشياء",
+    "قائمه",
+    "افضل",
+    "عادات"
+   ]
+  },
+  "explain": {
+   "en": [
+    "explain",
+    "how",
+    "works",
+    "understand",
+    "simple",
+    "what",
+    "why",
+    "process",
+    "guide",
+    "teach",
+    "lesson"
+   ],
+   "ar": [
+    "شرح",
+    "اشرح",
+    "نشرح",
+    "كيف",
+    "ازاي",
+    "يعمل",
+    "بيشتغل",
+    "نفهم",
+    "بسيط",
+    "ببساطه",
+    "لماذا",
+    "ليه",
+    "درس",
+    "تعليم"
+   ]
+  },
+  "history_story": {
+   "en": [
+    "history",
+    "story",
+    "documentary",
+    "investigat",
+    "origin",
+    "past",
+    "century",
+    "war",
+    "ancient",
+    "happened",
+    "truth",
+    "archive"
+   ],
+   "ar": [
+    "تاريخ",
+    "قصه",
+    "وثائقي",
+    "تحقيق",
+    "اصل",
+    "ماضي",
+    "قرن",
+    "حرب",
+    "قديم",
+    "حدث",
+    "حقيقه",
+    "ارشيف"
+   ]
+  },
+  "news_politics": {
+   "en": [
+    "news",
+    "election",
+    "economy",
+    "crisis",
+    "government",
+    "law",
+    "breaking",
+    "politic"
+   ],
+   "ar": [
+    "اخبار",
+    "خبر",
+    "انتخابات",
+    "اقتصاد",
+    "ازمه",
+    "حكومه",
+    "قانون",
+    "عاجل",
+    "سياسه"
+   ]
+  },
+  "kids_school": {
+   "en": [
+    "kid",
+    "child",
+    "children",
+    "school",
+    "nursery",
+    "toy",
+    "baby",
+    "family",
+    "parent",
+    "playful",
+    "cute"
+   ],
+   "ar": [
+    "طفل",
+    "اطفال",
+    "مدرسه",
+    "حضانه",
+    "لعبه",
+    "العاب",
+    "عيال",
+    "اولاد",
+    "عائله",
+    "اسره",
+    "لطيف",
+    "مرح"
+   ]
+  },
+  "character": {
+   "en": [
+    "character",
+    "mascot",
+    "cartoon",
+    "funny",
+    "hero",
+    "monster",
+    "animal",
+    "talking",
+    "adventure"
+   ],
+   "ar": [
+    "شخصيه",
+    "شخصيات",
+    "تميمه",
+    "كرتون",
+    "مضحك",
+    "بطل",
+    "وحش",
+    "حيوان",
+    "مغامره"
+   ]
+  },
+  "hand_made": {
+   "en": [
+    "handmade",
+    "craft",
+    "sketch",
+    "draw",
+    "doodle",
+    "notebook",
+    "pencil",
+    "chalk",
+    "whiteboard",
+    "illustrated"
+   ],
+   "ar": [
+    "يدوي",
+    "حرفه",
+    "رسم",
+    "مرسوم",
+    "رسمه",
+    "دفتر",
+    "قلم",
+    "طباشير",
+    "سبوره"
+   ]
+  },
+  "paper_scrap": {
+   "en": [
+    "paper",
+    "collage",
+    "scrapbook",
+    "cut",
+    "torn",
+    "magazine",
+    "sticker",
+    "texture",
+    "zine"
+   ],
+   "ar": [
+    "ورق",
+    "كولاج",
+    "قصاصات",
+    "مقصوص",
+    "مجله",
+    "ملصق",
+    "ملصقات"
+   ]
+  },
+  "gaming_tech_night": {
+   "en": [
+    "gaming",
+    "gamer",
+    "esport",
+    "stream",
+    "cyber",
+    "hacker",
+    "neon",
+    "futur",
+    "robot",
+    "ai",
+    "server",
+    "hologram"
+   ],
+   "ar": [
+    "العاب",
+    "جيمنج",
+    "جيمر",
+    "بطوله",
+    "ستريم",
+    "سايبر",
+    "هاكر",
+    "نيون",
+    "مستقبل",
+    "روبوت",
+    "ذكاء",
+    "اصطناعي"
+   ]
+  },
+  "retro": {
+   "en": [
+    "retro",
+    "vintage",
+    "80s",
+    "90s",
+    "nostalg",
+    "cassette",
+    "vhs",
+    "arcade",
+    "oldschool",
+    "throwback",
+    "tape"
+   ],
+   "ar": [
+    "ريترو",
+    "قديم",
+    "زمان",
+    "ثمانينات",
+    "تسعينات",
+    "نوستالجيا",
+    "كاسيت",
+    "ذكريات",
+    "الطيبين",
+    "شريط"
+   ]
+  },
+  "y2k_pop": {
+   "en": [
+    "y2k",
+    "2000s",
+    "chrome",
+    "glossy",
+    "pop",
+    "sparkle",
+    "butterfly",
+    "bling",
+    "party",
+    "dj"
+   ],
+   "ar": [
+    "كروم",
+    "لامع",
+    "لمعه",
+    "الفينات",
+    "بوب",
+    "حفله",
+    "بارتي",
+    "ديجي"
+   ]
+  },
+  "event_trailer": {
+   "en": [
+    "trailer",
+    "teaser",
+    "film",
+    "movie",
+    "epic",
+    "cinema",
+    "premiere",
+    "season",
+    "episode",
+    "dramatic",
+    "coming"
+   ],
+   "ar": [
+    "تريلر",
+    "تشويقي",
+    "فيلم",
+    "سينما",
+    "سينمائي",
+    "ملحمي",
+    "عرض",
+    "موسم",
+    "حلقه",
+    "دراما",
+    "قريبا"
+   ]
+  },
+  "logo_brand": {
+   "en": [
+    "logo",
+    "intro",
+    "outro",
+    "ident",
+    "sting",
+    "mark",
+    "rebrand",
+    "identity",
+    "icon",
+    "opener"
+   ],
+   "ar": [
+    "لوجو",
+    "شعار",
+    "انترو",
+    "اوترو",
+    "هويه",
+    "علامه",
+    "ايقونه",
+    "افتتاحيه"
+   ]
+  },
+  "arabic_heritage": {
+   "en": [
+    "calligraph",
+    "ramadan",
+    "eid",
+    "islamic",
+    "mosque",
+    "heritage",
+    "quran",
+    "arabesque",
+    "national",
+    "poem",
+    "kufi"
+   ],
+   "ar": [
+    "خط",
+    "خطوط",
+    "رمضان",
+    "عيد",
+    "اسلامي",
+    "مسجد",
+    "تراث",
+    "قران",
+    "زخرفه",
+    "وطني",
+    "اليوم",
+    "شعر",
+    "قصيده",
+    "كوفي",
+    "حروف"
+   ]
+  },
+  "product_object": {
+   "en": [
+    "product",
+    "headphone",
+    "phone",
+    "gadget",
+    "device",
+    "bottle",
+    "machine",
+    "car",
+    "speaker",
+    "launch",
+    "detail",
+    "inside",
+    "parts"
+   ],
+   "ar": [
+    "منتج",
+    "سماعه",
+    "سماعات",
+    "هاتف",
+    "موبايل",
+    "جهاز",
+    "زجاجه",
+    "ماكينه",
+    "سياره",
+    "سبيكر",
+    "اطلاق",
+    "تفاصيل",
+    "قطع",
+    "اجزاء"
+   ]
+  },
+  "place_system": {
+   "en": [
+    "city",
+    "building",
+    "factory",
+    "logistic",
+    "warehouse",
+    "delivery",
+    "supply",
+    "network",
+    "map",
+    "property",
+    "estate",
+    "office",
+    "smart"
+   ],
+   "ar": [
+    "مدينه",
+    "مبني",
+    "مصنع",
+    "لوجستي",
+    "مستودع",
+    "مخزن",
+    "توصيل",
+    "شحن",
+    "شبكه",
+    "خريطه",
+    "عقار",
+    "عقارات",
+    "مكتب",
+    "مباني"
+   ]
+  },
+  "calm_mind": {
+   "en": [
+    "calm",
+    "meditat",
+    "sleep",
+    "relax",
+    "breath",
+    "mindful",
+    "therapy",
+    "wellness",
+    "peace",
+    "soft",
+    "gentle",
+    "yoga"
+   ],
+   "ar": [
+    "هدوء",
+    "هادي",
+    "تامل",
+    "نوم",
+    "استرخاء",
+    "تنفس",
+    "نفسي",
+    "علاج",
+    "راحه",
+    "سلام",
+    "ناعم",
+    "يوجا"
+   ]
+  },
+  "energy_sport": {
+   "en": [
+    "energy",
+    "gym",
+    "fitness",
+    "sport",
+    "workout",
+    "run",
+    "football",
+    "power",
+    "hype",
+    "fast",
+    "beat",
+    "motivat",
+    "challenge"
+   ],
+   "ar": [
+    "طاقه",
+    "جيم",
+    "رياضه",
+    "تمرين",
+    "جري",
+    "كره",
+    "قدم",
+    "قوه",
+    "حماس",
+    "سريع",
+    "سرعه",
+    "تحفيز",
+    "تحدي"
+   ]
+  },
+  "words_quote": {
+   "en": [
+    "quote",
+    "words",
+    "lyric",
+    "text",
+    "typograph",
+    "sentence",
+    "say",
+    "slogan",
+    "speech",
+    "manifesto",
+    "poem"
+   ],
+   "ar": [
+    "اقتباس",
+    "كلمات",
+    "كلام",
+    "نص",
+    "جمله",
+    "عباره",
+    "شعار",
+    "مقوله",
+    "خطاب",
+    "تايبوجرافي",
+    "حكمه"
+   ]
+  },
+  "poster_event": {
+   "en": [
+    "poster",
+    "exhibition",
+    "gallery",
+    "museum",
+    "architect",
+    "design",
+    "conference",
+    "festival",
+    "magazine",
+    "grid",
+    "bold"
+   ],
+   "ar": [
+    "بوستر",
+    "معرض",
+    "متحف",
+    "معماري",
+    "تصميم",
+    "مؤتمر",
+    "مهرجان",
+    "شبكه",
+    "جريء"
+   ]
+  },
+  "glass_light": {
+   "en": [
+    "glass",
+    "frosted",
+    "blur",
+    "transparent",
+    "translucent",
+    "layered",
+    "sleek",
+    "ios"
+   ],
+   "ar": [
+    "زجاج",
+    "زجاجي",
+    "شفاف",
+    "ضبابي",
+    "بلور",
+    "طبقات"
+   ]
+  },
+  "fluid_abstract": {
+   "en": [
+    "liquid",
+    "fluid",
+    "melt",
+    "morph",
+    "abstract",
+    "blob",
+    "wave",
+    "metal",
+    "mercury",
+    "surreal"
+   ],
+   "ar": [
+    "سائل",
+    "سائله",
+    "يذوب",
+    "يتحول",
+    "تجريدي",
+    "موجه",
+    "موج",
+    "معدن",
+    "زئبق",
+    "سريالي"
+   ]
+  },
+  "gradient_mood": {
+   "en": [
+    "gradient",
+    "aura",
+    "glow",
+    "ambient",
+    "colour",
+    "color",
+    "blend",
+    "dreamy",
+    "podcast",
+    "music",
+    "album"
+   ],
+   "ar": [
+    "تدرج",
+    "تدرجات",
+    "هاله",
+    "توهج",
+    "الوان",
+    "حالم",
+    "بودكاست",
+    "موسيقي",
+    "البوم"
+   ]
+  },
+  "round_soft_3d": {
+   "en": [
+    "clay",
+    "rounded",
+    "puffy",
+    "soft",
+    "friendly",
+    "matte",
+    "plasticine",
+    "cute",
+    "inflated"
+   ],
+   "ar": [
+    "صلصال",
+    "طيني",
+    "مدور",
+    "منفوخ",
+    "ناعم",
+    "ودود"
+   ]
+  },
+  "flow_path": {
+   "en": [
+    "line",
+    "dot",
+    "path",
+    "journey",
+    "follow",
+    "continuous",
+    "one",
+    "single",
+    "seamless",
+    "flow",
+    "thread",
+    "guide",
+    "unbroken"
+   ],
+   "ar": [
+    "خط",
+    "نقطه",
+    "مسار",
+    "رحله",
+    "يتبع",
+    "متواصل",
+    "واحد",
+    "بدون",
+    "قطع",
+    "انسيابي",
+    "خيط"
+   ]
+  },
+  "three_d": {
+   "en": [
+    "3d",
+    "render",
+    "cgi",
+    "rotate",
+    "turntable",
+    "exploded",
+    "realistic",
+    "blender"
+   ],
+   "ar": [
+    "ثلاثي",
+    "ابعاد",
+    "يدور",
+    "مجسم",
+    "واقعي",
+    "بلندر",
+    "تفكيك"
+   ]
+  },
+  "health": {
+   "en": [
+    "doctor",
+    "clinic",
+    "medical",
+    "dental",
+    "dentist",
+    "hospital",
+    "medicine",
+    "patient",
+    "health",
+    "vitamin"
+   ],
+   "ar": [
+    "دكتور",
+    "طبيب",
+    "عياده",
+    "طبي",
+    "اسنان",
+    "مستشفي",
+    "دواء",
+    "مريض",
+    "صحه",
+    "صحي",
+    "فيتامين"
+   ]
+  },
+  "charity_gov": {
+   "en": [
+    "charity",
+    "donate",
+    "awareness",
+    "ministry",
+    "public",
+    "safety",
+    "volunteer",
+    "environment",
+    "recycle",
+    "climate"
+   ],
+   "ar": [
+    "تبرع",
+    "خيريه",
+    "توعيه",
+    "وزاره",
+    "حمله",
+    "سلامه",
+    "تطوع",
+    "بيئه",
+    "تدوير",
+    "مناخ"
+   ]
+  },
+  "offer_sale": {
+   "en": [
+    "sale",
+    "discount",
+    "offer",
+    "deal",
+    "cheap",
+    "order",
+    "buy",
+    "shop",
+    "store",
+    "free"
+   ],
+   "ar": [
+    "خصم",
+    "تخفيض",
+    "عرض",
+    "عروض",
+    "تنزيلات",
+    "اطلب",
+    "اشتري",
+    "متجر",
+    "محل",
+    "مجاني"
+   ]
+  }
+ }
+}

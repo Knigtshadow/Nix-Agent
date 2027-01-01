@@ -1,5 +1,5 @@
 """
-real_video_producer.py — Production Real-Video Renderer for Nix Agent 2.
+real_video_producer.py — Production Real-Video Renderer for Orion.
 
 Zero prototypes or hardcoded placeholder clips: renders genuine, prompt-specific
 animated H.264 MP4 + synthesized stereo AAC soundtrack using PIL + NumPy + FFmpeg,

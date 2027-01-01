@@ -183,7 +183,7 @@
      otherwise a popup that closes on the next click. */
   const ROOM = 262;
   let dock = null, dockFor = '';
-  const wantDock = () => store.get('nix.overview', '1') === '1';
+  const wantDock = () => store.get('orion.overview', '1') === '1';
   const freeSide = () => ($('#main').clientWidth - $('#thread').clientWidth) / 2;
   const canDock = () => state.route === 'chat' && !$('#viewChat').classList.contains('is-home') && freeSide() >= ROOM;
   function paintDock(fresh) {
@@ -195,7 +195,7 @@
     const el = h('<aside class="ov-card docked" aria-label="Overview"><div class="ov-head"><span>Overview</span><button class="ibtn" aria-label="Overview options"><i data-icon="more"></i></button></div></aside>');
     $('.ibtn', el).onclick = e => N.menu(e.currentTarget, [
       { label: 'Open in side panel', icon: 'panel', run: () => show('overview') },
-      { label: 'Hide overview', icon: 'close', run: () => { store.set('nix.overview', '0'); paintDock(); } }
+      { label: 'Hide overview', icon: 'close', run: () => { store.set('orion.overview', '0'); paintDock(); } }
     ]);
     if (dock) { el.classList.add('same'); dock.replaceWith(el); } else $('#main').appendChild(el);
     dock = el; dockFor = state.cid;
@@ -213,7 +213,7 @@
   }
   function overviewCard(anchor) {
     if (card) return closeCard();
-    if (canDock()) { store.set('nix.overview', wantDock() ? '0' : '1'); return paintDock(); }
+    if (canDock()) { store.set('orion.overview', wantDock() ? '0' : '1'); return paintDock(); }
     const el = h('<div class="ov-card" role="dialog" aria-label="Overview"><div class="ov-head">Overview</div></div>');
     document.body.appendChild(el);
     const at = anchor.getBoundingClientRect();
@@ -346,7 +346,7 @@
   }
 
   /* ---------- terminal ---------- */
-  let term = store.get('nix.termSession', ''), poll = 0, scrollback = '';
+  let term = store.get('orion.termSession', ''), poll = 0, scrollback = '';
   function stopTerminal() { clearTimeout(poll); poll = 0; }
 
   async function terminal(body) {
@@ -355,8 +355,8 @@
     const form = h('<form class="term-input"><span>❯</span><input autocomplete="off" spellcheck="false" placeholder="Type a command" aria-label="Terminal command"></form>');
     body.append(out, form);
     try {
-      const r = await api.post('/api/terminal/create', { label: 'nix', shell: 'auto', id: term || null });
-      term = r.id; store.set('nix.termSession', term);
+      const r = await api.post('/api/terminal/create', { label: 'orion', shell: 'auto', id: term || null });
+      term = r.id; store.set('orion.termSession', term);
     } catch (e) { out.textContent = e.message; return; }
     /* each read returns only the output produced since the previous one */
     const print = chunk => {
@@ -436,14 +436,14 @@
   function init() {
     new ResizeObserver(() => paintDock()).observe($('#main'));
     const sash = $('#sash'), panel = $('#panel');
-    const width = +store.get('nix.panelW', 0);
+    const width = +store.get('orion.panelW', 0);
     if (width) panel.style.setProperty('--panel-w', width + 'px');
     sash.addEventListener('pointerdown', e => {
       sash.setPointerCapture(e.pointerId);
       const move = ev => {
         const w = Math.round(Math.max(300, Math.min(innerWidth - ev.clientX - 8, innerWidth * 0.6)));
         panel.style.setProperty('--panel-w', w + 'px');
-        store.set('nix.panelW', w);
+        store.set('orion.panelW', w);
       };
       sash.addEventListener('pointermove', move);
       sash.addEventListener('pointerup', () => sash.removeEventListener('pointermove', move), { once: true });

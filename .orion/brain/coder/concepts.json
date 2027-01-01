@@ -1,0 +1,12 @@
+{
+  "concepts": {
+    "dependency": {"en": ["dependency", "dependencies", "import", "imports", "caller", "callee", "node", "graph", "module", "coupling"], "ar": ["اعتماديات", "مكتبات", "عقد", "ربط", "استيراد"]},
+    "bug": {"en": ["bug", "crash", "error", "traceback", "exception", "fail", "failing", "broken", "fix", "debug", "regression"], "ar": ["باج", "خطأ", "عطل", "تصحيح", "اصلح", "مشكلة", "توقف"]},
+    "test": {"en": ["test", "pytest", "unittest", "assert", "mock", "coverage", "verify", "spec", "benchmark"], "ar": ["اختبار", "تست", "تحقق", "فحص"]},
+    "tool": {"en": ["tool", "mcp", "schema", "function call", "agent", "router", "bridge", "hook", "cli"], "ar": ["اداة", "أداة", "سكيمة", "راوتر", "جسر"]},
+    "perf": {"en": ["fast", "faster", "optimize", "latency", "memory", "ram", "gpu", "cuda", "quantize", "onnx", "cache", "profile"], "ar": ["اسرع", "سرعة", "تحسين", "ذاكرة", "كرت شاشة", "تسريع"]},
+    "refactor": {"en": ["refactor", "clean", "split", "extract", "modular", "rename", "typing", "architecture"], "ar": ["تنظيم", "هيكلة", "تنظيف", "تقسيم"]},
+    "security": {"en": ["security", "secret", "token", "checksum", "sha256", "safetensors", "sanitize", "validate", "injection", "sandbox"], "ar": ["امان", "أمان", "حماية", "تشفير", "تحقق"]},
+    "video_code": {"en": ["hyperframes", "remotion", "manim", "extendscript", "ae.jsx", "blender", "bpy", "lottie", "ffmpeg", "shader"], "ar": ["هايبرفريمز", "افتر افكت", "بلندر", "كود فيديو", "موشن"]}
+  }
+}

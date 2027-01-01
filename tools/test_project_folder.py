@@ -7,8 +7,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 _cache = Path(__file__).resolve().parent.parent / ".cache" / "tmp"   # the system temp folder is private app data
 _cache.mkdir(parents=True, exist_ok=True)
 _tmp = tempfile.TemporaryDirectory(dir=_cache, ignore_cleanup_errors=True)
-os.environ["NIX_WORKSPACE"] = str(Path(_tmp.name, "default").resolve())
-Path(os.environ["NIX_WORKSPACE"]).mkdir()
+os.environ["ORION_WORKSPACE"] = str(Path(_tmp.name, "default").resolve())
+Path(os.environ["ORION_WORKSPACE"]).mkdir()
 
 import project_folder as pf
 import server
@@ -58,6 +58,8 @@ class ProjectFolder(unittest.TestCase):
     def test_project_lookup(self):
         rows = [{"name": "One", "path": str(self.dir)}, {"name": "Label", "path": "."}, {"name": "Gone", "path": str(self.dir / "x")}]
         self.assertEqual(pf.of_project(rows, "one"), self.dir)
+        self.assertEqual((pf.missing(rows, "one"), pf.missing(rows, "")), ("", ""))
+        self.assertIn("no project called", pf.missing(rows, "Somewhere else"))
         for name in ("Label", "Gone", "", "Other"):
             self.assertIsNone(pf.of_project(rows, name))
 

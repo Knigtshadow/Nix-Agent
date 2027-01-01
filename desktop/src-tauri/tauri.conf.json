@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Nix Agent",
+  "productName": "Orion",
   "version": "2.35.2",
-  "identifier": "com.nixagent.desktop",
+  "identifier": "com.orionagent.desktop",
   "build": { "frontendDist": "../splash" },
   "app": {
     "windows": [],

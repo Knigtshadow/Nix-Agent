@@ -1,6 +1,6 @@
 """Google ADK 2.0/2.10 Trajectory, Rubric & Informational Efficiency Evaluation Harness.
 
-Implements the official Google ADK evaluation pillars for Nix-Agent-2:
+Implements the official Google ADK evaluation pillars for Orion:
   1. Tool Trajectory Accuracy (`exact`, `in_order`, `any_order` F1 matching)
   2. Rubric & Artifact Quality Scoring (deterministic checks + MP4 forensic gate)
   3. Informational Efficiency (ADK 2.10 tokens/turns/wall-time budget ratio)
@@ -91,7 +91,7 @@ def score_informational_efficiency(
 
 
 class AgentEvaluator:
-    """Runs `.evalset.json` or in-memory EvalCases against Nix-Agent-2 and emits statistical reports."""
+    """Runs `.evalset.json` or in-memory EvalCases against Orion and emits statistical reports."""
 
     def __init__(self, workspace: str | Path = ".", pass_threshold: float = 0.80) -> None:
         self.workspace = Path(workspace).resolve()
@@ -209,7 +209,7 @@ class AgentEvaluator:
 
         # 3. Persistent Google Agent & Nous Portal Payload Schema Verification
         g_client = PersistentGoogleAgentClient(state_path=self.workspace / "data" / "adk" / "test_persistent_agents.json")
-        prof = g_client.register_persistent_agent("video_director", model="gemini-4-neon", system_instruction="You are Nix.", thinking_level="high")
+        prof = g_client.register_persistent_agent("video_director", model="gemini-4-neon", system_instruction="You are Orion.", thinking_level="high")
         g_payload = g_client.build_generate_payload(
             "Plan C0096 reel",
             model="gemini-4-neon",
@@ -222,7 +222,7 @@ class AgentEvaluator:
         n_payload = n_client.build_chat_payload(
             "Plan C0096 reel",
             model="Hermes-4-70B",
-            system_instruction="You are Nix.",
+            system_instruction="You are Orion.",
             function_declarations=[{"name": "analyze_montage", "description": "Analyze silence", "parameters": {"type": "object"}}],
         )
         report["provider_payload_parity"] = {

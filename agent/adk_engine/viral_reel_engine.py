@@ -1,6 +1,6 @@
 """Viral Reel & Video Montage Intelligence Engine (Debugged, Hardened & Compressor-Integrated).
 
-Combines Google Gemini's production video-agent patterns with Nix ADK's local media stack:
+Combines Google Gemini's production video-agent patterns with Orion ADK's local media stack:
 - Automatic >10 MB pre-compression via `MediaCompressorEngine.ensure_under_limit` with strict
   subject preservation (`1080x1920`, `-14.0 LUFS`, `0.75s` silence threshold, `100px+` spatial separation)
 - Hardened path validation, ffprobe/ffmpeg error reporting, NaN/Inf/zero-division guards,
@@ -539,7 +539,7 @@ def generate_lab_cutout_renderer_py(goal: str, input_video: str = "") -> str:
     """Generate a ready-to-run Python OpenCV/Pillow/FFmpeg 9:16 viral reel renderer with LAB EMA cutout + QA sheet."""
     safe_goal = json.dumps(str(goal or "")[:120], ensure_ascii=True)
     safe_in = json.dumps(str(input_video or "input_video.mp4"), ensure_ascii=True)
-    return f'''"""Nix ADK Viral Reel Renderer — 9:16 Text-Behind-Subject + LAB/EMA Cutout + QA Contact Sheet."""
+    return f'''"""Orion ADK Viral Reel Renderer — 9:16 Text-Behind-Subject + LAB/EMA Cutout + QA Contact Sheet."""
 
 from __future__ import annotations
 
@@ -621,7 +621,7 @@ def master_audio_ebu_r128(input_mp4: Path, output_mp4: Path) -> bool:
 
 
 if __name__ == "__main__":
-    print(f"Nix ADK Viral Reel Renderer ready | Goal: {{GOAL}} | Input: {{DEFAULT_INPUT}}")
+    print(f"Orion ADK Viral Reel Renderer ready | Goal: {{GOAL}} | Input: {{DEFAULT_INPUT}}")
 '''
 
 
@@ -630,11 +630,11 @@ def generate_ae_viral_reel_jsx(goal: str) -> str:
     safe_comment = _escape_es3_comment(goal, max_len=100)
     safe_headline = _escape_es3_string(str(goal or "").upper(), max_len=36)
     return (
-        "// Nix ADK Viral Reel Engine — Strict ES3 9:16 Text-Behind-Subject & A/B-Roll AE Comp\n"
+        "// Orion ADK Viral Reel Engine — Strict ES3 9:16 Text-Behind-Subject & A/B-Roll AE Comp\n"
         f"// Brief: {safe_comment}\n"
         "(function () {\n"
-        "  app.beginUndoGroup('Nix Viral Reel 9x16');\n"
-        "  var comp = app.project.items.addComp('Nix_Viral_Reel_1080x1920', 1080, 1920, 1.0, 30.0, 30);\n"
+        "  app.beginUndoGroup('Orion Viral Reel 9x16');\n"
+        "  var comp = app.project.items.addComp('Orion_Viral_Reel_1080x1920', 1080, 1920, 1.0, 30.0, 30);\n"
         "  var bg = comp.layers.addSolid([0.055, 0.063, 0.086], '1_Background_Dark_Slate', 1080, 1920, 1.0, 30.0);\n"
         "  var zoomRig = comp.layers.addNull(30.0);\n"
         "  zoomRig.name = 'Top_Anchored_Zoom_Rig';\n"
@@ -664,7 +664,7 @@ def generate_premiere_assembly_jsx(goal: str) -> str:
     safe_comment = _escape_es3_comment(goal, max_len=100)
     safe_goal = _escape_es3_string(goal, max_len=80)
     return (
-        "// Nix ADK Viral Reel Engine — Strict ES3 Premiere Pro Assembly & Beat Markers\n"
+        "// Orion ADK Viral Reel Engine — Strict ES3 Premiere Pro Assembly & Beat Markers\n"
         f"// Brief: {safe_comment}\n"
         "(function () {\n"
         "  var root = app.project.rootItem;\n"
@@ -1617,7 +1617,7 @@ def render_viral_reel_video(
                         text="",
                         t_local=b_local,
                         font=f_giant,
-                        hud_text=_shape_text(cur_beat.get("hud", "NIX ADK · PRO"), font_path),
+                        hud_text=_shape_text(cur_beat.get("hud", "ORION ADK · PRO"), font_path),
                         hud_font=f_hud,
                     )
                 else:
@@ -1633,7 +1633,7 @@ def render_viral_reel_video(
                         text=_shape_text(cur_beat.get("behind", "GOLD"), font_path),
                         t_local=b_local,
                         font=f_giant,
-                        hud_text=_shape_text(cur_beat.get("hud", "NIX ADK · PRO"), font_path),
+                        hud_text=_shape_text(cur_beat.get("hud", "ORION ADK · PRO"), font_path),
                         hud_font=f_hud,
                     )
                 frame = alpha_composite_bgr(frame, kin_ov)
@@ -2053,7 +2053,7 @@ def refine_edit_plan_with_neon(
     total_safe = _safe_finite(total_sec, 30.0, min_val=1.0, max_val=3600.0)
     goal_str = str(goal or "")
     system_instruction = (
-        "You are Nix-Agent-2's Video Refinement Director powered by Google gemini-4-neon. "
+        "You are Orion's Video Refinement Director powered by Google gemini-4-neon. "
         "Refine a multi-clip talking-head edit to match Claude Code video editing standards: "
         "tight 4-7s pattern-interrupt beats, zero fluff, crisp kinetic headlines (max 2 words), "
         "glassmorphic HUD tags, data-driven B-roll cutaways, and punchy lower-third captions. "
@@ -2105,7 +2105,7 @@ def refine_edit_plan_with_neon(
                 {"start": t2, "end": t3, "track": "A-ROLL", "behind": "VALUE", "hud": "MULTI-ANGLE · LOOK 2", "cap": "Protect purchasing power with discipline"},
                 {"start": t3, "end": t4, "track": "B-ROLL", "title": "RISK CONTROL", "sub": "Gemini 4 Neon Editorial Refinement", "stat": "-14 LUFS Master", "cap": "Clean visual hierarchy & broadcast audio"},
                 {"start": t4, "end": t5, "track": "A-ROLL", "behind": "CLARITY", "hud": "MULTI-ANGLE · LOOK 3", "cap": "Every decision backed by real data"},
-                {"start": t5, "end": total_safe + 1.0, "track": "A-ROLL", "behind": "ACT NOW", "hud": "NIX ADK · NEON REFINED", "cap": "Save this breakdown & follow for more"},
+                {"start": t5, "end": total_safe + 1.0, "track": "A-ROLL", "behind": "ACT NOW", "hud": "ORION ADK · NEON REFINED", "cap": "Save this breakdown & follow for more"},
             ]
         else:
             neon_beats = [
@@ -2113,7 +2113,7 @@ def refine_edit_plan_with_neon(
                 {"start": t1, "end": t2, "track": "B-ROLL", "title": "KEY INSIGHT", "sub": "Algorithmic Silence Cutting", "stat": "3.2x Retention", "cap": "Zero dead air, razor-sharp pacing"},
                 {"start": t2, "end": t3, "track": "A-ROLL", "behind": "FOCUS", "hud": "A-ROLL · PUNCH-IN", "cap": "Dynamic framing keeps attention locked"},
                 {"start": t3, "end": t4, "track": "B-ROLL", "title": "PROOF", "sub": "Gemini 4 Neon Editorial Pass", "stat": "-14 LUFS", "cap": "Broadcast audio & kinetic motion cuts"},
-                {"start": t4, "end": total_safe + 1.0, "track": "A-ROLL", "behind": "ACTION", "hud": "NIX ADK · NEON REFINED", "cap": "Save and apply this framework today"},
+                {"start": t4, "end": total_safe + 1.0, "track": "A-ROLL", "behind": "ACTION", "hud": "ORION ADK · NEON REFINED", "cap": "Save and apply this framework today"},
             ]
 
     return {

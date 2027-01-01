@@ -1,0 +1,2277 @@
+{
+ "topics": [
+  {
+   "id": "voice_eq_chain",
+   "area": "sound_music",
+   "level": "advanced",
+   "name": "EQ for spoken voice",
+   "when": "Any voiceover, interview or talking head that sounds muddy, thin, boxy or harsh.",
+   "how": [
+    "High-pass first to remove rumble below the voice.",
+    "Sweep a narrow boost to find boxiness, then cut it gently.",
+    "Cut mud in the low mids if the voice sounds thick.",
+    "Add a wide presence lift only if words are hard to understand.",
+    "Add gentle air on a shelf for clarity, after de-essing.",
+    "A/B at matched loudness so louder does not fool you."
+   ],
+   "numbers": [
+    "High-pass 80 Hz for male voice, 100-120 Hz for female voice, 12-18 dB/oct",
+    "Mud 200-400 Hz, cut 2-4 dB, Q 1-1.5",
+    "Boxiness 400-800 Hz, cut 2-3 dB",
+    "Presence 2-5 kHz, boost 1-3 dB wide (Q 0.7)",
+    "Air shelf 10-12 kHz, +1-2 dB",
+    "Sibilance lives 5-9 kHz"
+   ],
+   "tools": [
+    "ffmpeg: -af \"highpass=f=90,equalizer=f=300:t=q:w=1.2:g=-3,equalizer=f=3500:t=q:w=0.7:g=2,treble=g=1.5:f=11000\"",
+    "Resolve Fairlight: channel EQ, band 1 high-pass, bands 2-5 bell",
+    "Premiere: Essential Sound > Dialogue > Clarity > EQ, or Parametric Equalizer effect",
+    "Omni Studio: keep voice on its own track so EQ and ducking act only on it"
+   ],
+   "pitfalls": [
+    "Boosting before cutting makes the voice harsh.",
+    "Too much high-pass makes a deep voice sound phone-like.",
+    "Presence boost also lifts sibilance; de-ess after."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "de_essing",
+   "area": "sound_music",
+   "level": "advanced",
+   "name": "De-essing sibilance",
+   "when": "S, sh and t sounds spike and hurt, often after compression or presence EQ.",
+   "how": [
+    "Listen on headphones for hissing s sounds.",
+    "Find the ess band by sweeping a narrow boost 5-9 kHz.",
+    "Set the de-esser frequency there and lower threshold until only esses trigger.",
+    "Aim for a few dB of reduction, not a lisp.",
+    "Place it after the compressor and EQ boosts, or twice lightly (before and after)."
+   ],
+   "numbers": [
+    "Male esses around 5-7 kHz, female 6-9 kHz",
+    "Reduction 3-6 dB on ess peaks",
+    "ffmpeg deesser i 0-1 (default 0), m 0-1 (default 0.5), f 0-1 (default 0.5)"
+   ],
+   "tools": [
+    "ffmpeg: -af \"deesser=i=0.4:m=0.5:f=0.5:s=o\"; use s=e to listen to only the removed esses",
+    "Resolve Fairlight: De-Esser FairlightFX, set Frequency Range and Amount",
+    "Premiere: Essential Sound > Dialogue > Clarity > Reduce Harshness, or DeEsser effect",
+    "Audition: Effects > Amplitude and Compression > DeEsser"
+   ],
+   "pitfalls": [
+    "Too much makes a lisp and dulls the voice.",
+    "Wideband mode pulls the whole voice down on every s.",
+    "Fix in the voice track only, not the full mix."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "compression_ratios",
+   "area": "sound_music",
+   "level": "advanced",
+   "name": "Compression ratios for voice, music and mix",
+   "when": "Voice jumps from whisper to loud, music needs glue, or a mix needs steady level.",
+   "how": [
+    "Set ratio by job: gentle leveling or firm control.",
+    "Lower threshold until gain reduction reaches the target on loud words.",
+    "Set attack slow enough to keep consonants, release to follow speech rhythm.",
+    "Add make-up gain to match bypassed loudness.",
+    "For big swings, use two compressors in series, each doing a little.",
+    "Check gain-reduction meter; it should move and return, not sit pinned."
+   ],
+   "numbers": [
+    "Voice leveling 2:1-4:1, 3-6 dB gain reduction",
+    "Voice attack 5-20 ms, release 50-150 ms",
+    "Music bus glue 1.5:1-2:1, 1-3 dB GR, attack 30 ms",
+    "Limiting 10:1 or higher",
+    "Knee soft 6 dB for voice"
+   ],
+   "tools": [
+    "ffmpeg: -af \"acompressor=threshold=-20dB:ratio=3:attack=10:release=120:makeup=4\"",
+    "ffmpeg: dynaudnorm=f=150:g=15 for quick leveling",
+    "Resolve Fairlight: Dynamics on channel, Compressor section",
+    "Premiere: Dynamics Processing or Essential Sound > Dynamics",
+    "After Effects: export audio to Audition for compression"
+   ],
+   "pitfalls": [
+    "Fast attack on voice kills consonants and sounds squashed.",
+    "Heavy compression lifts room noise and breaths.",
+    "Compare at matched loudness or you will always choose more."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "noise_reduction_dialogue",
+   "area": "sound_music",
+   "level": "advanced",
+   "name": "Noise reduction on dialogue",
+   "when": "Hum, hiss, air-con or traffic under speech.",
+   "how": [
+    "Remove hum first with notch filters at the mains frequency and harmonics.",
+    "Capture a noise print from a pause with only room sound.",
+    "Apply spectral reduction gently; listen for watery artifacts.",
+    "Use a gate or expander last, lightly, to lower noise between words.",
+    "Lay room tone under edits so the noise floor stays even.",
+    "Do it before EQ boosts and compression, which raise noise."
+   ],
+   "numbers": [
+    "Mains hum 50 Hz (Europe, Middle East) or 60 Hz (Americas), harmonics 100/150 or 120/180 Hz",
+    "Reduction 6-12 dB is usually safe; more gets watery",
+    "Expander range 6-10 dB, not full gating",
+    "Noise floor target under -60 dBFS between words"
+   ],
+   "tools": [
+    "ffmpeg: -af \"afftdn=nr=12:nf=-50\" (FFT denoise) or \"anlmdn=s=7\"; hum: \"bandreject=f=50:w=2\" chained for harmonics",
+    "Resolve Fairlight: Noise Reduction FX, Auto Speech Mode or learn a profile; Voice Isolation in Studio",
+    "Premiere: Essential Sound > Repair > Reduce Noise, DeHum; Enhance Speech",
+    "Audition: Capture Noise Print then Noise Reduction (process)"
+   ],
+   "pitfalls": [
+    "Over-reduction leaves metallic, underwater voice.",
+    "Gating without room tone makes the background pump in and out.",
+    "AI voice isolation can remove breaths and natural ambience; blend back 10-20 percent."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "reverb_for_space",
+   "area": "sound_music",
+   "level": "advanced",
+   "name": "Reverb to place sound in a space",
+   "when": "ADR, voiceover or foley must match the room on screen, or a 3D scene needs air.",
+   "how": [
+    "Decide the space: small room, hall, outdoor, or none for voiceover.",
+    "Send from an aux bus, not inserted on the track, so dry stays controllable.",
+    "Set pre-delay to keep words clear, then decay to room size.",
+    "Roll off low end on the reverb return to avoid mud.",
+    "Blend until you notice it, then pull back 2-3 dB.",
+    "Outdoors use short early reflections, almost no tail."
+   ],
+   "numbers": [
+    "Small room decay 0.3-0.6 s, living room 0.6-1 s, hall 1.5-2.5 s",
+    "Pre-delay 10-30 ms for voice",
+    "Reverb return high-pass 200-300 Hz, low-pass 6-8 kHz",
+    "Send level usually -15 to -25 dB under dry"
+   ],
+   "tools": [
+    "ffmpeg: -af \"aecho=0.8:0.7:40|60:0.3|0.2\" for simple early reflections",
+    "Resolve Fairlight: Reverb FX on a bus with send",
+    "Premiere: Studio Reverb effect on submix",
+    "Blender: no audio reverb; do it in the editor after render"
+   ],
+   "pitfalls": [
+    "Reverb on narration makes it sound distant; keep voiceover dry.",
+    "Same reverb on every sound removes depth.",
+    "Stereo reverb on a mono centered voice can blur it."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "stems_delivery",
+   "area": "sound_music",
+   "level": "pro",
+   "name": "Stems and mix deliverables",
+   "when": "A client, broadcaster or distributor needs separate audio to re-edit, dub or version.",
+   "how": [
+    "Route every track into dialogue, music and effects buses.",
+    "Print each bus as its own file from the same final mix.",
+    "Check that stems summed at unity equal the full mix.",
+    "Make an M&E (music and effects, no dialogue) for dubbing.",
+    "Label channels and stems clearly with name, length and loudness.",
+    "Deliver as 48 kHz, 24-bit WAV, same start and length."
+   ],
+   "numbers": [
+    "Sample rate 48 kHz, 24-bit WAV (broadcast WAV)",
+    "Common stem set: DX, MX, FX, (optionally VO, BG)",
+    "2-pop at -2:00 before first frame if requested, 1 frame of 1 kHz tone",
+    "Full mix loudness per spec, e.g. -24 LKFS or -23 LUFS broadcast, -14 LUFS web"
+   ],
+   "tools": [
+    "Resolve Fairlight: Deliver > Audio > Export as separate bus files, or Render > Individual clips",
+    "Premiere: Export > Audio only, or Multitrack export per submix",
+    "ffmpeg check sum: amix the stems with normalize=0 and compare to mix",
+    "Omni Studio: keep voice, music and effects on separate tracks so stems can be printed"
+   ],
+   "pitfalls": [
+    "Effects on the master bus are missing from stems, so stems no longer sum.",
+    "Stems of different length break conforms.",
+    "Dialogue reverb left in M&E ruins dubbing."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "stingers_logo_stings",
+   "area": "sound_music",
+   "level": "advanced",
+   "name": "Stingers and logo stings",
+   "when": "Short branded sound hits for logo reveals, transitions, chapter bumpers.",
+   "how": [
+    "Build from three layers: a rise or whoosh in, a hit on the reveal frame, a tail out.",
+    "Align the transient of the hit to the exact frame the logo lands.",
+    "Keep it short and in the key of the music if music continues.",
+    "Leave a tail to decay naturally, do not hard cut.",
+    "Make a 2 s, 5 s and 10 s version for different uses."
+   ],
+   "numbers": [
+    "Logo sting 2-5 s total",
+    "Hit transient on the reveal frame, or 1 frame early to feel on time",
+    "Tail 0.5-2 s",
+    "Peak under -1 dBTP"
+   ],
+   "tools": [
+    "Omni Studio: put the hit at the logo keyframe time and the riser ending on it",
+    "After Effects: Layer > Time > markers at the reveal, audio layer aligned",
+    "Resolve: add marker on reveal frame, snap audio clip transient to it",
+    "ffmpeg: adelay to offset the hit, afade=t=out for the tail"
+   ],
+   "pitfalls": [
+    "Hit late by 2-3 frames feels sloppy.",
+    "Sting clashing in key with the music.",
+    "Too loud relative to the voice that follows."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "music_licensing_basics",
+   "area": "sound_music",
+   "level": "basic",
+   "name": "Music licensing basics",
+   "when": "Choosing music for a client, social post, ad or film.",
+   "how": [
+    "Know the two rights: composition (publishing) and the recording (master).",
+    "For video you need sync for the composition and master use for the recording.",
+    "Use royalty-free libraries or licensed stock with a licence that names your use.",
+    "Check the scope: platform, paid ads, broadcast, territory, time.",
+    "Keep the licence file and track ID with the project.",
+    "Platform audio libraries are often only for use inside that platform."
+   ],
+   "numbers": [
+    "Sync + master = 2 permissions for a commercial song",
+    "Stock licence tiers differ for web, paid ads and broadcast",
+    "Content ID claims can appear within minutes of upload"
+   ],
+   "tools": [
+    "Omni Studio: pick music from the app's own library or the user's licensed files, note the licence in the project",
+    "YouTube Audio Library for free-to-use tracks, with attribution where required",
+    "Resolve and Premiere: add licence info in clip metadata or notes"
+   ],
+   "pitfalls": [
+    "'I bought the song' on a store is not a sync licence.",
+    "Fair use and 'no copyright intended' do not protect you.",
+    "Trend sounds in Reels or TikTok may not be licensed for brand ads."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "sound_for_motion_graphics",
+   "area": "sound_music",
+   "level": "advanced",
+   "name": "Sound for motion graphics and UI animation",
+   "when": "Explainer, logo, UI or kinetic type animation that looks good but feels silent.",
+   "how": [
+    "List every visible motion: pops, slides, wipes, counters, impacts.",
+    "Give each kind one sound family: clicks for UI, whooshes for moves, hits for lands.",
+    "Sync transients to the keyframe where motion stops, not starts.",
+    "Lower sound volume for small elements, louder for big moves.",
+    "Leave space for voice: keep sound design under the voice and duck if needed.",
+    "Add a soft ambient bed so gaps do not feel dead."
+   ],
+   "numbers": [
+    "Sound effects -20 to -12 dBFS under voice at -16 to -14 LUFS",
+    "Whoosh length = move length, peak on the fastest frame",
+    "Pop sounds 50-150 ms long"
+   ],
+   "tools": [
+    "Omni Studio: place effects on the sound track at the same times as the layer keyframes",
+    "After Effects: Layer markers on key poses, then convert keyframes to audio hits in Premiere via Dynamic Link",
+    "Resolve Fusion and Fairlight: markers from Fusion keyframes to place sounds",
+    "ffmpeg: adelay=ms|ms to place each effect, amix=inputs=N:normalize=0"
+   ],
+   "pitfalls": [
+    "A sound on every tiny move makes noise, not design.",
+    "Same sample repeated sounds cheap; vary pitch 2-5 percent.",
+    "Sound placed at motion start feels early."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "impacts_on_cuts",
+   "area": "sound_music",
+   "level": "advanced",
+   "name": "Impacts and hits on cuts",
+   "when": "Trailers, promos and action edits where the cut should be felt.",
+   "how": [
+    "Mark cuts that need weight: reveals, title cards, smash cuts.",
+    "Place the hit transient exactly on the first frame of the new shot.",
+    "Add a low sub layer for weight and a high layer for snap.",
+    "Cut music or pull it down a beat before for contrast.",
+    "Let reverb tails carry over the next shot, then fade."
+   ],
+   "numbers": [
+    "Sub layer 30-60 Hz, 0.5-1.5 s",
+    "Hit peak -6 to -3 dBFS, master under -1 dBTP",
+    "Silence gap 4-12 frames before a big hit increases impact"
+   ],
+   "tools": [
+    "Resolve: snapping on, place hit at edit point (timeline marker)",
+    "Premiere: snap audio clip start to the cut, use Shift+arrow 5-frame nudges",
+    "Omni Studio: put impact at scene boundary time",
+    "ffmpeg: adelay to the cut time in ms, apad, amix"
+   ],
+   "pitfalls": [
+    "Hits on every cut lose meaning.",
+    "Sub energy without a limiter clips on phones.",
+    "Stacking impacts of the same pitch masks each other."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "spatial_audio_basics",
+   "area": "sound_music",
+   "level": "pro",
+   "name": "Spatial audio basics: stereo, 5.1, binaural, Atmos",
+   "when": "Deciding how to mix for headphones, TV, cinema or VR.",
+   "how": [
+    "Pick format by delivery: stereo for social, 5.1 or Atmos for streaming or cinema, ambisonics for 360 video.",
+    "In 5.1 keep dialogue in center, music and ambience in L/R and surrounds, LFE only for low effects.",
+    "Make a stereo downmix and check it still works.",
+    "For 360 or VR, mix in first-order ambisonics (4 channels) so sound turns with the head.",
+    "For headphones, binaural renders from Atmos or ambisonics give width."
+   ],
+   "numbers": [
+    "5.1 channel order L R C LFE Ls Rs (SMPTE)",
+    "LFE low-pass 120 Hz",
+    "First-order ambisonics = 4 channels (AmbiX ACN/SN3D)",
+    "Atmos: up to 128 objects, 7.1.4 common bed"
+   ],
+   "tools": [
+    "ffmpeg: -af \"pan=stereo|FL=FL+0.707*FC+0.707*BL|FR=FR+0.707*FC+0.707*BR\" for a check downmix",
+    "Resolve Fairlight: set bus format 5.1 or Dolby Atmos renderer in Studio",
+    "Premiere: sequence audio to Multichannel, or 360 ambisonics",
+    "Blender: speaker objects give simple 3D panning in the Video Sequencer scene audio"
+   ],
+   "pitfalls": [
+    "Dialogue in surrounds confuses and disappears on downmix.",
+    "Heavy LFE gets dropped on many TVs.",
+    "Phasey wide stereo collapses in mono phones."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "true_peak_limiter",
+   "area": "sound_music",
+   "level": "advanced",
+   "name": "True-peak limiting and headroom",
+   "when": "Final master step so the file does not clip after encoding to AAC or Opus.",
+   "how": [
+    "Set integrated loudness with a normalizer first.",
+    "Put a true-peak limiter last on the master.",
+    "Set ceiling below 0 to leave room for codec overshoot.",
+    "Check true peak on the encoded file, not only the WAV.",
+    "Keep limiter gain reduction small on average."
+   ],
+   "numbers": [
+    "Web ceiling -1 dBTP, streaming often -2 dBTP",
+    "Broadcast EBU R128 max -1 dBTP",
+    "Limiter gain reduction under 3 dB on average"
+   ],
+   "tools": [
+    "ffmpeg: -af \"loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.84\" (0.84 ≈ -1.5 dBFS)",
+    "ffmpeg check: -af ebur128=peak=true -f null -",
+    "Resolve Fairlight: Limiter on main bus, Loudness meter with True Peak",
+    "Premiere: Hard Limiter on mix, Loudness Radar"
+   ],
+   "pitfalls": [
+    "Sample peak meters miss inter-sample peaks.",
+    "Limiting 8 dB to win loudness kills punch.",
+    "Platforms turn loud masters down anyway."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "clip_gain_dialogue_leveling",
+   "area": "sound_music",
+   "level": "advanced",
+   "name": "Clip gain dialogue leveling before plugins",
+   "when": "Interview or VO where some sentences are much louder than others.",
+   "how": [
+    "Split clips at phrases or sentences.",
+    "Adjust clip gain so each phrase hits about the same meter level.",
+    "Only then add a compressor, which now works gently.",
+    "Automate volume for single loud words.",
+    "Check the result on small speakers."
+   ],
+   "numbers": [
+    "Phrase target within ±2 dB",
+    "Short-term loudness of voice around -16 to -18 LUFS before master",
+    "Clip gain moves usually 1-6 dB"
+   ],
+   "tools": [
+    "Premiere: select clips > Audio Gain (G), or Essential Sound > Auto-Match Loudness",
+    "Resolve: clip volume handle or Normalize Audio Levels on clips",
+    "ffmpeg: volume=enable='between(t,12,14.5)':volume=0.7 for a loud section",
+    "Omni Studio: set volume per clip before the master normalize"
+   ],
+   "pitfalls": [
+    "Letting a compressor do all leveling pumps and lifts noise.",
+    "Normalize each clip to peak, not loudness, gives uneven results."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "music_key_tempo_match",
+   "area": "sound_music",
+   "level": "pro",
+   "name": "Matching music tracks in key and tempo",
+   "when": "Joining two music cues or a music edit into a sting without a clash.",
+   "how": [
+    "Find tempo (BPM) and key of both tracks.",
+    "Transition on a downbeat at the end of a 4 or 8 bar phrase.",
+    "Use compatible keys: same key, relative major or minor, or a fifth away.",
+    "If needed, time-stretch a few percent or pitch-shift a semitone.",
+    "Crossfade over 1-2 beats, or hide the join under a hit."
+   ],
+   "numbers": [
+    "Beat length ms = 60000 / BPM (120 BPM = 500 ms)",
+    "Stretch under ±5 percent stays clean",
+    "Pitch shift ±1 semitone is usually clean, ±3 audible"
+   ],
+   "tools": [
+    "ffmpeg: atempo=1.04 to change tempo, rubberband=pitch=1.0595 for +1 semitone if built with librubberband",
+    "Premiere: Remix tool retimes music to length",
+    "Resolve Fairlight: Clip Speed with Elastic Wave and Pitch",
+    "Omni Studio: cut music at beat times measured from BPM"
+   ],
+   "pitfalls": [
+    "Cutting mid-phrase sounds wrong even if on beat.",
+    "Clashing keys sound sour under voice.",
+    "Stretching vocals more than 5 percent warbles."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "ambience_beds",
+   "area": "sound_music",
+   "level": "advanced",
+   "name": "Ambience beds and backgrounds",
+   "when": "Scenes feel empty or cuts between shots jump in background noise.",
+   "how": [
+    "Lay one continuous ambience per location under the whole scene.",
+    "Add a second layer of details (birds, distant traffic) sparsely.",
+    "Crossfade ambience at scene changes, or pre-lap it 10-20 frames.",
+    "Keep it low enough that it is felt, not heard.",
+    "Vary ambience to show time of day or mood."
+   ],
+   "numbers": [
+    "Ambience -30 to -40 LUFS short-term under dialogue",
+    "Pre-lap new scene ambience 10-24 frames",
+    "Crossfade 0.5-1 s between locations"
+   ],
+   "tools": [
+    "Resolve Fairlight: BG tracks, fades with crossfade handles",
+    "Premiere: Essential Sound > Ambience",
+    "Omni Studio: loop an ambience clip on the sound track full length",
+    "ffmpeg: aloop or -stream_loop -1 on the ambience input, afade in/out"
+   ],
+   "pitfalls": [
+    "Loops with an audible repeat point.",
+    "Stereo ambience panned hard wide sounds fake.",
+    "Ambience louder than dialogue in quiet scenes."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "sound_for_3d_animation",
+   "area": "sound_music",
+   "level": "pro",
+   "name": "Sound for 3D animation and renders",
+   "when": "Blender or 3D renders come out silent and need sound in sync with motion.",
+   "how": [
+    "Export an animatic with frame numbers so you can spot hits.",
+    "List contact frames: feet, impacts, object lands, camera whips.",
+    "Place foley or effects on those frames in the editor.",
+    "Match the 3D scene's frame rate in the audio timeline.",
+    "For camera moves, pan sounds with the on-screen object."
+   ],
+   "numbers": [
+    "Match fps exactly (24, 25, 30); 1 frame at 24 fps = 41.7 ms",
+    "Contact sounds land on the contact frame, not before",
+    "Camera whoosh peaks at max velocity frame"
+   ],
+   "tools": [
+    "Blender bpy: scene.render.fps, scene.frame_start, scene.frame_end; timeline markers scene.timeline_markers.new('hit', frame=48) to list hits",
+    "Blender: sequence editor sound strips via scene.sequence_editor.sequences.new_sound for scratch audio",
+    "Resolve or Premiere: import frame-numbered render, add markers, place sound",
+    "Omni Studio: 3D parts share the layer timeline, so sound times equal keyframe times"
+   ],
+   "pitfalls": [
+    "Rendering at a different fps than the animatic shifts all sync.",
+    "Audio scrubbed in Blender with Play Every Frame on drifts; use AV-sync."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "phase_polarity",
+   "area": "sound_music",
+   "level": "pro",
+   "name": "Phase and polarity between microphones",
+   "when": "Lav plus boom, two cameras' audio, or stereo files that sound thin when combined.",
+   "how": [
+    "Sync both mics to the sample, not only the frame.",
+    "Sum to mono and listen: thin or hollow sound means phase trouble.",
+    "Try flipping polarity on one mic; keep the fuller version.",
+    "If still hollow, nudge one track a few samples.",
+    "Or choose one mic per line instead of blending."
+   ],
+   "numbers": [
+    "Sound travels about 34 cm per ms",
+    "1 frame at 25 fps = 40 ms, far larger than phase problems, so sync samples",
+    "Nudge 0.1-2 ms"
+   ],
+   "tools": [
+    "ffmpeg: -af \"aeval=-val(0)\" flips polarity; adelay=1.2 (ms) for a small shift",
+    "ffmpeg: aphasemeter shows phase correlation",
+    "Resolve Fairlight: Invert phase button per track, sample-level nudge",
+    "Premiere: Invert effect on the clip"
+   ],
+   "pitfalls": [
+    "Blending lav and boom at equal level usually sounds worse than either.",
+    "Wide stereo music checked only on headphones collapses in mono."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "pre_lap_sound_bridge",
+   "area": "sound_music",
+   "level": "advanced",
+   "name": "Sound bridges and pre-lap",
+   "when": "Smoothing scene changes or pulling the viewer into the next scene.",
+   "how": [
+    "Start the next scene's sound before its picture.",
+    "Or let the current scene's sound run over the new picture.",
+    "Use a distinctive sound (phone ring, train, voice) so the bridge reads.",
+    "Fade the outgoing ambience under the new one.",
+    "Cut picture on a strong word or sound."
+   ],
+   "numbers": [
+    "Pre-lap 0.5-2 s typical",
+    "Crossfade ambience 10-20 frames",
+    "Voice pre-lap 1 sentence"
+   ],
+   "tools": [
+    "Resolve: unlink audio (Ctrl+Shift+L) and extend audio over the cut",
+    "Premiere: hold Alt to trim audio only, or use J/L cut with Rolling Edit",
+    "Omni Studio: move the next clip's sound start earlier than its picture"
+   ],
+   "pitfalls": [
+    "Pre-lap too long confuses which scene we are in.",
+    "Forgetting to fade the old room tone gives a bump."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "documentary_structure",
+   "area": "storytelling",
+   "level": "advanced",
+   "name": "Documentary structure",
+   "when": "Shaping interviews and footage into a documentary or long YouTube piece.",
+   "how": [
+    "Write the central question the film answers.",
+    "Transcribe and tag interviews by theme and by strong bites.",
+    "Pick the structure: chronological, thematic, journey, or character-led.",
+    "Build a paper edit: bites in order, with gaps for B-roll and scenes.",
+    "Open with a scene or bite that poses the question.",
+    "Alternate information with emotion; do not stack interviews.",
+    "End by answering or reframing the question."
+   ],
+   "numbers": [
+    "Observational scene every 2-4 min in long form",
+    "Bite length 5-20 s",
+    "Act breaks roughly 25/50/25 percent",
+    "Transcripts: 1 min speech ≈ 130-150 words"
+   ],
+   "tools": [
+    "Premiere: Text-Based Editing, transcript search and insert",
+    "Resolve: Studio transcription, then Text Editor-style rough cut in Edit page",
+    "Omni Studio: paper edit as a list of clips with in/out",
+    "Spreadsheet of bites: speaker, topic, strength 1-5"
+   ],
+   "pitfalls": [
+    "Talking heads back to back with no scenes.",
+    "No central question, so it feels like a list.",
+    "Saving all context for the end."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "ad_15_30_60",
+   "area": "storytelling",
+   "level": "advanced",
+   "name": "Ad storytelling in 15, 30 and 60 seconds",
+   "when": "Writing or cutting a commercial or paid social ad to a fixed length.",
+   "how": [
+    "15 s: one idea, hook, product, brand and call to action.",
+    "30 s: hook, problem, product as solution, proof, brand, call.",
+    "60 s: a small story with a character, conflict, turn, product role, brand.",
+    "Show the brand or product early for paid social.",
+    "Write the end card first so everything points at it.",
+    "Cut 60 to 30 to 15 by removing scenes, not speeding up."
+   ],
+   "numbers": [
+    "15 s ≈ 30-35 spoken words",
+    "30 s ≈ 65-75 words",
+    "60 s ≈ 140-150 words",
+    "Brand visible by 3 s in social ads",
+    "End card 2-3 s"
+   ],
+   "tools": [
+    "Omni Studio: make three compositions sharing assets, 15/30/60",
+    "Premiere: nested master, cutdowns as duplicated sequences",
+    "Resolve: compound clips for the brand end card, reused across versions"
+   ],
+   "pitfalls": [
+    "Too many messages in 15 s.",
+    "Voice over-written, no room to breathe.",
+    "Brand only at the end in a skippable ad."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "brand_story_framework",
+   "area": "storytelling",
+   "level": "advanced",
+   "name": "Brand story: customer as hero",
+   "when": "Brand films, about-us videos, product launches.",
+   "how": [
+    "Make the customer the hero, the brand the guide.",
+    "Name the customer's problem: outer, inner feeling, and why it matters.",
+    "Show the guide's empathy and proof it can help.",
+    "Give a simple plan in 2-3 steps.",
+    "Call to action, then show success and what failure costs."
+   ],
+   "numbers": [
+    "Plan 2-3 steps",
+    "Brand film 60-120 s",
+    "One main message, three proof points at most"
+   ],
+   "tools": [
+    "Omni Studio: beat list to scenes with text and voice",
+    "Premiere or Resolve: markers for each beat in the timeline"
+   ],
+   "pitfalls": [
+    "Brand talks about itself as the hero.",
+    "Features instead of feelings.",
+    "No clear call to action."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "short_film_character_arc",
+   "area": "storytelling",
+   "level": "advanced",
+   "name": "Character arcs in short films",
+   "when": "Short films 3-15 min where the character must change or fail to.",
+   "how": [
+    "Start with a flaw or belief the character holds.",
+    "Put them in a situation that tests that belief.",
+    "Escalate with one or two attempts that fail.",
+    "Force a choice that shows who they are now.",
+    "End on an image that proves the change (or its lack)."
+   ],
+   "numbers": [
+    "Short film: 1 main character, 1-2 supporting",
+    "Inciting event in first 10 percent",
+    "Choice at about 80-90 percent",
+    "1 script page ≈ 1 min"
+   ],
+   "tools": [
+    "Blender: story reel from storyboard frames on the Video Sequencer",
+    "Omni Studio: beat list per scene",
+    "Premiere or Resolve: animatic with temp VO"
+   ],
+   "pitfalls": [
+    "Too many characters and backstory for the length.",
+    "Change told in dialogue, not shown by choice.",
+    "Ending with a twist that ignores the arc."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "openings_and_endings",
+   "area": "storytelling",
+   "level": "advanced",
+   "name": "Openings and endings",
+   "when": "First and last moments of any film, ad or video.",
+   "how": [
+    "Open in motion: a scene already in progress or a striking image.",
+    "Establish tone, world and question in the first minute.",
+    "Plant an image or line that returns at the end.",
+    "End shortly after the climax; do not over-explain.",
+    "Close with a final image that echoes or reverses the opening."
+   ],
+   "numbers": [
+    "Short form: first 1-3 s decide retention",
+    "Long form: promise by 30 s",
+    "Film: tone set in first 1-3 min",
+    "Resolution after climax under 10 percent of runtime"
+   ],
+   "tools": [
+    "Omni Studio: design the first and last frames first",
+    "Premiere or Resolve: compare first and last frame side by side in a reference viewer"
+   ],
+   "pitfalls": [
+    "Opening with logos and slow titles.",
+    "Multiple false endings.",
+    "Ending that answers a question the film never asked."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "subtext",
+   "area": "storytelling",
+   "level": "advanced",
+   "name": "Subtext in scenes",
+   "when": "Dialogue feels flat because characters say exactly what they feel.",
+   "how": [
+    "Decide what each character wants but will not say.",
+    "Write lines about something else that carry that want.",
+    "Show the feeling through action, props and looks.",
+    "In the edit, hold on reactions, not the speaker.",
+    "Use music and sound to hint at the hidden layer lightly."
+   ],
+   "numbers": [
+    "Reaction shot hold 1-3 s longer than the line",
+    "Cut to the listener on the key line"
+   ],
+   "tools": [
+    "Premiere or Resolve: J-cuts so we hear the line over the listener's face",
+    "Blender 3D film: animate eyes and pauses before lines"
+   ],
+   "pitfalls": [
+    "Characters naming their emotions.",
+    "Music that explains the subtext too loudly."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "reveals_information_control",
+   "area": "storytelling",
+   "level": "advanced",
+   "name": "Reveals and information control",
+   "when": "Mystery, twists, product reveals, before-after moments.",
+   "how": [
+    "Decide who knows what: audience ahead (suspense) or behind (surprise).",
+    "Hide the reveal with framing, focus, or cutting away.",
+    "Plant clues early that make the reveal fair.",
+    "Delay the reveal with a beat of build-up.",
+    "Hold on the reveal long enough to land, then show reactions."
+   ],
+   "numbers": [
+    "Build-up 1-3 s before a product reveal",
+    "Hold reveal 2-4 s",
+    "Clue planted at least one act earlier"
+   ],
+   "tools": [
+    "Omni Studio: mask or blur the hero until the reveal keyframe",
+    "After Effects: track matte wipe reveal",
+    "Resolve: power window vignette that opens"
+   ],
+   "pitfalls": [
+    "Reveal with no setup feels like cheating.",
+    "Cutting away before the audience sees it."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "voiceover_writing",
+   "area": "storytelling",
+   "level": "advanced",
+   "name": "Writing voiceover",
+   "when": "Narration for explainers, documentaries, ads and YouTube.",
+   "how": [
+    "Write for the ear: short sentences, one idea each.",
+    "Say what the picture cannot; do not describe what we see.",
+    "Read it aloud and time it.",
+    "Leave gaps for picture and sound moments.",
+    "Put the key word at the end of the sentence.",
+    "Mark emphasis and pauses for the voice actor."
+   ],
+   "numbers": [
+    "Natural pace 140-160 words per minute, calm 120-130, fast social 170-190",
+    "Sentence under 20 words",
+    "Pause marks 0.5-1 s"
+   ],
+   "tools": [
+    "Omni Studio: time script lines to scene lengths before building",
+    "Premiere: Text-Based Editing to trim VO by text",
+    "ffmpeg: silenceremove to tighten VO gaps"
+   ],
+   "pitfalls": [
+    "Narration that repeats the picture.",
+    "Written-language sentences that trip the reader.",
+    "No room for music or sound."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "script_pacing_word_count",
+   "area": "storytelling",
+   "level": "basic",
+   "name": "Pacing a script by word count",
+   "when": "Checking if a script fits the target length before recording.",
+   "how": [
+    "Count words in the spoken parts.",
+    "Divide by words per minute for the style.",
+    "Add time for non-speaking moments.",
+    "Cut 10 percent more than you think; reads run long.",
+    "Time a real read-through and adjust."
+   ],
+   "numbers": [
+    "Seconds = words / wpm × 60",
+    "150 wpm: 30 s ≈ 75 words, 60 s ≈ 150, 10 min ≈ 1500",
+    "Screenplay: 1 page ≈ 1 min",
+    "Reserve 10-20 percent for pauses and visuals"
+   ],
+   "tools": [
+    "Omni Studio: compare script length with the scene durations",
+    "Any text editor word count"
+   ],
+   "pitfalls": [
+    "Forgetting title cards and pauses take time.",
+    "Writing for 60 s and speeding up the VO to fit."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "explainer_script_structure",
+   "area": "storytelling",
+   "level": "advanced",
+   "name": "Explainer script structure",
+   "when": "Product explainers, how it works, app demos.",
+   "how": [
+    "Hook with the problem in the viewer's words.",
+    "Agitate: show the cost of the problem.",
+    "Introduce the solution and its one big idea.",
+    "Show how it works in 3 steps.",
+    "Give proof (numbers, users, demo).",
+    "Call to action."
+   ],
+   "numbers": [
+    "60-90 s total",
+    "Hook 5-10 s, problem 10-15 s, solution 10 s, how 25-35 s, proof 10 s, CTA 5 s",
+    "3 steps, not 7"
+   ],
+   "tools": [
+    "Omni Studio: one scene per beat with text and icons",
+    "After Effects: comps per beat, master comp"
+   ],
+   "pitfalls": [
+    "Starting with company history.",
+    "Explaining every feature."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "testimonial_story_shape",
+   "area": "storytelling",
+   "level": "advanced",
+   "name": "Shaping testimonials",
+   "when": "Customer stories and interview-led marketing videos.",
+   "how": [
+    "Interview for before, turning point, after.",
+    "Ask for feelings and specific moments, not ratings.",
+    "Cut to a before-during-after arc.",
+    "Use B-roll of their real life and work.",
+    "End on the emotional result, then brand."
+   ],
+   "numbers": [
+    "90-150 s final",
+    "Before 25 percent, turning point 25, after 50",
+    "Bites 5-15 s"
+   ],
+   "tools": [
+    "Premiere: transcript search for strong lines",
+    "Resolve: markers color-coded by before, turn, after"
+   ],
+   "pitfalls": [
+    "Scripted-sounding customers.",
+    "Only praise, no struggle, so no story."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "scene_turns_value_shift",
+   "area": "storytelling",
+   "level": "pro",
+   "name": "Scene turns and value shifts",
+   "when": "A scene feels like nothing happens; diagnosing it in a script or edit.",
+   "how": [
+    "Name the value at stake in the scene (safe, love, trust).",
+    "Mark its charge at start: positive or negative.",
+    "Find the turning point where it flips.",
+    "Cut scenes that do not turn, or merge them.",
+    "Alternate the charge from scene to scene."
+   ],
+   "numbers": [
+    "Every scene: at least one turn",
+    "Turn usually in the last third of the scene"
+   ],
+   "tools": [
+    "Premiere or Resolve: marker per turn with + or - label",
+    "Spreadsheet of scenes with start and end charge"
+   ],
+   "pitfalls": [
+    "Scenes that only deliver information.",
+    "Many scenes in a row with the same charge."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "logline_premise",
+   "area": "storytelling",
+   "level": "basic",
+   "name": "Logline and premise",
+   "when": "Before writing or pitching any story video.",
+   "how": [
+    "Write one sentence: who, wants what, against what obstacle, at what stake.",
+    "Add irony or a hook if you can.",
+    "Test it on someone; if they ask 'and then?', it works.",
+    "Use it to judge every scene: does it serve this?"
+   ],
+   "numbers": [
+    "Logline 25-40 words",
+    "One main character, one goal"
+   ],
+   "tools": [
+    "Omni Studio: put the logline as the brief for the project",
+    "Notes at top of the script"
+   ],
+   "pitfalls": [
+    "Loglines that describe the theme, not the story.",
+    "Two goals in one logline."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "hook_types_story",
+   "area": "storytelling",
+   "level": "advanced",
+   "name": "Types of story hooks",
+   "when": "Picking the opening approach for a short or long video.",
+   "how": [
+    "Choose a type: question, bold claim, result first, conflict, curiosity gap, or pattern break.",
+    "Match the hook to the payoff so it is honest.",
+    "Deliver in words and picture at the same time.",
+    "Pay the hook off by the promised point."
+   ],
+   "numbers": [
+    "Short form hook 1-3 s",
+    "Long form hook and promise under 30 s",
+    "Payoff of result-first hook within 60 percent of runtime"
+   ],
+   "tools": [
+    "Omni Studio: big text hook on first frame",
+    "Premiere or Resolve: put the best moment first, then rewind"
+   ],
+   "pitfalls": [
+    "Clickbait hooks not paid off.",
+    "Hook in words only while picture is static."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "finishing_delivery_specs",
+   "area": "long_form",
+   "level": "pro",
+   "name": "Finishing and delivery specs",
+   "when": "Final delivery to a streamer, broadcaster, festival or client master.",
+   "how": [
+    "Get the spec sheet before the online: resolution, fps, codec, colour, audio layout, loudness.",
+    "Online in the delivery resolution and fps from the start.",
+    "Render a mezzanine master (ProRes 422 HQ or 4444) and make all versions from it.",
+    "Add slate, bars and tone, and black as the spec asks.",
+    "QC the master, then make textless and versions.",
+    "For Netflix HDR: Dolby Vision mastered, delivered as IMF App 2E."
+   ],
+   "numbers": [
+    "UHD 3840x2160, HD 1920x1080",
+    "ProRes 422 HQ ≈ 220 Mb/s at 1080p 29.97",
+    "Broadcast audio -23 LUFS (EBU) or -24 LKFS (ATSC), true peak -1 or -2",
+    "Textless elements after program, 10 s black between"
+   ],
+   "tools": [
+    "Resolve Deliver: QuickTime, ProRes 422 HQ, Data Levels Auto; IMF in Studio",
+    "Premiere: Export > Apple ProRes 422 HQ, Match Source",
+    "ffmpeg: -c:v prores_ks -profile:v 3 -pix_fmt yuv422p10le -c:a pcm_s24le",
+    "Omni Studio: export the highest quality master, then platform versions"
+   ],
+   "pitfalls": [
+    "Working in the wrong frame rate and converting at the end.",
+    "Making versions from H.264 deliverables, not the master.",
+    "Missing textless."
+   ],
+   "sources": [
+    {
+     "title": "Netflix Partner Help: Dolby Vision HDR Mastering Guidelines",
+     "url": "https://partnerhelp.netflixstudios.com/hc/en-us/articles/360000599948-Dolby-Vision-HDR"
+    },
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "conform_relink",
+   "area": "editing_montage",
+   "level": "pro",
+   "name": "Conform and relink from offline to online",
+   "when": "The offline edit is locked and must go to colour or finishing with camera originals.",
+   "how": [
+    "Lock the cut and duplicate the timeline.",
+    "Simplify: flatten nests, remove unused tracks, note speed effects and repos.",
+    "Export XML or AAF plus EDL and a reference movie.",
+    "Import into the finishing tool and relink to camera originals by reel name and timecode.",
+    "Compare against the reference with a difference blend or split view.",
+    "Fix mismatches: speed, reframes, missing effects."
+   ],
+   "numbers": [
+    "Handles 12-24 frames each side when consolidating",
+    "Reel name and source timecode must match",
+    "Reference movie with burnt-in TC and filename"
+   ],
+   "tools": [
+    "Resolve: File > Import > Timeline (XML/AAF/EDL), tick Link to source camera files; Conform Lock; Reference on clip in second track at Difference composite",
+    "Premiere: File > Export > Final Cut Pro XML or AAF; Project Manager to consolidate with handles",
+    "After Effects: not a conform tool; import Premiere sequence via Dynamic Link only"
+   ],
+   "pitfalls": [
+    "Proxies with different timecode or names from originals break relink.",
+    "Nested sequences and fancy effects do not translate.",
+    "Speed ramps conform wrong; check each."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "proxy_relink_workflow",
+   "area": "editing_montage",
+   "level": "pro",
+   "name": "Proxy workflow and relinking",
+   "when": "Editing 4K-8K or RAW on a laptop, or sharing media with a team.",
+   "how": [
+    "Create proxies with the same filename, timecode and frame rate as originals.",
+    "Use an edit-friendly codec at low resolution.",
+    "Attach proxies to originals so the tool can switch.",
+    "Edit on proxies; switch to originals for colour, VFX and render.",
+    "Check that render uses originals."
+   ],
+   "numbers": [
+    "Proxy size 1/2 or 1/4 resolution, e.g. 1920x1080 or 960x540",
+    "ProRes Proxy ≈ 45 Mb/s at 1080p, DNxHR LB",
+    "Same fps and audio channels as the source"
+   ],
+   "tools": [
+    "Resolve: Generate Proxy Media, or Blackmagic Proxy Generator; Playback > Use Proxy Media if Available",
+    "Premiere: Ingest settings Create Proxies; Toggle Proxies button; Attach Proxies",
+    "ffmpeg: -vf scale=-2:540 -c:v prores_ks -profile:v 0 -timecode from source -map 0",
+    "Blender: Video Sequencer Proxy settings 25/50 percent"
+   ],
+   "pitfalls": [
+    "Proxies with different audio channels refuse to attach.",
+    "Rendering from proxies by mistake.",
+    "Renaming originals after proxies are made."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "aces_pipeline",
+   "area": "color_grading",
+   "level": "pro",
+   "name": "ACES pipeline in Resolve",
+   "when": "Mixed cameras, VFX handoffs, or a client or studio that asks for ACES.",
+   "how": [
+    "Project Settings > Color Management: Color science ACEScct.",
+    "Pick ACES version and Output Transform for your monitor.",
+    "Set Input Transform per camera (IDT), or per clip in the Media Pool.",
+    "Give graphics, screen recordings and stock a Rec.709 or sRGB IDT.",
+    "Send VFX as linear ACES2065-1 or ACEScg EXR; grade in ACEScct.",
+    "For HDR, change only the output transform to P3-D65 ST.2084."
+   ],
+   "numbers": [
+    "ACEScct: log curve with a toe below 0.0078125",
+    "VFX plates 16-bit half EXR, ACES2065-1 (AP0) for archive, ACEScg (AP1) for CG",
+    "SDR ODT Rec.709 100 nits; HDR P3-D65 1000 nits PQ"
+   ],
+   "tools": [
+    "Resolve: Shift+9 Color Management; right-click clip > ACES Input Transform",
+    "Blender: colour management is AgX/Filmic by default; use OCIO ACES config for ACEScg renders",
+    "After Effects: OCIO via Project Settings > Color > OCIO in recent versions"
+   ],
+   "pitfalls": [
+    "Rec.709 graphics without an IDT look stretched and over-saturated.",
+    "Regular LUTs need conversion into and out of ACES.",
+    "Mixing ACES versions across facilities changes the look."
+   ],
+   "sources": [
+    {
+     "title": "Netflix Partner Help: Color Managed Workflow in Resolve (ACES)",
+     "url": "https://partnerhelp.netflixstudios.com/hc/en-us/articles/360002088888-Color-Managed-Workflow-in-Resolve-ACES"
+    },
+    {
+     "title": "Frame.io Insider: Resolve Color Management vs ACES",
+     "url": "https://blog.frame.io/2024/02/12/davinci-resolve-color-management-vs-aces-which-should-you-choose/"
+    }
+   ]
+  },
+  {
+   "id": "hdr_delivery",
+   "area": "color_grading",
+   "level": "pro",
+   "name": "HDR grading and delivery (PQ, HLG, Dolby Vision)",
+   "when": "Mastering for streaming HDR, YouTube HDR or HDR TV.",
+   "how": [
+    "Grade on a real HDR monitor with known peak, not a laptop.",
+    "Set timeline to a wide gamut and output PQ P3-D65 (or Rec.2020 container).",
+    "Grade HDR as the hero, then analyse and trim an SDR version.",
+    "Embed mastering display metadata (MaxCLL, MaxFALL, ST 2086).",
+    "For Dolby Vision: analyse every shot, trim 100-nit target, export metadata XML.",
+    "Check on SDR TV that the trim holds."
+   ],
+   "numbers": [
+    "PQ SMPTE ST 2084, mastering 1000 nits P3-D65",
+    "Diffuse white ≈ 200-203 nits in PQ",
+    "HLG for broadcast, 1000 nits nominal",
+    "10-bit minimum; 12-bit for Dolby Vision masters",
+    "Netflix: Dolby Vision IMF, at least L1 metadata every frame"
+   ],
+   "tools": [
+    "Resolve Studio: Color Management output Rec.2100 ST2084, Dolby Vision analysis and trims in Color page",
+    "YouTube HDR: ffmpeg -c:v libx265 -pix_fmt yuv420p10le -color_primaries bt2020 -color_trc smpte2084 -colorspace bt2020nc",
+    "ffmpeg: zscale and tonemap=hable to preview an SDR down-conversion",
+    "Premiere: sequence HDR working space Rec.2100 PQ"
+   ],
+   "pitfalls": [
+    "Pushing specular highlights to peak everywhere looks harsh.",
+    "Missing metadata so TVs guess and tone map badly.",
+    "Graphics at full 1000 nits white burn the eyes."
+   ],
+   "sources": [
+    {
+     "title": "Netflix Partner Help: Dolby Vision HDR Mastering Guidelines",
+     "url": "https://partnerhelp.netflixstudios.com/hc/en-us/articles/360000599948-Dolby-Vision-HDR"
+    },
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "multicam_sync_pro",
+   "area": "editing_montage",
+   "level": "pro",
+   "name": "Multicam at scale",
+   "when": "Concerts, podcasts, events and interviews with 3-10 cameras.",
+   "how": [
+    "Jam-sync timecode across cameras and recorder if possible.",
+    "Else sync by waveform with a clap or slate at start and end.",
+    "Create a multicam clip with the best audio as master.",
+    "Cut live in the angle viewer, then refine.",
+    "Colour match angles before fine cutting.",
+    "Flatten multicam before conform or handoff."
+   ],
+   "numbers": [
+    "Drift on non-timecode cameras ≈ 1 frame per 10-30 min; re-sync long takes",
+    "Angle switch hold 2-4 s minimum in talk",
+    "Podcast cut on speaker plus reactions"
+   ],
+   "tools": [
+    "Premiere: Create Multi-Camera Source Sequence, sync by Audio or Timecode; keys 1-9 to switch",
+    "Resolve: Create New Multicam Clip Using Selected Clips, angle sync Sound",
+    "ffmpeg: xstack for a grid preview of angles"
+   ],
+   "pitfalls": [
+    "Syncing on scratch audio with echo.",
+    "Long takes drift and nobody checks the end."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "frame_rate_conversion",
+   "area": "editing_montage",
+   "level": "pro",
+   "name": "Frame rate conversion",
+   "when": "Mixed 24/25/30/60 footage or delivering to a region with a different rate.",
+   "how": [
+    "Set the timeline to the delivery rate first.",
+    "For 24 to 25, speed up 4.1 percent (PAL speedup) and pitch-correct audio.",
+    "For 60 in 24/30, conform to slow motion or drop frames.",
+    "For odd jumps (25 to 29.97), use optical flow or frame blending.",
+    "Check pans and text for judder."
+   ],
+   "numbers": [
+    "24 to 25 fps speed-up 4.17 percent; audio pitch rises ≈ 0.7 semitone unless corrected",
+    "23.976 vs 24 differ by 0.1 percent",
+    "60p in 24p = 40 percent slow motion when conformed"
+   ],
+   "tools": [
+    "ffmpeg: -vf \"minterpolate=fps=25:mi_mode=mci\" for motion-compensated; -vf fps=25 to drop or repeat; setpts=PTS*24/25 and atempo=25/24 for speed-up",
+    "Resolve: Clip Attributes > Frame Rate to conform; Retime Process Optical Flow",
+    "Premiere: Interpret Footage; Time Interpolation Optical Flow",
+    "After Effects: Interpret Footage > Conform to frame rate; Frame Blending pixel motion"
+   ],
+   "pitfalls": [
+    "Optical flow warps edges and hands.",
+    "Mixing 23.976 and 24 gives slow drift.",
+    "Dropping frames on pans causes stutter."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "speed_ramp_optical_flow",
+   "area": "editing_montage",
+   "level": "pro",
+   "name": "Speed ramps with optical flow",
+   "when": "Action, sports, car, fashion and music-video ramps.",
+   "how": [
+    "Shoot high frame rate and fast shutter for clean slow motion.",
+    "Set timeline rate, interpret clip at native rate if needed.",
+    "Add speed points at start and end of the slow section.",
+    "Ease the ramps with smooth curves, not straight jumps.",
+    "Use optical flow only where frames are missing.",
+    "Align the slow peak to a beat or impact."
+   ],
+   "numbers": [
+    "Shoot 60, 120 or 240 fps for 24/25 timelines",
+    "Shutter 1/500 or faster for clean interpolation",
+    "Ramp transition 6-12 frames",
+    "Typical ramp 100% → 20% → 100%"
+   ],
+   "tools": [
+    "Premiere: Time Remapping > Speed keyframes, drag apart for smooth ramps, Optical Flow",
+    "Resolve: Retime Controls (Ctrl+R), speed points, Retime Curve, Speed Warp (Studio)",
+    "After Effects: Time Remapping with graph editor easing, Pixel Motion",
+    "ffmpeg: minterpolate=fps=120:mi_mode=mci then setpts for slow segments",
+    "Omni Studio: time curve with ease on the clip speed"
+   ],
+   "pitfalls": [
+    "Optical flow on 24 fps with motion blur gives warped ghosts.",
+    "Linear ramps feel mechanical.",
+    "Audio not ramped or muted."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "graph_editor_pro",
+   "area": "keyframes_graphs",
+   "level": "pro",
+   "name": "Advanced graph editor work",
+   "when": "Motion feels floaty or mechanical and basic easy ease is not enough.",
+   "how": [
+    "Separate dimensions so X and Y have their own curves.",
+    "Use value graph for shape, speed graph for feel.",
+    "Drag handles for asymmetric ease: slow out, fast in or the reverse.",
+    "Remove extra keys; fewer keys make smoother curves.",
+    "Add overshoot with one extra key past the target.",
+    "Check the motion path for arcs; fix in the path, then the graph."
+   ],
+   "numbers": [
+    "Strong ease influence 70-90 percent",
+    "Snappy UI: out 30, in 90",
+    "Overshoot 5-15 percent, settle 4-8 frames",
+    "Cubic bezier cinematic (0.65, 0, 0.35, 1)"
+   ],
+   "tools": [
+    "After Effects: Graph Editor, Separate Dimensions, Keyframe Velocity (Ctrl+Shift+K)",
+    "Blender bpy: fcurve.keyframe_points[i].handle_left/right, interpolation 'BEZIER', easing 'EASE_IN_OUT'",
+    "Resolve Fusion: Spline Editor",
+    "Omni Studio: easing per key with cubic bezier values"
+   ],
+   "pitfalls": [
+    "Too many keys give wobbly curves.",
+    "Separate dimensions breaks some expressions and motion paths.",
+    "Matching all keys to the same ease looks robotic."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "expressions_procedural_motion",
+   "area": "keyframes_graphs",
+   "level": "pro",
+   "name": "Expressions and drivers for procedural motion",
+   "when": "Repeating motion, linked properties, or many layers that must move together.",
+   "how": [
+    "Find what repeats or depends on something else.",
+    "Use loops for cycles, wiggle for noise, drivers for links.",
+    "Link many layers to one controller.",
+    "Bake expressions before handoff or heavy render.",
+    "Comment expressions so others can read them."
+   ],
+   "numbers": [
+    "wiggle(2, 10): 2 per second, 10 px",
+    "loopOut('cycle') for cycles",
+    "Inertial bounce: amp 0.05, freq 2-4, decay 4-8"
+   ],
+   "tools": [
+    "After Effects: Alt-click stopwatch; loopOut(), wiggle(), valueAtTime(time-0.1) for delay; Slider Control on a null",
+    "Blender bpy: fcurve.modifiers.new('NOISE') or driver_add('location', 2) with expression",
+    "Resolve Fusion: Expressions and Modifiers (Shake)",
+    "Omni Studio: stagger offsets instead of expressions"
+   ],
+   "pitfalls": [
+    "Expressions that break on rename.",
+    "Slow previews from heavy expressions.",
+    "Random seeds the same on all layers."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "camera_track_3d_insert",
+   "area": "effects_compositing",
+   "level": "pro",
+   "name": "Camera tracking for 3D inserts",
+   "when": "Putting 3D objects, text or screens into live-action shots.",
+   "how": [
+    "Shoot with parallax, detail on surfaces, and note focal length and sensor.",
+    "Undistort the plate if the lens has distortion.",
+    "Track 8+ features spread in depth; delete bad tracks.",
+    "Solve the camera; aim for low error.",
+    "Set ground plane, origin and scale.",
+    "Render the 3D element with matching lens, motion blur and light; add shadow catcher.",
+    "Comp with grain and light wrap."
+   ],
+   "numbers": [
+    "Solve error under 0.3 px good, under 0.5 acceptable",
+    "8 tracks minimum, 20-40 better",
+    "Track length 20+ frames each",
+    "Match sensor width e.g. 36 mm full frame"
+   ],
+   "tools": [
+    "Blender: Movie Clip Editor, Detect Features, Track, Solve Camera Motion, Setup Tracking Scene; bpy.ops.clip.solve_camera()",
+    "After Effects: 3D Camera Tracker, Create Camera and Null",
+    "Resolve Fusion: Camera Tracker node, Export to 3D",
+    "Blender shadow catcher: object Visibility > Shadow Catcher (Cycles)"
+   ],
+   "pitfalls": [
+    "Tracking moving people or reflections.",
+    "Wrong sensor width so 3D slides.",
+    "No grain and motion blur so the insert looks pasted."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "render_cache_pro",
+   "area": "three_d_motion",
+   "level": "pro",
+   "name": "Render farm, caching and frame sequences",
+   "when": "Long 3D or VFX renders that must not fail halfway.",
+   "how": [
+    "Render to image sequences, never a single movie file.",
+    "Cache simulations to disk before rendering.",
+    "Split by frame ranges across machines.",
+    "Turn on overwrite off and placeholders so nodes skip done frames.",
+    "Check a test frame at full quality first.",
+    "Encode the movie from the sequence after."
+   ],
+   "numbers": [
+    "EXR 16-bit half for comp, PNG 16-bit for direct",
+    "Time per frame × frames ÷ nodes = wall time",
+    "Chunk size 5-20 frames per task"
+   ],
+   "tools": [
+    "Blender CLI: blender -b scene.blend -s 1 -e 240 -a; bpy.context.scene.render.use_overwrite=False, use_placeholder=True",
+    "Blender: Physics cache Bake, Alembic or VDB caches",
+    "ffmpeg: -framerate 24 -i frame_%04d.png -c:v libx264 -pix_fmt yuv420p out.mp4",
+    "After Effects: Disk Cache and Render Queue to PNG/EXR sequence, or aerender"
+   ],
+   "pitfalls": [
+    "Movie file render that crashes at 90 percent loses all.",
+    "Different Blender versions on nodes.",
+    "Missing textures with absolute paths."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "review_approval_workflow",
+   "area": "long_form",
+   "level": "pro",
+   "name": "Review and approval workflow",
+   "when": "Client and team feedback rounds for any paid video.",
+   "how": [
+    "Agree on number of rounds in the brief.",
+    "Send versions with a clear name, version number and timecode burn-in.",
+    "Collect frame-accurate notes in one place.",
+    "Make a change list and tick each note.",
+    "Send changes with a short summary; lock after sign-off."
+   ],
+   "numbers": [
+    "Rounds: 2-3 included",
+    "Version naming: Project_Cut_v03_YYYYMMDD",
+    "Review file H.264 1080p 8-12 Mb/s with TC burn-in"
+   ],
+   "tools": [
+    "Resolve: Data Burn-In for timecode; Frame.io integration in Studio",
+    "Premiere: Frame.io panel, comments import as markers",
+    "ffmpeg: drawtext=timecode='00\\:00\\:00\\:00':rate=25:fontsize=36 for burn-in",
+    "Omni Studio: export review version with version name"
+   ],
+   "pitfalls": [
+    "Notes from email, chat and calls mixed.",
+    "No version numbers, so old cuts get approved."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "social_safe_zones_platform",
+   "area": "short_form",
+   "level": "pro",
+   "name": "Safe zones per social platform",
+   "when": "Placing text, captions and logos in 9:16 so UI does not cover them.",
+   "how": [
+    "Design at 1080x1920.",
+    "Keep key text inside a center safe area.",
+    "Avoid the bottom where captions and buttons sit, and the right rail.",
+    "Check with each platform's overlay template.",
+    "For feed 4:5, keep key content inside the center square to survive crops."
+   ],
+   "numbers": [
+    "TikTok: keep clear about 150 px top, 400-480 px bottom, 120-140 px right",
+    "Reels: about 220-250 px top and 330-420 px bottom clear",
+    "Shorts: about 150-200 px top, 350-400 px bottom, 120 px right",
+    "Safe core for all: roughly x 100-940, y 250-1450"
+   ],
+   "tools": [
+    "Omni Studio: safe zone guide on the 9:16 canvas",
+    "Premiere: safe margin overlay, or import a PNG overlay",
+    "Resolve: Safe Area overlay custom",
+    "ffmpeg: overlay a platform guide PNG for checks only"
+   ],
+   "pitfalls": [
+    "Subtitles burned in the bottom 20 percent get hidden.",
+    "Logos in corners under icons.",
+    "Templates change; recheck each year."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "caption_file_delivery",
+   "area": "typography_text",
+   "level": "pro",
+   "name": "Caption and subtitle file delivery",
+   "when": "Delivering closed captions or subtitles as files, not burned in.",
+   "how": [
+    "Transcribe and split into readable lines.",
+    "Time each subtitle to speech with minimum and maximum durations.",
+    "Keep line length and reading speed within spec.",
+    "Export SRT for web, WebVTT for HTML5, TTML or SCC for broadcast or streamers.",
+    "QC against picture."
+   ],
+   "numbers": [
+    "Max 42 characters per line (Netflix Latin), 2 lines",
+    "Reading speed 17-20 characters per second",
+    "Min duration 5/6 s, max 7 s",
+    "Gap between subtitles 2 frames"
+   ],
+   "tools": [
+    "Resolve: Subtitle track, Auto Captions (Studio), export SRT/WebVTT",
+    "Premiere: Captions > Transcribe and Create Captions, Export SRT",
+    "ffmpeg: -vf subtitles=file.srt to burn in; -c:s mov_text to embed in MP4",
+    "Omni Studio: captions as text layers for social, SRT for long form"
+   ],
+   "pitfalls": [
+    "Three-line subtitles.",
+    "Subtitles over lower thirds.",
+    "RTL Arabic with punctuation on the wrong side."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "qc_before_delivery",
+   "area": "long_form",
+   "level": "pro",
+   "name": "Quality control before delivery",
+   "when": "Last check before any master goes out.",
+   "how": [
+    "Watch the whole file from the export, not the timeline.",
+    "Check video levels, gamut and flash frames.",
+    "Check audio loudness, peaks, sync and dropouts.",
+    "Check text spelling, safe areas and legal lines.",
+    "Check file metadata: fps, resolution, colour tags, channels.",
+    "Log issues with timecode."
+   ],
+   "numbers": [
+    "Legal video 16-235 (8-bit) or 64-940 (10-bit)",
+    "Sync tolerance under 1 frame (±40 ms at 25 fps, broadcast stricter)",
+    "Loudness ±1 LU of target"
+   ],
+   "tools": [
+    "ffprobe -show_streams for codec, fps, colour tags",
+    "ffmpeg: -vf signalstats,metadata=print for levels; -af ebur128 for loudness; blackdetect and silencedetect",
+    "Resolve: scopes on Deliver render, Video Clip QC in Studio",
+    "Premiere: Lumetri scopes, Loudness Meter"
+   ],
+   "pitfalls": [
+    "QCing the timeline instead of the file.",
+    "Missing one-frame flash frames at edit points."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "legal_range_broadcast_safe",
+   "area": "color_grading",
+   "level": "pro",
+   "name": "Legal range and broadcast safe levels",
+   "when": "Broadcast or streaming delivery, or clips looking washed out or crushed after export.",
+   "how": [
+    "Know full (data) vs video (legal) range.",
+    "Grade with scopes, keep luma and chroma inside limits.",
+    "Use a broadcast-safe limiter on output.",
+    "Tag files correctly so players read range right.",
+    "Test the file in a player."
+   ],
+   "numbers": [
+    "8-bit legal Y 16-235, chroma 16-240",
+    "10-bit legal 64-940",
+    "EBU R103 tolerance: -5 to 105 percent"
+   ],
+   "tools": [
+    "ffmpeg: -vf scale=in_range=full:out_range=tv, -color_range tv; limiter filter to clamp",
+    "Resolve: Deliver > Advanced > Data Levels Video; Broadcast Safe in Color Management",
+    "Premiere: Video Limiter effect on an adjustment layer"
+   ],
+   "pitfalls": [
+    "Double range conversion: washed-out blacks.",
+    "Range flags missing so players guess."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "deliverable_versioning",
+   "area": "long_form",
+   "level": "pro",
+   "name": "Versioning and naming deliverables",
+   "when": "Many versions: lengths, aspects, languages, textless.",
+   "how": [
+    "Build a version matrix: length × aspect × language × text.",
+    "Name files with a fixed pattern.",
+    "Make all versions from one master project with shared assets.",
+    "Keep a delivery log with checksums.",
+    "Archive the project, media and fonts."
+   ],
+   "numbers": [
+    "Name: Brand_Title_30s_9x16_EN_v02_20270101.mp4",
+    "MD5 or xxHash checksums for every file",
+    "Archive: project + media + fonts + LUTs"
+   ],
+   "tools": [
+    "Resolve: Render Queue with custom name using %Timeline Name",
+    "Premiere: Media Encoder presets, watch folders",
+    "Omni Studio: export presets per platform",
+    "ffmpeg: -f md5 - to checksum decoded frames"
+   ],
+   "pitfalls": [
+    "'final_final2.mp4'.",
+    "Editing a version and not the master."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "shutter_flicker_lights",
+   "area": "filmmaking_camera",
+   "level": "pro",
+   "name": "Shutter, flicker and artificial light",
+   "when": "Flickering LEDs, screens or mains lights in footage.",
+   "how": [
+    "Match shutter to the mains: multiples of the flicker frequency.",
+    "Use 180 degree rule as base, adjust to avoid flicker.",
+    "Use flicker-free lights or high PWM.",
+    "For screens, sync shutter or replace screens in post.",
+    "Fix in post with deflicker if it got through."
+   ],
+   "numbers": [
+    "50 Hz mains: shutter 1/50 or 1/100; 60 Hz: 1/60 or 1/120",
+    "180° at 25 fps = 1/50",
+    "172.8° at 24 fps in 50 Hz countries",
+    "144° at 24 fps in 60 Hz removes flicker"
+   ],
+   "tools": [
+    "ffmpeg: deflicker=size=5:mode=am",
+    "Resolve Studio: Deflicker OpenFX",
+    "After Effects: Flicker Free plugin or Time Warp blending"
+   ],
+   "pitfalls": [
+    "Shooting 1/48 under 50 Hz lights.",
+    "Cheap LED strips with low PWM flicker at any shutter."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "lens_distortion_st_map",
+   "area": "effects_compositing",
+   "level": "pro",
+   "name": "Lens distortion and overscan for VFX",
+   "when": "Adding CG to wide lens footage where straight lines bend.",
+   "how": [
+    "Shoot a grid chart with each lens.",
+    "Solve distortion and undistort the plate.",
+    "Render CG with overscan so redistortion does not show edges.",
+    "Comp on undistorted plate, then redistort.",
+    "Or use an ST map to apply the same distortion everywhere."
+   ],
+   "numbers": [
+    "Overscan 5-10 percent",
+    "ST map 32-bit float EXR",
+    "Wide 14-24 mm lenses need undistortion"
+   ],
+   "tools": [
+    "Blender: Movie Clip > Lens distortion K1-K3, Movie Distortion node in compositor",
+    "After Effects: Optics Compensation, Lens Distortion effect",
+    "Resolve Fusion: LensDistort node",
+    "ffmpeg: lenscorrection=k1=-0.2:k2=0.05 for simple fixes"
+   ],
+   "pitfalls": [
+    "Comping CG on distorted plate so it slides.",
+    "No overscan gives black edges."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "cryptomatte_aov_comp",
+   "area": "effects_compositing",
+   "level": "pro",
+   "name": "Cryptomatte and AOVs for flexible 3D comp",
+   "when": "Clients will ask to change colours or objects after 3D render.",
+   "how": [
+    "Render multilayer EXR with passes.",
+    "Add Cryptomatte for object and material ID mattes.",
+    "Rebuild beauty from passes in comp.",
+    "Grade single objects via Cryptomatte mattes.",
+    "Save a comp template for reuse."
+   ],
+   "numbers": [
+    "Cryptomatte levels 6",
+    "EXR half float, DWAA or ZIP compression",
+    "Core passes: diffuse, glossy, emission, AO, Z, normal"
+   ],
+   "tools": [
+    "Blender: View Layer Properties > Passes > Cryptomatte Object/Material; bpy: view_layer.use_pass_cryptomatte_object=True",
+    "After Effects: Cryptomatte effect (built in since 2022)",
+    "Resolve Fusion: Cryptomatte node",
+    "Nuke-style rebuild: add light passes back to beauty"
+   ],
+   "pitfalls": [
+    "Forgetting Cryptomatte and re-rendering later.",
+    "8-bit passes band when graded."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "cdl_onset_to_post",
+   "area": "color_grading",
+   "level": "pro",
+   "name": "CDL and LUT flow from set to post",
+   "when": "Keeping the director's on-set look through editorial to grade.",
+   "how": [
+    "Design a show LUT from log to display.",
+    "On set apply per-shot CDL (slope, offset, power, saturation).",
+    "Pass CDL in ALE or EDL with dailies.",
+    "Editorial uses dailies with the look baked.",
+    "Colourist loads the CDLs as a starting point."
+   ],
+   "numbers": [
+    "CDL 10 numbers: slope RGB, offset RGB, power RGB, saturation",
+    "3D LUT size 33 or 65",
+    ".cube format"
+   ],
+   "tools": [
+    "Resolve: ColorTrace or import CDL; Color > LUTs > load .cube",
+    "Premiere: Lumetri Input LUT; Creative Look",
+    "ffmpeg: lut3d=file=show.cube"
+   ],
+   "pitfalls": [
+    "Baking the LUT into the camera originals.",
+    "LUT in wrong place in the node tree."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "platform_encoding_ladder",
+   "area": "short_form",
+   "level": "pro",
+   "name": "Encoding for upload to platforms",
+   "when": "Exporting so platforms recompress cleanly.",
+   "how": [
+    "Export at the platform's native size and frame rate.",
+    "Use H.264 High or HEVC with high bitrate; the platform re-encodes anyway.",
+    "Set correct colour tags (BT.709).",
+    "AAC 48 kHz 320 kb/s audio.",
+    "Upload 4K to YouTube for better bitrate even from 1080 sources."
+   ],
+   "numbers": [
+    "Vertical 1080x1920, 30 fps",
+    "1080p upload 16-25 Mb/s, 4K 45-80 Mb/s",
+    "GOP about half the frame rate",
+    "-movflags +faststart"
+   ],
+   "tools": [
+    "ffmpeg: -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 320k -movflags +faststart",
+    "Premiere: Match Source High Bitrate, VBR 2-pass",
+    "Resolve: YouTube preset with Quality Best",
+    "Omni Studio: export preset per platform"
+   ],
+   "pitfalls": [
+    "Low bitrate before upload doubles compression.",
+    "Wrong gamma tags shift colour on iPhones."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "rolling_shutter_stabilization",
+   "area": "filmmaking_camera",
+   "level": "pro",
+   "name": "Stabilization and rolling shutter",
+   "when": "Shaky handheld, drone or phone footage.",
+   "how": [
+    "Stabilize before other effects.",
+    "Pick the mode: smooth motion or locked-off.",
+    "Fix rolling shutter in the same pass if the tool supports it.",
+    "Crop only as much as needed.",
+    "Add back slight motion if it feels robotic."
+   ],
+   "numbers": [
+    "Crop 5-15 percent",
+    "Smoothness 10-50 percent",
+    "Rolling shutter skew on CMOS at fast pans"
+   ],
+   "tools": [
+    "ffmpeg: vidstabdetect then vidstabtransform=smoothing=30 (libvidstab); deshake for simple",
+    "Resolve: Stabilizer in Color or Edit Inspector, Camera Lock",
+    "After Effects: Warp Stabilizer, Subspace warp, Rolling shutter ripple",
+    "Premiere: Warp Stabilizer"
+   ],
+   "pitfalls": [
+    "Warp on moving subjects gives jelly.",
+    "Heavy crop loses resolution."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "blender_cli_render_automation",
+   "area": "three_d_motion",
+   "level": "pro",
+   "name": "Automating Blender renders with bpy",
+   "when": "Many product variants, colourways or languages of one 3D shot.",
+   "how": [
+    "Build one template scene with named objects and materials.",
+    "Write a bpy script that changes one variable per render.",
+    "Run headless from the command line.",
+    "Save outputs to named folders.",
+    "Encode each with ffmpeg."
+   ],
+   "numbers": [
+    "blender -b file.blend -P script.py -- args",
+    "Variants: 5-50 typical",
+    "Preview samples 32-64, final 256-1024 with denoise"
+   ],
+   "tools": [
+    "Blender bpy: bpy.data.materials['Body'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(r,g,b,1); scene.render.filepath; bpy.ops.render.render(animation=True)",
+    "ffmpeg: encode each sequence to MP4",
+    "Omni Studio: import rendered clips or glTF"
+   ],
+   "pitfalls": [
+    "Relative paths break when run from another folder.",
+    "Forgetting to set different output paths."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "animation_layers_nla",
+   "area": "three_d_film",
+   "level": "pro",
+   "name": "Animation layers and NLA strips",
+   "when": "Reusing cycles, mixing actions, or making client changes without breaking keys.",
+   "how": [
+    "Push base animation to an action strip.",
+    "Add a layer for fixes on top.",
+    "Blend or add strips with influence.",
+    "Cycle strips for walk and idle.",
+    "Bake when final."
+   ],
+   "numbers": [
+    "Influence 0-1",
+    "Blend in and out 4-12 frames",
+    "Repeat strips N times for cycles"
+   ],
+   "tools": [
+    "Blender: NLA Editor, Push Down, strip blend Add/Replace; bpy: obj.animation_data.nla_tracks.new()",
+    "After Effects: precomps as layers of motion",
+    "Resolve Fusion: not layered; duplicate splines"
+   ],
+   "pitfalls": [
+    "Editing the wrong strip.",
+    "Forgetting influence so layer does nothing."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "hdri_plate_light_match",
+   "area": "lighting",
+   "level": "pro",
+   "name": "Matching CG light to a live plate",
+   "when": "3D inserts in real footage that look pasted.",
+   "how": [
+    "Shoot an HDRI and grey and chrome balls on set.",
+    "Use the HDRI as world light, rotate to match.",
+    "Match the key direction from shadows.",
+    "Match colour temperature and intensity from the grey ball.",
+    "Add contact shadows and reflections with a catcher."
+   ],
+   "numbers": [
+    "HDRI bracket 7-9 exposures, 2 stops apart",
+    "Grey ball 18 percent",
+    "Match shadow softness to the sun or key"
+   ],
+   "tools": [
+    "Blender: World > Environment Texture, mapping Z rotation; Shadow Catcher",
+    "After Effects: Cinema 4D renderer or Element 3D with environment",
+    "Resolve Fusion: 3D scene with image-based light"
+   ],
+   "pitfalls": [
+    "Wrong HDRI rotation so shadows mismatch.",
+    "CG too clean compared with the plate."
+   ],
+   "sources": [
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  },
+  {
+   "id": "multi_aspect_master",
+   "area": "short_form",
+   "level": "pro",
+   "name": "One master for many aspect ratios",
+   "when": "The same campaign in 16:9, 1:1, 4:5 and 9:16.",
+   "how": [
+    "Design in the tallest and widest safe zone at once.",
+    "Keep key action in the center.",
+    "Make separate text layouts per aspect.",
+    "Reframe with keyframed position, not just crop.",
+    "Check every version in its platform's overlay."
+   ],
+   "numbers": [
+    "16:9 1920x1080, 1:1 1080x1080, 4:5 1080x1350, 9:16 1080x1920",
+    "Center-safe area for all about 1080x1080 in a 16:9"
+   ],
+   "tools": [
+    "Premiere: Auto Reframe",
+    "Resolve: Smart Reframe (Studio)",
+    "ffmpeg: crop=ih*9/16:ih, scale=1080:1920",
+    "Omni Studio: duplicate the composition and reflow text"
+   ],
+   "pitfalls": [
+    "Cropping text out in 9:16.",
+    "Same font size in all aspects."
+   ],
+   "sources": [
+    {
+     "title": "FFmpeg Filters Documentation",
+     "url": "https://ffmpeg.org/ffmpeg-filters.html"
+    },
+    {
+     "title": "Teacher model knowledge",
+     "url": "teacher:claude-opus-5-5"
+    }
+   ]
+  }
+ ]
+}

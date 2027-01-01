@@ -1,8 +1,8 @@
-"""Assumption-explicit intent analyzer for Nix-Agent-2 (ported & hardened from Nix Agent 3).
+"""Assumption-explicit intent analyzer for Orion (ported & hardened from Orion 3).
 
 Turns vague, casual prompts into structured intent with explicit assumptions
 without blocking on multi-step questionnaires. Works 100% offline via heuristics
-and optionally refines via any connected Nix-Agent-2 LLM callable.
+and optionally refines via any connected Orion LLM callable.
 """
 from __future__ import annotations
 
@@ -140,7 +140,7 @@ def analyze_intent(
     if not llm_fn:
         return base
     sys_p = (
-        "You interpret vague requests for Nix-Agent-2. Infer intent generously without asking questions "
+        "You interpret vague requests for Orion. Infer intent generously without asking questions "
         "and list assumptions. Reply ONLY with valid JSON: "
         '{"domain":"creative|coder","format":"reel|movie|2d|3d","style":"cinematic|hype|emotional|minimal|dark|playful",'
         '"duration":int,"stack":"python|node|web|null","mode":"build|debug","assumptions":[str],"clarity":0.0}' 

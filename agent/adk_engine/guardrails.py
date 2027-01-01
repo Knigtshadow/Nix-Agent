@@ -1,4 +1,4 @@
-"""Defense-in-Depth Security Fabric for Nix-Agent-2 (Gemini Tasks / ADK 2.0 Pillar 4).
+"""Defense-in-Depth Security Fabric for Orion (Gemini Tasks / ADK 2.0 Pillar 4).
 
 Layers four independent controls:
   1. Indirect Prompt Injection (IPI) Filter & Safe-URL Screening
@@ -104,9 +104,17 @@ def build_zero_credential_env(base_env: Optional[Dict[str, str]] = None) -> Dict
 def evaluate_action_risk(tool_name: str, args: Dict[str, object]) -> str:
     """Classify tool invocation risk: 'safe' | 'mutating' | 'high_risk'."""
     low = (tool_name or "").lower()
+    cmd = str((args or {}).get("command") or (args or {}).get("CommandLine") or "").lower()
+    if cmd and re.search(
+        r"(rm\s+-[a-z]*r[a-z]*f|rm\s+-[a-z]*f[a-z]*r|del\s+/[fqs]|format\s+[a-z]:|mkfs\b|dd\s+if=|"
+        r"shutdown\b|reboot\b|powershell\b[^\n]*-(?:e|ec|enc|encodedcommand)\b|\biex\b|invoke-expression\b|"
+        r"reg\s+(?:add|delete)\b|schtasks\s+/create\b)",
+        cmd,
+    ):
+        return "high_risk"
     if any(k in low for k in ("delete", "remove", "rm", "drop", "send_email", "send_message", "payment", "checkout", "publish", "push", "book")):
         return "high_risk"
-    if any(k in low for k in ("write", "edit", "patch", "exec", "run_cmd", "render", "upload", "update")):
+    if any(k in low for k in ("write", "edit", "patch", "exec", "run_cmd", "run_shell", "run_command", "render", "upload", "update")):
         return "mutating"
     return "safe"
 
@@ -190,7 +198,7 @@ class PolicyGuardian:
             self.audit_log.append(v.to_dict())
             return v
 
-        # Protect immutable user-preserved directories (e.g. Nix-Agent-2/frontend/)
+        # Protect immutable user-preserved directories (e.g. Orion/frontend/)
         for pdir in protected_dirs:
             if pdir in resolved.parts:
                 v = SecurityVerdict(

@@ -1,9 +1,9 @@
 {
-  "name": "nix-agent",
-  "productName": "Nix Agent",
+  "name": "orion",
+  "productName": "Orion",
   "version": "2.35.2",
   "private": true,
-  "description": "Nix Agent - Agentic Desktop Application",
+  "description": "Orion - Agentic Desktop Application",
   "main": "electron/main.js",
   "scripts": {
     "start": "electron electron/main.js"

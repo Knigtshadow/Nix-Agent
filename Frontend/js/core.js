@@ -16,16 +16,19 @@
   /* files are read from the folder of the project in view */
   const inProject = url => {
     const name = N.sidebar?.active() || '';
-    return name && /^\/api\/(files?|files\/modified|tree|media\/file|studio\/video)(\?|$)/.test(url) ? url + (url.includes('?') ? '&' : '?') + 'project=' + encodeURIComponent(name) : url;
+    return name && /^\/api\/(files?|files\/modified|tree|media\/file|studio\/(video|image|omni|storyboard))(\?|$)/.test(url) ? url + (url.includes('?') ? '&' : '?') + 'project=' + encodeURIComponent(name) : url;
   };
 
   async function request(method, url, body) {
     if (method === 'GET') url = inProject(url);
-    const res = await fetch(url, {
-      method, credentials: 'same-origin',
-      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body)
-    });
+    let res;
+    try {
+      res = await fetch(url, {
+        method, credentials: 'same-origin',
+        headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body)
+      });
+    } catch { N.emit('link-lost'); throw new Error('Orion is not responding'); }
     const text = await res.text();
     let data = {};
     try { data = text ? JSON.parse(text) : {}; } catch { data = { error: text.slice(0, 200) }; }
@@ -48,10 +51,10 @@
   const state = {
     cid: null, route: 'chat',
     conversations: [], serverProjects: [],
-    project: store.get('nix.project', ''),
-    models: [], model: store.get('nix.model', ''),
-    effort: store.get('nix.effort', 'High'),
-    engine: store.get('nix.engine', 'auto'),
+    project: store.get('orion.project', ''),
+    models: [], model: store.get('orion.model', ''),
+    effort: store.get('orion.effort', 'High'),
+    engine: store.get('orion.engine', 'auto'),
     permMode: 'default', permModes: [],
     artifacts: [], attachments: [],
     run: null
@@ -72,13 +75,35 @@
   function dismiss(el) {
     el.classList.add('leaving');
     el.inert = true;
+    holdPage();
     const done = () => el.remove();
     Promise.allSettled(el.getAnimations().map(a => a.finished)).then(done);
     setTimeout(done, 300);
   }
-  function closeMenu() { if (openMenu) { dismiss(openMenu.el); openMenu = null; } }
+  function closeMenu() {
+    if (!openMenu) return;
+    const { el, anchor } = openMenu;
+    openMenu = null;
+    if (anchor.getAttribute('aria-expanded') === 'true' && el.getAttribute('role') === 'menu') anchor.setAttribute('aria-expanded', 'false');
+    /* whoever was using the menu by keyboard goes back to the button it came from */
+    if (el.contains(document.activeElement)) anchor.focus({ preventScroll: true });
+    dismiss(el);
+  }
+  const menuItems = el => $$('.item', el).filter(b => !b.disabled && !b.hidden);
+  function menuKeys(e) {
+    const el = e.currentTarget, items = menuItems(el), i = items.indexOf(document.activeElement);
+    const typing = e.target.tagName === 'INPUT';
+    const to = { ArrowDown: i + 1, ArrowUp: i < 0 ? items.length - 1 : i - 1, ...(typing ? {} : { Home: 0, End: items.length - 1 }) }[e.key];
+    if (to !== undefined && items.length) { e.preventDefault(); items[(to + items.length) % items.length].focus(); }
+    else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); closeMenu(); }
+  }
+  /* opened with the mouse, a menu leaves the focus alone; the down arrow still steps into it */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' && openMenu && openMenu.el.getAttribute('role') === 'menu' && document.activeElement === openMenu.anchor) { e.preventDefault(); menuItems(openMenu.el)[0]?.focus(); }
+  });
   function menu(anchor, items, opts = {}) {
     const again = openMenu && openMenu.anchor === anchor && !opts.replace;
+    const byKeys = anchor.matches(':focus-visible') || !!openMenu?.el.contains(document.activeElement);
     closeMenu();
     if (again || !items.length) return null;
     const el = document.createElement('div');
@@ -107,6 +132,10 @@
     el.style.top = Math.max(8, up ? a.top - m.height - 6 : a.bottom + 6) + 'px';
     el.style.transformOrigin = up ? 'left bottom' : 'left top';
     openMenu = { el, anchor };
+    el.addEventListener('keydown', menuKeys);
+    anchor.setAttribute('aria-haspopup', 'menu');
+    anchor.setAttribute('aria-expanded', 'true');
+    if (byKeys) menuItems(el)[0]?.focus({ preventScroll: true });
     return el;
   }
   /* A drop-down drawn like every other menu; the browser's own list ignores the theme. */
@@ -126,15 +155,33 @@
       el.style.minWidth = b.offsetWidth + 'px';
       const items = $$('.item', el);
       items[Math.max(0, options.findIndex(o => o[0] === b.value))]?.focus();
-      el.onkeydown = e => {
-        const i = items.indexOf(document.activeElement);
-        const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
-        if (to !== undefined) { e.preventDefault(); items[(to + items.length) % items.length].focus(); }
-        else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); closeMenu(); b.focus(); }
-      };
     };
     return b;
   }
+  /* Every plain <select> opens this menu instead of the browser's white list. The select stays the source of truth. */
+  function openSelect(el) {
+    const m = menu(el, [...el.options].map(o => ({ label: o.textContent, checked: o.selected, disabled: o.disabled, run: () => {
+      if (o.selected) return;
+      el.value = o.value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    } })));
+    if (!m) return;
+    m.classList.add('picklist');
+    m.style.minWidth = el.offsetWidth + 'px';
+    const items = $$('.item', m);
+    items[Math.max(0, el.selectedIndex)]?.focus();
+  }
+  const ownSelect = e => { const el = e.target.closest?.('select'); return el && !el.multiple && !el.disabled && el.size <= 1 ? el : null; };
+  document.addEventListener('mousedown', e => {
+    const el = ownSelect(e);
+    if (!el || e.button) return;
+    e.preventDefault(); el.focus({ preventScroll: true }); openSelect(el);
+  }, true);
+  document.addEventListener('keydown', e => {
+    const el = ownSelect(e);
+    if (el && [' ', 'Enter', 'ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); openSelect(el); }
+  }, true);
   /* Show a ready-made list as the menu, as wide as its anchor and resting on top of it. */
   function menuAbove(anchor, el) {
     const again = openMenu && openMenu.anchor === anchor && openMenu.el.className.startsWith(el.className);
@@ -149,10 +196,26 @@
   });
   addEventListener('resize', closeMenu);
 
+  /* While a window is open the page behind it cannot be clicked, tabbed to or read out; afterwards the focus goes back. */
+  let cameFrom = null;
+  function holdPage() {
+    const open = !!$('#modalRoot .scrim:not(.leaving)');
+    $('#app').inert = open;
+    if (open || !cameFrom) return;
+    const back = cameFrom, now = document.activeElement;
+    cameFrom = null;
+    if (back.isConnected && (!now || now === document.body || now.closest('.leaving'))) back.focus({ preventScroll: true });
+  }
+  new MutationObserver(holdPage).observe($('#modalRoot'), { childList: true });
+
   function modal(html) {
+    const from = document.activeElement;
+    if (!cameFrom && from && from !== document.body && !from.closest('#modalRoot')) cameFrom = from;
     const scrim = h(`<div class="scrim"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`);
     const close = () => dismiss(scrim);
     scrim.addEventListener('pointerdown', e => { if (e.target === scrim) close(); });
+    const name = $('h3', scrim)?.textContent || $('input', scrim)?.getAttribute('aria-label');
+    if (name) $('.modal', scrim).setAttribute('aria-label', name);
     $('#modalRoot').replaceChildren(scrim);
     const f = $('input,textarea,button', scrim);
     if (f) f.focus();
@@ -176,5 +239,24 @@
 
   const copy = text => navigator.clipboard.writeText(text).then(() => toast('Copied'), () => toast('Copy failed'));
 
-  Object.assign(window.N, { $, $$, esc, h, store, api, inProject, emit, on, state, toast, menu, select, menuAbove, closeMenu, dismiss, modal, confirmBox, age, copy });
+  /* A chat is stored under its first words; show what it is about instead. */
+  const FILLER = /^(?:right now|now|please|hey|ok(?:ay)?|can you|could you|i want (?:you )?to|i need (?:you )?to|let'?s|(?:use|call) the \w+ tool(?: now)? to)(?![\w'])[\s,:]*/i;
+  function shortTitle(text) {
+    let raw = String(text || '');
+    if (raw.length === 60) raw = raw.replace(/\s+\S*$/, '…');   // the server cuts at 60, often mid-word
+    let t = raw.replace(/\s+/g, ' ').trim().replace(/^(?:\/[\w:-]+ )+/, ''), prev;
+    do { prev = t; t = t.replace(FILLER, ''); } while (t !== prev);
+    t = t.split(/(?<=[^.\d])[.!?](?=\s|…|$)/)[0].replace(/[,:;\s]+$/, '');
+    if (t.length > 44) t = t.slice(0, 45).replace(/\s+\S*$/, '') + '…';
+    return t ? t[0].toUpperCase() + t.slice(1) : 'New Conversation';
+  }
+
+  /* Questions whose run has already ended are not in the server's history; keep them until answered. */
+  const asks = {
+    all: () => store.json('orion.pendingAsks', {}),
+    set(cid, d) { store.setJson('orion.pendingAsks', { ...asks.all(), [cid]: { d, at: Date.now() / 1000 } }); },
+    clear(cid) { const a = asks.all(); if (!(cid in a)) return; delete a[cid]; store.setJson('orion.pendingAsks', a); }
+  };
+
+  Object.assign(window.N, { shortTitle, asks, $, $$, esc, h, store, api, inProject, emit, on, state, toast, menu, select, menuAbove, closeMenu, dismiss, modal, confirmBox, age, copy });
 })();

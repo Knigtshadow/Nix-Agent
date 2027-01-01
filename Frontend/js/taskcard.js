@@ -21,7 +21,8 @@
   const svg = kind => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" `
     + `stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${GLYPHS[kind] || GLYPHS.code}"/></svg>`;
 
-  let wrap, shownFor = null, leaving = 0, base = '', doing = '';
+  const PLAIN = '#8ea2ff';
+  let wrap, shownFor = null, carded = false, leaving = 0, base = '', doing = '';
 
   function build() {
     const composer = $('#composer');
@@ -33,20 +34,38 @@
       + '<b class="tc-label"></b>'
       + '<span class="tc-bar"></span></div>';
     composer.parentNode.insertBefore(wrap, composer);
+    wrap.querySelector('.tasktab').addEventListener('click', () => {
+      if (doing === 'ask') question()?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
   }
 
+  /* the approval or question card still waiting in this chat */
+  const question = () => [...(shownFor?.container.querySelectorAll('.ask') || [])].find(el => el.querySelector('button:not(:disabled)'));
+
+  const waiting = () => !!question()?.dataset.followup && (state.cid || '') === (shownFor.cid || '');
+
+  /* every run lights the line; the tab joins only when the server names the kind of work */
   function show(run) {
     clearTimeout(leaving);
-    const { kind, label, title } = run.kind;
     if (shownFor !== run) {
+      shownFor = run; carded = false; base = ''; doing = '';
+      wrap.classList.remove('on', 'done');
+      delete wrap.dataset.act; delete wrap.dataset.kind; delete $('#composer').dataset.kind;
+      wrap.style.removeProperty('--tc');
+      N.beam.start(PLAIN);
+      if (run.doing) become(run.doing);
+    }
+    if (!run.kind) return;
+    if (!carded) {
+      carded = true;
+      const { kind, label, title } = run.kind;
       wrap.querySelectorAll('.tc-cube i').forEach(face => { face.innerHTML = svg(kind); });
-      wrap.querySelector('.tc-label').textContent = label;
       wrap.querySelector('.tasktab').title = title;
       wrap.dataset.kind = $('#composer').dataset.kind = kind;
-      shownFor = run;
-      base = label; doing = ''; wrap.style.removeProperty('--tc');
+      base = label;
       N.beam.start(getComputedStyle(wrap).getPropertyValue('--tc').trim());
-      if (run.doing) become(run.doing);
+      const now = doing; doing = '';
+      if (now) become(now); else wrap.querySelector('.tc-label').textContent = base;
     }
     wrap.classList.remove('done');
     wrap.classList.add('on');
@@ -55,9 +74,9 @@
   /* the tab and the light change together: what the agent does now sets the words, colour and motion */
   function become(name) {
     if (name === doing) return;
-    doing = name;
+    doing = wrap.dataset.act = name;
     const label = wrap.querySelector('.tc-label');
-    label.textContent = `${base} · ${N.beam.ACTS[name].label}`;
+    label.textContent = [base, N.beam.ACTS[name].label].filter(Boolean).join(' · ');
     label.classList.remove('swap'); void label.offsetWidth; label.classList.add('swap');
     wrap.style.setProperty('--tc', N.beam.set(name));
   }
@@ -65,6 +84,9 @@
     const name = N.beam.activityOf(ev, d);
     if (name) run.doing = name;
     if (run !== shownFor) return;
+    if (ev === 'error') N.beam.fail();
+    /* other helpers may keep working while one waits for an answer: keep calling until it is given */
+    if (doing === 'ask' && name !== 'ask' && question()) return;
     if (name && name !== doing) become(name);
     else if (ev === 'tool' && (!d.status || d.status === 'running') || ev === 'steps') N.beam.push();
     if (ev === 'tool_result' && d.ok === false) N.beam.fail();
@@ -80,8 +102,8 @@
   on('run-state', () => {
     if (!wrap) return;
     const run = state.run;
-    if (run && run.kind && (!run.cid || state.cid === run.cid)) show(run);
-    else if (!wrap.classList.contains('done')) {
+    if (run && (!run.cid || state.cid === run.cid)) show(run);
+    else if (!wrap.classList.contains('done') && !waiting()) {
       clearTimeout(leaving);
       leaving = setTimeout(hide, 0);   // a run that just ended reports 'run-ended' right after this
     }
@@ -91,6 +113,15 @@
     if (!wrap || !shownFor || shownFor.cid !== cid) return;
     const failed = shownFor.stopped;
     if (failed) return hide();
+    /* a question that outlives its run keeps the line calling until it is answered */
+    if (waiting()) {
+      become('ask');
+      if (!carded) wrap.querySelectorAll('.tc-cube i').forEach(face => { face.innerHTML = svg('task'); });
+      wrap.classList.add('on');
+      return;
+    }
+    delete wrap.dataset.act;
+    if (!carded) { N.beam.stop(true); shownFor = null; return; }
     wrap.classList.add('on', 'done');
     wrap.querySelector('.tc-label').textContent = base;
     wrap.style.setProperty('--tc', '#4ade80');

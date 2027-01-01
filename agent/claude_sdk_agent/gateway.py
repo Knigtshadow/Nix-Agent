@@ -1,4 +1,4 @@
-"""Universal Anthropic /v1/messages Gateway for Nix Agent 2 (Claude, Google CLI agy, Nous OAuth hermes, E:\Model Vulkan1)."""
+"""Universal Anthropic /v1/messages Gateway for Orion (Claude, Google CLI agy, Nous OAuth hermes, E:\Model Vulkan1)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, List, Optional
 
-DEFAULT_NIX_GATEWAY_PORT = 18443
+DEFAULT_ORION_GATEWAY_PORT = 18443
 _OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
@@ -21,7 +21,7 @@ def _wrap_anthropic(model: str, text: str) -> Dict[str, Any]:
         "id": f"msg_{uuid.uuid4().hex[:16]}",
         "type": "message",
         "role": "assistant",
-        "model": model or "nix-claude-sdk",
+        "model": model or "orion-claude-sdk",
         "content": [{"type": "text", "text": text}],
         "stop_reason": "end_turn",
         "stop_sequence": None,
@@ -43,10 +43,10 @@ def _flatten_prompt(body: Dict[str, Any]) -> str:
     return "\n\n".join(parts)
 
 
-class NixUniversalGateway:
-    """Standalone Anthropic /v1/messages router for Nix Agent 2's ClaudeSDKClient."""
+class OrionUniversalGateway:
+    """Standalone Anthropic /v1/messages router for Orion's ClaudeSDKClient."""
 
-    def __init__(self, port: int = DEFAULT_NIX_GATEWAY_PORT, provider: str = "antigravity_cli", model: str = "gemini-4-neon-medium") -> None:
+    def __init__(self, port: int = DEFAULT_ORION_GATEWAY_PORT, provider: str = "antigravity_cli", model: str = "gemini-4-neon-medium") -> None:
         self.port = port
         self.provider = provider
         self.model = model
@@ -112,7 +112,7 @@ class NixUniversalGateway:
                 self._send(200, _wrap_anthropic(gw.model, data["choices"][0]["message"]["content"]))
 
         self._server = ThreadingHTTPServer(("127.0.0.1", self.port), _Handler)
-        self._thread = threading.Thread(target=self._server.serve_forever, daemon=True, name="NixClaudeGateway")
+        self._thread = threading.Thread(target=self._server.serve_forever, daemon=True, name="OrionClaudeGateway")
         self._thread.start()
         return True
 

@@ -1,4 +1,4 @@
-"""Extended Local MCP Workers & Specialist Sub-Agents for Nix-Agent-2 (stdlib only).
+"""Extended Local MCP Workers & Specialist Sub-Agents for Orion (stdlib only).
 
 Implements Google's "Agent-as-a-Tool" + structured MCP worker patterns:
   - Every tool returns a structured status dictionary:
@@ -34,7 +34,7 @@ IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".bmp", ".ico"}
 CODE_EXTS = {".py", ".js", ".ts", ".html", ".css", ".json", ".yaml", ".yml", ".sh", ".ps1", ".cmd"}
 DOC_EXTS = {".md", ".txt", ".pdf", ".docx", ".csv"}
 
-SKIP_DIRS = {"__pycache__", "node_modules", ".git", ".nix", "backups", "updates"}
+SKIP_DIRS = {"__pycache__", "node_modules", ".git", ".orion", "backups", "updates"}
 
 _VOICE_TOKEN_RE = re.compile(r"(?:^|[^a-z0-9])(?:voice|voiceover|vo|narration)(?:[^a-z0-9]|$)")
 
@@ -486,7 +486,7 @@ def run_stdio_mcp_server() -> None:
             result: dict[str, Any] = {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "nix_local_workers", "version": "1.1.0"},
+                "serverInfo": {"name": "orion_local_workers", "version": "1.1.0"},
             }
         elif method == "ping":
             result = {}

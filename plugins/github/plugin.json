@@ -1,0 +1,9 @@
+{
+  "id": "antigravity-plugins-partners/plugin/github",
+  "slug": "github",
+  "name": "GitHub",
+  "version": "1.6.0",
+  "description": "Inspect repositories, PRs, issues, Actions workflows, and code reviews.",
+  "category": "Developer Tools",
+  "installed_at": "2026-12-30 23:14:48"
+}

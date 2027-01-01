@@ -13,7 +13,7 @@ from ..base import AgentContext, AgentResult, BaseAgent
 from ..guardrails import assert_path_in_workspace
 from ..llm_bridge import call_adk_llm
 
-_DESIGN_SYSTEM = """You are Nix DesignSubagent. Produce real, specific slide deck & visual content tailored strictly to the user's goal.
+_DESIGN_SYSTEM = """You are Orion DesignSubagent. Produce real, specific slide deck & visual content tailored strictly to the user's goal.
 Return ONLY valid JSON with this schema:
 {
   "title": "Deck title",
@@ -40,7 +40,7 @@ class DesignSubagent(BaseAgent):
         out_dir.mkdir(parents=True, exist_ok=True)
 
         model_name = self.resolve_model(ctx)
-        offline = bool(ctx.state.get("offline_mode")) or os.environ.get("NIX_ADK_LIVE_LLM", "1") == "0"
+        offline = bool(ctx.state.get("offline_mode")) or os.environ.get("ORION_ADK_LIVE_LLM", "1") == "0"
         spec: Dict[str, Any] = {}
 
         if not offline:

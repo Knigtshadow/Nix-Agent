@@ -1,6 +1,6 @@
-// Nix Agent — desktop supervisor (Go).
+// Orion — desktop supervisor (Go).
 //
-// Launched by the C++ shell (NixAgent.exe) inside a Windows Job Object.
+// Launched by the C++ shell (OrionAgent.exe) inside a Windows Job Object.
 // Responsibilities:
 //   - allocate a free loopback port and start the Python agent backend hidden
 //   - gate readiness on /api/health, then report "READY <port>" on stdout
@@ -8,7 +8,7 @@
 //   - watchdog: restart the backend with backoff if it crashes
 //   - graceful shutdown on "QUIT" from stdin (POST /api/shutdown, then kill)
 //
-// Build: go build -trimpath -ldflags "-s -w -H windowsgui" -o nix-supervisor.exe
+// Build: go build -trimpath -ldflags "-s -w -H windowsgui" -o orion-supervisor.exe
 package main
 
 import (
@@ -43,7 +43,7 @@ func findPython(explicit string) (string, error) {
 	if explicit != "" {
 		candidates = append(candidates, explicit)
 	}
-	if env := os.Getenv("NIX_PYTHON"); env != "" {
+	if env := os.Getenv("ORION_PYTHON"); env != "" {
 		candidates = append(candidates, env)
 	}
 	candidates = append(candidates, "python", "python3")
@@ -59,7 +59,7 @@ func findPython(explicit string) (string, error) {
 			return matches[len(matches)-1], nil
 		}
 	}
-	return "", fmt.Errorf("python not found on PATH (set NIX_PYTHON)")
+	return "", fmt.Errorf("python not found on PATH (set ORION_PYTHON)")
 }
 
 func freePort() (int, error) {
@@ -76,13 +76,13 @@ func startBackend(py, appDir string, port int, workspace string) (*exec.Cmd, err
 	cmd := exec.Command(py, filepath.Join("tools", "server.py"))
 	cmd.Dir = appDir
 	env := append(os.Environ(),
-		fmt.Sprintf("NIX_PORT=%d", port),
-		"NIX_DESKTOP=1",
+		fmt.Sprintf("ORION_PORT=%d", port),
+		"ORION_DESKTOP=1",
 		"PYTHONUNBUFFERED=1",
 		"PYTHONDONTWRITEBYTECODE=1",
 	)
 	if workspace != "" {
-		env = append(env, "NIX_WORKSPACE="+workspace)
+		env = append(env, "ORION_WORKSPACE="+workspace)
 	}
 	cmd.Env = env
 	cmd.SysProcAttr = &syscall.SysProcAttr{

@@ -1,7 +1,7 @@
 """
-master_agent.py — Single Unified MasterAgent for Nix Agent 2.
+master_agent.py — Single Unified MasterAgent for Orion.
 
-Merges all Nix Agent 2 subagents behind one clean entry point directed by the
+Merges all Orion subagents behind one clean entry point directed by the
 OrchestratorAgent, with zero prototypes or mock fallbacks.
 """
 

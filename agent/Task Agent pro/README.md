@@ -1,6 +1,6 @@
 # Task Agent pro (v3.1.0)
 
-**Hybrid Offline-First, Multi-Model Autonomous Task Runtime** for `Nix-Agent-2` (Python stdlib-only core, zero cloud dependency required for offline execution, zero Windows CMD popups).
+**Hybrid Offline-First, Multi-Model Autonomous Task Runtime** for `Orion` (Python stdlib-only core, zero cloud dependency required for offline execution, zero Windows CMD popups).
 
 ## Architecture & 6-Phase Execution Loop
 
@@ -10,7 +10,7 @@
 google_gemini_api -> google_gemini_cli -> nous_portal_hermes -> local_openai -> offline_deterministic
 ```
 
-1. **`phase_1_context_skills_memory`** — Loads workspace rules (`AGENTS.md`, `.nix/rules/*.md`), discovers progressive skills (`.nix/skills/*/SKILL.md` with weighted `name`/`tags`/`when_to_use`/`description` matching), and recalls hybrid BM25 + recency + tag memories.
+1. **`phase_1_context_skills_memory`** — Loads workspace rules (`AGENTS.md`, `.orion/rules/*.md`), discovers progressive skills (`.orion/skills/*/SKILL.md` with weighted `name`/`tags`/`when_to_use`/`description` matching), and recalls hybrid BM25 + recency + tag memories.
 2. **`phase_2_complexity_and_milestone_plan`** — Classifies complexity, builds/validates the DAG, and initializes an atomic `task.md` milestone checklist.
 3. **`phase_3_parallel_dag_and_subagents`** — Executes DAG waves concurrently (up to `max_parallel_workers: 8`), supports transient step retries with backoff (`max_step_retries`), blocks destructive commands immediately, gates high-risk actions for HITL approval, and dispatches parallel specialist sub-agents.
 4. **`phase_4_grounding_and_verification_audit`** — Runs `python_verify` / `run_tests`, attempts LLM self-healing repair (`max_verify_iterations: 3`), and automatically rolls back mutated files from binary-safe snapshots on failure.

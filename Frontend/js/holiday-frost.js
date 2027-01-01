@@ -1,5 +1,5 @@
 /* =====================================================================
-   NIX AGENT — HOLIDAY FROST & SEASONAL TOUCHES
+   ORION AGENT — HOLIDAY FROST & SEASONAL TOUCHES
    Pure Vanilla JS port of Antigravity Desktop's Holiday Frost renderer:
    - Procedural corner frost haze, crystal specks, recursive fractal
      ice-ferns (WDd), and corner rim arc driven by composer text length.
@@ -8,14 +8,14 @@
      puffs, -8px ridge right-click menu, and hover "Hide snow x" pill.
    - Live Dark/Light theme switching via MutationObserver, prefers-
      reduced-motion support, and localStorage persistence under
-     "jetski.seasonalTouches.enabled" (mirrored to "nix.seasonalTouches.enabled").
+     "jetski.seasonalTouches.enabled" (mirrored to "orion.seasonalTouches.enabled").
    ===================================================================== */
 (function () {
   'use strict';
 
   const STORAGE_KEY_PRIMARY = 'jetski.seasonalTouches.enabled';
-  const STORAGE_KEY_MIRROR = 'nix.seasonalTouches.enabled';
-  const CHANGE_EVENT = 'nix:seasonal-touches-changed';
+  const STORAGE_KEY_MIRROR = 'orion.seasonalTouches.enabled';
+  const CHANGE_EVENT = 'orion:seasonal-touches-changed';
 
   // Exact scale constant from main.js (MDd = 175 * (1 + 0.36))
   const MAX_CORNER_SPAN = 175 * (1 + 0.36);
@@ -558,7 +558,7 @@
     return !!(reducedMotionMql && reducedMotionMql.matches);
   }
 
-  // Persistence: primary "jetski.seasonalTouches.enabled", mirrored to "nix.seasonalTouches.enabled"
+  // Persistence: primary "jetski.seasonalTouches.enabled", mirrored to "orion.seasonalTouches.enabled"
   function readEnabled() {
     try {
       const primary = localStorage.getItem(STORAGE_KEY_PRIMARY);
@@ -1161,7 +1161,7 @@
   }
 
   // Expose public API for Settings toggle binding in app.js
-  window.NixHolidayFrost = {
+  window.OrionHolidayFrost = {
     isEnabled: function () {
       return enabled;
     },

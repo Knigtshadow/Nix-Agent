@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Orion.0 Auto-Installer
+Comment=Automatically removes old app, installs Orion.0, and launches the app
+Exec=bash "/mnt/shared/AI Projects/Orion/setup/install.sh"
+Icon=/mnt/shared/AI Projects/Orion/assets/orion-logo.png
+Terminal=true
+Categories=Development;Utility;

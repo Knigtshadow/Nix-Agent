@@ -1,4 +1,4 @@
-"""Deep Sound Design, SFX Retention Psychology, Editing-Feature Matrix & Procedural DSP Engine for Nix-Agent-2.
+"""Deep Sound Design, SFX Retention Psychology, Editing-Feature Matrix & Procedural DSP Engine for Orion.
 
 Teaches the agentic brain:
 1. WHICH sound effect to choose for every video editing feature (A-roll cuts, B-roll cutaways,

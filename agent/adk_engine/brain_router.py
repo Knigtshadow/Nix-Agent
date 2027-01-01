@@ -203,7 +203,7 @@ class ThreadSafeBlackboard:
         return bb
 
 
-_DAG_PLANNER_SYSTEM = """You are the Nix ADK 2.0 Brain Router.
+_DAG_PLANNER_SYSTEM = """You are the Orion ADK 2.0 Brain Router.
 Decompose the user's goal (which may be in English, Arabic, or any other language) into a minimal, valid Directed Acyclic Graph (DAG) of 1 to 6 specialist tasks.
 Return ONLY valid JSON matching this schema:
 {

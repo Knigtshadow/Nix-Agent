@@ -1,0 +1,1252 @@
+[
+{
+"q": "How do I make a material that looks like clear glass with some refraction?",
+"a": "ShaderNodeBsdfGlass",
+"lang": "en"
+},
+{
+"q": "How can I give a flat shape thickness so it doesn't look paper-thin?",
+"a": "SOLIDIFY",
+"lang": "en"
+},
+{
+"q": "How do I make one object's position follow another object's position without copying its rotation?",
+"a": "COPY_LOCATION",
+"lang": "en"
+},
+{
+"q": "How do I cut a smaller rectangle inside a face and keep a rim around it?",
+"a": "mesh.inset",
+"lang": "en"
+},
+{
+"q": "How do I make a shiny plastic-looking surface that scatters light a bit?",
+"a": "ShaderNodeBsdfPrincipled",
+"lang": "en"
+},
+{
+"q": "How do I make a transparent material that bends light like a lens?",
+"a": "ShaderNodeBsdfGlass",
+"lang": "en"
+},
+{
+"q": "How do I add thickness to an open surface without changing its outline much?",
+"a": "SOLIDIFY",
+"lang": "en"
+},
+{
+"q": "How do I make an object move when another object moves, but keep its own rotation?",
+"a": "COPY_LOCATION",
+"lang": "en"
+},
+{
+"q": "How do I pull a smaller shape out of a selected face while leaving a border?",
+"a": "mesh.inset",
+"lang": "en"
+},
+{
+"q": "How do I create a material for a window pane that lets light through?",
+"a": "ShaderNodeBsdfGlass",
+"lang": "en"
+},
+{
+"q": "How do I make a thin panel have a front and back side with a solid middle?",
+"a": "SOLIDIFY",
+"lang": "en"
+},
+{
+"q": "How do I make an object track another object's location only, not its orientation?",
+"a": "COPY_LOCATION",
+"lang": "en"
+},
+{
+"q": "عايز علبة زجاج شفاف، أضيف عقدة جوه المادة إيه؟",
+"a": "ShaderNodeBsdfGlass",
+"lang": "ar"
+},
+{
+"q": "محتاج أضيف سماكة لشكل عادي عشان يبقى زجاج، أي تعديل؟",
+"a": "SOLIDIFY",
+"lang": "ar"
+},
+{
+"q": "محتاج ألاقي موقف عنصر من شكل في مكان تاني، أستخدم إيه؟",
+"a": "COPY_LOCATION",
+"lang": "ar"
+},
+{
+"q": "عايز أضيف حافة لملف صغير جوه نص المربع، أوامر بلانج إيه؟",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "عنديا زجاج مش شافس كفاية، عقدة تانية أستخدمها في المادة إيه؟",
+"a": "ShaderNodeBsdfGlass",
+"lang": "ar"
+},
+{
+"q": "محتاج أضيف سماكة للمادة عشان تتحط زجاج، إيه اللي بيحصل؟",
+"a": "SOLIDIFY",
+"lang": "ar"
+},
+{
+"q": "عايز أمنقل موضع عنصر من واحد لاتنين تلقائي، أستخدم إيه؟",
+"a": "COPY_LOCATION",
+"lang": "ar"
+},
+{
+"q": "في مونتير بلانج عايز أزوّد شكل في النص من غير ألغي القديم، أي أوامر؟",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "مادة شفاف زجاجي، عقدة الإضاءة اللي بتتحكم فيه إيه؟",
+"a": "ShaderNodeBsdfGlass",
+"lang": "ar"
+},
+{
+"q": "عنوان سماكة الشكل عشان يبقى مقطع، أي نوع تعديل؟",
+"a": "SOLIDIFY",
+"lang": "ar"
+},
+{
+"q": "محتاج أتابع موقع عنصر من كائن تاني بدون ما أتحركه بنفسي، إيه؟",
+"a": "COPY_LOCATION",
+"lang": "ar"
+},
+{
+"q": "عايز أضيف حافة صغيرة جوه شكل في المونتير، شنو أوامر بلانج؟",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "How do I make a shiny transparent surface for a window?",
+"a": "ShaderNodeBsdfGlass",
+"lang": "en"
+},
+{
+"q": "How do I give a flat plane some thickness?",
+"a": "SOLIDIFY",
+"lang": "en"
+},
+{
+"q": "How do I make an object follow the position of another object without being parented?",
+"a": "COPY_LOCATION",
+"lang": "en"
+},
+{
+"q": "How do I cut a smaller rectangle out of the middle of a face?",
+"a": "mesh.inset",
+"lang": "en"
+},
+{
+"q": "How do I make a repeating checkerboard pattern on a material?",
+"a": "ShaderNodeTexChecker",
+"lang": "en"
+},
+{
+"q": "How do I make a brick-like pattern on a wall?",
+"a": "ShaderNodeTexBrick",
+"lang": "en"
+},
+{
+"q": "How do I blend two colours together smoothly?",
+"a": "ShaderNodeMixRGB",
+"lang": "en"
+},
+{
+"q": "How do I mix two textures together on a surface?",
+"a": "ShaderNodeMixRGB",
+"lang": "en"
+},
+{
+"q": "How do I make a smooth gradient from one colour to another?",
+"a": "ShaderNodeValToRGB",
+"lang": "en"
+},
+{
+"q": "How do I turn a colour into a greyscale value to use as a mask?",
+"a": "ShaderNodeRGBToBW",
+"lang": "en"
+},
+{
+"q": "How do I get a random noise pattern for a rough surface?",
+"a": "ShaderNodeTexNoise",
+"lang": "en"
+},
+{
+"q": "How do I combine two shader outputs so one shows through in places?",
+"a": "ShaderNodeMixShader",
+"lang": "en"
+},
+{
+"q": "عايز علبة شفاف تبان زي الزجاج وبيتاخد الضوء، عايز أعملها إيه؟",
+"a": "ShaderNodeBsdfGlass",
+"lang": "ar"
+},
+{
+"q": "لما أعمل شكل بلوك عشان أضيف سماكة لجوانبه، وإيه الموديفر اللي بيعمل ده؟",
+"a": "SOLIDIFY",
+"lang": "ar"
+},
+{
+"q": "عايز ألاقي إزازة/موقع عنصر في نص نقطة معينة في المكان، وأنا مش عايز أظبط النقطة باليد، إيه القيد اللي بيحملي النقطة من عنصر تاني؟",
+"a": "COPY_LOCATION",
+"lang": "ar"
+},
+{
+"q": "عايز ألاقي نمط شبكة أو خطوط على المادة، وإيه النود اللي بيعمل النمط ده من الصفر؟",
+"a": "ShaderNodeTexChecker",
+"lang": "ar"
+},
+{
+"q": "عايز أخلط لونين مع بعض حسب مسافة أو منطقة، وإيه النود اللي بيخلط؟",
+"a": "ShaderNodeMixRGB",
+"lang": "ar"
+},
+{
+"q": "عايز ألاقي لون من صورة أو نسيج معين على الوجوه، وإيه النود اللي بيجيب الصورة؟",
+"a": "ShaderNodeTexImage",
+"lang": "ar"
+},
+{
+"q": "عايز أعمل تدرّج لون من أبيض لأسود حسب المكان على العنصر، وإيه النود اللي بيعمل التدرّج ده؟",
+"a": "ShaderNodeValToRGB",
+"lang": "ar"
+},
+{
+"q": "عايز أاخد ألوان من صورة وأعطيكمها كمدخلات للنسيج، وإيه النود اللي بياخد لون الصورة وبيطلع قيمه؟",
+"a": "ShaderNodeSeparateColor",
+"lang": "ar"
+},
+{
+"q": "عايز أخلط مادتين شفافية وبيضاء بشكل ناعم، وإيه النود اللي بيدخل في الخلط؟",
+"a": "ShaderNodeMixRGB",
+"lang": "ar"
+},
+{
+"q": "عايز أعمل مساحة أو ألوان متكررة بشكل دوري على السطح، وإيه النود اللي بيولّد النمط الدوري؟",
+"a": "ShaderNodeTexWave",
+"lang": "ar"
+},
+{
+"q": "عايز أضيف نسيج أو نمط على جزء صغير من المكان، وإيه النود اللي بيعمل التحويل ده للمساحات؟",
+"a": "ShaderNodeMapping",
+"lang": "ar"
+},
+{
+"q": "عايز أزود جزء صغير في نص العنصر من غير ما أعدّل الشكل نفسه، وإيه الأمر اللي بيعمل ده؟",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "How do I grab the shape of one object and copy it onto another?",
+"a": "GeometryNodeObjectInfo",
+"lang": "en"
+},
+{
+"q": "How do I cut a hole in a mesh by pushing a circle inward?",
+"a": "mesh.inset",
+"lang": "en"
+},
+{
+"q": "How do I make a curve or path into a tube or ribbon?",
+"a": "GeometryNodeCurveToMesh",
+"lang": "en"
+},
+{
+"q": "How do I break a mesh into separate pieces?",
+"a": "GeometryNodeSeparateGeometry",
+"lang": "en"
+},
+{
+"q": "How do I make glass that lets light through and shows reflections?",
+"a": "ShaderNodeBsdfGlass",
+"lang": "en"
+},
+{
+"q": "How do I add a rim or edge to a shape?",
+"a": "GeometryNodeMeshToPoints",
+"lang": "en"
+},
+{
+"q": "How do I join two separate meshes into one?",
+"a": "GeometryNodeJoinGeometry",
+"lang": "en"
+},
+{
+"q": "عايز أعمل شكل جديد من شكل موجود وأحط فيه عناصر زي الشبكة، إزاي أعملها؟",
+"a": "GeometryNodeMeshToPoints",
+"lang": "ar"
+},
+{
+"q": "عايز أغيّر حجم الشكل أو أكبّره أو أصغّره، أي نود يخلّيني أضبط الحجم؟",
+"a": "GeometryNodeTransform",
+"lang": "ar"
+},
+{
+"q": "أبغى أمدّد الشكل في اتجاه معين أو أزيح جزء منه، شنو النود اللي ياخد متجه والنقل؟",
+"a": "GeometryNodeSetPosition",
+"lang": "ar"
+},
+{
+"q": "محتاج أضيف شكل تاني جنب الشكل الأساسي أو أدمجهم، أي نود يخلّيني أدمج الشكلين؟",
+"a": "GeometryNodeJoinGeometry",
+"lang": "ar"
+},
+{
+"q": "عايز أزيل جزء من الشكل أو أضيّق على منطقة معينة، إيه النود اللي أساعدني أفلتر؟",
+"a": "GeometryNodeSeparateGeometry",
+"lang": "ar"
+},
+{
+"q": "محتاج أطلع الشكل على شكل سطح أو أغيّر من كتلة لسطح، أي نود أو عملية؟",
+"a": "GeometryNodeMeshToCurve",
+"lang": "ar"
+},
+{
+"q": "أبغى ألوّن أو أضيف معلومات للشكل حسب مكانه أو شكله، أي نود يضيف قيمة أو خاصية؟",
+"a": "GeometryNodeStoreNamedAttribute",
+"lang": "ar"
+},
+{
+"q": "محتاج أضيف سماكة للسطح عشان يبقى كتلة، أي موديفر أو إجراء؟",
+"a": "SOLIDIFY",
+"lang": "ar"
+},
+{
+"q": "عايز أظبط مكان أو دوران أو مقياس كائن حسب كائن تاني، أي قيد أو خاصية؟",
+"a": "COPY_LOCATION",
+"lang": "ar"
+},
+{
+"q": "أبغى أضيف زاوية أو شق صغير في الحافة، إيش الأوامر أو الإجراء اللي أدخلها؟",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "How do I make a single object appear many times along a line or path?",
+"a": "GeometryNodeInstanceOnPoints",
+"lang": "en"
+},
+{
+"q": "How do I turn a line or ribbon shape into something I can push out or taper?",
+"a": "GeometryNodeCurveToMesh",
+"lang": "en"
+},
+{
+"q": "How do I get editable letters or words into my node setup?",
+"a": "GeometryNodeObjectInfo",
+"lang": "en"
+},
+{
+"q": "What's the node that tells me where the points are?",
+"a": "GeometryNodeInputPosition",
+"lang": "en"
+},
+{
+"q": "How do I join separate sets of points or geometry together?",
+"a": "GeometryNodeJoinGeometry",
+"lang": "en"
+},
+{
+"q": "What do I use to give each point a random look or variation?",
+"a": "FunctionNodeRandomValue",
+"lang": "en"
+},
+{
+"q": "How do I turn my scattered points into a visible mesh surface?",
+"a": "GeometryNodeMeshToPoints",
+"lang": "en"
+},
+{
+"q": "What's the node that lets me grab a specific object from the scene and use its data?",
+"a": "GeometryNodeObjectInfo",
+"lang": "en"
+},
+{
+"q": "How do I control the spacing between the copies along my curve?",
+"a": "GeometryNodeResampleCurve",
+"lang": "en"
+},
+{
+"q": "عايز أعمل نسخ من نفس العنصر كتير في نفس المكان، إزاي؟",
+"a": "GeometryNodeInstanceOnPoints",
+"lang": "ar"
+},
+{
+"q": "في النودز، عايز أعمل عناصر متكررة على كل نقطة، إيه الـ node اللي بيخلّي كده؟",
+"a": "GeometryNodeInstanceOnPoints",
+"lang": "ar"
+},
+{
+"q": "عايز أعمل خطوط ونسخ منهم، إزاي في النودز؟",
+"a": "GeometryNodeCurveToPoints",
+"lang": "ar"
+},
+{
+"q": "عايز أضيف خط في المنتصف لشكل، إيه الـ modifier؟",
+"a": "SOLIDIFY",
+"lang": "ar"
+},
+{
+"q": "عايز أحرك جزء من الشكل مع المكان بتاعه، إيه الـ constraint؟",
+"a": "COPY_LOCATION",
+"lang": "ar"
+},
+{
+"q": "في النودز، عايز أضيف عناصر على نقاط، إيه الـ node؟",
+"a": "GeometryNodeInstanceOnPoints",
+"lang": "ar"
+},
+{
+"q": "عايز أضياف سماكة لشكل، إيه الـ modifier؟",
+"a": "SOLIDIFY",
+"lang": "ar"
+},
+{
+"q": "عايز أتابع موقع كائن تاني، إيه الـ constraint؟",
+"a": "COPY_LOCATION",
+"lang": "ar"
+},
+{
+"q": "في بيانات المزيج، عايز أزود خط في المقدمة، إيه الـ command؟",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "How do I give a flat plane some thickness so it looks like a solid sheet?",
+"a": "SOLIDIFY",
+"lang": "en"
+},
+{
+"q": "How do I make a hollow shell out of a surface with an even wall?",
+"a": "SOLIDIFY",
+"lang": "en"
+},
+{
+"q": "How do I push the edges of a face inward and make a rim around it?",
+"a": "mesh.inset",
+"lang": "en"
+},
+{
+"q": "How do I cut a smaller hole inside a face with a rim?",
+"a": "mesh.inset",
+"lang": "en"
+},
+{
+"q": "How do I make a hole in a mesh with a neat border around it?",
+"a": "mesh.inset",
+"lang": "en"
+},
+{
+"q": "How do I make an object follow the position of another object without rotating with it?",
+"a": "COPY_LOCATION",
+"lang": "en"
+},
+{
+"q": "How do I make one object sit at the same spot as another object's location?",
+"a": "COPY_LOCATION",
+"lang": "en"
+},
+{
+"q": "How do I bend a mesh into a curve or tube shape?",
+"a": "SOLIDIFY",
+"lang": "en"
+},
+{
+"q": "How do I round off sharp corners on a mesh?",
+"a": "SOLIDIFY",
+"lang": "en"
+},
+{
+"q": "How do I make a flat surface thicker with a clean border?",
+"a": "SOLIDIFY",
+"lang": "en"
+},
+{
+"q": "How do I add glass-like clear material to an object?",
+"a": "ShaderNodeBsdfGlass",
+"lang": "en"
+},
+{
+"q": "How do I make a shiny transparent surface that bends light?",
+"a": "ShaderNodeBsdfGlass",
+"lang": "en"
+},
+{
+"q": "عايز أضف سماكة للشكل بتاعي من غير ما أعمل نسخة تانية، إيه الخيار اللي بيعمل كده؟",
+"a": "SOLIDIFY",
+"lang": "ar"
+},
+{
+"q": "مش عارف أزوّد مستوي للواجهة بتاعي زي ما بيعمل المطبخ، إيه الأداة اللي بتعمل كده؟",
+"a": "SUBSURF",
+"lang": "ar"
+},
+{
+"q": "عايز أطلع شكل حجر عادي يبقى زي كرة ملعون شوية، إيه الموديفر اللي بيعمل ده؟",
+"a": "DISPLACE",
+"lang": "ar"
+},
+{
+"q": "في عالم سكايبتايت، عايز أخلّي سطح بيتحرك مع لاعب أو كائن، إيه النوع اللي بيخلي الكائن يتابع مكان تاني؟",
+"a": "COPY_LOCATION",
+"lang": "ar"
+},
+{
+"q": "عايز أضف حواف أو زوايا لشكل من غير ما أعدّل الوايرفرز يدوي، إيه العملية اللي بتعمل كده؟",
+"a": "BEVEL",
+"lang": "ar"
+},
+{
+"q": "عايز أخلّي جزء من المادة يبقى شفاف زي الزجاج، إيه النود اللي بيعمل الزجاج؟",
+"a": "ShaderNodeBsdfGlass",
+"lang": "ar"
+},
+{
+"q": "عايز أطلع نسيج أو تفاصيل صغيرة على الشكل من غير ما أشغل الوايرفرز كله، إيه الموديفر اللي بيعمل ده؟",
+"a": "SUBSURF",
+"lang": "ar"
+},
+{
+"q": "محتاج ألفّ شكل على شكل أسطوانة أو مخروط، إيه الموديفر اللي بيعمل الفل؟",
+"a": "SCREW",
+"lang": "ar"
+},
+{
+"q": "عايز أزوّد تفاصيل على شكل عن طريق نقط أو غيوم، إيه الموديفر اللي بيحرك النقاط؟",
+"a": "DISPLACE",
+"lang": "ar"
+},
+{
+"q": "مش عارف أخلّي الشكل يبقى ناعم وأملس من غير ما أعدّل كل الوجوه، إيه الحل؟",
+"a": "SUBSURF",
+"lang": "ar"
+},
+{
+"q": "عايز أزوّد مستطيل صغير على الوجة بتاعي من غير ما أخرق الشكل، إيه الأمر اللي بيعمل كده؟",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "How do I give a thin sheet some thickness without modeling the edges by hand?",
+"a": "SOLIDIFY",
+"lang": "en"
+},
+{
+"q": "What's the quickest way to bend or warp a mesh around a curve or with a smooth distortion?",
+"a": "LATTICE",
+"lang": "en"
+},
+{
+"q": "How can I make a copy of an object's position and orientation follow another object automatically?",
+"a": "COPY_LOCATION",
+"lang": "en"
+},
+{
+"q": "What do I use to make a surface shrink or grow evenly from its outline?",
+"a": "DISPLACE",
+"lang": "en"
+},
+{
+"q": "How do I turn a flat plane into a simple hollow box or container?",
+"a": "SOLIDIFY",
+"lang": "en"
+},
+{
+"q": "What modifier lets me push vertices around with noise or a texture for a rough, organic look?",
+"a": "DISPLACE",
+"lang": "en"
+},
+{
+"q": "How can I make a mesh follow the movement of another object without parenting it?",
+"a": "COPY_LOCATION",
+"lang": "en"
+},
+{
+"q": "What should I add to create a rounded, slightly bulged edge on a hard surface?",
+"a": "BEVEL",
+"lang": "en"
+},
+{
+"q": "What do I use to add a wave-like ripple across a surface?",
+"a": "WAVE",
+"lang": "en"
+},
+{
+"q": "How can I soften or round the sharp corners of a model with a procedural setting?",
+"a": "BEVEL",
+"lang": "en"
+},
+{
+"q": "What tool lets me delete or fill interior faces of a mesh to clean it up?",
+"a": "DECIMATE",
+"lang": "en"
+},
+{
+"q": "عايز علبة فاضية سميكة من كتير، أعمل ممانع لفاصل ونزّل من غير ما أدخل الصفحات؟",
+"a": "SOLIDIFY",
+"lang": "ar"
+},
+{
+"q": "الشكل بتاعي مش هيتشكل كسطح وحيد، عايز يبقى متل سطح بس فيه سماكة، إيه الموديفر اللي بيزوّد وجهين؟",
+"a": "SOLIDIFY",
+"lang": "ar"
+},
+{
+"q": "عندنا خامة تتشقق أو تتبخر مع الزمن، عايز أقدر أتحكم في التأثير بالأرقام بس مش لازم أفتح الموديفر؟",
+"a": "SOLIDIFY",
+"lang": "ar"
+},
+{
+"q": "عنديا إطار زجاج في المونتياج، عايز أضيف انعكاسات وانكسار من غير ما أعدل المادة؟",
+"a": "ShaderNodeBsdfGlass",
+"lang": "ar"
+},
+{
+"q": "عايز سطح زجاج يبان شبه شفاف وبياخد الضوء، شنو العقدة اللي بتحدد الواجهة بتاعة الزجاج؟",
+"a": "ShaderNodeBsdfGlass",
+"lang": "ar"
+},
+{
+"q": "في المونتياج عندي مرآة أو زجاج خفيف، عايز أضيف انعكاسات وانكسار مع الحفاظ على المادة الحالية؟",
+"a": "ShaderNodeBsdfGlass",
+"lang": "ar"
+},
+{
+"q": "عايز أزوّد موقع كائن من كائن تاني تلقائياً بدون ما أتحركه بإيديا؟",
+"a": "COPY_LOCATION",
+"lang": "ar"
+},
+{
+"q": "لما أحرك الكائن الأصلي، عايز الكائن التاني يتحرك هو كمان بنفس الطريقة، إيه القيد اللي بياخد الموقع؟",
+"a": "COPY_LOCATION",
+"lang": "ar"
+},
+{
+"q": "عايز كائن يتحرك مع تاني في المكان بس مش لازم يتحرك مع اللف أو السكال، شنو القيد الأنسب؟",
+"a": "COPY_LOCATION",
+"lang": "ar"
+},
+{
+"q": "عايز أضيف شوية من الحافة بتاعة سطح عادي من القوائم بسرعة، إيه أوامر الميسح اللي بتعمله؟",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "من قائمة الـ Edit Mode عايز أزوّد منطقة صغيرة جوه الوجه بدون ما أفتح أدوات معقدة، شنو الأمر اللي بيعمل المقطع؟",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "عندي نص سطح عادي وعايز أعمله شكل إطار من الحواف، أي موديفر بيخليني أحط سماكة أو حافة من غير ما أعمل بيزي؟",
+"a": "SOLIDIFY",
+"lang": "ar"
+},
+{
+"q": "How do I make a flat surface get some thickness to it?",
+"a": "SOLIDIFY",
+"lang": "en"
+},
+{
+"q": "What setting lets me make a material look like clear glass?",
+"a": "ShaderNodeBsdfGlass",
+"lang": "en"
+},
+{
+"q": "How do I make one object always follow the position of another object without parenting it?",
+"a": "COPY_LOCATION",
+"lang": "en"
+},
+{
+"q": "How do I cut a small rectangle out of a face in edit mode?",
+"a": "mesh.inset",
+"lang": "en"
+},
+{
+"q": "What do I use to make a curve follow the shape of a path?",
+"a": "FOLLOW_PATH",
+"lang": "en"
+},
+{
+"q": "How do I keep an object's rotation the same as another object's rotation?",
+"a": "COPY_ROTATION",
+"lang": "en"
+},
+{
+"q": "What makes a mirror image of half a model on the other side?",
+"a": "MIRROR",
+"lang": "en"
+},
+{
+"q": "How do I make a wall or a shape stretch between two empty spots?",
+"a": "STRETCH_TO",
+"lang": "en"
+},
+{
+"q": "عايز أعمل لوح زجاج لشبكه من غير ما أفتح الموبايل بيه، إزاي؟",
+"a": "ShaderNodeBsdfGlass",
+"lang": "ar"
+},
+{
+"q": "محتاج أضيف سماكة لسطح عادي عشان يبان زي جسم، إيه الموديفر اللي أختاره؟",
+"a": "SOLIDIFY",
+"lang": "ar"
+},
+{
+"q": "أبغى نقطة معينة في الكائن تتبع نقطة تانية في كائن تاني من غير ما أتحرك بيدي، إيه النوع اللي ينفع؟",
+"a": "COPY_LOCATION",
+"lang": "ar"
+},
+{
+"q": "محتاج أضيف جزء صغير في وسط فيس جوه فيس موجود، إيش أوامر الميسح اللي أديرها؟",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "How do I cut a smaller hole in the middle of a selected face?",
+"a": "mesh.inset",
+"lang": "en"
+},
+{
+"q": "How do I make a glass material for a shader node?",
+"a": "ShaderNodeBsdfGlass",
+"lang": "en"
+},
+{
+"q": "How do I bevel the sharp edges of a mesh?",
+"a": "mesh.bevel",
+"lang": "en"
+},
+{
+"q": "How do I delete the faces and keep just the edges?",
+"a": "mesh.delete",
+"lang": "en"
+},
+{
+"q": "How do I loop through a selection and fill in the gaps between edges?",
+"a": "mesh.fill",
+"lang": "en"
+},
+{
+"q": "How do I merge vertices that sit right on top of each other?",
+"a": "mesh.remove_doubles",
+"lang": "en"
+},
+{
+"q": "How do I spin a selection around an axis to make a round shape?",
+"a": "mesh.spin",
+"lang": "en"
+},
+{
+"q": "عايز عملت فقاعة في وسيط الميسه عشان تطلع زي ندبة من غير ما يبوظ الحواف",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "عشان ميسه بيفضل بسمك لو هسيبها فاضي من جوه",
+"a": "SOLIDIFY",
+"lang": "ar"
+},
+{
+"q": "مش عارف أعمل نسخة من موقع كائن تاني في نفس المكان بسرعة",
+"a": "COPY_LOCATION",
+"lang": "ar"
+},
+{
+"q": "محتاج لوح زجاج شفاف في الماتيريال",
+"a": "ShaderNodeBsdfGlass",
+"lang": "ar"
+},
+{
+"q": "محتاج أعمل شكل منحنٍ في الميسه عن طريق دفع النقط",
+"a": "mesh.bevel",
+"lang": "ar"
+},
+{
+"q": "عايز أزيل النقط اللي متلازمة في نفس المكان",
+"a": "mesh.remove_doubles",
+"lang": "ar"
+},
+{
+"q": "محتاج أدمج النقط اللي على نفس المكان في الميسه",
+"a": "mesh.remove_doubles",
+"lang": "ar"
+},
+{
+"q": "عايز علبة خشب بتبان سميكة من جوا عالي، عشان تبقى جدار مش سايب فراغ",
+"a": "object.modifier_add",
+"lang": "ar"
+},
+{
+"q": "أنا عايز شكل العنصر يبقى مطابق لموضع اتجاه ومقاس عنصر تاني من غير ما أعدل الـ transform",
+"a": "object.constraint_add",
+"lang": "ar"
+},
+{
+"q": "مين عايز يلوّح فوتوغرافي شفاف زي الزجاج؟",
+"a": "ShaderNodeBsdfGlass",
+"lang": "ar"
+},
+{
+"q": "عايز أزوّد حافة لسطح عربي؟",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "لازم أضيف طبقة لسطح عربي عشان يبقى بساط جوه وبرا",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "عايز أضيف سماكة لعنصر عربي من غير ما أغيّر شكله الأساسي",
+"a": "object.modifier_add",
+"lang": "ar"
+},
+{
+"q": "أنا عايز أتابع حركة عنصر تاني من غير ما أعدل موضعه بنفسي",
+"a": "object.constraint_add",
+"lang": "ar"
+},
+{
+"q": "مين عايز يعمل زجاج شفاف لشكل عربي؟",
+"a": "ShaderNodeBsdfGlass",
+"lang": "ar"
+},
+{
+"q": "عايز أزوّد حافة صغيرة جوه سطح عربي عشان تبقى فيها فتحة",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "عايز أضيف عنصر عربي يبقى سميكة من الجوه والبرا",
+"a": "object.modifier_add",
+"lang": "ar"
+},
+{
+"q": "How do I make a picture of my scene from my current camera angle?",
+"a": "render.render",
+"lang": "en"
+},
+{
+"q": "How do I take a still image from one camera angle without rendering the whole animation?",
+"a": "render.render",
+"lang": "en"
+},
+{
+"q": "How do I turn the details of a high-poly model into flat textures for a lower-poly version?",
+"a": "object.bake",
+"lang": "en"
+},
+{
+"q": "How do I give an object some thickness so it looks like a solid shell instead of a paper-thin surface?",
+"a": "SOLIDIFY",
+"lang": "en"
+},
+{
+"q": "How do I make one object follow the movement and position of another object?",
+"a": "COPY_LOCATION",
+"lang": "en"
+},
+{
+"q": "How do I cut a small rectangle or square out of a flat surface of a mesh?",
+"a": "mesh.inset",
+"lang": "en"
+},
+{
+"q": "How do I make glass-like material that lets light through and shows reflections?",
+"a": "ShaderNodeBsdfGlass",
+"lang": "en"
+},
+{
+"q": "How do I apply a change I made to an object so it becomes part of the object's shape permanently?",
+"a": "object.transform_apply",
+"lang": "en"
+},
+{
+"q": "عايز أدي لبلورة شفافة زي الزجاج، أستخدم أي مادّة؟",
+"a": "ShaderNodeBsdfGlass",
+"lang": "ar"
+},
+{
+"q": "محتاج أضيف سماكة لسطح لوحي، إيه الموديفر اللي يعمل ده؟",
+"a": "SOLIDIFY",
+"lang": "ar"
+},
+{
+"q": "بأنا عايز أزود حاجة بتتحرك مع نقطة تانية من غير ما أنسخها، إيه القيد؟",
+"a": "COPY_LOCATION",
+"lang": "ar"
+},
+{
+"q": "عايز أضيف شريط صغير على حافة مضلّع، إيه الأمر؟",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "عايز أستورد ملف من برنامج تاني، إيه الأمر اللي بفتح الملف؟",
+"a": "wm.open_mainfile",
+"lang": "ar"
+},
+{
+"q": "محتاج أصدّر الموديل كملف لبرنامج تاني، إيه الأمر؟",
+"a": "wm.save_as_mainfile",
+"lang": "ar"
+},
+{
+"q": "عايز أطلع صورة من الكاميرا، إيه الأمر؟",
+"a": "render.render",
+"lang": "ar"
+},
+{
+"q": "محتاج أخبّر نتيجة الرندر في ملف، إيه الأمر؟",
+"a": "image.save_as",
+"lang": "ar"
+},
+{
+"q": "عايز أخبّر الألوان من المادّة على الموديل، إيه الأمر؟",
+"a": "object.bake",
+"lang": "ar"
+},
+{
+"q": "عايز أصدّر الموديل كملف جاهز لبرنامج تاني، إيه الأمر؟",
+"a": "export_scene.fbx",
+"lang": "ar"
+},
+{
+"q": "محتاج أفتح ملف موجود سابقاً، إيه الأمر؟",
+"a": "wm.open_mainfile",
+"lang": "ar"
+},
+{
+"q": "How do I make a transparent material that shows what's behind it?",
+"a": "ShaderNodeBsdfGlass",
+"lang": "en"
+},
+{
+"q": "How do I give a flat sheet some thickness?",
+"a": "SOLIDIFY",
+"lang": "en"
+},
+{
+"q": "How do I make one object follow another's position without rotating it?",
+"a": "COPY_LOCATION",
+"lang": "en"
+},
+{
+"q": "How do I cut a smaller rectangle inside a face?",
+"a": "mesh.inset",
+"lang": "en"
+},
+{
+"q": "How do I make a transparent material that also bends light a bit?",
+"a": "ShaderNodeBsdfGlass",
+"lang": "en"
+},
+{
+"q": "How do I add a rim to a thin surface so it looks solid?",
+"a": "SOLIDIFY",
+"lang": "en"
+},
+{
+"q": "How do I copy just the position of one object onto another?",
+"a": "COPY_LOCATION",
+"lang": "en"
+},
+{
+"q": "How do I pull a flat area inward and make a border around it?",
+"a": "mesh.inset",
+"lang": "en"
+},
+{
+"q": "How do I make a glass-like surface for a window?",
+"a": "ShaderNodeBsdfGlass",
+"lang": "en"
+},
+{
+"q": "How do I give a plane real thickness so it has a front and back?",
+"a": "SOLIDIFY",
+"lang": "en"
+},
+{
+"q": "How do I make an object line up with another object's location only?",
+"a": "COPY_LOCATION",
+"lang": "en"
+},
+{
+"q": "How do I create a smaller inner face inside a selected face?",
+"a": "mesh.inset",
+"lang": "en"
+},
+{
+"q": "عايز ألاقي الفيديو اللي عملته بعد الفلتر اللي حطيناه في الفايدو، فين أرجع أشوفه؟",
+"a": "CompositorNodeViewer",
+"lang": "ar"
+},
+{
+"q": "عايز أعمل خلفية لونية في الجزء اللي بيتلغى فيه، أضيف إيه؟",
+"a": "ShaderNodeBackground",
+"lang": "ar"
+},
+{
+"q": "عايز أدمج صورتين سريعاً في المندجرة، الأداة بتاعة إيه؟",
+"a": "CompositorNodeAlphaOver",
+"lang": "ar"
+},
+{
+"q": "عايز أظبط الـ brightness و الـ contrast بسهولة في المندجرة، مين اللي أساعدني؟",
+"a": "CompositorNodeBrightContrast",
+"lang": "ar"
+},
+{
+"q": "عايز ألاقي نتيجة الشغل قبل ما أطلع الفايدو، فين أشوفه؟",
+"a": "CompositorNodeViewer",
+"lang": "ar"
+},
+{
+"q": "عايز أعمل عرض أضيق للصورة شوية، أي نود؟",
+"a": "CompositorNodeScale",
+"lang": "ar"
+},
+{
+"q": "عايز أزوّد حجم الصورة أو نصّها في المندجرة، أستخدم إيه؟",
+"a": "CompositorNodeScale",
+"lang": "ar"
+},
+{
+"q": "عايز أعمل قناة لون معينة بس زي الرأسمي، أي نود؟",
+"a": "CompositorNodeSeparateColor",
+"lang": "ar"
+},
+{
+"q": "عايز أدمج صورة تحتية و فوقها صورة أخرى بترتيب معين، أي نود؟",
+"a": "CompositorNodeAlphaOver",
+"lang": "ar"
+},
+{
+"q": "How do I make a flat strip of geometry stand up out of the surface so it has thickness?",
+"a": "SOLIDIFY",
+"lang": "en"
+},
+{
+"q": "How do I copy the position of one object onto another without rotating it?",
+"a": "COPY_LOCATION",
+"lang": "en"
+},
+{
+"q": "How do I pull a smaller hole inside the edge of a selected face?",
+"a": "mesh.inset",
+"lang": "en"
+},
+{
+"q": "How do I make a shiny transparent surface that bends light like a window or a glass of water?",
+"a": "ShaderNodeBsdfGlass",
+"lang": "en"
+},
+{
+"q": "How do I add a node that lets me mix two shader effects together?",
+"a": "ShaderNodeMixShader",
+"lang": "en"
+},
+{
+"q": "How do I add a node that reads the color or value from one part of the material and feeds it into another?",
+"a": "ShaderNodeVertexColor",
+"lang": "en"
+},
+{
+"q": "عايز أعمل شريط زيادة على حاجز محشي عشان يفضل مرتبط فيه، إيه اللي أضيف؟",
+"a": "SOLIDIFY",
+"lang": "ar"
+},
+{
+"q": "عشان نص بيكتب على سطح كروي ويتبع شكله، أستخدم إيه؟",
+"a": "CURVE",
+"lang": "ar"
+},
+{
+"q": "أحب أعمل فاصل صغير بين حاجزين من نفس الشكل، شنو الأمر؟",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "عايز الشعر يتبع حركة الموجة دي، أي نود يخلّي النشر يمر من غير ما يزعج؟",
+"a": "ShaderNodeBsdfHair",
+"lang": "ar"
+},
+{
+"q": "أبغى أبقى موضع كائن ثابت من كائن تاني من غير ما أعدله، إيه القيد؟",
+"a": "COPY_LOCATION",
+"lang": "ar"
+},
+{
+"q": "عشان نص كبير يظهر زي حيطة مع استدارة، أنا بعمل إيه؟",
+"a": "Text",
+"lang": "ar"
+},
+{
+"q": "عايز أضيف سماكة لسطح مسطح عشان يبان 3D، إيه اللي أضيف؟",
+"a": "SOLIDIFY",
+"lang": "ar"
+},
+{
+"q": "أبي أظبط الشعر ياخد لون من مادة معينة، أي نود أستخدم؟",
+"a": "ShaderNodeBsdfHair",
+"lang": "ar"
+},
+{
+"q": "أحب أعمل تكسير صغير على حافة عشان يبقى أنضف، شنو الأمر؟",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "عشان النص يبقى مرتبط على منحني وتحديداً على طوله، أستخدم إيه؟",
+"a": "CURVE",
+"lang": "ar"
+},
+{
+"q": "أبغى عين الشعر تتحرك مع كائن تاني بدون ما أحركه بنفسي، إيه القيد؟",
+"a": "COPY_LOCATION",
+"lang": "ar"
+},
+{
+"q": "أعمل تظليل شفاف عشان المادة تبان زي زجاج، أي نود أستخدم؟",
+"a": "ShaderNodeBsdfGlass",
+"lang": "ar"
+},
+{
+"q": "How do I make a foot follow the floor without being parented to the leg?",
+"a": "COPY_LOCATION",
+"lang": "en"
+},
+{
+"q": "How do I make a limb point at a target object?",
+"a": "DAMPED_TRACK",
+"lang": "en"
+},
+{
+"q": "How do I lock one axis of a bone so it only swings the other way?",
+"a": "LIMIT_ROTATION",
+"lang": "en"
+},
+{
+"q": "بدي أضيف شكل زر شاشة الصفحة أو أي حاجة على سطح أوبجيكت، إيش الأمر؟",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "عشان أظبط المومنت بتاع الأوبجيكت من غير ما أفتح الكي فريم، إيش الأمر؟",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "عشان أضيف فطيرة صغيرة على حاجة بسيطة في السطح، إيش الميس؟",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "How do I make a flat sheet of stuff stand up on its own like a thin wall?",
+"a": "SOLIDIFY",
+"lang": "en"
+},
+{
+"q": "How do I make an object copy where another object is pointing or facing?",
+"a": "COPY_LOCATION",
+"lang": "en"
+},
+{
+"q": "How do I carve a smaller rectangle or hole out of the middle of a selected face?",
+"a": "mesh.inset",
+"lang": "en"
+},
+{
+"q": "How do I make glass look clear and bend light through it?",
+"a": "ShaderNodeBsdfGlass",
+"lang": "en"
+},
+{
+"q": "How do I make a bunch of little bits fly around or get pushed around?",
+"a": "PARTICLE_SYSTEM",
+"lang": "en"
+},
+{
+"q": "How do I make fabric or a flag that drapes and swings?",
+"a": "CLOTH",
+"lang": "en"
+},
+{
+"q": "How do I make water or smoke-like stuff that flows and fills space?",
+"a": "FLUID",
+"lang": "en"
+},
+{
+"q": "How do I make a thin layer on the outside of a shape to give it thickness?",
+"a": "SOLIDIFY",
+"lang": "en"
+},
+{
+"q": "How do I make one object follow the position of another object exactly?",
+"a": "COPY_LOCATION",
+"lang": "en"
+},
+{
+"q": "How do I push a selected area inward or outward to make a new edge or lip?",
+"a": "mesh.inset",
+"lang": "en"
+},
+{
+"q": "How do I set up a surface that looks like see-through glass or a shiny clear material?",
+"a": "ShaderNodeBsdfGlass",
+"lang": "en"
+},
+{
+"q": "أعمله شير بيتلان قاسي ومش بيتزح، إزاي أضيفه؟",
+"a": "CLOTH",
+"lang": "ar"
+},
+{
+"q": "محايز عايز مياه أو دخان تسيب في الكيو، إيه العامل اللي أستخدمه؟",
+"a": "FLUID",
+"lang": "ar"
+},
+{
+"q": "بيضات صغيرة بتطير في الهواة، إزاي أضيفها؟",
+"a": "ParticleSystem",
+"lang": "ar"
+},
+{
+"q": "عندي شكل ومش عايزه فاضي جواه، عايز جواه سماكة، إيه الموديفر؟",
+"a": "SOLIDIFY",
+"lang": "ar"
+},
+{
+"q": "عايز بلاطة على الوجه بتتحرك مع العلبة لو حركتها، إيه القيد؟",
+"a": "COPY_LOCATION",
+"lang": "ar"
+},
+{
+"q": "عايز زجاج شفاف في المادة، إيه النود؟",
+"a": "ShaderNodeBsdfGlass",
+"lang": "ar"
+},
+{
+"q": "عايز أزود مساحة صغيرة على حافة الفيز، إيه الأوامر؟",
+"a": "mesh.inset",
+"lang": "ar"
+},
+{
+"q": "شير بيتلان عايز يتشكل لما تلمسه أو يتحرك، إيه الموديفر؟",
+"a": "CLOTH",
+"lang": "ar"
+},
+{
+"q": "عايز سائل يملأ الكيو ويتفاعل مع العلب، إيه الموديفر؟",
+"a": "FLUID",
+"lang": "ar"
+},
+{
+"q": "بيضات عايزة تتلاقي وتصطدم بعضها، إيه النظام؟",
+"a": "ParticleSystem",
+"lang": "ar"
+}
+]

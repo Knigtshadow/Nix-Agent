@@ -1,4 +1,4 @@
-"""Live LLM Execution Bridge for Nix ADK Subagents & Gemini Task Agent (ADK 2.0 Parity).
+"""Live LLM Execution Bridge for Orion ADK Subagents & Gemini Task Agent (ADK 2.0 Parity).
 
 Implements Google Gemini Task Agent capabilities and multi-provider routing:
   1. Persistent Google Agent Models (`PersistentGoogleAgentClient`):
@@ -14,9 +14,9 @@ Implements Google Gemini Task Agent capabilities and multi-provider routing:
      - Supports `Hermes-4-405B`, `Hermes-4-70B`, `Hermes-3-Llama-3.1-405B`,
        `DeepHermes-3-Mistral-24B-Preview` with parallel `tool_calls`
   3. Direct Anthropic Messages API (`claude-sonnet-4-5`, `claude-opus-5-5`)
-  4. Local CLI Backends (`nix_cli_engine` / `gemini_cli_brain`)
+  4. Local CLI Backends (`orion_cli_engine` / `gemini_cli_brain`)
 
-Set `NIX_ADK_LIVE_LLM=0` to disable live network/CLI calls during offline unit tests.
+Set `ORION_ADK_LIVE_LLM=0` to disable live network/CLI calls during offline unit tests.
 """
 
 from __future__ import annotations
@@ -117,7 +117,7 @@ class PersistentGoogleAgentClient:
         ).rstrip("/")
         self.state_path = Path(
             state_path
-            or os.environ.get("NIX_PERSISTENT_AGENT_STATE", "")
+            or os.environ.get("ORION_PERSISTENT_AGENT_STATE", "")
             or (Path.cwd() / "data" / "adk" / "persistent_google_agents.json")
         )
         self._state: Dict[str, Any] = self._load_state()
@@ -465,8 +465,8 @@ class LocalOpenAICompatClient:
     """Zero-latency local GPU LLM client (Ollama 127.0.0.1:11434 or LM Studio 127.0.0.1:1234)."""
 
     def __init__(self) -> None:
-        self.base_url = os.environ.get("NIX_LOCAL_LLM_URL", "http://127.0.0.1:11434/v1").rstrip("/")
-        self.default_model = os.environ.get("NIX_LOCAL_LLM_MODEL", "qwen2.5:7b").strip()
+        self.base_url = os.environ.get("ORION_LOCAL_LLM_URL", "http://127.0.0.1:11434/v1").rstrip("/")
+        self.default_model = os.environ.get("ORION_LOCAL_LLM_MODEL", "qwen2.5:7b").strip()
 
     def list_models(self, timeout: float = 1.2) -> List[str]:
         try:
@@ -599,8 +599,8 @@ def resolve_model_fallback_chain(model: str, tier: Optional[str] = None) -> List
 
 
 def adk_brain_status() -> Dict[str, Any]:
-    """Return real runtime readiness across Persistent Google Agent, Nous Portal, Nix CLI & Gemini CLI."""
-    live_enabled = os.environ.get("NIX_ADK_LIVE_LLM", "1") != "0"
+    """Return real runtime readiness across Persistent Google Agent, Nous Portal, Orion CLI & Gemini CLI."""
+    live_enabled = os.environ.get("ORION_ADK_LIVE_LLM", "1") != "0"
     google_client = PersistentGoogleAgentClient()
     nous_client = NousPortalClient()
     local_client = LocalOpenAICompatClient()
@@ -620,29 +620,29 @@ def adk_brain_status() -> Dict[str, Any]:
         "models": list(NOUS_PORTAL_MODELS.keys()),
     }
 
-    nix_info: Dict[str, Any] = {"available": False, "authenticated": False}
+    orion_info: Dict[str, Any] = {"available": False, "authenticated": False}
     gemini_info: Dict[str, Any] = {"available": False, "authenticated": False}
     available_models: List[str] = list(GOOGLE_PERSISTENT_AGENT_MODELS.keys())
     if nous_portal_info["authenticated"]:
         available_models.extend(NOUS_PORTAL_MODELS.keys())
 
     try:
-        import nix_cli_engine as nix_cli  # type: ignore
+        import orion_cli_engine as orion_cli  # type: ignore
 
-        st = nix_cli.nix_cli_status(live=False)
-        nix_info = {
-            "available": bool(nix_cli.find_nix_cli_binary()),
+        st = orion_cli.orion_cli_status(live=False)
+        orion_info = {
+            "available": bool(orion_cli.find_orion_cli_binary()),
             "authenticated": bool(st.get("authenticated") or st.get("status") in ("ok", "ready")),
             "status": st.get("status", "unknown"),
             "models_count": int(st.get("models_count") or 0),
         }
-        cli_models = st.get("models") if isinstance(st.get("models"), list) else nix_cli.list_nix_cli_models(force_refresh=False, allow_spawn=False)
+        cli_models = st.get("models") if isinstance(st.get("models"), list) else orion_cli.list_orion_cli_models(force_refresh=False, allow_spawn=False)
         for m in cli_models or []:
             mid = m.get("id") if isinstance(m, dict) else (m if isinstance(m, str) else "")
             if mid and mid not in available_models:
                 available_models.append(mid)
     except Exception as exc:
-        nix_info["error"] = str(exc)
+        orion_info["error"] = str(exc)
 
     try:
         import gemini_cli_brain as gcli  # type: ignore
@@ -665,8 +665,8 @@ def adk_brain_status() -> Dict[str, Any]:
         active_backend = "google_persistent_agent"
     elif nous_portal_info["authenticated"]:
         active_backend = "nous_portal"
-    elif nix_info.get("available") and nix_info.get("authenticated"):
-        active_backend = "nix_cli"
+    elif orion_info.get("available") and orion_info.get("authenticated"):
+        active_backend = "orion_cli"
     elif gemini_info.get("available") and gemini_info.get("authenticated"):
         active_backend = "gemini_cli"
     else:
@@ -679,7 +679,7 @@ def adk_brain_status() -> Dict[str, Any]:
         "google_persistent_agent": google_persistent_info,
         "local_llm": local_llm_info,
         "nous_portal": nous_portal_info,
-        "nix_cli": nix_info,
+        "orion_cli": orion_info,
         "gemini_cli": gemini_info,
     }
 
@@ -750,15 +750,15 @@ def call_adk_llm_structured(
     backoff_sec: float = 0.4,
     allow_gemini_cli: bool = True,
 ) -> LLMResponse:
-    """Invoke Persistent Google Agent, Nous Portal, Anthropic, Nix CLI, or Gemini CLI with OTel telemetry."""
+    """Invoke Persistent Google Agent, Nous Portal, Anthropic, Orion CLI, or Gemini CLI with OTel telemetry."""
     t0 = time.perf_counter()
     resolved_thinking = (thinking_level or effort or "medium").lower()
-    use_live = live if live is not None else (os.environ.get("NIX_ADK_LIVE_LLM", "1") != "0")
+    use_live = live if live is not None else (os.environ.get("ORION_ADK_LIVE_LLM", "1") != "0")
     telemetry = get_telemetry_exporter()
 
     with telemetry.span("llm.call_adk_llm_structured", attributes={"llm.model": model, "llm.thinking_level": resolved_thinking}) as sp:
         # Block background daemon threads from calling Gemini unless explicitly opted in
-        _allow_bg_gemini = os.environ.get("NIX_ALLOW_BACKGROUND_GEMINI", "0").strip() == "1"
+        _allow_bg_gemini = os.environ.get("ORION_ALLOW_BACKGROUND_GEMINI", "0").strip() == "1"
         _tname = ""
         try:
             import threading as _th
@@ -796,9 +796,9 @@ def call_adk_llm_structured(
         retries = max(0, min(int(max_retries), 3))
         errors: List[str] = []
 
-        # 0a. Local-First GPU Inference (Ollama / LM Studio) when NIX_LOCAL_FIRST=1 or local:/ollama: model
+        # 0a. Local-First GPU Inference (Ollama / LM Studio) when ORION_LOCAL_FIRST=1 or local:/ollama: model
         local_client = LocalOpenAICompatClient()
-        if os.environ.get("NIX_LOCAL_FIRST", "0") == "1" or model.startswith(("local:", "ollama:")):
+        if os.environ.get("ORION_LOCAL_FIRST", "0") == "1" or model.startswith(("local:", "ollama:")):
             l_models = local_client.list_models(timeout=0.6)
             if l_models:
                 pick_m = model if model.startswith(("local:", "ollama:")) else l_models[0]
@@ -923,12 +923,12 @@ def call_adk_llm_structured(
             except Exception as exc:
                 errors.append(f"gemini_cli direct: {exc}")
 
-        # 3. Nix CLI Engine (Antigravity / agy persistent OAuth / Windows Credential Manager)
+        # 3. Orion CLI Engine (Antigravity / agy persistent OAuth / Windows Credential Manager)
         try:
-            import nix_cli_engine as nix_cli  # type: ignore
+            import orion_cli_engine as orion_cli  # type: ignore
 
-            _nix_authed = nix_cli.has_cli_oauth_token() or bool(nix_cli.nix_cli_status(live=False).get("authenticated"))
-            if nix_cli.find_nix_cli_binary() and _nix_authed:
+            _orion_authed = orion_cli.has_cli_oauth_token() or bool(orion_cli.orion_cli_status(live=False).get("authenticated"))
+            if orion_cli.find_orion_cli_binary() and _orion_authed:
                 for cand_model in model_chain:
                     for attempt in range(retries + 1):
                         try:
@@ -940,32 +940,32 @@ def call_adk_llm_structured(
                                 "timeout": timeout,
                             }
                             try:
-                                sig = inspect.signature(nix_cli.nix_cli_complete)
+                                sig = inspect.signature(orion_cli.orion_cli_complete)
                                 prompt_to_send = prompt if "system_instruction" in sig.parameters else full_prompt
                             except Exception:
                                 prompt_to_send = full_prompt
                             ok, text, usage = _call_with_supported_kwargs(
-                                nix_cli.nix_cli_complete, prompt_to_send, call_kwargs
+                                orion_cli.orion_cli_complete, prompt_to_send, call_kwargs
                             )
                             if ok and text and str(text).strip():
                                 usage_dict = usage if isinstance(usage, dict) else ({"raw": usage} if usage else {})
-                                sp.attributes.update({"llm.provider": "nix_cli", "llm.model": cand_model})
+                                sp.attributes.update({"llm.provider": "orion_cli", "llm.model": cand_model})
                                 return LLMResponse(
                                     text=str(text).strip(),
                                     model=cand_model,
-                                    backend="nix_cli",
+                                    backend="orion_cli",
                                     usage=usage_dict,
                                     latency_ms=round((time.perf_counter() - t0) * 1000.0, 2),
                                     error="",
                                     thinking_level=resolved_thinking,
                                 )
-                            errors.append(f"nix_cli[{cand_model}#{attempt + 1}]: empty or non-ok response")
+                            errors.append(f"orion_cli[{cand_model}#{attempt + 1}]: empty or non-ok response")
                         except Exception as exc:
-                            errors.append(f"nix_cli[{cand_model}#{attempt + 1}]: {exc}")
+                            errors.append(f"orion_cli[{cand_model}#{attempt + 1}]: {exc}")
                         if attempt < retries and backoff_sec > 0:
                             time.sleep(min(backoff_sec * (2 ** attempt), 4.0))
         except Exception as exc:
-            errors.append(f"nix_cli import/check: {exc}")
+            errors.append(f"orion_cli import/check: {exc}")
 
         # 4. Official Google Gemini CLI Brain (when allowed)
         if allow_gemini_cli:

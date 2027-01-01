@@ -1,0 +1,1774 @@
+{
+"briefs": [
+{
+"text": "hi",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "hello, how are you?",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "good morning",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "thanks, that's all for today",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "ok",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "what can you do?",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "who are you?",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "what's the weather in Cairo tomorrow",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "tell me a joke",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "translate this sentence to french",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "write a birthday message for my sister",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "what is the capital of Australia",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "summarise this article in three lines",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "I feel tired today",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "plan a three day trip to Aswan",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "give me a recipe for koshary",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "how do I lose weight without a gym",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "write a caption for my instagram photo",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "name ideas for a coffee shop",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "who won the world cup in 2022",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "remind me to call the dentist",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "write a cover letter for a marketing job",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "what's a good gift for my father",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "correct the grammar in this email",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "explain inflation like I'm ten",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "how much is 15 percent of 480",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "find me a cheap flight to Istanbul",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "write a poem about the sea",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "is it healthy to drink coffee every day",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "which phone should I buy",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "draw me a cat wearing a hat",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "make the picture brighter",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "generate a photo of a desert at night",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "I want a 15 second reel for my perfume shop",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "make an ad for our new burger with fire and smoke",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "a wedding video with soft colors and slow music",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "cut this interview to one minute and add captions",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "grade this clip to look like a film",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "the video needs better music",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "make a logo animation that feels luxurious",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "an explainer about saving water for kids",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "add sound effects to the intro",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "change the font of the title and make it bigger",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "give me three ideas for tiktok videos about cats",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "write a voice over script about olive oil",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "storyboard for a car commercial",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "what time is it",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "play some music",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "open the windows calculator",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "read my emails and tell me what's urgent",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "book a table for two on friday",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "how do I renew my passport",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "what does the word serendipity mean",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "help me prepare for a job interview as an accountant",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "write a contract for renting a flat",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "my back hurts, what should I do",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "make a study plan for my exams",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "is this investment a good idea",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "tell me about the pyramids",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "compare iphone and samsung cameras",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "write a product description for a leather bag",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "how do I talk to my boss about a raise",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "suggest a movie for tonight",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "count the calories in a plate of pasta",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "you are great",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "no, not like that",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "continue",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "yes please",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "stop",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "never mind",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "why?",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "اهلا",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "السلام عليكم",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "ازيك عامل ايه",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "صباح الخير",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "شكرا",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "تمام كده",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "انت مين؟",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "بتعرف تعمل ايه؟",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "الجو عامل ايه بكرة",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "قولي نكتة",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "ترجملي الجملة دي للانجليزي",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "اكتبلي رسالة عيد ميلاد لصاحبي",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "عايز وصفة محشي",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "ايه احسن موبايل اشتريه",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "لخصلي المقال ده",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "انا تعبان النهارده",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "عايز اخس خمسة كيلو",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "رشحلي فيلم",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "اكتبلي بوست عن عرض الجمعة البيضا",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "اقترح اسم لمحل عطور",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "عايز ريل لمطعم مشويات",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "اعملي اعلان لعطر جديد بشكل فخم",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "فيديو فرح بالوان هادية وموسيقى ناعمة",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "قص الفيديو ده وخليه دقيقة",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "ظبط الوان الفيديو خليه سينمائي",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "عايز انترو للقناة فيه اللوجو",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "موشن جرافيك يشرح ازاي نوفر المية",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "غير الخط وكبر العنوان",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "ضيف مؤثرات صوتية على الفيديو",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "افكار فيديوهات تيك توك عن القهوة",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "اكتب سكريبت تعليق صوتي عن زيت الزيتون",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "ارسم قطة لابسة طاقية",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "صورة لصحرا بالليل",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "الساعة كام",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "احجزلي تربيزة يوم الجمعة",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "ازاي اجدد الباسبور",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "مين كسب كاس العالم",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "عايز خطة مذاكرة للامتحانات",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "ضهري بيوجعني اعمل ايه",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "اكتبلي سيرة ذاتية لمحاسب",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "ايه عاصمة استراليا",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "كام يساوي ١٥ في المية من ٤٨٠",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "احكيلي عن الاهرامات",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "لا مش كده",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "كمل",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "اه ماشي",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "استنى",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "ليه؟",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "خلاص مش مهم",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "رشحلي كتاب",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "اكتب وصف لشنطة جلد",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "ايه معنى كلمة شغف",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "رتبلي رحلة لاسوان تلات ايام",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "هدية مناسبة لوالدي",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "صحح الاملاء في الرسالة دي",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "hey there",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "good evening my friend",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "nice to meet you",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "what's your name",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "how old are you",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "see you tomorrow",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "great job",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "that's wrong, try again",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "ok do it",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "go on",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "fix the spelling in this letter",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "make this paragraph shorter",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "rewrite this message so it sounds polite",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "check the grammar of my essay",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "how do I get a visa for Germany",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "where can I renew my driving licence",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "build a weekly workout plan for me",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "make a budget for a family of four",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "how many days until ramadan",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "convert 50 dollars to pounds",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "what should I cook tonight",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "book me a hotel in Dubai",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "train ticket to Alexandria",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "is my salary fair",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "explain photosynthesis",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "test my knowledge of history",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "review my cv",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "design a logo for a bakery",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "pick colors for my living room",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "مساء الخير",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "ازيك يا معلم",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "انت شاطر",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "جرب تاني",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "ماشي اعمل كده",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "اختصر الفقرة دي",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "خلي الرسالة دي مهذبة اكتر",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "صلح الاخطاء الاملائية في المقال",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "ازاي اطلع رخصة قيادة",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "اعملي جدول تمارين للاسبوع",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "رتبلي ميزانية البيت",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "فاضل كام يوم على رمضان",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "حول ٥٠ دولار لجنيه",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "اطبخ ايه النهارده",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "احجزلي فندق في دبي",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "راجع السي في بتاعي",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "اشرحلي الجاذبية",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "صمم لوجو لمخبز",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "اختبرني في التاريخ",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "ايه رأيك في الوان الاوضة دي",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "معرض التقنية، لقطات تتفتت لجسيمات وتتحول للي بعدها",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "need a dramatic opener for my weekend tournament with slow wide map shots and heavy drums",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "spooky flickering tour of this haunted fixer upper",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "teaser for our new tower on the marina, epic, slow, the name only at the end",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "أغنية عن غسل الإيدين للحضانة",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "بدي أعمل فيديو عيد ميلاد لرفيقتي فيه قصاصات ورق وصور قديمة بتتحرك متل scrapbook بستايل شبابي",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "لخّص هذا المقال في خمس نقاط",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "my skin clearing up, 30 days raw",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "عايز نحكي قصة حريق المسرح سنة 1962 بصور أرشيف قديمة تتحرك 3D بطيء كده",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "esports tournament trailer, dark, glowing, aggressive",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "فيديو بسيط برسومات فلات لنتايج استبيان الموظفين",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "الطراز السويسري في التصميم، لإعلان محاضرة عن الخطوط",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "convert 40 euros to dirhams",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "how a card payment travels, one line, no cuts",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "أريد عرضا يقارن السعرات والبروتين في وجبات الدايت بأرقام متحركة ورسوم بيانية واضحة",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "how our ai finds tumours, dots cluster until the shape shows itself",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "لوقو محل الورد يتجمع من بتلات حقيقية وحدة وحدة",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "write a job post for a part time video editor, friendly tone, mention the office dog",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "Make a faceted low-detail 3d island map showing every cove we kayaked thru on our weekend getaway.",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "hey quick question before we shoot our sushi omakase spot, how long should a vertical promo reel be and roughly what budget do restaurant clips take?",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "بدي وصف وعناوين وهاشتاغات لفيديو عن تربية النحل، الفيديو نفسه جاهز وما بدي تلمسه",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "بس الاهداف من تسجيل المباراة",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "ريلز وثائقي باسلوب فوكس يشرح قصة تاريخية مع خرائط متحركة ونصوص مميزة بالعربي",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "تمرين تنفس: شهيق أربعة، زفير ستة، دائرة خضرا بتكبر وتصغر",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "صور جدي القديمة تتحرك بهدوء",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "make an explainer using old flood maps and newspaper clippings about why coastal towns are sinking",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "حفلة ديب هاوس على البحر، أسماء الدي جيز فوق وهج ألوان بدون صور",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "عايز أطلع أتكلم عن أسعار العقارات في مصر وحواليا شخبطة يدوي وستيكرز وكلام بيظهر على الفيديو كأنه كراسة.",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "stabilise this shaky drone shot",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "villa project on the coast, only 12 units, very private. cream tones, slow, elegant",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "عمل بصري لعرض رقص معاصر، أسطح تشبه فقاعات الصابون تتبدل ألوانها",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "burger with arms and legs dancing for our food truck opening",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "سولي مونتاج سباقات كارتينج ليلي فيه إضاءة نيون قوية وشاشة عداد سرعة HUD مع شوية glitch خفيف كل ما يتجاوز المتسابق سيارة ثانية بالمنعطف",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "كرسي خشب يدور بهدوء ولون الخشب يتغير من فاتح لغامق",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "One unbroken move: a door key slides through the letterbox and glides room to room, pausing at each feature",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "glassmorphism reel for UI kit we are selling",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "٦ حيل للمذاكرة قبل الامتحان بأسبوع، كأنها مكتوبة ومرسومة في كشكول طالب",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "رتب الشيت حسب الاسم",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "اعمللي بداية لايف شبه العاب زمان مربعات بيكسل وقلوب بتتنطط وعداد ثواني بصوت كلاسيك قديم كدا",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "trim our ceremony footage to ten minutes",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "فيديو كلامي عن قناة السويس خليه بخرايط وقصاصات جرايد متعلم عليها بالاصفر",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "blur the car plates and my neighbours face in the driveway video before i upload it",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "عايز تشويقة لفيلم قصير بلقطات حقيقية وقت الغروب على البحر بألوان سينمائية هادية من غير جرافيكس",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "شاشة الدفع دي قديمة، بدلها بالسكرين شوت الجديد وخلي الصباع يدوس على الزرار الصح",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "cyberpunk short film teaser, rain, lonely drone shot over the city, title card at the end",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "kitchen hygiene, 6 dos and donts",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "lullaby app teaser, sleepy moon and sheep in wiggly lines",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "مشغل موسيقى وألوان غلاف الألبوم باينة من ورا لوح مغبش",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "منتجع في العلا، الفجر والصخور والصمت، بدون أسعار وبدون كلام كثير",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "عندي فيديو قديم لعصارة الفواكه، بدي تعيدو بنفس اللقطات بس تخليه كأنو متصور بكاميرا شريط قديم تبع التسعينات",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "doom metal track, rotting chapel, candles dying one by one",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "عنا موقع بيوصل الأكل الزايد من المطاعم للناس بنص السعر، فرجيهم كيف بيختاروا الكيس وبيستلموه",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "hide the mouse cursor in the first screen, show it only when it clicks the save button",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "make a short vid showing our messy spreadsheet turning into a slick dashboard with clicks and popups",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "break this mp4 into layers i can edit, text and shapes separate, as close as you can get",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "عندي صورة واحدة لرسمة تشريح ماكينة الاسبريسو، عايزها تتحرك خطوة خطوة عشان أشرح التنظيف للناس",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "توعية بالكشف المبكر عن السكر، للكبار في السن، خط كبير ورقم الوحدة الصحية ظاهر",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "slow quiet teaser for our autumn perfume",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "اسم العيلة بالخط الديواني يتكتب وينور",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "Hey can u change the date from friday 11th to saturday 12th and make the ending slower",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "أريد تقريراً سريعاً عن انخفاض منسوب النهر مع خرائط قديمة وتظليل أصفر على الأرقام",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "this flyer for our tyre shop gets zero likes, can the wheel roll and the price pop",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "ملخص اسعار البنزين برسم شخبطة على دفتر",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "صور الشقة ثابتة، ابغاها تعطي احساس انك تمشي داخلها",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "bridge closed till friday, tell the town",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "فيديو للمستثمرين ١٥ ثانية يبين نمو المستخدمين من داخل لوحة التحكم",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "take out every um and the dog barking",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "أرقام السنة بألوان مائية ناعمة وحبر على ورق",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "كرتون مضحك لموظف يتأخر كل يوم، تعابير مبالغ فيها، لتأجير السكوتر",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "turn our acted rooftop scene into hand drawn japanese style",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "فيديو يوم في مكتبنا الفرع الجديد مرتب",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "حكاية قط تايه مرسومة بشخبطة كراسة",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "ابي ألوان ناعمة متداخلة مثل الغيم تتحرك بهدوء وتتغير إضاءتها مع كل نغمة عود هادية بالمقطع",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "bike sharing just arrived in town, show how to unlock ride and park, quick and cheerful",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "الكليب هادا عادي، رجعو ليا بحال شي منام، الحيوط كيذوبو والبنت كتمشي فالسقف",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "بغينا فيديو طبيعي بحال مصور بالتليفون، كابتشن عادي، نعيطو لناس يخدمو معانا فالكافي الجديد",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "عندي فيديو قصة السفر بتاعنا، عايز أقلبه كله يبقى زي شريط فيديو تسعيناتي قديم بألوان باهتة و scanlines",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "7 silly dentist excuses, speech bubbles and all",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "لقاء مع خبير زلازل، نحتاج خريطة الصدوع والكلمات العلمية مشروحة على الشاشة وهو يجاوب",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "cold case reel for my true crime channel, police report with lines blacked out, photo pinned",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "شركتنا ذكاء اصطناعي وما عندنا منتج نصوره، نبي كائن زجاجي يتنفس ويتغير",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "make a weird little film",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "editorial Vox-style Arabic documentary reel with archive photos, highlighted map route, and calm voiceover",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "فيديو لفرح اخويا",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "we sell handmade ceramic mugs and hate polished ads. something with texture and real photos layered up pls",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "ابني ظهير أيسر وعمره ١٧، محتاج فيديو لكشافين الأندية: طوله ووزنه والقدم المفضلة، وبعدها تمريرات وقطع كور من خمس مباريات، علّموا عليه بدايرة عشان يبان مين هو",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "new gaming cafe, 40 PCs, open till 4am, make it look like entering a game",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "شعار الشركة يترسم خط خط",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "سيروم جديد للبشرة، عايزة إحساس النضارة والنور من غير ما نوري المنتج",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "خاتم ألماس بيلف ببطء قوي والنور بيعدي عليه، ومن غير كلام غير اسم المحل",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "we're both potters! tiny clay versions of us getting married on a cake stand, thumbprints visible, 30ish seconds to open the reception",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "فك الفيديو ده لنصوص واشكال منفصلة اقدر اعدل فيها، اقرب حاجة للاصل",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "شخصية الجمل اللي صممتها واقفة، ابغاها تمشي في مكانها وتهز راسها",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "\"Do this not that\" for job interviews, six pairs",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "smart farm: sensors, water pump, greenhouse, app. show the full system as one small world",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "q3 churn numbers, quick bars and totals",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "فيديو كلام كبير سريع لقواعد السيفتي",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "how money moves when you pay by card: shop, bank, network, bank. cute little buildings please",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "الكنبة كانت كده وبقت كده",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "عندي مقطع نشرة قديمة مصورة بالجوال، أبيك تحولها لنفس ستايل الـ VHS القديم بتشويش بسيط وألوان باهتة كأنها من تسعينات التلفزيون، نفس الكلام ما يتغير",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "رواية بوليسية نازلة معرض الكتاب",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "i'll talk about the closed railway, you cut in archive pics and mark up the documents when i quote them",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "خطوات القهوة التركي بكلام كبير سريع",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "the birth of stars, told with glowing dust that gathers and ignites",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "عيادة جلدية، نبغى احساس نظيف وشفاف مثل قطرات الندى على زجاج وردي",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "slow the skirt spins, drop the blurry ones",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "حملة توعية عن السرعة على الطريق، بدون مشاهد حوادث، الجملة لحالها لازم توقف الناس: وصلت متأخر أحسن من ما توصل",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "second hand camera shop, everything shot like the cameras we sell, a bit broken, a bit magic",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "عندنا منصة تعليم وأولياء الأمور بيسألوا نفس الأسئلة، محتاجين فيديو دقيقة يشرح الاشتراك من الأول للآخر",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "بص يا معلم عايز opener لقناة جيمينج مدته 5 ثواني كده عبارة عن معدن سايح بيلمع ويدخل في بعضه لحد ما يظهر الاسم مع صوت تقيل",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "عنا سوق ليلي بـ ٣ تشرين الأول بدنا مشاهد ناس حقيقية بالشارع وفوقها رسومات شخبطة وستيكرز ملونة وكتابة بتتحرك",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "Airline lounge membership: a clear pass that catches the light while clouds move slowly behind it",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "اخبار الحي الاسبوعية على شكل شريط مصور من اربع لقطات، فيها سخرية خفيفة ومن غير تجريح لحد",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "got a glb of the headphones, orbit round it once and stop on the left ear cup",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "يتشرف مجلس الإدارة بدعوتكم لحفل العشاء السنوي، نبيها فخمة وهادية ومكان وتاريخ فقط",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "فيديو تعريفي لشركتنا بالخط العربي والزخارف الهندسية",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "origami crane that folds itself, step numbers",
+"lang": "en",
+"code": false,
+"fresh": true
+},
+{
+"text": "كوفي مربع يتركب مثل العمارة، أبيض وأسود، لمتحف التصميم",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "علبة مشروب طاقة تلف وعليها ثلج وقطرات موية، جو بارد وسريع",
+"lang": "ar",
+"code": false,
+"fresh": true
+},
+{
+"text": "الطريق الدائري غادي يتسد شهرين، وريو للناس التحويلات على خريطة مجسمة",
+"lang": "ar",
+"code": false,
+"fresh": true
+}
+]
+}

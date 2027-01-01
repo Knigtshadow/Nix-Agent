@@ -1,4 +1,4 @@
-"""Nous Portal OAuth (RFC 8628 device-code flow) for Nix Agent 2.
+"""Nous Portal OAuth (RFC 8628 device-code flow) for Orion.
 
 Responsibilities
 ----------------
@@ -14,7 +14,7 @@ Environment overrides
 NOUS_API_KEY        Static inference key. If set, OAuth is bypassed entirely.
 NOUS_PORTAL_URL     Default https://portal.nousresearch.com
 NOUS_INFERENCE_URL  Default https://inference-api.nousresearch.com/v1
-NOUS_CLIENT_ID      Default ``nix-agent``
+NOUS_CLIENT_ID      Default ``orion``
 NOUS_SCOPE          Default ``inference:mint_agent_key``
 """
 
@@ -34,7 +34,7 @@ from typing import Any, Callable, Dict, Optional, Tuple
 
 DEFAULT_PORTAL_URL = "https://portal.nousresearch.com"
 DEFAULT_INFERENCE_URL = "https://inference-api.nousresearch.com/v1"
-DEFAULT_CLIENT_ID = "nix-agent"
+DEFAULT_CLIENT_ID = "orion"
 DEFAULT_SCOPE = "inference:mint_agent_key"
 DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code"
 
@@ -78,7 +78,7 @@ def http_json(
 
     HTTP error statuses are returned (not raised). Network failures raise ``NousHTTPError(0, ...)``.
     """
-    hdrs = {"Accept": "application/json", "User-Agent": "nix-agent/2 nous-portal"}
+    hdrs = {"Accept": "application/json", "User-Agent": "orion/2 nous-portal"}
     data: Optional[bytes] = None
     if json_body is not None:
         data = json.dumps(json_body).encode("utf-8")

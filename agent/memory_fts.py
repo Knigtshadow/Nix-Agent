@@ -1,4 +1,4 @@
-"""Unified CoALA Four-Tier FTS5 Memory Engine for Nix-Agent-2 (stdlib only).
+"""Unified CoALA Four-Tier FTS5 Memory Engine for Orion (stdlib only).
 
 Provides a single SQLite WAL + FTS5 (`unicode61`) memory substrate spanning:
   - `episodic`: timestamped execution traces & reflections
@@ -11,7 +11,7 @@ Features:
   - CoALA temporal invalidation (`invalidate()`) so obsolete/unlearned entries never
     pollute active recall while remaining auditable.
   - 3-layer cache-aligned prompt prefix compiler (`compile_cache_stable_blocks()`) with
-    path-scoped `.nix/rules/*.md` discovery.
+    path-scoped `.orion/rules/*.md` discovery.
 """
 from __future__ import annotations
 
@@ -70,7 +70,7 @@ def sanitize_fts_query(query: str, *, mode: str = "or") -> str:
 
 
 def _parse_rule_frontmatter(text: str) -> tuple[list[str], str]:
-    """Parse optional YAML frontmatter (`paths:` / `globs:`) from a `.nix/rules/*.md` file.
+    """Parse optional YAML frontmatter (`paths:` / `globs:`) from a `.orion/rules/*.md` file.
 
     Returns (glob_patterns, body_text). An empty glob list means the rule is global/unscoped.
     """
@@ -487,11 +487,11 @@ class UnifiedCoalaMemory:
         namespace: str = "global",
         max_chars: int = 4000,
     ) -> dict[str, Any]:
-        """Compile a 3-layer prompt-cache-aligned context block + path-scoped `.nix/rules/*.md`.
+        """Compile a 3-layer prompt-cache-aligned context block + path-scoped `.orion/rules/*.md`.
 
         Layer 1 (`layer1_static`): Deterministic global rules + high-confidence semantic
             invariants (stable byte prefix across turns for KV/prompt cache hits).
-        Layer 2 (`layer2_scoped`): Path-scoped `.nix/rules/*.md` matching `active_paths`
+        Layer 2 (`layer2_scoped`): Path-scoped `.orion/rules/*.md` matching `active_paths`
             + procedural playbooks.
         Layer 3 (`layer3_dynamic`): Volatile working-memory summary + query-relevant
             FTS5 episodic/semantic recalls (placed last to avoid invalidating Layers 1-2).
@@ -506,7 +506,7 @@ class UnifiedCoalaMemory:
         matched_rule_files: list[str] = []
 
         if workspace:
-            rules_dir = Path(workspace) / ".nix" / "rules"
+            rules_dir = Path(workspace) / ".orion" / "rules"
             if rules_dir.is_dir():
                 for rf in sorted(rules_dir.glob("*.md"), key=lambda p: p.name.lower()):
                     try:
@@ -516,7 +516,7 @@ class UnifiedCoalaMemory:
                     patterns, body = _parse_rule_frontmatter(raw)
                     if not body:
                         continue
-                    rel = f".nix/rules/{rf.name}"
+                    rel = f".orion/rules/{rf.name}"
                     if not patterns:
                         global_rule_lines.append(f"[{rf.stem}] {body}")
                         matched_rule_files.append(rel)

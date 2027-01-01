@@ -1,4 +1,4 @@
-"""Dedicated single-thread Playwright Chromium browser engine for Nix-Agent-2.
+"""Dedicated single-thread Playwright Chromium browser engine for Orion.
 
 Runs ``playwright.sync_api`` strictly inside ONE persistent background worker
 thread serviced via ``queue.Queue`` + ``concurrent.futures.Future`` so HTTP
@@ -77,7 +77,7 @@ class BrowserEngine:
             if self._worker_thread is None or not self._worker_thread.is_alive():
                 self._worker_thread = threading.Thread(
                     target=self._worker_loop,
-                    name="nix-browser-engine",
+                    name="orion-browser-engine",
                     daemon=True,
                 )
                 self._worker_thread.start()

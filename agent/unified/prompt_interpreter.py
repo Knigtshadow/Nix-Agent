@@ -1,5 +1,5 @@
 """
-prompt_interpreter.py — Deep semantic prompt parser for Nix Agent 2 Unified Engine.
+prompt_interpreter.py — Deep semantic prompt parser for Orion Unified Engine.
 
 Extracts structured intent, routing targets, and—for video/creative requests—
 builds a genuinely prompt-specific production brief (topic, mood, color palette,
@@ -190,7 +190,7 @@ class PromptInterpreter:
             topic = re.sub(r"\bin\s+(?:electric|warm|dark|light|neon|gold|amber|cyan|magenta|sand).*$", "", about_match.group(1), flags=re.I).strip()
         else:
             topic = re.sub(r"^(?:create|make|generate|produce|build)\s+(?:a|an)?\s*", "", prompt, flags=re.I).strip()[:48]
-        title = topic[:42].title() if topic else "Nix Production"
+        title = topic[:42].title() if topic else "Orion Production"
 
         # 5. Build 3 distinct storyboard scenes driven by the prompt
         n_scenes = 3
@@ -221,7 +221,7 @@ class PromptInterpreter:
             ),
             SceneSpec(
                 index=3,
-                headline="ENGINEERED BY NIX AGENT 2",
+                headline="ENGINEERED BY ORION AGENT 2",
                 subtext=f"{topic} · Rendered Live ({width}x{height})",
                 duration_sec=round(duration_sec - 2 * sdur, 2),
                 motion=motions[2],

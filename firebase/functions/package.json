@@ -1,6 +1,6 @@
 {
-  "name": "nix-agent-firebase-functions",
-  "description": "Cloud Functions for Nix Agent Firebase Backend",
+  "name": "orion-firebase-functions",
+  "description": "Cloud Functions for Orion Firebase Backend",
   "engines": { "node": "20" },
   "main": "index.js",
   "dependencies": {

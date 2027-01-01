@@ -1,7 +1,7 @@
-"""MCP client bridge for Nix-Agent-2.
+"""MCP client bridge for Orion.
 
 Loads the project's ``mcp_config.json`` and lets the app list and call tools on
-registered MCP servers (Antigravity via ``nix_mcp``, plus local deterministic
+registered MCP servers (Antigravity via ``orion_mcp``, plus local deterministic
 workers) using a persistent background ``MCPConnectionPool``. Also syncs the
 configured servers into ``~/.gemini/config/mcp_config.json`` without modifying
 the project's own ``mcp_config.json``.
@@ -41,7 +41,7 @@ PY = sys.executable
 
 MCP_HANDSHAKE_TIMEOUT_SEC = DEFAULT_HANDSHAKE_TIMEOUT
 MCP_TIMEOUT_SEC = DEFAULT_TOOL_TIMEOUT
-MCP_LIST_CACHE_TTL_SEC = float(os.environ.get("NIX_MCP_LIST_CACHE_TTL", "15"))
+MCP_LIST_CACHE_TTL_SEC = float(os.environ.get("ORION_MCP_LIST_CACHE_TTL", "15"))
 
 _LIST_CACHE_LOCK = threading.Lock()
 _LIST_CACHE_AT: float = 0.0
@@ -90,11 +90,11 @@ def default_config() -> dict[str, Any]:
         "mcpServers": {
             "antigravity": {
                 "command": "python",
-                "args": ["-m", "nix_mcp", "run"],
+                "args": ["-m", "orion_mcp", "run"],
                 "env": {"PYTHONPATH": "."},
                 "description": "Antigravity provider (Neon / Hydrogen / Carbon / Orchestrator)",
             },
-            "nix_local_workers": {
+            "orion_local_workers": {
                 "command": "python",
                 "args": ["tools/local_workers.py"],
                 "env": {"PYTHONPATH": "tools"},

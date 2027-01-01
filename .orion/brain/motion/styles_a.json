@@ -1,0 +1,1459 @@
+{
+ "styles": [
+  {
+   "id": "kinetic_type",
+   "name": "Kinetic Type",
+   "name_ar": "تايبوغرافي متحرك",
+   "summary": "The words are the picture. One short phrase at a time fills the frame and lands on the beat.",
+   "use_for": [
+    "sale or event announcement",
+    "manifesto or motivational line",
+    "song or voice line made visible",
+    "fast hook with no footage"
+   ],
+   "avoid_for": [
+    "dense facts or legal text",
+    "products that must be seen",
+    "quiet, precious brands"
+   ],
+   "seconds": [
+    8,
+    25
+   ],
+   "shot_seconds": [
+    0.5,
+    2.2
+   ],
+   "palette": {
+    "mood": "bold_primary",
+    "background": "#FF3B1D",
+    "text": "#0B0B0B",
+    "accents": [
+     "#FFFFFF",
+     "#FFD400"
+    ],
+    "note": "Swap background and text colour on a strong beat; use only two colours in any single frame."
+   },
+   "type": {
+    "families": [
+     "Anton",
+     "Archivo Black"
+    ],
+    "arabic_families": [
+     "Cairo",
+     "Tajawal"
+    ],
+    "hero_px": 300,
+    "support_px": 64,
+    "note": "3-7 words per scene, one lead word at 300-420 px. Fit the longest word to 930 px wide. Arabic: Cairo 900 or Tajawal 900 at about 260 px, moved as whole words, letter spacing 0."
+   },
+   "type_recipes": [
+    "scale_slam",
+    "word_pop",
+    "word_swap",
+    "stack_build"
+   ],
+   "layout": [
+    "Lead word spans at least 85% of the width",
+    "Stack 2-3 lines tightly, line height 0.9 (Arabic 1.25)",
+    "Keep reading text between y 270 and y 1250; colour and cropped letters may run to the edges",
+    "Change scale strongly from scene to scene: one word, then a full stack"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "stagger_frames": 3,
+    "transitions": [
+     "hard cut on the beat",
+     "colour flood swap",
+     "push through a letter",
+     "whip in the direction of reading"
+    ],
+    "note": "Frames at 30 fps. Start each entrance 2-3 frames before the beat so it lands on it. Enter from 94% scale, or from 160% down for a slam. Then hold still: 0.6 s plus 0.33 s per word."
+   },
+   "depth": "flat",
+   "pace": "fast",
+   "sound": "trap_hits",
+   "shots": [
+    {
+     "purpose": "hook",
+     "seconds": 1.2,
+     "what": "One word slams from 160% to full width on the first hit; the background is already full colour."
+    },
+    {
+     "purpose": "setup",
+     "seconds": 2.0,
+     "what": "The phrase builds as a stack of two lines, word by word, 3 frames apart. Lead word is white."
+    },
+    {
+     "purpose": "turn",
+     "seconds": 1.4,
+     "what": "Hard cut to inverted colours. One word in a fixed line changes three times, once per beat."
+    },
+    {
+     "purpose": "peak",
+     "seconds": 2.0,
+     "what": "Camera pushes into the counter of a letter; the next word appears inside it at 420 px."
+    },
+    {
+     "purpose": "close",
+     "seconds": 2.6,
+     "what": "Everything stops. Brand or date sits full width with one support line at 64 px; hold still."
+    }
+   ],
+   "pitfalls": [
+    "Small text floating in an empty frame",
+    "Moving words while they are being read",
+    "The same entrance twice in a row",
+    "Splitting Arabic into letters, which breaks the joins",
+    "More than three flashes in a second"
+   ],
+   "sources": [
+    {
+     "title": "Kinetic Typography: Examples, Rules and How to Make It",
+     "url": "https://kinomo.app/blog/kinetic-typography"
+    },
+    {
+     "title": "8 Kinetic Typography Tips for Better Lyric Videos",
+     "url": "https://lyricsflowmvmaker.stream/blog/kinetic-typography-tips-for-lyric-videos/"
+    },
+    {
+     "title": "Text Styles Master Prompt Library",
+     "url": "template:Text_Styles_Prompts.md"
+    },
+    {
+     "title": "Arabic Motion Graphics: Common Typography Problems and Best Practices",
+     "url": "https://animus-agency.com/insights/blog-arabic-motion-graphics"
+    }
+   ]
+  },
+  {
+   "id": "swiss_editorial",
+   "name": "Swiss Editorial",
+   "name_ar": "سويسري تحريري",
+   "summary": "A moving poster: strict grid, huge clean sans type, one signal colour and exact wipes.",
+   "use_for": [
+    "exhibition, talk or festival",
+    "architecture and design studios",
+    "magazine or report launch",
+    "confident corporate statement"
+   ],
+   "avoid_for": [
+    "children's content",
+    "cosy handmade brands",
+    "anything needing glow or 3D"
+   ],
+   "seconds": [
+    10,
+    30
+   ],
+   "shot_seconds": [
+    1.5,
+    4
+   ],
+   "palette": {
+    "mood": "mono_contrast",
+    "background": "#EAE9E5",
+    "text": "#111111",
+    "accents": [
+     "#E30613"
+    ],
+    "note": "Paper, ink and one red signal. Red is one large block or one word, never sprinkled."
+   },
+   "type": {
+    "families": [
+     "Inter Tight",
+     "Archivo"
+    ],
+    "arabic_families": [
+     "IBM Plex Sans Arabic",
+     "Almarai"
+    ],
+    "hero_px": 240,
+    "support_px": 48,
+    "note": "Heavy weight, -2% tracking for Latin only, flush left. Numerals may reach 500 px and crop off the edge. Arabic is flush right in IBM Plex Sans Arabic 700, spacing 0."
+   },
+   "type_recipes": [
+    "line_mask_rise",
+    "stack_build",
+    "highlight_swipe",
+    "count_up"
+   ],
+   "layout": [
+    "6 columns, 72 px margins, 24 px gutters; every edge sits on a column",
+    "Headline fills 4-6 columns; small facts line up under it",
+    "One colour block covers a third to a half of the frame",
+    "Mirror the whole grid for Arabic"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.7, 0, 0.2, 1)",
+    "stagger_frames": 4,
+    "transitions": [
+     "block wipe along the grid",
+     "lines re-flow to a new column",
+     "knife cut that closes a shape to its midline"
+    ],
+    "note": "Move only on x or y, never with bounce, fades or blur. Drawn rules use linear speed. Each new layout holds at least 1.8 s."
+   },
+   "depth": "flat",
+   "pace": "medium",
+   "sound": "minimal_pulse",
+   "shots": [
+    {
+     "purpose": "hook",
+     "seconds": 1.8,
+     "what": "A red block wipes in from the left to cover half the frame; a 480 px numeral rises from its lower edge."
+    },
+    {
+     "purpose": "title",
+     "seconds": 3.0,
+     "what": "Headline lines rise from behind a baseline, 4 frames apart, flush left across five columns."
+    },
+    {
+     "purpose": "detail",
+     "seconds": 3.0,
+     "what": "The block slides up two rows and the layout re-flows; date and place land on the columns it leaves."
+    },
+    {
+     "purpose": "statement",
+     "seconds": 2.6,
+     "what": "Frame inverts to ink. One short sentence at 200 px, with one word overprinted in red."
+    },
+    {
+     "purpose": "close",
+     "seconds": 3.0,
+     "what": "Everything lines up on the left margin as a finished poster; full stop, hold."
+    }
+   ],
+   "pitfalls": [
+    "Adding a second accent colour",
+    "Springy easing or dissolves",
+    "Centred text, which kills the tension",
+    "Small captions as the main content: support text stays at 48 px or more"
+   ],
+   "sources": [
+    {
+     "title": "Swiss Motion Graphics style guide, Lemo-Opuscar",
+     "url": "https://github.com/lemomo-ai/lemo-opuscar/blob/main/styles/swiss-motion/STYLE.md"
+    },
+    {
+     "title": "Swiss in CSS: animating the International Typographic Style",
+     "url": "https://webdesignerdepot.com/swiss-in-css-animating-the-international-typographic-style/"
+    },
+    {
+     "title": "Reel & Editing Styles Master Prompt Library",
+     "url": "template:Reel_Styles_Prompts.md"
+    }
+   ]
+  },
+  {
+   "id": "luxury_minimal",
+   "name": "Luxury Minimal",
+   "name_ar": "فخامة هادئة",
+   "summary": "One object, one sentence and time to look. Dark or cream, elegant serif, very slow moves.",
+   "use_for": [
+    "perfume, watch or jewellery",
+    "high-end real estate or hotel",
+    "fashion house or couture",
+    "private invitation"
+   ],
+   "avoid_for": [
+    "discount campaigns",
+    "long feature lists",
+    "young, noisy brands"
+   ],
+   "seconds": [
+    12,
+    30
+   ],
+   "shot_seconds": [
+    2.5,
+    6
+   ],
+   "palette": {
+    "mood": "dark_luxury",
+    "background": "#0E0C0A",
+    "text": "#F3EADB",
+    "accents": [
+     "#B8925A"
+    ],
+    "note": "Near-black with warm ivory text and one muted gold. Cream version: #F4EFE6 with #1B1713 text."
+   },
+   "type": {
+    "families": [
+     "Cormorant Garamond",
+     "Bodoni Moda"
+    ],
+    "arabic_families": [
+     "Amiri",
+     "El Messiri"
+    ],
+    "hero_px": 150,
+    "support_px": 44,
+    "note": "Eight words or fewer in the whole film. Medium weight, never hairline on phones. Latin may open tracking from 0 to 0.08 em before it settles; Arabic never changes spacing and uses a slow fade by line."
+   },
+   "type_recipes": [
+    "tracking_spread",
+    "light_sweep",
+    "blur_rise"
+   ],
+   "layout": [
+    "Object fills 55-75% of the height, cropped close enough to feel its material",
+    "One line of type at 700-900 px wide, above or below the object, never over its detail",
+    "Empty space is shaped by light falloff, not left as flat nothing",
+    "Small mark centred at the end"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.33, 0, 0.15, 1)",
+    "stagger_frames": 8,
+    "transitions": [
+     "slow dissolve through black",
+     "light passes and reveals the next frame",
+     "match cut on a curve"
+    ],
+    "note": "One move at a time: a 4-8% push over the whole shot. Text needs 1.2-1.8 s to arrive and holds for 2 s or more."
+   },
+   "depth": "layered",
+   "pace": "calm",
+   "sound": "ambient_air",
+   "shots": [
+    {
+     "purpose": "mystery",
+     "seconds": 3.5,
+     "what": "A thin edge of light travels over a macro curve of the object, which fills the frame; no text."
+    },
+    {
+     "purpose": "material",
+     "seconds": 3.5,
+     "what": "Close crop of the texture: gold, stone, cloth or liquid. Slow 5% push."
+    },
+    {
+     "purpose": "line",
+     "seconds": 4.0,
+     "what": "One sentence opens in ivory serif at 150 px while the object sits soft behind it."
+    },
+    {
+     "purpose": "reveal",
+     "seconds": 4.0,
+     "what": "Light opens and the whole object appears at 70% of the height."
+    },
+    {
+     "purpose": "sign",
+     "seconds": 3.0,
+     "what": "Everything falls to black; the name alone at about 600 px wide, held in near silence."
+    }
+   ],
+   "pitfalls": [
+    "Minimal turned into tiny: the object must still own the frame",
+    "Gold on everything",
+    "Price tags, badges and exclamation marks",
+    "Hairline serif strokes that vanish after compression"
+   ],
+   "sources": [
+    {
+     "title": "40+ Luxury Ad Examples and Why They Look Expensive",
+     "url": "https://www.addogs.ai/blog/luxury-ad-examples"
+    },
+    {
+     "title": "Creating video content for luxury brands: a how-to guide",
+     "url": "https://thedrum.com/opinion/2022/07/12/creating-video-content-luxury-brands-how-guide"
+    },
+    {
+     "title": "Luxury Commercial Production: The Visual Science of Desire",
+     "url": "https://www.badaproductions.com/blog/luxury-commercial-production-the-visual-science-of-desire"
+    }
+   ]
+  },
+  {
+   "id": "saas_ui",
+   "name": "SaaS UI",
+   "name_ar": "واجهات التطبيقات",
+   "summary": "The product explains itself: rebuilt app screens, a guiding cursor and cards that open the next step.",
+   "use_for": [
+    "app or software launch",
+    "feature update",
+    "dashboard or booking system demo",
+    "onboarding steps"
+   ],
+   "avoid_for": [
+    "products without a screen",
+    "mood films",
+    "emotional stories"
+   ],
+   "seconds": [
+    15,
+    45
+   ],
+   "shot_seconds": [
+    1.8,
+    4.5
+   ],
+   "palette": {
+    "mood": "clean_light",
+    "background": "#F6F7FB",
+    "text": "#0F172A",
+    "accents": [
+     "#4F46E5",
+     "#22C55E"
+    ],
+    "note": "Off-white space with one brand accent; green only for success states."
+   },
+   "type": {
+    "families": [
+     "Inter",
+     "Plus Jakarta Sans"
+    ],
+    "arabic_families": [
+     "IBM Plex Sans Arabic",
+     "Tajawal"
+    ],
+    "hero_px": 132,
+    "support_px": 48,
+    "note": "Headline of 3-6 words beside or above the screen. Rebuild interface text so it reads at 44 px or more after the zoom. Arabic screens must be mirrored, not only translated."
+   },
+   "type_recipes": [
+    "blur_rise",
+    "word_swap",
+    "count_up",
+    "typewriter"
+   ],
+   "layout": [
+    "Screen or card fills 85-100% of the width; crop it rather than shrink it",
+    "Show one part of the interface per shot and drop menus nobody needs",
+    "Headline at y 280-480, interface from y 520 down, bleeding off the edge",
+    "Rounded 28-40 px cards with a soft shadow"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "stagger_frames": 4,
+    "transitions": [
+     "card expands to become the next scene",
+     "zoom into a button and out into a new screen",
+     "screens slide as a stack"
+    ],
+    "note": "Order is always cursor arrives, click, screen answers, label appears. Curve the cursor path and ease it. Zoom 1.5-1.8x and hold 2 s."
+   },
+   "depth": "layered",
+   "pace": "medium",
+   "sound": "minimal_pulse",
+   "shots": [
+    {
+     "purpose": "problem",
+     "seconds": 2.2,
+     "what": "A messy pile of notifications fills the frame; headline of four words over a clean band."
+    },
+    {
+     "purpose": "product",
+     "seconds": 2.6,
+     "what": "The pile snaps into one clean card, which grows into the main screen."
+    },
+    {
+     "purpose": "action",
+     "seconds": 4.0,
+     "what": "Zoom to the key button; the cursor glides in and clicks, and the button gives by 4%."
+    },
+    {
+     "purpose": "result",
+     "seconds": 3.2,
+     "what": "A chart draws, a number counts up at 200 px and a green tick lands."
+    },
+    {
+     "purpose": "range",
+     "seconds": 2.6,
+     "what": "Pull back to three tilted screens moving in parallax."
+    },
+    {
+     "purpose": "close",
+     "seconds": 2.6,
+     "what": "Screens fold into the logo; one call to action in a real button shape, hold."
+    }
+   ],
+   "pitfalls": [
+    "Raw screen recording with unreadable text",
+    "Everything moving together",
+    "A cursor at constant speed in straight lines",
+    "Showing the product only after five seconds"
+   ],
+   "sources": [
+    {
+     "title": "How SaaS UI Animations Are Built",
+     "url": "https://earnedits.com/how-saas-ui-animations-are-built/"
+    },
+    {
+     "title": "Configuring auto zoom and cursor paths for polished UI walkthroughs",
+     "url": "https://screenbeaver.com/news/configuring-auto-zoom-and-cursor-paths-for-polished-ui-walkthroughs"
+    },
+    {
+     "title": "SaaS Launch Videos: Product Animation Examples and How to Plan One",
+     "url": "https://motionimo.xyz/blog/saas-launch-video-examples"
+    }
+   ]
+  },
+  {
+   "id": "glassmorphism",
+   "name": "Glassmorphism",
+   "name_ar": "زجاج ضبابي",
+   "summary": "Frosted glass panels float over slow colour light. Calm, modern and layered.",
+   "use_for": [
+    "finance or banking card",
+    "wellness or weather app",
+    "smart home or AI assistant",
+    "short service highlights"
+   ],
+   "avoid_for": [
+    "long text",
+    "rough or heritage brands",
+    "flat low-contrast backgrounds that show no blur"
+   ],
+   "seconds": [
+    10,
+    25
+   ],
+   "shot_seconds": [
+    2,
+    5
+   ],
+   "palette": {
+    "mood": "tech_blue",
+    "background": "#0B1D4D",
+    "text": "#F8FAFF",
+    "accents": [
+     "#4CC9F0",
+     "#8B5CF6"
+    ],
+    "note": "Large soft light shapes in blue and violet behind; glass is white at 14-22% with a 2 px bright top edge."
+   },
+   "type": {
+    "families": [
+     "Outfit",
+     "Manrope"
+    ],
+    "arabic_families": [
+     "Cairo",
+     "IBM Plex Sans Arabic"
+    ],
+    "hero_px": 150,
+    "support_px": 48,
+    "note": "Semi-bold white on a slightly tinted panel. Aim for 4.5:1 contrast at the brightest point behind the text. Arabic in Cairo 700, line height 1.4."
+   },
+   "type_recipes": [
+    "blur_rise",
+    "light_sweep",
+    "count_up"
+   ],
+   "layout": [
+    "One main panel 900-960 px wide, corners 48-64 px",
+    "At most two smaller panels overlap it at different depths",
+    "Bright shapes sit behind panel edges, where the blur is visible",
+    "Keep text on glass, not half on and half off"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.25, 0.8, 0.25, 1)",
+    "stagger_frames": 5,
+    "transitions": [
+     "panel slides over and blurs the old scene",
+     "focus pull between two panels",
+     "light shape grows and washes the frame"
+    ],
+    "note": "The background drifts all the time over 8-12 s; panels move 40-80 px with small 3-6 degree tilts. Blur 24-40 px at this size."
+   },
+   "depth": "layered",
+   "pace": "calm",
+   "sound": "ambient_air",
+   "shots": [
+    {
+     "purpose": "light",
+     "seconds": 2.0,
+     "what": "Large blue and violet shapes drift; one glass panel slides in and blurs them, already filling the width."
+    },
+    {
+     "purpose": "message",
+     "seconds": 3.5,
+     "what": "Main line at 150 px clears from blur on the glass while a highlight runs along the edge."
+    },
+    {
+     "purpose": "feature",
+     "seconds": 3.5,
+     "what": "A second panel floats forward with an icon and a number that counts up."
+    },
+    {
+     "purpose": "depth",
+     "seconds": 3.0,
+     "what": "Focus moves from the front card to the one behind; the front one turns soft."
+    },
+    {
+     "purpose": "close",
+     "seconds": 3.0,
+     "what": "Panels line up into one card with the logo; light settles behind it."
+    }
+   ],
+   "pitfalls": [
+    "White text over a bright shape with no tint",
+    "Glass over a plain colour, which only looks grey",
+    "More than three panels",
+    "Changing the blur amount constantly, which flickers"
+   ],
+   "sources": [
+    {
+     "title": "Glassmorphism in Design: Build and Animate Glass",
+     "url": "https://www.figma.com/resource-library/glassmorphism/"
+    },
+    {
+     "title": "12 Glassmorphism Examples (Live CSS) for 2026",
+     "url": "https://www.aicssanimations.com/guides/glassmorphism-examples"
+    },
+    {
+     "title": "Text Styles Master Prompt Library",
+     "url": "template:Text_Styles_Prompts.md"
+    }
+   ]
+  },
+  {
+   "id": "product_hero_3d",
+   "name": "3D Product Hero",
+   "name_ar": "بطل المنتج ثلاثي الأبعاد",
+   "summary": "One real product in studio light. The camera travels over it, it opens into its parts, then closes.",
+   "use_for": [
+    "gadget, headphone or phone launch",
+    "sneaker, bottle or cosmetics hero",
+    "machine or tool with inner parts",
+    "pre-order campaign"
+   ],
+   "avoid_for": [
+    "services with no object",
+    "story with people",
+    "very small budgets for modelling"
+   ],
+   "seconds": [
+    12,
+    30
+   ],
+   "shot_seconds": [
+    1.5,
+    4.5
+   ],
+   "palette": {
+    "mood": "mono_contrast",
+    "background": "#101114",
+    "text": "#F5F5F7",
+    "accents": [
+     "#FF6A3D"
+    ],
+    "note": "Neutral dark gradient studio so the product's own colour is the accent. Light version: #ECEDEF with #111216 text."
+   },
+   "type": {
+    "families": [
+     "Sora",
+     "Space Grotesk"
+    ],
+    "arabic_families": [
+     "Almarai",
+     "Cairo"
+    ],
+    "hero_px": 190,
+    "support_px": 46,
+    "note": "Type stands behind the product or in the space it leaves. One feature per shot, 1-4 words."
+   },
+   "type_recipes": [
+    "light_sweep",
+    "depth_push",
+    "count_up",
+    "line_mask_rise"
+   ],
+   "layout": [
+    "Product fills 70-90% of the width; macro shots bleed off all sides",
+    "Huge word behind the product, partly covered but still readable",
+    "Exploded parts run along one axis inside the vertical frame",
+    "Callouts of 46 px with a thin line, one at a time"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.45, 0, 0.1, 1)",
+    "stagger_frames": 3,
+    "transitions": [
+     "match cut on rotation",
+     "light sweep to black",
+     "fly through a gap between parts"
+    ],
+    "note": "Slow push or orbit of 20-40 degrees with a 50-85 mm lens. Parts separate in assembly order in 0.8-1 s, hold for reading, then close faster than they opened."
+   },
+   "depth": "full_3d",
+   "pace": "medium",
+   "sound": "cinematic_rise",
+   "shots": [
+    {
+     "purpose": "tease",
+     "seconds": 2.5,
+     "what": "Rim light draws the outline in macro, bleeding off the frame."
+    },
+    {
+     "purpose": "hero",
+     "seconds": 3.0,
+     "what": "Softbox light opens; the product turns to three-quarter view at 80% width with its name behind."
+    },
+    {
+     "purpose": "open",
+     "seconds": 3.5,
+     "what": "Parts slide apart along one axis as the camera moves in slowly; the main part is brightest."
+    },
+    {
+     "purpose": "proof",
+     "seconds": 3.0,
+     "what": "Stop on the key part; one number or fact at 190 px, connected with a thin line."
+    },
+    {
+     "purpose": "close up",
+     "seconds": 2.0,
+     "what": "Parts snap together on the hit; a light sweep crosses the surface."
+    },
+    {
+     "purpose": "order",
+     "seconds": 3.0,
+     "what": "Clean front view, name and call to action. Hold."
+    }
+   ],
+   "pitfalls": [
+    "Parts thrown so far apart that the product is lost",
+    "Flat front light, which joins all layers",
+    "Labels on every screw",
+    "Product small in a big empty studio",
+    "Plastic look from missing scratches and bevels"
+   ],
+   "sources": [
+    {
+     "title": "Exploded View Animation Guide",
+     "url": "https://walaa3d.studio/blog/exploded-view-animation/"
+    },
+    {
+     "title": "Motion Design Ideas for Exploded View Product Diagrams",
+     "url": "https://framenotion.com/blog/motion-design-ideas-for-exploded-view-product-diagrams"
+    },
+    {
+     "title": "Graphical Effects & Transitions Master Prompt Library",
+     "url": "template:Graphical_Effects_Prompts.md"
+    }
+   ]
+  },
+  {
+   "id": "isometric_3d",
+   "name": "Isometric 3D",
+   "name_ar": "عالم أيزومتري",
+   "summary": "A small world on a tile, seen from a fixed angle, that builds itself to show how a system works.",
+   "use_for": [
+    "logistics or delivery journey",
+    "factory, farm or city systems",
+    "cloud, network or payment flow",
+    "property masterplan"
+   ],
+   "avoid_for": [
+    "close-up product beauty",
+    "emotional human stories",
+    "one-line slogans"
+   ],
+   "seconds": [
+    15,
+    45
+   ],
+   "shot_seconds": [
+    2.5,
+    6
+   ],
+   "palette": {
+    "mood": "clean_light",
+    "background": "#EAF1FB",
+    "text": "#14213D",
+    "accents": [
+     "#2F6BFF",
+     "#FF9F1C"
+    ],
+    "note": "Pale background, three fixed tones per object: lightest on top, mid on the left, darkest on the right."
+   },
+   "type": {
+    "families": [
+     "Poppins",
+     "Rubik"
+    ],
+    "arabic_families": [
+     "Tajawal",
+     "Almarai"
+    ],
+    "hero_px": 130,
+    "support_px": 46,
+    "note": "Titles sit flat on screen, not skewed into the scene, so they read fast. Arabic must never be skewed."
+   },
+   "type_recipes": [
+    "line_mask_rise",
+    "drop_bounce",
+    "count_up"
+   ],
+   "layout": [
+    "The tile fills at least 90% of the width; let roads leave the frame",
+    "Stack two or three platforms vertically to use the tall frame",
+    "One step per platform, linked by a road, pipe or beam",
+    "Title in the upper band from y 280"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.65, 0, 0.35, 1)",
+    "stagger_frames": 3,
+    "transitions": [
+     "camera slides along the road to the next tile",
+     "tile lifts and a new one takes its place",
+     "zoom out to show the whole system"
+    ],
+    "note": "Orthographic camera at 45 degrees around and 35.26 up; it slides and zooms but does not turn. Objects build from the ground up, 0.4-0.7 s each."
+   },
+   "depth": "full_3d",
+   "pace": "medium",
+   "sound": "playful_pluck",
+   "shots": [
+    {
+     "purpose": "tile",
+     "seconds": 2.5,
+     "what": "An empty tile drops in at full width; buildings rise from the ground in order."
+    },
+    {
+     "purpose": "start",
+     "seconds": 3.5,
+     "what": "Zoom to the first station; a parcel, coin or data block appears and starts to move."
+    },
+    {
+     "purpose": "travel",
+     "seconds": 4.5,
+     "what": "Camera follows the block along the road, past two stations that react as it passes."
+    },
+    {
+     "purpose": "inside",
+     "seconds": 3.5,
+     "what": "A roof lifts to show the work inside; short title at 130 px."
+    },
+    {
+     "purpose": "whole",
+     "seconds": 3.0,
+     "what": "Zoom out: many tiles connect and all routes light up."
+    },
+    {
+     "purpose": "close",
+     "seconds": 2.8,
+     "what": "The world settles, traffic loops gently and the name lands above it."
+    }
+   ],
+   "pitfalls": [
+    "Perspective lens, which breaks the look",
+    "Light from different sides on different objects",
+    "A whole city with tiny details and no main actor",
+    "Turning the camera and losing the fixed angle"
+   ],
+   "sources": [
+    {
+     "title": "Isometric Animation: A Guide to Stylized 3D Motion",
+     "url": "https://garagefarm.net/blog/isometric-animation-breathing-life-into-stylized-worlds"
+    },
+    {
+     "title": "Helios motion styles: isometric",
+     "url": "https://github.com/BintzGavin/helios/blob/main/skills/design/motion-styles/references/styles/isometric.md"
+    }
+   ]
+  },
+  {
+   "id": "soft_clay_3d",
+   "name": "Soft Clay 3D",
+   "name_ar": "طين ثلاثي الأبعاد",
+   "summary": "Round, matte, touchable 3D forms and small characters that squash, bounce and smile.",
+   "use_for": [
+    "kids, school or clinic",
+    "friendly app or bank",
+    "food and sweet shops",
+    "simple health or saving tips"
+   ],
+   "avoid_for": [
+    "luxury",
+    "serious legal or crisis news",
+    "technical detail"
+   ],
+   "seconds": [
+    10,
+    30
+   ],
+   "shot_seconds": [
+    1.5,
+    4
+   ],
+   "palette": {
+    "mood": "pastel_soft",
+    "background": "#FFE8DC",
+    "text": "#3A2A4D",
+    "accents": [
+     "#FF8FA3",
+     "#7CC6FE",
+     "#FFD166"
+    ],
+    "note": "Peach, pink, sky and butter. Shadows are coloured and warm, never black."
+   },
+   "type": {
+    "families": [
+     "Baloo 2",
+     "Nunito"
+    ],
+    "arabic_families": [
+     "Baloo Bhaijaan 2",
+     "Tajawal"
+    ],
+    "hero_px": 200,
+    "support_px": 54,
+    "note": "Rounded extra-bold type, may be modelled as puffy 3D letters. Arabic in Baloo Bhaijaan 2 as one joined word mesh."
+   },
+   "type_recipes": [
+    "drop_bounce",
+    "word_pop",
+    "spin_in",
+    "wave_float"
+   ],
+   "layout": [
+    "Character or object fills 60-80% of the frame",
+    "Simple rounded stage with one or two props",
+    "Big word sits on the floor and the character touches or pushes it",
+    "No sharp corners anywhere"
+   ],
+   "motion": {
+    "ease": "spring, about 12% overshoot, settles in 0.5 s",
+    "stagger_frames": 4,
+    "transitions": [
+     "character pushes the scene away",
+     "ball grows to fill the frame",
+     "objects drop into a new set"
+    ],
+    "note": "Squash on landing and stretch on the way up, keeping the volume. For a handmade feel animate on twos at 24 fps with tiny surface changes."
+   },
+   "depth": "full_3d",
+   "pace": "medium",
+   "sound": "playful_pluck",
+   "shots": [
+    {
+     "purpose": "hello",
+     "seconds": 2.0,
+     "what": "A round character drops in at 70% of the height, squashes and looks at us."
+    },
+    {
+     "purpose": "need",
+     "seconds": 3.0,
+     "what": "It struggles with a big soft object; three-word title bounces in beside it."
+    },
+    {
+     "purpose": "help",
+     "seconds": 3.5,
+     "what": "The product arrives as a clay object; the character jumps on it and the colours turn brighter."
+    },
+    {
+     "purpose": "fun",
+     "seconds": 3.0,
+     "what": "Three props land in a row on three plucks, each with its own squash."
+    },
+    {
+     "purpose": "bye",
+     "seconds": 2.5,
+     "what": "The character leans on the big puffy logo and waves; gentle idle loop."
+    }
+   ],
+   "pitfalls": [
+    "Shiny highlights that turn clay into plastic",
+    "Generic stock figures with no job in the story",
+    "Stiff moves without weight",
+    "Dark shadows that kill the softness"
+   ],
+   "sources": [
+    {
+     "title": "3D Claymorphism vs Glassmorphism Trends",
+     "url": "https://tridimensi.pro/blog/3d-claymorphism-vs-glassmorphism-trends/"
+    },
+    {
+     "title": "Claymation 3D design notes",
+     "url": "https://designmd.app/library/claymation-3d/"
+    }
+   ]
+  },
+  {
+   "id": "liquid_abstract_3d",
+   "name": "Liquid Abstract 3D",
+   "name_ar": "سوائل تجريدية",
+   "summary": "Fluid chrome or glass forms melt and join in a slow, hypnotic move. It shows a feeling, not a thing.",
+   "use_for": [
+    "music or art event visual",
+    "brand mood film",
+    "AI, science or beauty idea with no object",
+    "background loop for stage or screen"
+   ],
+   "avoid_for": [
+    "step-by-step teaching",
+    "price offers",
+    "audiences who need clear facts"
+   ],
+   "seconds": [
+    8,
+    30
+   ],
+   "shot_seconds": [
+    3,
+    8
+   ],
+   "palette": {
+    "mood": "mono_contrast",
+    "background": "#0A0A0C",
+    "text": "#F2F2F2",
+    "accents": [
+     "#9FB4FF",
+     "#FFB3A1"
+    ],
+    "note": "Colour comes from what the metal or glass reflects: a cool softbox on one side, a warm one on the other."
+   },
+   "type": {
+    "families": [
+     "Syne",
+     "Unbounded"
+    ],
+    "arabic_families": [
+     "Reem Kufi",
+     "IBM Plex Sans Arabic"
+    ],
+    "hero_px": 220,
+    "support_px": 46,
+    "note": "One or two wide words. They sit in front of the form or are seen bent through glass, then settle clear and still."
+   },
+   "type_recipes": [
+    "depth_push",
+    "wave_float",
+    "blur_rise"
+   ],
+   "layout": [
+    "The form fills 80-120% of the frame",
+    "Type centred over the calmest area",
+    "One form that changes, not many separate drops",
+    "Leave no plain empty backdrop: reflections reach the edges"
+   ],
+   "motion": {
+    "ease": "sine in-out, continuous",
+    "stagger_frames": 6,
+    "transitions": [
+     "one form melts into the next",
+     "camera passes through the glass",
+     "drops join and cover the frame"
+    ],
+    "note": "Never stops completely. For a clean loop, every wobble and orbit completes a whole number of turns. Keep the camera slow and let the surface do the work."
+   },
+   "depth": "full_3d",
+   "pace": "calm",
+   "sound": "ambient_air",
+   "shots": [
+    {
+     "purpose": "surface",
+     "seconds": 4.0,
+     "what": "Macro of rippling chrome fills the whole frame; reflections slide across."
+    },
+    {
+     "purpose": "form",
+     "seconds": 4.0,
+     "what": "Pull back: the surface is one large floating form that divides in two."
+    },
+    {
+     "purpose": "word",
+     "seconds": 4.0,
+     "what": "The camera moves through; a 220 px word bends in the glass and turns clear."
+    },
+    {
+     "purpose": "join",
+     "seconds": 3.5,
+     "what": "All parts melt together towards the first shape."
+    },
+    {
+     "purpose": "rest",
+     "seconds": 3.0,
+     "what": "The form becomes the mark or returns to the opening frame for the loop."
+    }
+   ],
+   "pitfalls": [
+    "Black chrome with nothing to reflect",
+    "Fast shaking that hides the fluid weight",
+    "Too many small blobs",
+    "Using it when the client needs an explanation"
+   ],
+   "sources": [
+    {
+     "title": "Chrome and Liquid Metal Design Inspiration",
+     "url": "https://memorabl.es/inspiration/chrome-and-liquid-metal"
+    },
+    {
+     "title": "Liquid chrome visualizer, gradient-forms pull request 187",
+     "url": "https://github.com/geoff-maddock/gradient-forms/pull/187"
+    }
+   ]
+  },
+  {
+   "id": "neon_cyber",
+   "name": "Neon Cyber",
+   "name_ar": "نيون سايبر",
+   "summary": "Dark blue-black world, glowing lines, HUD frames and short glitches on the hit.",
+   "use_for": [
+    "gaming or esports",
+    "cyber security",
+    "hackathon or tech event",
+    "night racing or car audio"
+   ],
+   "avoid_for": [
+    "family and health brands",
+    "print-like elegance",
+    "long reading"
+   ],
+   "seconds": [
+    8,
+    25
+   ],
+   "shot_seconds": [
+    0.7,
+    2.5
+   ],
+   "palette": {
+    "mood": "neon_night",
+    "background": "#07070F",
+    "text": "#E9FBFF",
+    "accents": [
+     "#00F0FF",
+     "#FF2D78"
+    ],
+    "note": "Cyan leads and pink only hits. Text stays nearly white with coloured glow around it."
+   },
+   "type": {
+    "families": [
+     "Orbitron",
+     "Rajdhani"
+    ],
+    "arabic_families": [
+     "Changa",
+     "Cairo"
+    ],
+    "hero_px": 210,
+    "support_px": 46,
+    "note": "Wide bold caps with a tight glow core and a softer 40 px halo. HUD labels in JetBrains Mono at 40 px or more. Arabic in Changa 800, glitched as a complete word."
+   },
+   "type_recipes": [
+    "glitch_hit",
+    "decode_scramble",
+    "outline_fill",
+    "typewriter"
+   ],
+   "layout": [
+    "Title spans 90% of the width inside corner brackets",
+    "Perspective grid or tunnel fills the depth behind",
+    "HUD parts frame the edges and never cover the title",
+    "One bright object, the rest falls into dark"
+   ],
+   "motion": {
+    "ease": "expo out with stepped 2-frame glitches",
+    "stagger_frames": 2,
+    "transitions": [
+     "glitch cut of 4-8 frames",
+     "scan line wipe",
+     "flight through a neon gate",
+     "data blocks close over the frame"
+    ],
+    "note": "Glitch only on the beat, for 0.15-0.3 s, then clean again. Lines draw on with a bright head."
+   },
+   "depth": "layered",
+   "pace": "fast",
+   "sound": "electronic_drive",
+   "shots": [
+    {
+     "purpose": "power on",
+     "seconds": 1.2,
+     "what": "Black; one cyan line crosses the frame and a grid lights up to the horizon."
+    },
+    {
+     "purpose": "target",
+     "seconds": 1.8,
+     "what": "HUD brackets close around the subject, which fills most of the frame; signs scramble."
+    },
+    {
+     "purpose": "title",
+     "seconds": 2.0,
+     "what": "Title breaks up for 6 frames, then stands clean at full width with a pink echo."
+    },
+    {
+     "purpose": "run",
+     "seconds": 3.5,
+     "what": "Fast flight along the grid; three short facts lock into brackets, one per beat."
+    },
+    {
+     "purpose": "drop",
+     "seconds": 1.6,
+     "what": "Everything cuts out for a moment, then a full pink flash returns once."
+    },
+    {
+     "purpose": "close",
+     "seconds": 2.4,
+     "what": "Logo flickers like a tube, stays lit; date or link below."
+    }
+   ],
+   "pitfalls": [
+    "Constant glitch, which hides the message",
+    "Every colour of neon at once",
+    "Glow so wide that letters fill in",
+    "Tiny fake HUD text as the main picture",
+    "Strobing faster than three flashes a second"
+   ],
+   "sources": [
+    {
+     "title": "Cyberpunk UI design notes",
+     "url": "https://designmd.app/library/cyberpunk-ui/"
+    },
+    {
+     "title": "Cyberpunk Neon Palette: 12 Hex Colors, Sci-Fi Use Cases & Tips",
+     "url": "https://www.pixel-editor.com/palettes/cyberpunk-neon"
+    },
+    {
+     "title": "Text Styles Master Prompt Library",
+     "url": "template:Text_Styles_Prompts.md"
+    }
+   ]
+  },
+  {
+   "id": "retro_vhs",
+   "name": "Retro VHS",
+   "name_ar": "شريط فيديو قديم",
+   "summary": "It feels like a tape found in a drawer: soft picture, bleeding colour, date stamp and warm memory.",
+   "use_for": [
+    "anniversary or throwback",
+    "vintage shop or diner",
+    "lo-fi music",
+    "nostalgic season greeting"
+   ],
+   "avoid_for": [
+    "high-tech precision",
+    "medical information",
+    "brands that need exact colours"
+   ],
+   "seconds": [
+    10,
+    30
+   ],
+   "shot_seconds": [
+    1.5,
+    4
+   ],
+   "palette": {
+    "mood": "retro_faded",
+    "background": "#2B2036",
+    "text": "#F6E7C8",
+    "accents": [
+     "#E4572E",
+     "#2A9D8F",
+     "#F2B134"
+    ],
+    "note": "Faded with warm whites and lifted blacks. Orange, teal and mustard stripes."
+   },
+   "type": {
+    "families": [
+     "VT323",
+     "Righteous"
+    ],
+    "arabic_families": [
+     "Lalezar",
+     "Cairo"
+    ],
+    "hero_px": 200,
+    "support_px": 56,
+    "note": "Main title in Righteous or Lalezar at about 200 px; tape labels in VT323 at 56 px or more because the picture is soft. Arabic numerals work well for the date stamp."
+   },
+   "type_recipes": [
+    "typewriter",
+    "echo_repeat",
+    "glitch_hit"
+   ],
+   "layout": [
+    "4:3 picture at full 1080 px width (810 px high), with big title and colour stripes filling the space above and below; or crop the tape to full 9:16",
+    "Date and play sign inside the safe area",
+    "Title across the picture edge",
+    "Rounded tube corners"
+   ],
+   "motion": {
+    "ease": "linear or stepped, slightly unsteady",
+    "stagger_frames": 3,
+    "transitions": [
+     "tracking roll",
+     "stop and play blue screen",
+     "static burst of 4-8 frames",
+     "tape rewind"
+    ],
+    "note": "Soften the picture first, then colour bleed, then light scan lines. Tracking damage shows only at cuts and near the bottom."
+   },
+   "depth": "layered",
+   "pace": "medium",
+   "sound": "lofi_warm",
+   "shots": [
+    {
+     "purpose": "play",
+     "seconds": 1.8,
+     "what": "Blue screen with a large play sign, then a static burst."
+    },
+    {
+     "purpose": "title",
+     "seconds": 2.5,
+     "what": "200 px title with orange and teal echo trails over striped sunset shapes."
+    },
+    {
+     "purpose": "memory",
+     "seconds": 4.0,
+     "what": "Soft 4:3 scenes at full width with a running date; one short line typed out."
+    },
+    {
+     "purpose": "jump",
+     "seconds": 1.0,
+     "what": "The tape rewinds; the date numbers spin."
+    },
+    {
+     "purpose": "today",
+     "seconds": 3.0,
+     "what": "Same place or product now, still in tape colour; the offer in large letters."
+    },
+    {
+     "purpose": "stop",
+     "seconds": 2.2,
+     "what": "Stop sign and logo like an old channel ident; the picture shrinks to a line."
+    }
+   ],
+   "pitfalls": [
+    "Crisp picture with scan lines on top",
+    "Damage in every second",
+    "Shrinking the 4:3 picture into a small box",
+    "Mixing with clean modern icons"
+   ],
+   "sources": [
+    {
+     "title": "The VHS Aesthetic Explained",
+     "url": "https://studio-ity.com/glitch/vhs-aesthetic/"
+    },
+    {
+     "title": "How to Create a VHS Retro Look in DaVinci Resolve",
+     "url": "https://davinciresolve21.com/blog/davinci-resolve-how-to-create-a-vhs-retro-look"
+    }
+   ]
+  },
+  {
+   "id": "y2k_chrome",
+   "name": "Y2K Chrome",
+   "name_ar": "كروم الألفية",
+   "summary": "Pop from the early 2000s: puffy chrome words, stars, blobs, icy blue and hot pink.",
+   "use_for": [
+    "streetwear or accessories drop",
+    "party, DJ or pop release",
+    "lip gloss and nail brands",
+    "teen campaign"
+   ],
+   "avoid_for": [
+    "law, banks and hospitals",
+    "older formal audiences",
+    "quiet luxury"
+   ],
+   "seconds": [
+    7,
+    20
+   ],
+   "shot_seconds": [
+    0.6,
+    2
+   ],
+   "palette": {
+    "mood": "pastel_soft",
+    "background": "#BFD9FF",
+    "text": "#1B1464",
+    "accents": [
+     "#FF5FC4",
+     "#C9F03B",
+     "#FFFFFF"
+    ],
+    "note": "Icy blue and hot pink with silver. Add a dark violet outline so chrome reads on the light background."
+   },
+   "type": {
+    "families": [
+     "Bungee",
+     "Chango"
+    ],
+    "arabic_families": [
+     "Lalezar",
+     "Rakkas"
+    ],
+    "hero_px": 280,
+    "support_px": 56,
+    "note": "Puffy, extruded word at 280 px with a silver gradient: light, dark horizon line, light. Arabic in Lalezar extruded as one joined word."
+   },
+   "type_recipes": [
+    "spin_in",
+    "light_sweep",
+    "word_pop",
+    "echo_repeat"
+   ],
+   "layout": [
+    "Chrome word fills the width, tilted 6-10 degrees",
+    "Product cut-out breaks over the letters",
+    "Four-point stars in three sizes at the corners, with no more than eight",
+    "Bubble pills and rings hold the small text"
+   ],
+   "motion": {
+    "ease": "back out, overshoot 1.6",
+    "stagger_frames": 2,
+    "transitions": [
+     "star wipe",
+     "bubble zoom",
+     "spin and flash",
+     "lens flare sweep"
+    ],
+    "note": "Bouncy and cheeky. Glints cross the letters every 2 s; stars turn on the off-beat."
+   },
+   "depth": "layered",
+   "pace": "fast",
+   "sound": "electronic_drive",
+   "shots": [
+    {
+     "purpose": "pop",
+     "seconds": 1.2,
+     "what": "Chrome word spins in and hits full width; stars burst from behind."
+    },
+    {
+     "purpose": "item",
+     "seconds": 2.0,
+     "what": "Cut-out product bounces over the letters inside a glossy ring."
+    },
+    {
+     "purpose": "mix",
+     "seconds": 2.4,
+     "what": "Three fast looks with star wipes; the background goes blue, pink, lime."
+    },
+    {
+     "purpose": "dance",
+     "seconds": 2.0,
+     "what": "Words echo and wave to the beat while blobs pulse."
+    },
+    {
+     "purpose": "drop",
+     "seconds": 2.4,
+     "what": "Date or offer in a big bubble pill at 160 px, chrome logo above; final glint."
+    }
+   ],
+   "pitfalls": [
+    "Grey chrome with no dark line, so letters disappear",
+    "Forty stickers fighting with one message",
+    "Slow, serious timing",
+    "Thin letters, which cannot hold a chrome bevel"
+   ],
+   "sources": [
+    {
+     "title": "Y2K Digital Aesthetic, NameThatUI",
+     "url": "https://namethatui.com/styles/y2k"
+    },
+    {
+     "title": "Y2K Design: The Aesthetic, Styles & 2026 Revival",
+     "url": "https://studio2am.co/blogs/news/the-rise-of-y2k-aesthetic-in-graphic-design"
+    },
+    {
+     "title": "Get the look: chrome graphics & chrometype assets",
+     "url": "https://motionarray.com/learn/creative-assets/metallic-graphic-assets/"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2028 @@
+{
+ "styles": [
+  {
+   "id": "anime_cel",
+   "name": "Anime Cel",
+   "name_ar": "أنمي بتظليل السيل",
+   "summary": "Drawn heroes in two flat tones with ink outlines. Dramatic stills are held and pushed, then broken by speed lines and a one-frame impact.",
+   "use_for": [
+    "anime-style intro or opening",
+    "game or manga launch",
+    "fight or power-up moment",
+    "character reveal",
+    "music video for an energetic song",
+    "fan channel trailer"
+   ],
+   "avoid_for": [
+    "plain corporate facts",
+    "products that must look exactly real",
+    "projects with no drawn or generated character art"
+   ],
+   "seconds": [
+    12,
+    60
+   ],
+   "shot_seconds": [
+    0.4,
+    4
+   ],
+   "palette": {
+    "mood": "bold_primary",
+    "background": "#14204A",
+    "text": "#FFFFFF",
+    "accents": [
+     "#FF3D4A",
+     "#FFC83D",
+     "#4CC9F0"
+    ],
+    "note": "Each material gets one base tone and one hard shadow tone, no soft gradient on skin. Sky may be a painted gradient. Impact frames drop to black, white and red only."
+   },
+   "type": {
+    "families": [
+     "Dela Gothic One",
+     "Bebas Neue"
+    ],
+    "arabic_families": [
+     "Lalezar",
+     "Changa"
+    ],
+    "hero_px": 240,
+    "support_px": 60,
+    "note": "Heavy title, skewed about 8 degrees, with a thick dark outline. Arabic: Lalezar at about 220 px, whole words, never skewed letter by letter and never stretched."
+   },
+   "type_recipes": [
+    "scale_slam",
+    "light_sweep",
+    "glitch_hit",
+    "echo_repeat"
+   ],
+   "layout": [
+    "Character art must be drawn, supplied or generated first; Omni moves it, it does not draw it",
+    "Split each picture into sky, far background, character, hair or cape, and foreground, as transparent image layers",
+    "Low angle: the hero fills 60-75% of frame height, face in the upper third",
+    "Speed lines are thin triangles from the edges toward the face, leaving a clear centre about 500 px wide",
+    "Title sits on one diagonal band, clear of the eyes"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.2, 0.9, 0.2, 1)",
+    "stagger_frames": 2,
+    "transitions": [
+     "hard cut on the hit",
+     "white or black impact frame",
+     "whip pan with horizontal speed lines",
+     "diagonal split-screen wipe"
+    ],
+    "note": "Character poses change every 2-3 frames at 24 fps while the camera push stays smooth. Hit: 6 frames of wind-up, 1-2 impact frames, then hold 12-20 frames with a small shake."
+   },
+   "depth": "layered",
+   "pace": "fast",
+   "sound": "electronic_drive",
+   "shots": [
+    {
+     "purpose": "establish",
+     "seconds": 3,
+     "what": "Painted sky and city layers drift apart while the camera rises slowly; a cape layer swings at the edge."
+    },
+    {
+     "purpose": "character",
+     "seconds": 2.5,
+     "what": "Close-up still of the eyes. Slow push from 100% to 108%; one hard highlight crosses the iris."
+    },
+    {
+     "purpose": "wind-up",
+     "seconds": 1.2,
+     "what": "Hero pulled back on a diagonal; radial lines close in and the sound drops out."
+    },
+    {
+     "purpose": "impact",
+     "seconds": 0.5,
+     "what": "One inverted black and white frame, one red frame, then the strike pose at 120% settling to 100%."
+    },
+    {
+     "purpose": "aftermath",
+     "seconds": 2.5,
+     "what": "Wide still, dust shapes fall on threes, hair layer swings, everything else holds."
+    },
+    {
+     "purpose": "title",
+     "seconds": 3.3,
+     "what": "Title slams in on a diagonal band, a light sweep passes once, then a still hold."
+    }
+   ],
+   "pitfalls": [
+    "Claiming full character animation from one still: it gives pushes, swings and holds only",
+    "Smooth 60 fps movement on drawn art, which looks like a cheap filter",
+    "Soft airbrushed shading or blur on the outlines",
+    "A generated face that changes from shot to shot; lock one reference picture first",
+    "More than three flashes in a second",
+    "Borrowing a known series character or its logo"
+   ],
+   "sources": [
+    {
+     "title": "Anime Animation Production",
+     "url": "https://www.typingmind.com/skills/calesthio-anime-animation-production"
+    },
+    {
+     "title": "AI Anime Production Pipeline: Style, Consistency, Motion",
+     "url": "https://www.screenweaver.ai/blog/ai-anime-production-pipeline"
+    },
+    {
+     "title": "Frame-by-Frame Anime Animation",
+     "url": "https://magicmotionstudio.com/frame-by-frame-anime-animation/"
+    }
+   ]
+  },
+  {
+   "id": "pixel_8bit",
+   "name": "8-Bit Pixel",
+   "name_ar": "بكسل آرت 8 بت",
+   "summary": "An old game screen: everything sits on one coarse pixel grid, uses a handful of colours and moves in steps.",
+   "use_for": [
+    "game launch or stream intro",
+    "gamified app or loyalty offer",
+    "level-up or score moment",
+    "retro tech event invite",
+    "quiz or countdown",
+    "looping stream background"
+   ],
+   "avoid_for": [
+    "luxury or medical brands",
+    "long reading text",
+    "detailed product photos"
+   ],
+   "seconds": [
+    6,
+    30
+   ],
+   "shot_seconds": [
+    0.8,
+    4
+   ],
+   "palette": {
+    "mood": "neon_night",
+    "background": "#1A1C2C",
+    "text": "#F4F4F4",
+    "accents": [
+     "#FFCD75",
+     "#38B764",
+     "#EF476F"
+    ],
+    "note": "Choose 8-16 colours and use nothing else. Fade by stepping through palette colours, never by opacity."
+   },
+   "type": {
+    "families": [
+     "Press Start 2P",
+     "Pixelify Sans"
+    ],
+    "arabic_families": [
+     "Handjet"
+    ],
+    "hero_px": 120,
+    "support_px": 44,
+    "note": "Press Start 2P is very wide: 7-8 characters per line at 120 px. Pixelify Sans suits longer lines. Arabic: Handjet has a dot-grid Arabic; use it at about 190 px, whole words, letter spacing 0."
+   },
+   "type_recipes": [
+    "typewriter",
+    "count_up",
+    "word_pop"
+   ],
+   "layout": [
+    "Work on a 180 x 320 art grid scaled 6x to 1080 x 1920, so one art pixel is a 6 px square",
+    "Every position, size and outline is a multiple of 6 px",
+    "Score or status strip at the top, play field in the middle, dialogue box in the lower third",
+    "Build sprites from square shapes, or import PNGs already enlarged with nearest-neighbour",
+    "Dialogue box: dark fill, 12 px light border, two lines at most"
+   ],
+   "motion": {
+    "ease": "steps, no easing; hold each position, then jump",
+    "stagger_frames": 4,
+    "transitions": [
+     "tile-by-tile wipe",
+     "pixels effect dissolve",
+     "blink three times slowly, then cut",
+     "scroll to the next room"
+    ],
+    "note": "At 24 fps change sprite poses every 2-3 frames. Put two keys one frame apart to jump instead of glide. Walk cycle: 4-6 drawings. Jump height 48-96 px in 6 px steps."
+   },
+   "depth": "flat",
+   "pace": "medium",
+   "sound": "electronic_drive",
+   "shots": [
+    {
+     "purpose": "start screen",
+     "seconds": 2.5,
+     "what": "Title drops in by 6 px steps; a start line blinks once a second."
+    },
+    {
+     "purpose": "world",
+     "seconds": 3,
+     "what": "Two or three background strips scroll left at different whole-pixel speeds; the sprite walks in place."
+    },
+    {
+     "purpose": "action",
+     "seconds": 2.5,
+     "what": "Sprite jumps, hits a block, a coin pops up and the score counts."
+    },
+    {
+     "purpose": "message",
+     "seconds": 3.5,
+     "what": "Dialogue box opens in four steps and types the offer, two short lines."
+    },
+    {
+     "purpose": "end card",
+     "seconds": 3,
+     "what": "Tile wipe to a flat colour; logo redrawn on the grid, call to action below, small idle bounce."
+    }
+   ],
+   "pitfalls": [
+    "Mixing pixel sizes, such as a fine logo beside chunky sprites",
+    "Scaling by 1.5x or rotating sprites, which makes uneven pixels",
+    "Soft glow, blur or smooth easing over pixel art",
+    "Using the mosaic effect on a photo and calling it pixel art: colours and outlines still need cleaning",
+    "Copying characters or screens from a real game"
+   ],
+   "sources": [
+    {
+     "title": "Pixel Art Animation in Remotion: Retro 8-Bit Effects",
+     "url": "https://rendercomp.com/blog/pixel-art-animation-remotion-guide/"
+    },
+    {
+     "title": "How to Scale Pixel Art Without Blur or Uneven Pixels",
+     "url": "https://divoom.com/blogs/setup-ideas/scale-pixel-art-without-blur"
+    },
+    {
+     "title": "How to Make Pixel Art: A Beginner's Workflow",
+     "url": "https://simplepixelart.com/learn/how-to-make-pixel-art"
+    }
+   ]
+  },
+  {
+   "id": "low_poly",
+   "name": "Low Poly",
+   "name_ar": "ثلاثي الأبعاد منخفض المضلعات",
+   "summary": "Landscapes and objects made of visible flat triangles, lit by one clear sun, like folded paper in 3D.",
+   "use_for": [
+    "nature or travel story",
+    "game world or map",
+    "environment and climate message",
+    "calm explainer set in a place",
+    "looping stage or stream background",
+    "children's adventure"
+   ],
+   "avoid_for": [
+    "photoreal product detail",
+    "fast sale ads",
+    "close-ups of human faces"
+   ],
+   "seconds": [
+    10,
+    45
+   ],
+   "shot_seconds": [
+    2,
+    7
+   ],
+   "palette": {
+    "mood": "nature_green",
+    "background": "#BFE3E0",
+    "text": "#17324D",
+    "accents": [
+     "#3E8E5A",
+     "#F2A65A",
+     "#F7E3B5"
+    ],
+    "note": "One flat colour per material, 5-7 in all. Warm sun faces against cool blue shadow faces do most of the work; fog takes the sky colour."
+   },
+   "type": {
+    "families": [
+     "Poppins",
+     "Josefin Sans"
+    ],
+    "arabic_families": [
+     "Alexandria",
+     "Tajawal"
+    ],
+    "hero_px": 170,
+    "support_px": 56,
+    "note": "Geometric type echoes the facets. Set it in the sky area. Arabic: Alexandria 700 at about 160 px, whole lines, line height 1.3."
+   },
+   "type_recipes": [
+    "depth_push",
+    "line_mask_rise",
+    "stack_build"
+   ],
+   "layout": [
+    "Blender is the right tool for terrain; Omni 3D parts can handle a few simple objects with type around them",
+    "Foreground rock or tree, subject in the middle, mountains behind in fog",
+    "Horizon at about 60% down, leaving sky for the title",
+    "Keep triangles of similar size across the scene; slightly smaller on the subject",
+    "One path, river or road leads to the subject"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.45, 0, 0.25, 1)",
+    "stagger_frames": 4,
+    "transitions": [
+     "camera passes behind a mountain",
+     "ground unfolds into the next place",
+     "day turns to night on the same view",
+     "match cut on a triangular shape"
+    ],
+    "note": "Camera moves are slow arcs or dollies lasting 3-6 s. Trees and rocks grow from 0 to 105% to 100% over 14 frames, in waves outward from the subject."
+   },
+   "depth": "full_3d",
+   "pace": "calm",
+   "sound": "ambient_air",
+   "shots": [
+    {
+     "purpose": "place",
+     "seconds": 4,
+     "what": "Slow aerial move over hills in fog; the sun is low on one side and shadows are long."
+    },
+    {
+     "purpose": "build",
+     "seconds": 4,
+     "what": "Trees, rocks and a small house pop out of the ground in waves, 4 frames apart."
+    },
+    {
+     "purpose": "subject",
+     "seconds": 5,
+     "what": "Camera arcs 30 degrees around the main object; its facets catch the sun one after another."
+    },
+    {
+     "purpose": "change",
+     "seconds": 4,
+     "what": "The light turns from noon to dusk; windows glow and the sky colour steps warmer."
+    },
+    {
+     "purpose": "title",
+     "seconds": 4,
+     "what": "Camera tilts to clear sky; title lines rise and hold over the ridge line."
+    }
+   ],
+   "pitfalls": [
+    "Smooth shading left on, which hides the facets",
+    "Random dense triangles after heavy reduction; clean the silhouette by hand",
+    "Photo textures on faceted shapes",
+    "Flat frontal light that makes all faces the same value",
+    "Too many tiny props, so the shapes stop reading"
+   ],
+   "sources": [
+    {
+     "title": "Low poly in Blender: modelling, colour and export",
+     "url": "https://geturna.com/en/guides/low-poly-blender"
+    },
+    {
+     "title": "Blender low poly tutorial: make low poly models",
+     "url": "https://vi3w.in/guides/blender-low-poly-modeling"
+    },
+    {
+     "title": "Low Poly Art: Examples and How the Style Actually Works",
+     "url": "https://www.designyourway.net/blog/low-poly-art/"
+    }
+   ]
+  },
+  {
+   "id": "stop_motion",
+   "name": "Stop Motion",
+   "name_ar": "إيقاف الحركة (ستوب موشن)",
+   "summary": "Real or modelled things on a small table set, moved a little for every photo, with the handmade wobble left in.",
+   "use_for": [
+    "food or recipe short",
+    "toy or craft product",
+    "handmade brand story",
+    "children's story with clay puppets",
+    "unboxing where objects move by themselves",
+    "seasonal greeting"
+   ],
+   "avoid_for": [
+    "software screens",
+    "urgent jobs with no time to shoot or model",
+    "smooth, high-tech brands"
+   ],
+   "seconds": [
+    6,
+    45
+   ],
+   "shot_seconds": [
+    1,
+    5
+   ],
+   "palette": {
+    "mood": "warm_earth",
+    "background": "#E9D3B4",
+    "text": "#3A2418",
+    "accents": [
+     "#D9573B",
+     "#4F8A8B",
+     "#F2B134"
+    ],
+    "note": "Coloured card or fabric as the set, two strong prop colours. Warm lamp from one side; keep real shadows."
+   },
+   "type": {
+    "families": [
+     "Chewy",
+     "Gaegu"
+    ],
+    "arabic_families": [
+     "Baloo Bhaijaan 2",
+     "Lemonada"
+    ],
+    "hero_px": 190,
+    "support_px": 56,
+    "note": "Best made from real letters: clay, cut card or biscuits. If digital, move whole words by 2-4 px every two frames. Arabic: cut each word as one joined piece, never separate letters."
+   },
+   "type_recipes": [
+    "drop_bounce",
+    "word_pop",
+    "stack_build"
+   ],
+   "layout": [
+    "Real stop motion needs the user's photo sequence, about 12 photos for each second; Orion gives the shot list and assembles it",
+    "Without photos, model clay objects in Blender and hold each pose for two frames; say that it is simulated",
+    "Fixed camera, either straight down on the table or at puppet eye height",
+    "Main object fills 40-60% of the width, with an empty path for it to move through",
+    "Leave a clear strip of set at the top for the title"
+   ],
+   "motion": {
+    "ease": "held poses on twos; ease by spacing positions closer at the start and end",
+    "stagger_frames": 2,
+    "transitions": [
+     "object slides across and covers the lens",
+     "hand sweeps the table clean",
+     "pieces rearrange into the next scene",
+     "hard cut on a clap or knock"
+    ],
+    "note": "Animate at 12 poses per second, each held for two frames of 24. Move 5-20 mm per photo; smaller at each end. Anticipate for 2 poses, overshoot 1, settle 2. No motion blur."
+   },
+   "depth": "layered",
+   "pace": "medium",
+   "sound": "playful_pluck",
+   "shots": [
+    {
+     "purpose": "empty set",
+     "seconds": 1.5,
+     "what": "Bare card table; one small prop hops in, in six poses, and looks around."
+    },
+    {
+     "purpose": "gather",
+     "seconds": 3.5,
+     "what": "Ingredients or parts slide in from the edges one at a time and form a neat ring."
+    },
+    {
+     "purpose": "transform",
+     "seconds": 4,
+     "what": "The parts squash, stack and combine; clay keeps visible finger marks."
+    },
+    {
+     "purpose": "reveal",
+     "seconds": 3,
+     "what": "Finished dish, toy or product turns a quarter circle in about ten poses."
+    },
+    {
+     "purpose": "sign-off",
+     "seconds": 3,
+     "what": "Small pieces crawl into the brand name or date; two poses alternate gently during the hold."
+    }
+   ],
+   "pitfalls": [
+    "Presenting a frame-rate effect on normal video as true stop motion",
+    "Auto exposure, auto focus or daylight, which cause flicker",
+    "Camera or table bumped during the sequence",
+    "Perfectly smooth computer motion on a clay model",
+    "Too much movement per photo, so the eye loses the object"
+   ],
+   "sources": [
+    {
+     "title": "Stop Motion for Beginners: Make Your First Animation",
+     "url": "https://www.videotoimagesequence.online/blog/stop-motion-for-beginners"
+    },
+    {
+     "title": "Making Magic Frame by Frame: Your Complete Guide to Stop Motion",
+     "url": "https://www.backstage.com/magazine/article/stop-motion-animation-explained-79181/"
+    },
+    {
+     "title": "Stop Motion Studio at Home: Setup Guide for Beginners",
+     "url": "https://www.lovezii.com/learn/animation-digital-art/how-to-build-a-stop-motion-studio-at-home-a-practical-setup-guide"
+    }
+   ]
+  },
+  {
+   "id": "comic_halftone",
+   "name": "Comic Halftone",
+   "name_ar": "كوميكس بنقاط الهافتون",
+   "summary": "A printed comic page that comes alive: inked panels, dot shading, speech bubbles and a loud sound-effect word.",
+   "use_for": [
+    "funny or bold promo",
+    "superhero-style brand story",
+    "before and after problem story",
+    "event poster in motion",
+    "youth campaign",
+    "short dialogue between two characters"
+   ],
+   "avoid_for": [
+    "condolence or grief",
+    "quiet luxury",
+    "data-heavy reports"
+   ],
+   "seconds": [
+    8,
+    40
+   ],
+   "shot_seconds": [
+    0.8,
+    4
+   ],
+   "palette": {
+    "mood": "bold_primary",
+    "background": "#FFF4D6",
+    "text": "#111111",
+    "accents": [
+     "#E63329",
+     "#FFD21F",
+     "#1F6FD6"
+    ],
+    "note": "Warm paper, black ink and two flat colours per panel. Dots are the third tone; do not add soft shadows."
+   },
+   "type": {
+    "families": [
+     "Bangers",
+     "Comic Neue"
+    ],
+    "arabic_families": [
+     "Lalezar",
+     "Baloo Bhaijaan 2"
+    ],
+    "hero_px": 260,
+    "support_px": 52,
+    "note": "Bangers for sound words and titles, Comic Neue Bold in bubbles, 12 words at most. Arabic: Lalezar for the hits at about 240 px, Baloo Bhaijaan 2 in bubbles; panels read right to left."
+   },
+   "type_recipes": [
+    "scale_slam",
+    "word_pop",
+    "drop_bounce"
+   ],
+   "layout": [
+    "2-4 panels per page with 10 px ink borders and 24 px gutters",
+    "One panel is clearly bigger and carries the main action",
+    "Bubbles sit at the top of a panel, tail pointing to the speaker's mouth; first speaker is higher",
+    "Halftone dots 14-18 px apart on shadows and backgrounds, never over a face or small text",
+    "Let one fist, product or word break out over the panel border"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+    "stagger_frames": 4,
+    "transitions": [
+     "camera slides to the next panel",
+     "page turn",
+     "panel grows to fill the frame",
+     "starburst covers the cut"
+    ],
+    "note": "Panels pop in over 9-10 frames with about 10% overshoot. Bubbles follow 5 frames later and stay 1.4 s at least. Art inside a panel pushes slowly, 100% to 106%."
+   },
+   "depth": "layered",
+   "pace": "fast",
+   "sound": "trap_hits",
+   "shots": [
+    {
+     "purpose": "page opens",
+     "seconds": 2.2,
+     "what": "Three panels snap onto cream paper one after another; the first shows the problem."
+    },
+    {
+     "purpose": "dialogue",
+     "seconds": 3.5,
+     "what": "Camera moves into panel two; a bubble pops, then the reply lower down."
+    },
+    {
+     "purpose": "action",
+     "seconds": 1.5,
+     "what": "Hero or product bursts through the border on a yellow starburst with radial lines."
+    },
+    {
+     "purpose": "sound word",
+     "seconds": 1.3,
+     "what": "One outlined word slams across the frame at a tilt, dots shaking for 6 frames."
+    },
+    {
+     "purpose": "end panel",
+     "seconds": 3.5,
+     "what": "Full-page panel: product, offer and call to action in a caption box, held still."
+    }
+   ],
+   "pitfalls": [
+    "A halftone filter laid over everything, making faces and text muddy",
+    "Bubbles that vanish before they can be read",
+    "Left-to-right panel order with Arabic text",
+    "Every panel the same size, so nothing leads",
+    "Tracing characters from existing comics; figures must be supplied, drawn or generated"
+   ],
+   "sources": [
+    {
+     "title": "Halftone Pop Art Animation",
+     "url": "https://www.aicssanimations.com/directory/Motion-Prompts/halftone-pop-art"
+    },
+    {
+     "title": "How to Create a Comic Book Effect in After Effects",
+     "url": "https://adobevideoworld.com/comic-book-effect-after-effects/"
+    },
+    {
+     "title": "Comic Book Dots: Ben-Day vs Halftone",
+     "url": "https://halftonedots.com/comic-book-dots"
+    }
+   ]
+  },
+  {
+   "id": "watercolor_ink",
+   "name": "Watercolour and Ink",
+   "name_ar": "ألوان مائية وحبر",
+   "summary": "Paint and ink spread on white paper and pictures grow out of the stain. Soft, slow and handmade.",
+   "use_for": [
+    "wedding or engagement film",
+    "poem or recitation",
+    "children's book story",
+    "perfume, tea or natural product",
+    "memory or tribute",
+    "nature and travel piece"
+   ],
+   "avoid_for": [
+    "hard sale ads",
+    "software demos",
+    "numbers that must be read fast"
+   ],
+   "seconds": [
+    12,
+    60
+   ],
+   "shot_seconds": [
+    2.5,
+    8
+   ],
+   "palette": {
+    "mood": "pastel_soft",
+    "background": "#F8F3E8",
+    "text": "#2B2F3A",
+    "accents": [
+     "#6C8EAD",
+     "#D98B8B",
+     "#8FA876"
+    ],
+    "note": "Paper shows through everywhere: paint layers sit in multiply at 60-85%. Two washes that overlap and one ink colour."
+   },
+   "type": {
+    "families": [
+     "Cormorant Garamond",
+     "Caveat"
+    ],
+    "arabic_families": [
+     "Amiri",
+     "Aref Ruqaa"
+    ],
+    "hero_px": 170,
+    "support_px": 58,
+    "note": "Ink-coloured serif on clean paper, not on the busy stain. Arabic: Amiri or Aref Ruqaa at about 180 px, whole line revealed from the right, line height 1.5."
+   },
+   "type_recipes": [
+    "blur_rise",
+    "line_mask_rise",
+    "tracking_spread"
+   ],
+   "layout": [
+    "Leave 40-50% of the paper empty",
+    "One main bloom off centre, with a few small drops around it",
+    "Painted pictures need supplied or generated watercolour art on white; a filter on a photo is a weaker substitute",
+    "Reveal art with an ink-spread matte clip if the user has one; otherwise grow several soft blobs with turbulent and dissolve effects",
+    "Fine ink line drawn last, over the dry wash"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.22, 0.61, 0.36, 1)",
+    "stagger_frames": 8,
+    "transitions": [
+     "bloom grows until it covers the frame",
+     "colours bleed into the next picture",
+     "wet brush wipe",
+     "fade back to bare paper"
+    ],
+    "note": "Spread is quick for the first 20 frames, then creeps for 2-3 s. Edges move, the middle stays calm. Camera pushes 3-5% over a whole shot."
+   },
+   "depth": "layered",
+   "pace": "calm",
+   "sound": "ambient_air",
+   "shots": [
+    {
+     "purpose": "paper",
+     "seconds": 3,
+     "what": "Blank textured paper; one drop lands, a blue bloom spreads and settles."
+    },
+    {
+     "purpose": "place",
+     "seconds": 5,
+     "what": "Hills and trees appear inside the stain, far wash first and darker foreground second."
+    },
+    {
+     "purpose": "subject",
+     "seconds": 5,
+     "what": "A person, flower or product grows from a second warm bloom; thin ink lines finish it."
+    },
+    {
+     "purpose": "words",
+     "seconds": 4.5,
+     "what": "Wash thins at one side and a line of verse or names comes out of blur on clean paper."
+    },
+    {
+     "purpose": "close",
+     "seconds": 5,
+     "what": "Colours run into one soft ring around the names or mark, then hold still."
+    }
+   ],
+   "pitfalls": [
+    "Text placed over dark, textured paint",
+    "Pure digital colours with no paper grain",
+    "Blooms of identical shape and speed",
+    "Muddy brown where all colours overlap",
+    "Cropping stain edges with a straight layer border"
+   ],
+   "sources": [
+    {
+     "title": "Watercolor Footage Reveal: After Effects Tutorial",
+     "url": "https://vimeo.com/214453924"
+    },
+    {
+     "title": "Ink Reveal Tutorial",
+     "url": "https://www.behance.net/gallery/173660479/Ink-Reveal-Tutorial-AfterEffects"
+    }
+   ]
+  },
+  {
+   "id": "mixed_media_live",
+   "name": "Mixed Media on Live Footage",
+   "name_ar": "ميكس ميديا فوق تصوير حي",
+   "summary": "Real people or places stay on screen while drawn lines, stickers, cut-outs and type react to what they do.",
+   "use_for": [
+    "fashion or streetwear promo",
+    "artist or music clip",
+    "travel or city story",
+    "sports profile",
+    "creator channel intro",
+    "youth event recap"
+   ],
+   "avoid_for": [
+    "projects with no footage",
+    "formal legal or medical messages",
+    "clips that are already visually busy"
+   ],
+   "seconds": [
+    10,
+    60
+   ],
+   "shot_seconds": [
+    0.7,
+    4
+   ],
+   "palette": {
+    "mood": "bold_primary",
+    "background": "#F3EFE6",
+    "text": "#121212",
+    "accents": [
+     "#FF4B2B",
+     "#D7FF3E",
+     "#3B5BFF"
+    ],
+    "note": "Mute the footage a little, then use one or two loud drawing colours over it. Keep skin natural."
+   },
+   "type": {
+    "families": [
+     "Permanent Marker",
+     "Archivo Black"
+    ],
+    "arabic_families": [
+     "Rakkas",
+     "Cairo"
+    ],
+    "hero_px": 230,
+    "support_px": 56,
+    "note": "Marker words for reactions, heavy sans for facts. Arabic: Rakkas for one loud word, Cairo 800 for information, whole words only."
+   },
+   "type_recipes": [
+    "highlight_swipe",
+    "outline_fill",
+    "word_pop",
+    "echo_repeat"
+   ],
+   "layout": [
+    "Needs the user's footage: clear subject, clean edges and some empty wall, sky or floor to draw on",
+    "Order the layers as background clip, type, cut-out person, drawing on top",
+    "Outline the body with a loose 8-12 px line, 10-20 px outside the edge",
+    "Use one drawn idea per shot: crown, arrow, wings, trail or frame",
+    "Keep eyes, mouth and product free of stickers"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "stagger_frames": 3,
+    "transitions": [
+     "scribble fills the frame",
+     "torn paper strip wipe",
+     "freeze, outline, then jump to the next clip",
+     "match cut on a gesture"
+    ],
+    "note": "Footage runs smoothly at 24-30 fps; drawings redraw every 2-3 frames with two or three alternate versions. Draw a line on in 8-12 frames, starting 2 frames after the gesture."
+   },
+   "depth": "layered",
+   "pace": "fast",
+   "sound": "trap_hits",
+   "shots": [
+    {
+     "purpose": "hook",
+     "seconds": 1.5,
+     "what": "Person walks in; on the first beat the frame freezes and a rough outline snaps around them."
+    },
+    {
+     "purpose": "name",
+     "seconds": 2.5,
+     "what": "Background turns to flat paper colour, large name sits behind the cut-out person."
+    },
+    {
+     "purpose": "play",
+     "seconds": 3.5,
+     "what": "Movement returns; drawn trails follow a hand or a foot, one sticker lands on each beat."
+    },
+    {
+     "purpose": "detail",
+     "seconds": 2.5,
+     "what": "Close-up of shoe, food or tool; an arrow and two handwritten words point at it."
+    },
+    {
+     "purpose": "close",
+     "seconds": 3,
+     "what": "Scribble covers the screen and opens on the date or brand, large and still."
+    }
+   ],
+   "pitfalls": [
+    "Drawings that drift off a moving person: trace by hand or keep the shot nearly locked",
+    "Stickers in every corner with no focus",
+    "Poor cut-out edges around hair; use a loose paper border instead",
+    "Smooth vector lines with no wobble beside handmade parts",
+    "Using found clips or photos without permission"
+   ],
+   "sources": [
+    {
+     "title": "Rotoscoping: what it is and how to rotoscope in Blender",
+     "url": "https://geturna.com/en/guides/rotoscoping-blender"
+    },
+    {
+     "title": "8 Films That Artfully Combine Live Action with Animation",
+     "url": "https://blog.pond5.com/8431-8-films-that-artfully-combine-live-action-with-animation/"
+    },
+    {
+     "title": "Mixed Media Creator: Collage Animation",
+     "url": "https://zlabz.io/en/mixed-media"
+    }
+   ]
+  },
+  {
+   "id": "surreal_dream",
+   "name": "Surreal Dream",
+   "name_ar": "حلم سريالي",
+   "summary": "Ordinary things in impossible sizes and places, joined by calm, seamless changes that follow feeling rather than logic.",
+   "use_for": [
+    "music video or visualizer",
+    "perfume or art brand film",
+    "mental health or sleep topic",
+    "book or exhibition teaser",
+    "poetic short film",
+    "idea that is hard to show literally"
+   ],
+   "avoid_for": [
+    "step-by-step instructions",
+    "safety rules",
+    "price-led ads"
+   ],
+   "seconds": [
+    15,
+    90
+   ],
+   "shot_seconds": [
+    2.5,
+    10
+   ],
+   "palette": {
+    "mood": "pastel_soft",
+    "background": "#F0C9B8",
+    "text": "#2A2344",
+    "accents": [
+     "#5B7DB1",
+     "#F7E7A9",
+     "#B5486B"
+    ],
+    "note": "A believable sky with one wrong colour. Keep light direction and shadow colour equal on every object so the impossible looks calm."
+   },
+   "type": {
+    "families": [
+     "Italiana",
+     "Cormorant Garamond"
+    ],
+    "arabic_families": [
+     "El Messiri",
+     "Amiri"
+    ],
+    "hero_px": 160,
+    "support_px": 54,
+    "note": "Few words, widely placed, as if part of the place. Arabic: El Messiri at about 160 px; use a slow fade by line, no letter spacing."
+   },
+   "type_recipes": [
+    "depth_push",
+    "blur_rise",
+    "wave_float"
+   ],
+   "layout": [
+    "One impossible idea per scene: a door in the sea, a moon in a cup, a stair into cloud",
+    "Low horizon and a large empty space around one object",
+    "Tiny human figure for scale, no more than 8% of frame height",
+    "Pictures must be supplied, generated or modelled in Blender; Omni stacks and moves the cut-outs",
+    "Match perspective, light side and haze before animating anything"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.65, 0, 0.35, 1)",
+    "stagger_frames": 10,
+    "transitions": [
+     "push through a door, eye or window",
+     "match cut between two similar shapes",
+     "object grows until it becomes the next landscape",
+     "slow liquid morph"
+    ],
+    "note": "Everything moves 20-30% slower than expected. Loop floating objects 12-20 px over 4 s, each on a different phase. One element may run backwards."
+   },
+   "depth": "full_3d",
+   "pace": "calm",
+   "sound": "ambient_air",
+   "shots": [
+    {
+     "purpose": "normal",
+     "seconds": 4,
+     "what": "A quiet room with a cup on a table; slow push and nothing strange yet."
+    },
+    {
+     "purpose": "first slip",
+     "seconds": 4.5,
+     "what": "The shadow moves the wrong way; the cup holds a small moving sea."
+    },
+    {
+     "purpose": "fall in",
+     "seconds": 5,
+     "what": "Camera pushes into the cup; its rim becomes the horizon and a tiny figure stands there."
+    },
+    {
+     "purpose": "wonder",
+     "seconds": 7,
+     "what": "Huge moon, floating stairs and fish-like clouds pass in separate depth layers."
+    },
+    {
+     "purpose": "return",
+     "seconds": 5,
+     "what": "The moon shrinks to the round cup again, match cut; one grain of sand stays on the table."
+    },
+    {
+     "purpose": "line",
+     "seconds": 4,
+     "what": "One short line of text comes out of haze, holds, then the light goes down."
+    }
+   ],
+   "pitfalls": [
+    "Random odd objects with no link between them",
+    "Different light directions that expose the collage",
+    "Fast cuts that break the trance",
+    "Generated pictures that change style between scenes",
+    "Recreating a famous painting instead of inventing a new image"
+   ],
+   "sources": [
+    {
+     "title": "How Surrealism in Film Transforms Storytelling, Emotion, and Visual Language",
+     "url": "https://www.clapboard.com/blog/directing/film-theory/surrealism-cinema-guide"
+    },
+    {
+     "title": "Match cut",
+     "url": "https://en.wikipedia.org/wiki/Match_cut"
+    },
+    {
+     "title": "The Dream Screen: Representation of Dreams",
+     "url": "https://research.sabanciuniv.edu/id/eprint/34572/1/MisiaMormina_10120289.pdf"
+    }
+   ]
+  },
+  {
+   "id": "film_noir",
+   "name": "Film Noir",
+   "name_ar": "فيلم نوار",
+   "summary": "Black and white, one hard light, long shadows and smoke. What is hidden matters more than what is shown.",
+   "use_for": [
+    "mystery or crime trailer",
+    "detective podcast opener",
+    "moody product teaser in black and white",
+    "book launch for a thriller",
+    "escape room or game night invite",
+    "dramatic parody ad"
+   ],
+   "avoid_for": [
+    "children's content",
+    "food that needs colour",
+    "cheerful corporate news"
+   ],
+   "seconds": [
+    12,
+    60
+   ],
+   "shot_seconds": [
+    1.5,
+    7
+   ],
+   "palette": {
+    "mood": "mono_contrast",
+    "background": "#0A0A0A",
+    "text": "#EDEDED",
+    "accents": [
+     "#8C8C8C",
+     "#B3121D"
+    ],
+    "note": "True blacks over half the frame, a few clean whites. Red is optional: one object, once."
+   },
+   "type": {
+    "families": [
+     "Limelight",
+     "Special Elite"
+    ],
+    "arabic_families": [
+     "Aref Ruqaa",
+     "Amiri"
+    ],
+    "hero_px": 180,
+    "support_px": 54,
+    "note": "Title like an old theatre card; typed notes for dates and places. Arabic: Aref Ruqaa Bold at about 190 px, shown by light passing over the whole line."
+   },
+   "type_recipes": [
+    "light_sweep",
+    "typewriter",
+    "blur_rise"
+   ],
+   "layout": [
+    "Put the subject at one side and let black fill the other 50-60%",
+    "Blind stripes: 7-10 slanted light bars crossing a wall or face",
+    "Rim light separates hat, shoulder or bottle from the dark",
+    "Tilt the frame 5-10 degrees in tense shots only",
+    "Actors need real footage or generated stills; silhouettes, rooms and objects can be built in Blender or from shapes"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.4, 0, 0.2, 1)",
+    "stagger_frames": 6,
+    "transitions": [
+     "light switches off",
+     "shadow crosses and wipes",
+     "smoke covers the lens",
+     "slow dissolve between two faces"
+    ],
+    "note": "Camera creeps 4-6% per shot. Smoke drifts one way at 20-40 px per second. Light changes are sudden: 2-4 frames."
+   },
+   "depth": "layered",
+   "pace": "calm",
+   "sound": "cinematic_rise",
+   "shots": [
+    {
+     "purpose": "street",
+     "seconds": 4,
+     "what": "Wet street in black and white, one lamp, smoke; a long shadow arrives before its owner."
+    },
+    {
+     "purpose": "room",
+     "seconds": 4,
+     "what": "Blind stripes slide over a desk, a phone and an envelope as a car passes outside."
+    },
+    {
+     "purpose": "face",
+     "seconds": 3.5,
+     "what": "Half-lit face or silhouette with hat brim; only one eye catches light."
+    },
+    {
+     "purpose": "clue",
+     "seconds": 2.5,
+     "what": "Hard close-up of the clue or product under a desk lamp; its shadow is larger than it is."
+    },
+    {
+     "purpose": "turn",
+     "seconds": 2,
+     "what": "Lamp goes out; black for a moment, then a match flares."
+    },
+    {
+     "purpose": "title",
+     "seconds": 4,
+     "what": "Light passes over the title from one side, leaves it bright, and smoke drifts behind."
+    }
+   ],
+   "pitfalls": [
+    "Only removing colour from evenly lit footage, which gives grey, not noir",
+    "Grey blacks or a heavy haze over everything",
+    "Blind shadows that ignore the shape of the face or wall",
+    "White text on a bright stripe",
+    "Glamorising smoking in an ad; use steam or fog instead"
+   ],
+   "sources": [
+    {
+     "title": "Lighting Tips for Film Noir",
+     "url": "https://www.premiumbeat.com/blog/lighting-for-film-noir/"
+    },
+    {
+     "title": "Film Noir Lighting: Black and White Cinematography",
+     "url": "https://www.filmmakersacademy.com/blog-film-noir-lighting/"
+    },
+    {
+     "title": "Film Noir Lighting Techniques: A Practical Guide",
+     "url": "https://filmlocal.com/filmmaking/film-noir-lighting-techniques/"
+    }
+   ]
+  },
+  {
+   "id": "dark_horror",
+   "name": "Dark Horror",
+   "name_ar": "رعب مظلم",
+   "summary": "Near-black frames, long waits, small wrong details and one sudden hit. Fear comes from expecting, not from gore.",
+   "use_for": [
+    "horror film or game teaser",
+    "Halloween event or haunted house",
+    "scary story channel",
+    "true-crime or legend episode opener",
+    "horror book trailer",
+    "dark music visualizer"
+   ],
+   "avoid_for": [
+    "children's audiences",
+    "health or charity appeals",
+    "general feeds without a content warning"
+   ],
+   "seconds": [
+    12,
+    60
+   ],
+   "shot_seconds": [
+    0.3,
+    9
+   ],
+   "palette": {
+    "mood": "mono_contrast",
+    "background": "#050607",
+    "text": "#C9C5BA",
+    "accents": [
+     "#7A0F12",
+     "#4B5A4A"
+    ],
+    "note": "Dirty bone white on near-black, sick green in the shadows, dried red once. Keep one readable highlight in every frame."
+   },
+   "type": {
+    "families": [
+     "Creepster",
+     "Special Elite"
+    ],
+    "arabic_families": [
+     "Blaka",
+     "Katibeh"
+    ],
+    "hero_px": 200,
+    "support_px": 52,
+    "note": "Creepster suits playful Halloween; for serious fear use Special Elite, small and lonely. Arabic: Blaka for the title at about 200 px, whole words; Katibeh for lines."
+   },
+   "type_recipes": [
+    "glitch_hit",
+    "blur_rise",
+    "tracking_spread"
+   ],
+   "layout": [
+    "Leave a dark doorway, corridor or window empty for the viewer to search",
+    "Subject small and low, or too close and cropped",
+    "One practical light only: torch, candle, phone or television",
+    "Hide the threat: an outline, a hand, a changed object",
+    "Places and figures need supplied or generated pictures, footage or a Blender room; grain and vignette alone do not make horror"
+   ],
+   "motion": {
+    "ease": "linear creep, then an instant jump",
+    "stagger_frames": 5,
+    "transitions": [
+     "cut to black with silence",
+     "light flickers off and the scene has changed",
+     "slow dissolve into darkness",
+     "hard cut on the sound hit"
+    ],
+    "note": "Push in 3-5% so slowly that it is felt, not seen. Flicker irregularly but at most three flashes per second. Before the hit: remove room sound for 12-20 frames, then strike within 2 frames."
+   },
+   "depth": "layered",
+   "pace": "calm",
+   "sound": "cinematic_rise",
+   "shots": [
+    {
+     "purpose": "quiet",
+     "seconds": 5,
+     "what": "Dim corridor held too long; one bulb hums and dust moves."
+    },
+    {
+     "purpose": "wrong detail",
+     "seconds": 4.5,
+     "what": "Same corridor, slightly closer; a far door that was shut is now open."
+    },
+    {
+     "purpose": "search",
+     "seconds": 5,
+     "what": "Torch circle slides over wall marks and old photos; it passes something and does not return."
+    },
+    {
+     "purpose": "silence",
+     "seconds": 1.5,
+     "what": "Torch dies. Black screen, all sound gone."
+    },
+    {
+     "purpose": "hit",
+     "seconds": 0.6,
+     "what": "Pale shape fills the frame for a few frames with one low, hard sound."
+    },
+    {
+     "purpose": "title",
+     "seconds": 4,
+     "what": "Black; title surfaces slowly in bone white, one brief flicker of the whole word, a faint breath at the end."
+    }
+   ],
+   "pitfalls": [
+    "A loud shock every few seconds, which stops working",
+    "So dark that a phone shows nothing; check at half brightness",
+    "Fast strobe flicker, which is a seizure risk",
+    "Showing the monster clearly and early",
+    "Gore in place of suspense; many platforms limit it",
+    "Using sacred words or Quran text as a scare"
+   ],
+   "sources": [
+    {
+     "title": "Sculpting Silence: Advanced Sound Design Techniques in Horror Cinema",
+     "url": "https://sinisterfilmfest.com/2025/07/28/sculpting-silence-advanced-sound-design-techniques-in-horror-cinema/"
+    },
+    {
+     "title": "How Horror Films Build Dread Before the Scare",
+     "url": "https://horrornews.net/185058/how-horror-films-build-dread-before-the-scare/"
+    },
+    {
+     "title": "How to Shoot a Horror Film on a Budget",
+     "url": "https://www.dfirentals.com/news/how-to-shoot-a-horror-film-on-a-budget"
+    }
+   ]
+  },
+  {
+   "id": "ugc_lofi",
+   "name": "UGC Lo-Fi",
+   "name_ar": "محتوى عفوي بكاميرا الموبايل",
+   "summary": "A real person films on a phone and speaks plainly. Simple captions, quick cuts, no polish that hides the truth.",
+   "use_for": [
+    "honest product review",
+    "customer testimonial",
+    "social ad for a small shop",
+    "quick tip to camera",
+    "unboxing or first try",
+    "app recommendation",
+    "behind the scenes"
+   ],
+   "avoid_for": [
+    "luxury launch films",
+    "formal announcements",
+    "brands with no real person or footage"
+   ],
+   "seconds": [
+    10,
+    60
+   ],
+   "shot_seconds": [
+    0.8,
+    5
+   ],
+   "palette": {
+    "mood": "clean_light",
+    "background": "#F5F2EC",
+    "text": "#111111",
+    "accents": [
+     "#FFFFFF",
+     "#FFE14D"
+    ],
+    "note": "Colour comes from the real room. Correct exposure and skin only; no film look. Captions white on black or black on white."
+   },
+   "type": {
+    "families": [
+     "Inter",
+     "Roboto"
+    ],
+    "arabic_families": [
+     "Cairo",
+     "IBM Plex Sans Arabic"
+    ],
+    "hero_px": 88,
+    "support_px": 60,
+    "note": "Captions like a phone app: 60-72 px, two lines at most, 3-6 words each. Hook line 88-100 px. Arabic: Cairo 700 with dark box, right-aligned or centred."
+   },
+   "type_recipes": [
+    "word_pop",
+    "highlight_swipe"
+   ],
+   "layout": [
+    "Needs real 9:16 phone footage and clear voice; Orion supplies the script, shot list, cuts and captions",
+    "Face in the upper middle, eyes near 35% down, camera at arm's length",
+    "Captions between about y 1050 and y 1240, above app buttons and never over the mouth",
+    "Product appears in the hand within the first 3 seconds",
+    "Plain real background: kitchen, car, desk or shop"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+    "stagger_frames": 2,
+    "transitions": [
+     "jump cut",
+     "hand covers the lens",
+     "punch in from 100% to 112%",
+     "cut to a close-up while the voice continues"
+    ],
+    "note": "Cut breaths and repeats; change size or angle every 2-4 s. Captions appear in 3-4 frames with the spoken word. Keep natural hand shake; never add a fake one."
+   },
+   "depth": "flat",
+   "pace": "fast",
+   "sound": "lofi_warm",
+   "shots": [
+    {
+     "purpose": "hook",
+     "seconds": 2.5,
+     "what": "Person mid-action says the problem or result; the same words sit large on screen."
+    },
+    {
+     "purpose": "proof of problem",
+     "seconds": 4,
+     "what": "Shaky close-up of the real problem while the voice explains in one sentence."
+    },
+    {
+     "purpose": "try it",
+     "seconds": 5,
+     "what": "Hands open and use the product in real time, two jump cuts, natural sound kept."
+    },
+    {
+     "purpose": "result",
+     "seconds": 4.5,
+     "what": "Honest result in the same light and place, plus one thing that could be better."
+    },
+    {
+     "purpose": "call",
+     "seconds": 3.5,
+     "what": "Back to the face: who it suits and where to get it; one plain caption line."
+    }
+   ],
+   "pitfalls": [
+    "Invented reviews or a generated person presented as a real customer",
+    "Studio light, logo intro or slow cinematic shots",
+    "Bad sound: viewers forgive the picture, not an unclear voice",
+    "Captions under the platform buttons",
+    "Hiding that the post is paid; say so in the video"
+   ],
+   "sources": [
+    {
+     "title": "UGC Ads for Shopify Brands: Brief, Film, Edit and Test",
+     "url": "https://pixel2tech.com/blog/ugc-ads-for-shopify-brands"
+    },
+    {
+     "title": "UGC Ads That Convert: Scripts, Hooks and Testing",
+     "url": "https://www.aureliatalent.com/insights/ugc-ads-that-convert"
+    },
+    {
+     "title": "AI UGC Ads: Hooks, Avatars, Safe Zones, Labels",
+     "url": "https://heyperai.com/blog/how-to-make-ai-ugc-ads"
+    }
+   ]
+  },
+  {
+   "id": "clean_corporate",
+   "name": "Clean Corporate",
+   "name_ar": "مؤسسي نظيف",
+   "summary": "Tidy brand colours, clear headings, simple bars and real workplaces. Nothing surprises; everything is easy to follow.",
+   "use_for": [
+    "company profile",
+    "annual results summary",
+    "staff onboarding or training",
+    "service overview for clients",
+    "recruitment video",
+    "conference opener",
+    "internal announcement"
+   ],
+   "avoid_for": [
+    "youth culture promos",
+    "emotional short films",
+    "brands that want to look rebellious"
+   ],
+   "seconds": [
+    20,
+    120
+   ],
+   "shot_seconds": [
+    2.5,
+    8
+   ],
+   "palette": {
+    "mood": "clean_light",
+    "background": "#FFFFFF",
+    "text": "#14263D",
+    "accents": [
+     "#1463D8",
+     "#19A89D"
+    ],
+    "note": "Replace with the client's exact brand colours. About 60% white, 30% main colour, 10% accent, the same in every scene."
+   },
+   "type": {
+    "families": [
+     "Inter",
+     "Source Sans 3"
+    ],
+    "arabic_families": [
+     "IBM Plex Sans Arabic",
+     "Noto Kufi Arabic"
+    ],
+    "hero_px": 130,
+    "support_px": 52,
+    "note": "Headings 110-130 px, 6 words at most; facts at 52-60 px. Arabic: IBM Plex Sans Arabic 700 at about 125 px, layout mirrored, bars enter from the right."
+   },
+   "type_recipes": [
+    "line_mask_rise",
+    "count_up",
+    "highlight_swipe"
+   ],
+   "layout": [
+    "One grid for all scenes: 90 px side margins, same heading position",
+    "Footage or photo in one clean block, text in the other; never text over a busy office",
+    "Name bar: name at 56 px, role at 42 px, in the lower third and clear of the face",
+    "One number per screen, with its unit and date",
+    "Logo only at the start and end, not stuck in every shot"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.4, 0, 0.2, 1)",
+    "stagger_frames": 4,
+    "transitions": [
+     "brand-colour panel slides across",
+     "clean wipe in the reading direction",
+     "short cross dissolve",
+     "shared bar grows into the next layout"
+    ],
+    "note": "Entrances take 12-16 frames, exits 8-10. Move 40-80 px at most, no bounce. Name bars stay 4-5 s. Same animation for the same kind of element."
+   },
+   "depth": "layered",
+   "pace": "medium",
+   "sound": "minimal_pulse",
+   "shots": [
+    {
+     "purpose": "opening",
+     "seconds": 4,
+     "what": "Wide real workplace shot; a brand-colour panel slides in with the company promise."
+    },
+    {
+     "purpose": "who",
+     "seconds": 6,
+     "what": "Two clips of people at work in a neat split; a short heading names what the company does."
+    },
+    {
+     "purpose": "how",
+     "seconds": 7,
+     "what": "Three steps build as equal cards with simple icons, one after another."
+    },
+    {
+     "purpose": "proof",
+     "seconds": 5.5,
+     "what": "One large result counts up beside a plain bar; source and year are underneath."
+    },
+    {
+     "purpose": "people",
+     "seconds": 6,
+     "what": "Manager or employee speaks; name bar enters, holds and leaves."
+    },
+    {
+     "purpose": "close",
+     "seconds": 4.5,
+     "what": "White screen, logo, one action and the web address; hold still."
+    }
+   ],
+   "pitfalls": [
+    "Generic handshake stock clips; ask for real photos of the team",
+    "Full paragraphs read aloud on screen",
+    "Slightly different blues from scene to scene",
+    "Invented figures or certificates",
+    "A different transition each time"
+   ],
+   "sources": [
+    {
+     "title": "Motion Graphics for Corporate Presentations: 7 Techniques",
+     "url": "https://filmit.io/blog/motion-graphics-for-corporate-presentations/"
+    },
+    {
+     "title": "Motion Graphics for Brand Video",
+     "url": "https://c-istudios.com/motion-graphics-for-brand-video/"
+    },
+    {
+     "title": "Lower Thirds Full Guide",
+     "url": "https://riverside.com/blog/lower-thirds"
+    }
+   ]
+  },
+  {
+   "id": "photo_parallax",
+   "name": "Photo Parallax",
+   "name_ar": "صور ثابتة بعمق بارالاكس",
+   "summary": "Still photos are cut into near and far layers, then a slow camera gives them depth and life.",
+   "use_for": [
+    "family or wedding memories",
+    "history or biography",
+    "tribute or memorial",
+    "property from still photos",
+    "travel album",
+    "event recap with photos only",
+    "old photo brought to life"
+   ],
+   "avoid_for": [
+    "subjects that must really move",
+    "low-resolution pictures shown full screen",
+    "step-by-step demos"
+   ],
+   "seconds": [
+    10,
+    90
+   ],
+   "shot_seconds": [
+    3,
+    8
+   ],
+   "palette": {
+    "mood": "warm_earth",
+    "background": "#1E1A17",
+    "text": "#F6EBDD",
+    "accents": [
+     "#C98B4B",
+     "#7F9183"
+    ],
+    "note": "Let the photos lead. Match their warmth and contrast gently; use a dark warm edge behind text."
+   },
+   "type": {
+    "families": [
+     "Playfair Display",
+     "Lora"
+    ],
+    "arabic_families": [
+     "Amiri",
+     "El Messiri"
+    ],
+    "hero_px": 140,
+    "support_px": 54,
+    "note": "Names, dates and places in short lines, set between far background and subject for depth. Arabic: Amiri Bold at about 150 px, whole line, line height 1.4."
+   },
+   "type_recipes": [
+    "blur_rise",
+    "depth_push",
+    "line_mask_rise"
+   ],
+   "layout": [
+    "3-5 layers per photo: background, middle, person, near object, dust or light",
+    "Cut out the person, then paint or fill the hole behind them before moving",
+    "Make every layer 15% larger than the frame so edges never show",
+    "Place far layers at z +600, subject at 0, near objects at z -250, and rescale to match the original photo",
+    "Keep faces off the frame edges and clear of text"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.37, 0, 0.63, 1)",
+    "stagger_frames": 6,
+    "transitions": [
+     "near object slides across and hides the cut",
+     "push through a window or doorway",
+     "soft dissolve while both cameras keep moving",
+     "pull back to show a wall of photos"
+    ],
+    "note": "One move per photo: push 5-8%, or slide 40-80 px. Start and end gently. Change direction between photos, but not in the middle of one."
+   },
+   "depth": "layered",
+   "pace": "calm",
+   "sound": "orchestral",
+   "shots": [
+    {
+     "purpose": "first picture",
+     "seconds": 5,
+     "what": "Wide old street or house; slow push, near branches move faster than the sky."
+    },
+    {
+     "purpose": "person",
+     "seconds": 5.5,
+     "what": "Portrait lifts from its background; focus softens behind the shoulders and a name appears."
+    },
+    {
+     "purpose": "detail",
+     "seconds": 4,
+     "what": "Hands, ring or object close up; light dust drifts in front."
+    },
+    {
+     "purpose": "group",
+     "seconds": 6,
+     "what": "Family or team photo in three depth rows; camera slides sideways 60 px."
+    },
+    {
+     "purpose": "close",
+     "seconds": 5.5,
+     "what": "Pull back until the photo sits among others; date or thanks holds in the dark space."
+    }
+   ],
+   "pitfalls": [
+    "Camera moves so large that the filled area shows",
+    "Hard halos and missing hair around cut-outs",
+    "A person's face stretched or bent by a depth effect",
+    "The same zoom on every photo",
+    "Upscaling a tiny photo to full frame; place it as a framed print instead",
+    "Changing a memorial portrait without asking"
+   ],
+   "sources": [
+    {
+     "title": "2.5D Parallax Animated Photo Tutorial (using Free Software)",
+     "url": "https://patdavid.net/2014/02/25d-parallax-animated-photo-tutorial/"
+    },
+    {
+     "title": "How to Animate Flat 2D Images in After Effects (2.5D Parallax)",
+     "url": "https://motionarray.com/learn/after-effects/animate-flat-2d-images-after-effects/"
+    },
+    {
+     "title": "3D Photo Parallax in After Effects (2.5D)",
+     "url": "https://olafmotion.com/explore/3d-photo-parallax-after-effects/"
+    }
+   ]
+  },
+  {
+   "id": "particle_data_tech",
+   "name": "Particle Data Tech",
+   "name_ar": "جسيمات وشبكات بيانات",
+   "summary": "Thousands of light points drift, connect and gather into an object, a map or a word.",
+   "use_for": [
+    "AI or cloud product launch",
+    "cyber security explainer",
+    "science or research opener",
+    "tech conference screen",
+    "network or logistics story",
+    "music-reactive background"
+   ],
+   "avoid_for": [
+    "handmade or food brands",
+    "simple messages that need one plain picture",
+    "very low bitrate delivery"
+   ],
+   "seconds": [
+    8,
+    45
+   ],
+   "shot_seconds": [
+    2,
+    7
+   ],
+   "palette": {
+    "mood": "tech_blue",
+    "background": "#050B1A",
+    "text": "#EAF4FF",
+    "accents": [
+     "#2F8CFF",
+     "#35E0D0",
+     "#FF9F45"
+    ],
+    "note": "Most points are dim blue, about 10% bright cyan. Orange marks only the one thing that matters."
+   },
+   "type": {
+    "families": [
+     "Space Grotesk",
+     "JetBrains Mono"
+    ],
+    "arabic_families": [
+     "Readex Pro",
+     "IBM Plex Sans Arabic"
+    ],
+    "hero_px": 150,
+    "support_px": 48,
+    "note": "Real text layers over a darkened, quieter point field; do not build small words from dots. Arabic: Readex Pro 600 at about 150 px, whole words."
+   },
+   "type_recipes": [
+    "decode_scramble",
+    "blur_rise",
+    "count_up",
+    "depth_push"
+   ],
+   "layout": [
+    "One clear formed shape in the centre 60% of the frame, loose points around it",
+    "Three depth sizes: 2 px far, 4 px middle, 8-12 px soft near",
+    "Connect only near neighbours, with thin lines at 20-30% opacity",
+    "Omni's particles and grid effects cover drifting fields; forming a real object or map needs Blender geometry nodes",
+    "Keep an empty dark band for the heading"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.7, 0, 0.2, 1)",
+    "stagger_frames": 5,
+    "transitions": [
+     "points burst and gather into the next shape",
+     "fly through the cloud",
+     "shape flattens into a grid",
+     "network line leads to the next node"
+    ],
+    "note": "Gathering takes 1.5-2.5 s, with points arriving at different times, then stays formed for 1.5 s. Idle drift is slow noise, not shaking. Camera orbits 10-20 degrees per shot."
+   },
+   "depth": "full_3d",
+   "pace": "medium",
+   "sound": "electronic_drive",
+   "shots": [
+    {
+     "purpose": "noise",
+     "seconds": 3,
+     "what": "Dark space with scattered dim points; slow forward drift."
+    },
+    {
+     "purpose": "signal",
+     "seconds": 3.5,
+     "what": "One orange point wakes; thin lines spread from it to its neighbours."
+    },
+    {
+     "purpose": "form",
+     "seconds": 5,
+     "what": "The cloud gathers into a globe, chip or product outline while the camera orbits."
+    },
+    {
+     "purpose": "meaning",
+     "seconds": 5,
+     "what": "The form quiets down; one short heading and one true number appear in the empty band."
+    },
+    {
+     "purpose": "close",
+     "seconds": 4,
+     "what": "Points stream into a ring around the sharp logo layer and hold."
+    }
+   ],
+   "pitfalls": [
+    "Points that never form anything meaningful",
+    "Glow so strong that the shape becomes a white blob",
+    "Fake code, maps or numbers presented as real data",
+    "Tiny points that video compression turns to mush; render larger and test on a phone",
+    "Dense flicker behind text"
+   ],
+   "sources": [
+    {
+     "title": "Creating An Amazing Particle Transition In Blender",
+     "url": "https://www.thefrontdev.co.uk/creating-an-amazing-particle-transition-in-blender-and-exporting-to-react-three-fiber/"
+    },
+    {
+     "title": "How to Morph Particles into Shapes in Blender",
+     "url": "https://www.youtube.com/watch?v=UgmJsLcLXUI"
+    },
+    {
+     "title": "Particles and GeoNodes",
+     "url": "https://subdivided.de/blog/Particles_and_Geonodes/"
+    }
+   ]
+  },
+  {
+   "id": "op_art_pattern",
+   "name": "Op Art Pattern",
+   "name_ar": "أنماط أوب آرت",
+   "summary": "Simple shapes repeated so precisely that a flat pattern seems to bend, breathe or turn. Made to loop.",
+   "use_for": [
+    "stage or LED loop",
+    "music visualizer",
+    "fashion or gallery teaser",
+    "stream waiting screen",
+    "bold packaging or brand pattern",
+    "geometric Ramadan background"
+   ],
+   "avoid_for": [
+    "long reading",
+    "medical or senior audiences",
+    "large venues without a flash and pattern check"
+   ],
+   "seconds": [
+    6,
+    30
+   ],
+   "shot_seconds": [
+    1.5,
+    10
+   ],
+   "palette": {
+    "mood": "mono_contrast",
+    "background": "#F2EFE8",
+    "text": "#161616",
+    "accents": [
+     "#E4412B",
+     "#2357D9"
+    ],
+    "note": "Charcoal and off-white are easier on the eye than pure black and white. Add one accent to a few cells only."
+   },
+   "type": {
+    "families": [
+     "Syne",
+     "Unbounded"
+    ],
+    "arabic_families": [
+     "Reem Kufi",
+     "Kufam"
+    ],
+    "hero_px": 220,
+    "support_px": 60,
+    "note": "Put type in a solid calm shape cut out of the pattern. Arabic: Reem Kufi Bold at about 220 px inside a plain circle or band, whole word."
+   },
+   "type_recipes": [
+    "outline_fill",
+    "tracking_spread",
+    "spin_in"
+   ],
+   "layout": [
+    "Start from one tile, 120-240 px, and repeat it on an exact grid past the edges",
+    "Bend the illusion with size: cells shrink smoothly toward one point",
+    "Prefer circles, checks or stars to long parallel stripes; keep any striped area under a quarter of the frame",
+    "Leave one plain resting area of about 30%",
+    "Islamic star grids: build one correct repeat unit, then tile it without stretching"
+   ],
+   "motion": {
+    "ease": "linear for loops; cubic-bezier(0.65, 0, 0.35, 1) for changes",
+    "stagger_frames": 2,
+    "transitions": [
+     "cells rotate to show the second colour",
+     "zoom into one cell, which holds the whole pattern",
+     "pattern scale shifts",
+     "solid circle opens from the centre"
+    ],
+    "note": "Loop math: move by exactly one tile, or turn by exactly one symmetry step, then repeat. Drift slowly in one direction, under 60 px per second. Delay cells by distance from the centre, 2 frames each ring."
+   },
+   "depth": "flat",
+   "pace": "medium",
+   "sound": "minimal_pulse",
+   "shots": [
+    {
+     "purpose": "tile",
+     "seconds": 2.5,
+     "what": "One shape on a plain field turns once, then copies itself outward."
+    },
+    {
+     "purpose": "field",
+     "seconds": 5,
+     "what": "The grid fills the frame; cells change size in a slow wave and the surface seems to bulge."
+    },
+    {
+     "purpose": "turn",
+     "seconds": 4,
+     "what": "Each ring rotates 90 degrees a little after the last; the accent colour travels through."
+    },
+    {
+     "purpose": "rest",
+     "seconds": 4,
+     "what": "A plain circle opens in the middle and carries the title while the pattern slows."
+    },
+    {
+     "purpose": "loop",
+     "seconds": 3.5,
+     "what": "The circle closes and the field returns to the exact first frame."
+    }
+   ],
+   "pitfalls": [
+    "High-contrast stripes that flash, reverse or shake; a strong seizure and discomfort risk",
+    "Judging safety by flash count alone; patterns are a separate risk, so run a pattern check",
+    "A visible jump at the loop point, caused by a repeated last frame",
+    "Shimmering moire from cells smaller than about 12 px",
+    "Text placed straight on the pattern",
+    "Copying a known artist's composition"
+   ],
+   "sources": [
+    {
+     "title": "International Guidelines for Photosensitive Epilepsy: Gap Analysis and Recommendations",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11872230/"
+    },
+    {
+     "title": "Web accessibility for seizures and physical reactions",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Seizure_disorders"
+    }
+   ]
+  },
+  {
+   "id": "cinematic_live_action",
+   "name": "Cinematic Live Action",
+   "name_ar": "تصوير سينمائي حي",
+   "summary": "Real people and places in shaped natural light, steady lenses and a gentle grade. Graphics almost disappear.",
+   "use_for": [
+    "brand film with real people",
+    "restaurant or craft story",
+    "wedding film",
+    "travel film",
+    "short drama scene",
+    "property with lifestyle",
+    "artisan or founder portrait"
+   ],
+   "avoid_for": [
+    "jobs with no footage and no way to film",
+    "software explainers",
+    "daily quick posts"
+   ],
+   "seconds": [
+    20,
+    180
+   ],
+   "shot_seconds": [
+    2,
+    10
+   ],
+   "palette": {
+    "mood": "warm_earth",
+    "background": "#14110E",
+    "text": "#F4ECE0",
+    "accents": [
+     "#C8894A",
+     "#4E6E75"
+    ],
+    "note": "Correct exposure and white balance first, match shots second, add the look last. Warm skin, slightly cool shadows, blacks lifted only a little."
+   },
+   "type": {
+    "families": [
+     "EB Garamond",
+     "Montserrat"
+    ],
+    "arabic_families": [
+     "Amiri",
+     "Tajawal"
+    ],
+    "hero_px": 110,
+    "support_px": 48,
+    "note": "One small title card, wide margins, plain fade. Arabic: Amiri Bold or Tajawal 500 at about 120 px, whole line; no spacing between letters."
+   },
+   "type_recipes": [
+    "blur_rise",
+    "tracking_spread"
+   ],
+   "layout": [
+    "Needs real clips: the user films from a shot list, or chooses a video-generation service; layers and effects cannot create it",
+    "Film each scene wide, medium and close, 8-10 s per take",
+    "Place people beside a window or with low sun behind them, and expose for the face",
+    "Foreground edge, subject, and distant background in every wide shot",
+    "For 9:16 film vertically; cropping a wide shot loses the place"
+   ],
+   "motion": {
+    "ease": "slow physical moves; cubic-bezier(0.45, 0, 0.55, 1) for any digital push",
+    "stagger_frames": 8,
+    "transitions": [
+     "straight cut on movement",
+     "match cut on shape or gesture",
+     "sound of the next scene starts first",
+     "object passes close to the lens"
+    ],
+    "note": "Film at 24 or 25 fps with shutter about double the frame rate; use an ND filter outdoors. Slow motion only from 50 fps or more. Digital push at most 5%. Title fades in 20 frames."
+   },
+   "depth": "layered",
+   "pace": "calm",
+   "sound": "cinematic_rise",
+   "shots": [
+    {
+     "purpose": "place",
+     "seconds": 6,
+     "what": "Wide early-light shot; the person is small, natural sound leads."
+    },
+    {
+     "purpose": "hands",
+     "seconds": 3.5,
+     "what": "Close detail of the work, steam or cloth, side light from a window."
+    },
+    {
+     "purpose": "person",
+     "seconds": 6,
+     "what": "Medium portrait, shallow focus, eyes near the upper third; a thought in voice-over."
+    },
+    {
+     "purpose": "action",
+     "seconds": 5,
+     "what": "Camera follows from behind through a doorway into brighter light."
+    },
+    {
+     "purpose": "moment",
+     "seconds": 5,
+     "what": "The result or meeting in one unhurried shot; music opens up."
+    },
+    {
+     "purpose": "title",
+     "seconds": 4.5,
+     "what": "Last wide shot holds; a small title fades into the clear sky or wall, then out."
+    }
+   ],
+   "pitfalls": [
+    "Promising this look from text and shapes alone",
+    "A strong orange and teal filter that spoils skin",
+    "Black bars and grain used to hide weak light",
+    "Mixing shutter, white balance and frame rates between clips",
+    "Constant slow motion with no story",
+    "Generated people presented as real customers or staff"
+   ],
+   "sources": [
+    {
+     "title": "How to Get the Cinematic Look: Frame Rate, Depth of Field, Lighting, and Color Grading",
+     "url": "https://www.dfirentals.com/news/how-to-get-the-cinematic-look-practical-guide"
+    },
+    {
+     "title": "The Cinematic Video Look: A Practical Shoot-to-Edit Guide",
+     "url": "https://kudoflix.com/blog/2026/08/14/what-is-cinematic-video-look/"
+    },
+    {
+     "title": "Golden-Hour Cinematography: Video Settings for Cinematic Warmth",
+     "url": "https://www.goldenhournow.com/articles/golden-hour-cinematography.html"
+    }
+   ]
+  }
+ ]
+}

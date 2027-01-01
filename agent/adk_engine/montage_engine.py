@@ -1,4 +1,4 @@
-"""Master Video Montage Engine for Nix-Agent-2.
+"""Master Video Montage Engine for Orion.
 
 Pre-Animation Rough Cut with Hybrid Acoustic Diarization + Word-Level Script-Completion Guardrails:
 - Never cuts a speaker mid-word or mid-clause (protects natural end-of-sentence prosodic volume drops).

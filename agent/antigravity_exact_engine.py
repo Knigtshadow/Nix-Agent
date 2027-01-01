@@ -3,7 +3,7 @@
 Directly invokes the installed Antigravity CLI (`agy` / `agy.EXE`) using native
 streaming NDJSON (`--output-format stream-json --print`), persistent per-chat
 session resumption (`--conversation <id>`), zero per-turn pre-flight subprocess
-overhead, and exact mapping of Nix Agent's `sandbox_enabled` and
+overhead, and exact mapping of Orion's `sandbox_enabled` and
 `permission_mode` controls to Antigravity CLI execution flags.
 
 Normalized SSE events yielded by `stream_turn(...)`:
@@ -29,6 +29,8 @@ import uuid
 from pathlib import Path
 from typing import Any, Callable, Iterator
 
+from agy_input import STREAM_INPUT_FLAGS, stdin_message
+
 ROOT = Path(__file__).resolve().parent.parent
 _DATA_DIR = ROOT / "data"
 _SESSIONS_FILE = _DATA_DIR / "exact_sessions.json"
@@ -39,7 +41,9 @@ _MODEL_EFFORT_SUFFIX_RE = re.compile(r"-(none|low|medium|high|xhigh|max)$", re.I
 
 # Windows command-line wrappers fail near 8KB; pipe prompts >4KB via stdin.
 _PROMPT_ARG_MAX_BYTES = 4096
-_DEFAULT_TIMEOUT_SEC = 600
+# A render or research turn runs far past ten minutes, and the CLI cuts it off silently at this limit.
+# Stop still ends a turn early.
+_DEFAULT_TIMEOUT_SEC = int(os.environ.get("ORION_AGY_TIMEOUT") or 3600)
 
 _PREFERRED_MODELS: tuple[str, ...] = (
     "gemini-4-carbon-high",
@@ -145,7 +149,7 @@ def resolve_execution_flags(
     sandbox_enabled: bool = True,
     permission_mode: str = "default",
 ) -> list[str]:
-    """Map Nix Agent's sandbox & permission controls to exact `agy` CLI flags.
+    """Map Orion's sandbox & permission controls to exact `agy` CLI flags.
 
     Mapping:
       - sandbox_enabled=True  -> `--sandbox`
@@ -178,8 +182,35 @@ def resolve_execution_flags(
     return flags
 
 
+BRAIN_DIR = Path.home() / ".gemini" / "antigravity-cli" / "brain"
+
+
+def asked_questions(transcript: Path) -> list[dict[str, Any]]:
+    """The questions this turn put with ask_question. A headless run answers them itself with
+    nothing and leaves them out of its output stream, so they are read back from its log."""
+    try:
+        lines = transcript.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return []
+    found: list[dict[str, Any]] = []
+    for line in lines:
+        try:
+            row = json.loads(line)
+            if row.get("type") == "USER_INPUT":
+                found = []
+            for call in row.get("tool_calls") or []:
+                if call.get("name") != "ask_question":
+                    continue
+                asked = call["args"]["questions"]
+                asked = json.loads(asked) if isinstance(asked, str) else asked
+                found += [q for q in asked if isinstance(q, dict) and q.get("question")]
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+    return found
+
+
 class AntigravityExactEngine:
-    """Native, zero-overhead Antigravity CLI streaming engine for Nix Agent."""
+    """Native, zero-overhead Antigravity CLI streaming engine for Orion."""
 
     def __init__(self, sessions_file: Path | None = None) -> None:
         self._lock = threading.RLock()
@@ -204,7 +235,7 @@ class AntigravityExactEngine:
 
     @staticmethod
     def _cli_data_dir() -> Path:
-        custom = (os.environ.get("NIX_CLI_DATA_DIR") or "").strip()
+        custom = (os.environ.get("ORION_CLI_DATA_DIR") or "").strip()
         if custom:
             return Path(custom).expanduser()
         return Path.home() / ".gemini" / "antigravity-cli"
@@ -212,7 +243,7 @@ class AntigravityExactEngine:
     @staticmethod
     def discover_binary() -> str:
         """Locate the installed Antigravity CLI executable (`agy.EXE` / `agy`)."""
-        for env_key in ("AGY_BIN", "NIX_CLI_BIN"):
+        for env_key in ("AGY_BIN", "ORION_CLI_BIN"):
             val = (os.environ.get(env_key) or "").strip()
             if val and Path(val).is_file():
                 return val
@@ -545,7 +576,7 @@ class AntigravityExactEngine:
 
         use_stdin = len(prompt.encode("utf-8")) > _PROMPT_ARG_MAX_BYTES
         if use_stdin:
-            cmd.append("--print")
+            cmd.extend(STREAM_INPUT_FLAGS)
         else:
             cmd.append(f"--print={prompt}")
 
@@ -716,7 +747,7 @@ class AntigravityExactEngine:
         if use_stdin and proc.stdin is not None:
             def _feed_stdin() -> None:
                 try:
-                    proc.stdin.write(prompt)
+                    proc.stdin.write(stdin_message(prompt))
                     proc.stdin.flush()
                 except Exception:  # noqa: BLE001
                     pass
@@ -989,6 +1020,11 @@ class AntigravityExactEngine:
             tail = " | ".join(stderr_lines[-3:]) if stderr_lines else f"exit code {rc}"
             result_error = f"Antigravity CLI failed: {tail}"
             yield {"type": "error", "error": result_error}
+
+        if resolved_conv_id and not stopped:
+            log = BRAIN_DIR / str(resolved_conv_id) / ".system_generated" / "logs" / "transcript.jsonl"
+            for asked in asked_questions(log):
+                yield {"type": "question", "id": f"agy_q_{uuid.uuid4().hex[:8]}", "questions": [asked]}
 
         yield {
             "type": "done",

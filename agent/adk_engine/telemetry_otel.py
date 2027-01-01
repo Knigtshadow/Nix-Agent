@@ -1,4 +1,4 @@
-"""OpenTelemetry-Compatible Span Telemetry & Statistical Profiler for Nix-Agent-2 (ADK 2.0/2.10).
+"""OpenTelemetry-Compatible Span Telemetry & Statistical Profiler for Orion (ADK 2.0/2.10).
 
 Provides span-level latency, token usage, Vertex/Gemini context-cache hit ratios,
 cost attribution, and p50/p95/p99 statistical summaries. Uses the official
@@ -77,13 +77,13 @@ class OTelSpanRecord:
         return asdict(self)
 
 
-class NixTelemetryExporter:
+class OrionTelemetryExporter:
     """Thread-safe OpenTelemetry-compatible span collector & statistical profiler."""
 
     def __init__(self, log_path: Optional[str | Path] = None) -> None:
         self._lock = threading.Lock()
         self._spans: List[OTelSpanRecord] = []
-        default_path = Path(os.environ.get("NIX_OTEL_LOG_PATH", "") or (Path.cwd() / "data" / "adk" / "otel_spans.jsonl"))
+        default_path = Path(os.environ.get("ORION_OTEL_LOG_PATH", "") or (Path.cwd() / "data" / "adk" / "otel_spans.jsonl"))
         self.log_path = Path(log_path) if log_path else default_path
         self.otel_sdk_active = _HAS_OTEL
 
@@ -188,13 +188,13 @@ class NixTelemetryExporter:
         }
 
 
-_DEFAULT_TELEMETRY: Optional[NixTelemetryExporter] = None
+_DEFAULT_TELEMETRY: Optional[OrionTelemetryExporter] = None
 
 
-def get_telemetry_exporter(log_path: Optional[str | Path] = None) -> NixTelemetryExporter:
+def get_telemetry_exporter(log_path: Optional[str | Path] = None) -> OrionTelemetryExporter:
     global _DEFAULT_TELEMETRY
     if log_path is not None:
-        return NixTelemetryExporter(log_path=log_path)
+        return OrionTelemetryExporter(log_path=log_path)
     if _DEFAULT_TELEMETRY is None:
-        _DEFAULT_TELEMETRY = NixTelemetryExporter()
+        _DEFAULT_TELEMETRY = OrionTelemetryExporter()
     return _DEFAULT_TELEMETRY

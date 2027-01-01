@@ -1,6 +1,6 @@
-"""AG-UI (Agent-User Interaction Protocol) Streaming Adapter & MultiEngineRouter for Nix-Agent-2 (:8081).
+"""AG-UI (Agent-User Interaction Protocol) Streaming Adapter & MultiEngineRouter for Orion (:8081).
 
-Decouples Nix-Agent-2's backend engine from `frontend/` and `Nix-Agent.apk`:
+Decouples Orion's backend engine from `frontend/` and `Orion.apk`:
 - Translates native ADK `AgentEvent` objects (and Harness / CodeAct / Claude SDK events) into
   standard AG-UI Server-Sent Event frames (`RUN_STARTED`, `RUN_FINISHED`, `RUN_ERROR`,
   `STEP_STARTED`, `STEP_FINISHED`, `TEXT_MESSAGE_CONTENT`, `TOOL_CALL_START`, `TOOL_CALL_END`,
@@ -297,7 +297,7 @@ class AgUiStreamAdapter:
         )
 
     def translate_adk_event(self, event: AgentEvent) -> bytes:
-        """Map any native Nix ADK `AgentEvent` directly to its canonical AG-UI SSE frame."""
+        """Map any native Orion ADK `AgentEvent` directly to its canonical AG-UI SSE frame."""
         kind = (event.kind or "").lower()
         raw_payload = getattr(event, "payload", None)
         if not isinstance(raw_payload, dict):
@@ -339,7 +339,7 @@ class AgUiStreamAdapter:
 
 
 class MultiEngineRouter:
-    """Unified AG-UI multi-engine dispatcher for Nix-Agent-2 (`:8081`).
+    """Unified AG-UI multi-engine dispatcher for Orion (`:8081`).
 
     Routes any request to `engine="adk" | "harness" | "codeact" | "claude_sdk"` and yields
     normalized AG-UI SSE frames (`bytes`) while persisting durable state snapshots in SQLite.
@@ -521,6 +521,7 @@ class MultiEngineRouter:
                     thread_id=thread_id,
                     engine="hybrid" if eng == "hybrid" else "auto",
                     context_files=context_files,
+                    permission_mode=permission_mode,
                 )
                 return
             elif eng == "claude_sdk":

@@ -69,7 +69,7 @@ def _spill_if_needed(
 
     spill_dir.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(
-        prefix=f"nix_{stream_name}_",
+        prefix=f"orion_{stream_name}_",
         suffix=".log",
         dir=str(spill_dir),
     )
@@ -170,7 +170,7 @@ def run_tree_safe(
             "error": str(exc),
         }
 
-    spill_root = Path(spill_dir) if spill_dir is not None else (Path(tempfile.gettempdir()) / "nix_worktree_spill")
+    spill_root = Path(spill_dir) if spill_dir is not None else (Path(tempfile.gettempdir()) / "orion_worktree_spill")
     out_text, out_trunc, out_spill = _spill_if_needed(
         raw_out or "",
         stream_name="stdout",
@@ -213,8 +213,8 @@ class IsolatedWorktree:
         ref: str = "HEAD",
         branch: str | None = None,
         base_dir: str | Path | None = None,
-        prefix: str = "nix_wt_",
-        lock_reason: str = "nix-agent-isolated-worktree",
+        prefix: str = "orion_wt_",
+        lock_reason: str = "orion-isolated-worktree",
     ) -> None:
         self.repo_path = Path(repo_path).resolve()
         self.ref = ref

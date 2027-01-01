@@ -1,4 +1,4 @@
-"""Specialized Offline & Online Media Model Registry + Real Downloader for Nix ADK.
+"""Specialized Offline & Online Media Model Registry + Real Downloader for Orion ADK.
 
 Supports 2026 frontier STT (Faster-Whisper Large-v3, Large-v3-Turbo, Arabic fine-tunes, Qwen3-ASR 1.7B)
 and Subject Isolation / Video Segmentation (Meta SAM 3, SAM 2.1 Large, RVM MobileNetV3 ONNX, BiRefNet).

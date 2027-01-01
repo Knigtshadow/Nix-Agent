@@ -266,7 +266,9 @@ class TaskBoard:
             try:
                 import reel_check
                 sheet = reel_check.sheet(job / "final.mp4", job / "review.png")
-                flags = "; ".join(reel_check.flags(job / "final.mp4")) or "nothing"
+                import motion_check
+                strict = [f"{p['level']} at {p['at']:g}s: {p['text']}" for p in motion_check.check_video(job / "final.mp4")]
+                flags = "; ".join(reel_check.flags(job / "final.mp4") + strict) or "nothing"
             except Exception as exc:  # noqa: BLE001 - the reel is delivered without a review
                 self._set(task, detail=f"review skipped: {exc}"[:200])
                 return

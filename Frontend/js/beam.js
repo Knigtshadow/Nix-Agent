@@ -1,17 +1,17 @@
 /* The light that runs round the glass frame of the message box, and its glow behind the glass.
    It moves with momentum, leans towards the pointer, and changes with what the agent is doing. */
 (() => {
-  /* px per second, tail length in seconds of travel, number of lights. No colour = the colour of the kind of work. */
+  /* px per second, tail length in seconds of travel, number of lights, how they move. No colour = the colour of the kind of work. */
   const ACTS = {
     think: { label: 'Thinking', color: '#a78bfa', speed: 150, tail: 1.5, lights: 1, breathe: 1 },
-    explore: { label: 'Reading', color: '#60a5fa', speed: 300, tail: .7, lights: 1 },
-    web: { label: 'Searching the web', color: '#22d3ee', speed: 380, tail: .7, lights: 1 },
-    write: { label: 'Writing', color: '', speed: 260, tail: .95, lights: 1 },
-    run: { label: 'Running', color: '#facc15', speed: 460, tail: .5, lights: 1 },
-    test: { label: 'Testing', color: '#4ade80', speed: 420, tail: .5, lights: 1 },
-    agents: { label: 'Subagents', color: '#e879f9', speed: 250, tail: .5, lights: 3 },
-    ask: { label: 'Needs you', color: '#ffb020', speed: 40, tail: 1, lights: 1, breathe: 1 },
-    answer: { label: 'Answering', color: '#c7d2fe', speed: 210, tail: 1.2, lights: 1 },
+    explore: { label: 'Reading', color: '#60a5fa', speed: 260, tail: .65, lights: 2, mirror: 1 },
+    web: { label: 'Searching the web', color: '#22d3ee', speed: 380, tail: .45, lights: 2 },
+    write: { label: 'Writing', color: '', speed: 250, tail: .85, lights: 1, sparks: 1 },
+    run: { label: 'Running', color: '#facc15', speed: 520, tail: .42, lights: 1 },
+    test: { label: 'Testing', color: '#4ade80', speed: 400, tail: .45, lights: 2, mirror: 1 },
+    agents: { label: 'Subagents', color: '#e879f9', speed: 240, tail: .5, lights: 3 },
+    ask: { label: 'Needs you', color: '#ffb020', speed: 0, tail: .3, lights: 2, call: 1 },
+    answer: { label: 'Answering', color: '#c7d2fe', speed: 190, tail: 1.3, lights: 1 },
   };
   const TOOLS = [
     [/^(Agent|Task|spawn_subagent|swarm\w*)$/, 'agents'],
@@ -50,63 +50,37 @@
       if (s < b) return [0, h - r - s]; s -= b;
       return arc(r, r, Math.PI, s);
     };
-    const near = (x, y) => {
-      let best = 0, d = Infinity;
-      for (let s = 0; s < len; s += 6) { const p = at(s), k = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (k < d) { d = k; best = s; } }
-      return best;
-    };
-    /* the short way round from one place to another, signed */
-    const way = (from, to) => { const d = (((to - from) % len) + len) % len; return d > len / 2 ? d - len : d; };
-    return { len, at, near, way };
+    return { len, at };
   }
 
-  /* one step of motion: held by the pointer like a spring, otherwise easing to its cruising speed */
-  function move(light, dt, cruise, pull) {
-    light.v += (pull === null ? (cruise - light.v) * 2.6 : pull * 55 - light.v * 10) * dt;
-    light.v = Math.max(-1600, Math.min(1600, light.v));
-    light.s += light.v * dt;
-  }
+  if (typeof N === 'undefined' || typeof document === 'undefined') { globalThis.beamParts = { ACTS, activityOf, rim }; return; }
 
-  if (typeof N === 'undefined' || typeof document === 'undefined') { globalThis.beamParts = { ACTS, activityOf, rim, move }; return; }
-
-  const EDGE = 6, SPREAD = 84, GREEN = '#4ade80', RED = '#ff5d5d', IDLE = '#cfd6ff';
-  const box = N.$('#composer');
+  const PACE = .6, EDGE = 6, PAD = 22, TAB = 46, GREEN = '#4ade80', RED = '#ff4d5e', IDLE = '#cfd6ff';
+  const box = N.$('#composer'), input = N.$('#input');
   const still = matchMedia('(prefers-reduced-motion:reduce)');
-  box.insertAdjacentHTML('beforeend', '<canvas class="beam-glow" aria-hidden="true"></canvas><span class="glass" aria-hidden="true"></span><canvas class="beam-line" aria-hidden="true"></canvas>');
-  const glowEl = N.$('.beam-glow', box), glass = N.$('.glass', box), lineEl = N.$('.beam-line', box);
-  const glow = glowEl.getContext('2d'), line = lineEl.getContext('2d');
+  box.insertAdjacentHTML('beforeend', '<span class="glass" aria-hidden="true"></span><canvas class="beam-line" aria-hidden="true"></canvas>');
+  const lineEl = N.$('.beam-line', box), out = lineEl.getContext('2d');
+  /* the tube is drawn sharp off screen, then laid down three times: two blurs for the bloom and itself */
+  const tube = document.createElement('canvas'), line = tube.getContext('2d');
 
   const rgb = c => { const n = parseInt(c.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
   const css = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
   const white = (c, k) => c.map(v => v + (255 - v) * k);
 
-  let path = rim(100, 60, 26), lights = [{ s: 40, v: 0, on: 1 }], pulses = [];
-  let color = rgb(IDLE), goal = color, act = ACTS.think, kind = '#ff9f43';
-  let running = false, power = 0, near = 0, hover = null, energy = 0, flash = 0, flashColor = color, frame = 0, last = 0, clock = 0;
-
-  /* the glow is one soft picture, tinted once per colour and stamped along the tail */
-  const stamp = document.createElement('canvas'); stamp.width = stamp.height = 128;
-  let stamped = '';
-  function tint(c) {
-    const key = c.map(v => v >> 2).join();
-    if (key === stamped) return;
-    stamped = key;
-    const g = stamp.getContext('2d'), f = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    /* light falls off with the square of the distance */
-    for (let i = 0; i <= 10; i++) { const u = i / 10; f.addColorStop(u, css(c, ((1 / (1 + 14 * u * u) - 1 / 15) * 15 / 14).toFixed(4))); }
-    g.clearRect(0, 0, 128, 128); g.fillStyle = f; g.fillRect(0, 0, 128, 128);
-  }
+  let path = rim(100, 60, 26), layers = [], pulses = [];
+  let color = rgb(IDLE), goal = color, kind = '#ff9f43', ratio = 1;
+  let running = false, power = 0, energy = 0, flash = 0, flashColor = color, blink = 0, frame = 0, last = 0, clock = 0;
 
   function size() {
-    const w = box.offsetWidth + 2 * EDGE, h = box.offsetHeight + 2 * EDGE, ratio = Math.min(2, devicePixelRatio || 1);
+    const w = box.offsetWidth + 2 * EDGE, h = box.offsetHeight + 2 * EDGE;
     if (w < 60 || h < 60) return;
+    ratio = Math.min(2, devicePixelRatio || 1);
     const old = path;
-    path = rim(w - 1.5, h - 1.5, 25);
-    lights.forEach(l => { l.s = l.s / old.len * path.len; });
-    lineEl.width = (w + 8) * ratio; lineEl.height = (h + 8) * ratio;
-    line.setTransform(ratio, 0, 0, ratio, 4.75 * ratio, 4.75 * ratio);
-    glowEl.width = (w + 2 * SPREAD) / 2; glowEl.height = (h + 2 * SPREAD) / 2;   // soft anyway: half size is enough
-    glow.setTransform(.5, 0, 0, .5, (SPREAD + .75) / 2, (SPREAD + .75) / 2);
+    path = rim(w, h, 26);
+    layers.forEach(l => { l.s = l.s / old.len * path.len; });
+    lineEl.width = tube.width = (w + 2 * PAD) * ratio; lineEl.height = tube.height = (h + 2 * PAD) * ratio;
+    line.setTransform(ratio, 0, 0, ratio, PAD * ratio, PAD * ratio);
+    line.lineCap = 'round';
     wake();
   }
 
@@ -116,95 +90,122 @@
     for (let i = 0; i <= n; i++) { const p = path.at(from + (to - from) * i / n); line.lineTo(p[0], p[1]); }
     line.strokeStyle = css(c, a); line.lineWidth = width; line.stroke();
   }
-  function halo(s, radius, a) {
-    const p = path.at(s);
-    glow.globalAlpha = Math.max(0, Math.min(1, a));
-    glow.drawImage(stamp, p[0] - radius, p[1] - radius, radius * 2, radius * 2);
+  const ring = (c, a, width) => { if (a > .005) stroke(0, path.len, c, Math.min(1, a), width); };
+
+  /* one light: white hot at the head, thinning into its colour along the tail */
+  function comet(head, tail, c, bright) {
+    const parts = 22, lit = u => Math.min(.98, bright * (1 - u) ** 1.5);
+    /* every stroke runs on to the head, each adding only the light still missing, so no joints show */
+    for (let k = parts - 1, had = 0; k >= 0; k--) {
+      const u = k / parts, a = 1 - (1 - lit(u)) / (1 - had);
+      had = lit(u);
+      stroke(head + tail * (u + 1 / parts), head, c, a, 5 - 2.4 * u);
+    }
+    stroke(head + tail * .16, head, white(c, .85), bright, 2.2);
+  }
+
+  /* what one kind of activity looks like, at strength a */
+  function paint(layer, a) {
+    const act = layer.act, c = color;
+    if (act.call) {
+      /* something to answer: two lights climb both sides and meet at the top, then the rim beats twice */
+      const top = (path.len / 2 - 52) / 2, top0 = top > 0 ? top : path.len / 8, t = (layer.t % 3.2) / 3.2;
+      if (t < .55) {
+        const u = t / .55, far = path.len / 2 * (1 - u * u * (3 - 2 * u));
+        for (const way of [1, -1]) comet(top0 + way * far, way * Math.min(150, far + 20), c, a);
+        ring(c, a * .28, 2.4);
+      } else {
+        const beat = x => Math.exp(-(((t - x) / .045) ** 2));
+        const hit = Math.min(1, beat(.6) + beat(.78) * .75);
+        ring(c, a * (.28 + hit * .62), 2.4 + hit * 1.6);
+      }
+      return;
+    }
+    const breath = act.breathe ? .7 + .3 * Math.sin(layer.t * 1.6) : 1;
+    const bright = a * breath * (.85 + energy * .15);
+    const reach = Math.min(path.len * .4, act.speed * act.tail);   // the tail keeps its length at the slower pace
+    ring(c, a * (.24 + .06 * breath), 2.4);
+    for (let i = 0; i < act.lights; i++) {
+      const way = act.mirror && i ? -1 : 1;
+      const head = act.mirror ? TAB + way * layer.s : layer.s + i * path.len / act.lights;
+      comet(head, -way * reach, c, bright);
+      if (!act.sparks) continue;
+      for (let k = 1; k <= 4; k++) {   // letters landing behind the pen
+        const at = head - way * (reach + k * 17);
+        stroke(at, at - way * 5, white(c, .4), bright * (.35 + .35 * Math.sin(layer.t * 6 - k * 1.7)), 2);
+      }
+    }
   }
 
   function draw(now) {
     frame = 0;
     const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; clock += dt;
     const ease = (v, to, rate) => v + (to - v) * (1 - Math.exp(-rate * dt));
-    power = ease(power, running ? 1 : 0, running ? 4 : 1.8);
-    near = ease(near, hover ? 1 : 0, 6);
-    energy *= Math.exp(-2.4 * dt); flash *= Math.exp(-1.9 * dt);
-    color = color.map((v, i) => ease(v, goal[i], 5));
-    tint(color);
+    power = ease(power, running ? 1 : 0, running ? 4 : 2.2);
+    energy *= Math.exp(-2.4 * dt); flash *= Math.exp(-2.2 * dt);
+    color = color.map((v, i) => ease(v, goal[i], 6));
+    line.clearRect(-PAD, -PAD, tube.width, tube.height);
 
-    const want = running ? act.lights : 1;
-    while (lights.length < want) lights.push({ s: lights[0].s, v: lights[0].v, on: 0 });
-    line.clearRect(-6, -6, lineEl.width, lineEl.height);
-    glow.clearRect(-SPREAD - 2, -SPREAD - 2, glowEl.width * 2 + 4, glowEl.height * 2 + 4);
+    /* a half typed command wakes a quiet, still tube */
+    const typed = !running && input.value.trim();
+    if (typed) ring(rgb(IDLE), .3 * (1 - power), 1.6);
 
-    const breath = act.breathe && running ? .72 + .28 * Math.sin(clock * 2.6) : 1;
-    const level = Math.max(power, near * .45);
-    lights.forEach((l, i) => {
-      l.on = ease(l.on, i < want ? 1 : 0, 4);
-      /* extra lights keep an even distance from the first one */
-      const lead = lights[0], cruise = act.speed * (1 + energy * .9) + (i && !hover ? path.way(l.s, lead.s + i * path.len / want) * 1.4 : 0);
-      move(l, dt, running ? cruise : 0, hover ? path.way(l.s, hover.s + (i - (want - 1) / 2) * 46) : null);
-      const bright = l.on * level * breath * (.8 + energy * .5);
-      if (bright < .01) return;
-      const tail = -Math.sign(l.v || 1) * Math.min(path.len * .42, Math.abs(l.v) * act.tail), parts = 26;
-      /* the line: white hot at the head, thinning and cooling into the colour along the tail */
-      /* every stroke runs on to the head, each adding only the light still missing, so no joints show */
-      const lit = u => Math.min(.97, bright * (1 - u) ** 1.7);
-      for (let k = parts - 1, had = 0; k >= 0; k--) {
-        const u = k / parts, a = 1 - (1 - lit(u)) / (1 - had);
-        had = lit(u);
-        stroke(l.s + tail * (u + 1 / parts), l.s, white(color, .85 * (1 - u) ** 5), a, 1.5 - .7 * u);
-      }
-      for (let k = 0; k < 6; k++) stroke(l.s - 16 + k * 2.4, l.s + 16 - k * 2.4, white(color, .3 + k * .1), bright * .24, 1.4);
-      const steps = Math.max(2, Math.ceil(Math.abs(tail) / 34));
-      for (let k = 0; k < steps; k++) { const u = k / steps; halo(l.s + tail * u, 84 - 30 * u, bright * .66 * (1 - u) ** 1.5); }
+    /* the old activity fades out while the new one fades in */
+    layers.forEach((l, i) => {
+      l.a = ease(l.a, i === layers.length - 1 ? 1 : 0, 5);
+      l.t += dt;
+      l.s += l.act.speed * PACE * (1 + energy * .3) * dt;
+      if (l.a * power > .01) paint(l, l.a * power);
     });
-    lights = lights.filter((l, i) => i < want || l.on > .02);
+    layers = layers.filter((l, i) => i === layers.length - 1 || l.a > .02);
 
     /* a ripple leaves the task tab both ways round the rim whenever something new begins */
-    pulses = pulses.filter(p => (p.t += dt) < 1.1);
+    pulses = pulses.filter(p => (p.t += dt) < 1.3);
     for (const p of pulses) {
-      const u = p.t / 1.1, far = path.len * .5 * (1 - (1 - u) ** 2.4), a = (1 - u) ** 1.6 * .8;
-      for (const way of [1, -1]) { stroke(p.s + way * far, p.s + way * Math.max(0, far - 90), white(p.c, .35), a, 1.2); halo(p.s + way * far, 60, a * .3); }
+      const u = p.t / 1.3, far = path.len * .5 * (1 - (1 - u) ** 2.4), a = (1 - u) ** 1.4 * .6;
+      for (const way of [1, -1]) stroke(TAB + way * far, TAB + way * Math.max(0, far - 70), white(p.c, .35), a, 2.4);
     }
-    if (flash > .01) {
-      stroke(0, path.len, flashColor, flash * .9, 1.4);
-      for (let s = 0; s < path.len; s += 60) halo(s, 62, flash * .24);
-    }
-    if (running || power > .01 || near > .01 || flash > .01 || pulses.length) wake();
-    else { line.clearRect(-6, -6, lineEl.width, lineEl.height); glow.clearRect(-SPREAD - 2, -SPREAD - 2, glowEl.width * 2 + 4, glowEl.height * 2 + 4); lights.length = 1; }
-  }
-  function wake() { if (!frame && !still.matches) { if (now() - last > 100) last = now(); frame = requestAnimationFrame(draw); } }
-  const now = () => performance.now();
+    /* one glow for done or answered; a warning blinks three times */
+    if (flash > .01) ring(flashColor, flash * (blink ? .5 + .5 * Math.cos(flash * 17) : 1), 3.2);
 
-  const TAB = 46;   // where the task tab meets the rim
+    out.clearRect(0, 0, lineEl.width, lineEl.height);
+    out.globalCompositeOperation = 'lighter';
+    for (const [blur, strength] of [[9, .85], [4, 1], [0, 1]]) {
+      out.filter = blur ? `blur(${blur * ratio}px)` : 'none';
+      out.globalAlpha = strength;
+      out.drawImage(tube, 0, 0);
+    }
+    if (running || power > .01 || flash > .01 || pulses.length) wake();
+  }
+  const now = () => performance.now();
+  function wake() { if (!frame && !still.matches) { if (now() - last > 100) last = now(); frame = requestAnimationFrame(draw); } }
+
+  const enter = name => layers.push({ act: ACTS[name], name, a: 0, t: 0, s: layers.length ? layers[layers.length - 1].s : TAB });
+
   N.beam = {
     ACTS, activityOf,
-    start(kindColor) { kind = kindColor || kind; if (!running) { running = true; lights = [{ s: TAB, v: 0, on: 1 }]; act = ACTS.think; goal = rgb(act.color); color = goal; } wake(); },
-    /* a new activity: new colour and pace, a push, and a ripple from the tab */
-    set(name) {
-      act = ACTS[name] || act; goal = rgb(act.color || kind);
-      this.push(); return act.color || kind;
+    start(kindColor) {
+      kind = kindColor || kind;
+      if (!running) { running = true; flash = 0; layers = []; enter('think'); goal = rgb(ACTS.think.color); color = goal; this.push(); }
+      wake();
     },
-    push() { energy = Math.min(1.4, energy + .7); if (pulses.length < 4) pulses.push({ s: TAB, t: 0, c: goal }); wake(); },
-    fail() { flash = 1; flashColor = rgb(RED); energy = 1; wake(); },
-    stop(ok) { running = false; if (ok) { goal = rgb(GREEN); flash = 1; flashColor = goal; } wake(); },
+    /* a new activity: new colour, pace and pattern, and a ripple from the tab */
+    set(name) {
+      if (!ACTS[name]) name = 'think';
+      const tone = ACTS[name].color || kind, was = layers.length ? layers[layers.length - 1].name : '';
+      goal = rgb(tone);
+      if (was !== name) {
+        enter(name);
+        if (was === 'ask') { flash = 1; flashColor = goal; blink = 0; }
+      }
+      this.push(); return tone;
+    },
+    push() { energy = Math.min(1.4, energy + .7); if (pulses.length < 3) pulses.push({ t: 0, c: goal }); wake(); },
+    fail() { flash = 1; flashColor = rgb(RED); blink = 1; wake(); },
+    stop(ok) { running = false; if (ok) { goal = rgb(GREEN); flash = 1; flashColor = goal; blink = 0; } wake(); },
   };
 
-  /* the light leans to the pointer while it is on or just outside the box, and a press sends a ripple */
-  document.addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch') return;
-    const r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    const inside = r.width > 0 && x > -40 && y > -40 && x < r.width + 40 && y < r.height + 16;
-    if (!inside) { if (hover) { hover = null; glass.style.setProperty('--lit', 0); wake(); } return; }
-    const s = path.near(x + EDGE, y + EDGE);
-    if (!hover && !running && near < .05) { lights = [{ s, v: 0, on: 1 }]; goal = color = rgb(IDLE); }
-    hover = { s };
-    glass.style.setProperty('--mx', x + EDGE + 'px'); glass.style.setProperty('--my', y + EDGE + 'px'); glass.style.setProperty('--lit', 1);
-    wake();
-  }, { passive: true });
-  document.documentElement.addEventListener('pointerleave', () => { hover = null; glass.style.setProperty('--lit', 0); wake(); });
-  box.addEventListener('pointerdown', () => { if (hover) { pulses.push({ s: hover.s, t: 0, c: goal }); energy = Math.min(1.4, energy + .4); wake(); } });
+  input.addEventListener('input', wake);
   new ResizeObserver(size).observe(box);
   size();
 })();

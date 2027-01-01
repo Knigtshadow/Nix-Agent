@@ -1,0 +1,867 @@
+{
+ "topics": [
+  {
+   "id": "brand_mark_origin_story",
+   "area": "storytelling",
+   "level": "advanced",
+   "name": "Brand story told from the logo's own shape",
+   "when": "A brand promo whose hero is the mark itself: a bird, animal, letter or symbol that should feel born, not pasted on.",
+   "how": [
+    "Name what the mark stands for in one verb (rise, protect, connect) and let the whole film do only that verb.",
+    "Take one piece of the mark (a feather, a stroke, a corner) and show it alone in the first shot, too close to recognise.",
+    "Let that piece meet an obstacle: dark, weight, scattered parts. The viewer now wants it to become whole.",
+    "Collect the pieces in the same order the eye reads the finished mark, and lock the last piece on the loudest beat.",
+    "End on the exact flat logo from the brand file, still, with one line of text."
+   ],
+   "numbers": [
+    "30 s plan: piece alone 0-4 s, obstacle 4-11 s, attempt and setback 11-18 s, turn at 18-20 s, whole mark 20-25 s, logo hold 25-30 s",
+    "Recognisable for the first time at about 65% of the length",
+    "Never more than 1 new idea per shot"
+   ],
+   "tools": [
+    "Orion: studio_blender type logo with src = the clean mark, or one object per piece with explode on each; studio_story writes the beats",
+    "Blender: import the SVG, separate by loose parts, give every part its own origin"
+   ],
+   "pitfalls": [
+    "Showing the finished logo in the first second, which spends the ending",
+    "A generic city, globe or handshake that any brand could use",
+    "Inventing a founding legend: use what the brand file says"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "قصة البراند من شكل اللوجو نفسه"
+  },
+  {
+   "id": "creature_rebirth_arc",
+   "area": "storytelling",
+   "level": "pro",
+   "name": "Rebirth arc for a creature emblem",
+   "when": "A phoenix, eagle, lion or falcon emblem, or any brand line about coming back, renewal or transformation.",
+   "how": [
+    "Ash: a cold, almost still frame with one warm point that breathes.",
+    "Pressure: particles are pulled inward, the sound narrows, the camera closes in.",
+    "Ignition: one frame of near-silence, then the body forms from the chest outwards, head last, so the eyes arrive as the payoff.",
+    "Flight: a single wide shot that shows the full wingspan once.",
+    "Arrival: the wings close into the outline of the mark; the real logo replaces the model while it is still moving slightly."
+   ],
+   "numbers": [
+    "Share of length: ash 15%, pressure 20%, ignition 10%, flight 30%, arrival 25%",
+    "Warm point starts at 1-2% of the frame area",
+    "Full wingspan fills 85-95% of the width for 1.5-2.5 s",
+    "Swap to the flat logo over 6-10 frames"
+   ],
+   "tools": [
+    "Orion: particles with studio_blender scatter and reveal 'voxels' axis 'z' or 'out'; the glow of the ember object keyed in material glow; final mark as an image layer above the film",
+    "Blender: points along curves for feathers, emission driven by distance to the chest"
+   ],
+   "pitfalls": [
+    "Fire everywhere from the first shot, so nothing can grow",
+    "A full realistic bird that no longer resembles the flat emblem",
+    "Burning the logo itself: the mark comes out of the fire, the fire does not eat it"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "قصة ميلاد طائر الفينيق من الرماد للوجو"
+  },
+  {
+   "id": "object_as_hero_acting",
+   "area": "storytelling",
+   "level": "advanced",
+   "name": "Making an object act without a face",
+   "when": "A story with no people: a spark, gear, drop, seed, cube or product is the main character.",
+   "how": [
+    "Give it a want that can be seen: a place it looks at or moves towards.",
+    "Show thinking as a pause: it stops, turns a little, then goes.",
+    "Before every big move let it pull back the other way.",
+    "Let it fail once in a smaller way before it succeeds.",
+    "Show the feeling by the world's answer: light warms, others turn to it, sound opens."
+   ],
+   "numbers": [
+    "Pull back 4-8 frames, main move 8-14 frames, settle 6-10 frames at 24 fps",
+    "A thinking pause is 10-16 frames",
+    "Tilt of 8-15 degrees reads as curiosity or doubt",
+    "Small moves under 2% of the frame width are not noticed on a phone"
+   ],
+   "tools": [
+    "Orion: keys on at, turn and scale with ease 'back'; look of the camera follows the object",
+    "Blender: graph editor, hold the pose with flat handles for the pause"
+   ],
+   "pitfalls": [
+    "Constant floating with no pauses, which reads as a screensaver",
+    "Adding eyes and a mouth to a premium object",
+    "Three things acting at once"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "جسم بيمثل من غير وش: بطل القصة شيء مش إنسان"
+  },
+  {
+   "id": "motif_three_times",
+   "area": "storytelling",
+   "level": "advanced",
+   "name": "One motif, three appearances",
+   "when": "A short brand film that should feel planned and be remembered after one viewing.",
+   "how": [
+    "Choose one visible thing: a line of light, a circle, a sound of two notes, the brand's corner angle.",
+    "Plant it small and unexplained in the first tenth.",
+    "Bring it back changed near the middle: broken, blocked or multiplied.",
+    "Pay it off at the end as part of the logo or the product.",
+    "Keep its colour and its sound the same all three times; change only size and meaning."
+   ],
+   "numbers": [
+    "At about 5%, 50% and 90% of the length",
+    "First appearance at least 1 s long and in the clear third of the frame",
+    "The same 2-4 note sound each time, 6 dB louder at the payoff"
+   ],
+   "tools": [
+    "Orion: keep the motif as one layer id copied to each shot, and one sound file in studio_sound add",
+    "Blender: one collection linked into each scene so its look never drifts"
+   ],
+   "pitfalls": [
+    "Planting it behind text, where nobody sees it",
+    "Explaining the motif in words"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "عنصر بيتكرر تلات مرات في الفيلم"
+  },
+  {
+   "id": "visible_story_turn",
+   "area": "storytelling",
+   "level": "pro",
+   "name": "Making the turn visible in a wordless film",
+   "when": "The film looks good but feels flat: nothing seems to change between the middle and the end.",
+   "how": [
+    "Write the turn as from-to: alone to together, closed to open, cold to warm.",
+    "Change four things on the same beat: light colour, camera direction, space around the hero and the music's harmony.",
+    "Clear the frame just before it: fewest objects, lowest sound.",
+    "Hold the first frame after the turn longer than any shot before it.",
+    "Check it by watching only the frames before and after the turn side by side, small and without sound."
+   ],
+   "numbers": [
+    "Turn at 60-70% of the length (18-21 s in a 30 s film)",
+    "Silence or near-silence 8-16 frames before it",
+    "Colour temperature jump of 2000 K or more, for example 7000 K to 3200 K",
+    "Shot after the turn 1.5-2 times the average shot length"
+   ],
+   "tools": [
+    "Orion: adjustment layer with keyed exposure and tint at the turn; studio_sound drop = the turn's second",
+    "Blender: key light colour and power with the same two keys"
+   ],
+   "pitfalls": [
+    "Only the music changes and the picture does not",
+    "Two turns in 30 seconds",
+    "A flash used instead of a change"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "نقطة التحول في القصة من غير كلام"
+  },
+  {
+   "id": "true_proof_in_brand_film",
+   "area": "storytelling",
+   "level": "basic",
+   "name": "Putting one true fact into an emotional brand film",
+   "when": "A cinematic promo that could belong to anyone, or a client who asks what the film actually says.",
+   "how": [
+    "Read the brand files and list facts with their source: what it makes, for whom, since when, one number.",
+    "Pick the one fact that the story already points at.",
+    "Place it after the turn, when people are listening, as 2-5 words on a quiet background.",
+    "Let the picture prove it in the same shot: the real product, place, screen or work.",
+    "If there is no fact in the files, leave it out or ask; do not write one."
+   ],
+   "numbers": [
+    "One fact in up to 30 s, two in 60 s",
+    "Words on screen: 0.35 s each plus 0.8 s, at least 1.8 s",
+    "Place at 70-80% of the length"
+   ],
+   "tools": [
+    "Orion: research notes in studio_story with the file each fact came from",
+    "Any editor: keep the source line in the shot's notes"
+   ],
+   "pitfalls": [
+    "Made-up awards, client counts or years",
+    "A list of services read as captions",
+    "Slogans that only praise"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "معلومة حقيقية عن البراند جوه الفيلم"
+  },
+  {
+   "id": "thirty_second_3d_shot_plan",
+   "area": "storytelling",
+   "level": "pro",
+   "name": "Shot plan for a 30 second 3D brand story",
+   "when": "Turning a brand idea into an exact shot list before any 3D is built.",
+   "how": [
+    "1 macro, 100 mm, 3 s: the motif alone, slow slide.",
+    "2 wide, 24-28 mm, 3.5 s: where we are, hero tiny.",
+    "3 medium, 50 mm, 3 s: hero starts, camera follows from behind.",
+    "4 close, 85 mm, 2 s and 5 insert, 100 mm, 1.5 s: the obstacle.",
+    "6 low wide, 24 mm, 3 s: the setback, camera stops.",
+    "7 close, 85 mm, 2.5 s: near-still, breath before the turn.",
+    "8 wide orbit, 35 mm, 4.5 s: the transformation in one unbroken shot.",
+    "9 medium, 50 mm, 3 s: proof, real product or fact.",
+    "10 front, 70-85 mm, 4 s: logo lands and holds."
+   ],
+   "numbers": [
+    "10 shots, 30 s: 3 + 3.5 + 3 + 2 + 1.5 + 3 + 2.5 + 4.5 + 3 + 4",
+    "Longest shot on the transformation, shortest on the obstacle",
+    "Shot sizes never repeat in neighbours: change by at least two steps or change angle 30 degrees or more"
+   ],
+   "tools": [
+    "Orion: one studio_blender scene for each place, several cameras by name; test with 'only' frames before the film",
+    "Blender: bind cameras to timeline markers to cut between them in one scene"
+   ],
+   "pitfalls": [
+    "Ten shots that are all slow pushes in",
+    "Building every set in full detail: model only what the lens sees",
+    "Spending the budget on shot 2 and not on shot 8"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "خطة لقطات فيلم براند ثري دي 30 ثانية"
+  },
+  {
+   "id": "wing_and_feather_motion",
+   "area": "three_d_film",
+   "level": "pro",
+   "name": "Wing beats and feathers that feel heavy",
+   "when": "A bird emblem comes alive: eagle, falcon, phoenix, or wings that open from a logo.",
+   "how": [
+    "Drive the wing from the shoulder; let elbow, wrist and tips follow one after another.",
+    "Downstroke: wing spread wide, body rises. Upstroke: wing folds and comes up narrower, body sinks.",
+    "Open the tip feathers slightly on the downstroke, close them on the upstroke.",
+    "Keep the head steady in space while the body bobs.",
+    "Mix beats with glides; a large bird glides more than it beats."
+   ],
+   "numbers": [
+    "Large bird: one full beat 10-16 frames at 24 fps in real time, 24-48 frames for a slow heroic look",
+    "Delay 2-3 frames per joint, tips arrive last",
+    "Downstroke 55-60% of the cycle in slow heroic flight",
+    "Body bob 3-6% of body height, in the opposite phase to the wings"
+   ],
+   "tools": [
+    "Blender: 3-bone wing chain, feathers as instances parented to the bones, Cycles modifier with a noise of 2% so beats differ",
+    "Orion: each feather panel a child of a wing group; key the groups' turn, then copies with a small start offset"
+   ],
+   "pitfalls": [
+    "Both halves of the beat at equal speed and equal spread",
+    "Every feather moving at the same frame",
+    "Fast small beats, which turn an eagle into a sparrow"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "حركة ورفرفة جناح الطائر والصقر والريش"
+  },
+  {
+   "id": "transformation_one_shot",
+   "area": "three_d_film",
+   "level": "pro",
+   "name": "A transformation in one unbroken shot",
+   "when": "The peak of the film: particles become a creature, a creature becomes a logo, parts become a product.",
+   "how": [
+    "Lock the end pose first, then animate backwards from it.",
+    "Keep one thing constant through the change: a centre, an outline edge or a light.",
+    "Overlap three waves: big shapes, then edges, then fine detail.",
+    "Move the camera on one simple arc and let it slow down as the detail arrives.",
+    "Replace the model by the next one where a bright edge or dense particles cover it."
+   ],
+   "numbers": [
+    "Length 3-5 s: big shapes 0-45%, edges 30-75%, detail 60-100%",
+    "Camera arc 30-60 degrees, last 20% of it nearly still",
+    "Cover for the swap 3-6 frames",
+    "80% of the particles land in the middle half of the time"
+   ],
+   "tools": [
+    "Orion: reveal from/to on each object with overlapping times; explode keys with stagger 0.03-0.06",
+    "Blender: geometry nodes, mix point positions by a noise-delayed factor with Map Range"
+   ],
+   "pitfalls": [
+    "Everything arriving at the same frame",
+    "Orbiting faster while the detail appears, so nobody sees it",
+    "A white flash over the whole frame to hide the swap"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "تحول في لقطة واحدة: جزيئات بتبقى شكل"
+  },
+  {
+   "id": "scale_and_weight_cues",
+   "area": "three_d_film",
+   "level": "advanced",
+   "name": "Making a 3D hero look huge or tiny",
+   "when": "The model is right but it looks like a toy, or a small product has no presence.",
+   "how": [
+    "Huge: low camera, wide lens, deep focus, slow motion, haze between near and far parts.",
+    "Tiny: long lens, shallow focus, big soft highlights, dust close to the lens.",
+    "Put one thing of known size near it: a person, a window, a grain of coffee.",
+    "Move heavy things with slow starts, and let the camera be late by a few frames.",
+    "Let heavy landings disturb the world: dust, shake, a low sound."
+   ],
+   "numbers": [
+    "Huge: 18-28 mm, f/8-f/16, camera at 5-10% of its height",
+    "Tiny: 85-100 mm, f/2.8 and nearer",
+    "Camera reaction 2-4 frames late, shake 0.3-0.8% of the frame for 8-12 frames",
+    "Something twice as tall takes 1.4 times as long to fall its own height"
+   ],
+   "tools": [
+    "Blender: scene units in real metres so depth of field and haze behave",
+    "Orion: camera lens and blur_background (the f-stop); fine scatter near the lens"
+   ],
+   "pitfalls": [
+    "Shallow focus on something meant to be a mountain",
+    "Fast moves on big masses",
+    "Haze of the same colour as the hero"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "إزاي المجسم يبان ضخم أو صغير"
+  },
+  {
+   "id": "match_cut_by_shape_and_speed",
+   "area": "three_d_film",
+   "level": "advanced",
+   "name": "Joining 3D shots by shape, place and speed",
+   "when": "Going from one world to the next (ember to city light, bean to cup) without a visible effect.",
+   "how": [
+    "Pick the shape both shots share: circle, diagonal, horizon.",
+    "Put it at the same place and size in the last and first frame.",
+    "Keep the direction and speed across the cut.",
+    "Cut while it is moving, never after it has stopped.",
+    "Carry one sound over the cut."
+   ],
+   "numbers": [
+    "Shape centres within 5% of the frame width, sizes within 10%",
+    "Speed difference under 20%",
+    "Cut at 40-60% of the move",
+    "Sound carries over by 6-12 frames"
+   ],
+   "tools": [
+    "Orion: studio_look at both frames, then set the second camera; or 50% opacity of one still over the other",
+    "Blender: put the last frame of shot A as a camera background image in shot B"
+   ],
+   "pitfalls": [
+    "Matching the shape but not the direction",
+    "A crossfade over a good match, which hides it",
+    "More than two of them in 30 s"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "القطع بين مشهدين بنفس الشكل والسرعة"
+  },
+  {
+   "id": "lens_ladder_brand_film",
+   "area": "filmmaking_camera",
+   "level": "advanced",
+   "name": "A small set of lenses for one brand film",
+   "when": "Choosing focal lengths for 3D or filmed brand shots so they feel like one film.",
+   "how": [
+    "Choose three lenses and give each a job: world, hero, detail.",
+    "World: wide and low, for places and the peak.",
+    "Hero: normal to short tele, for anything we should care about.",
+    "Detail: long or macro, for texture and the first shot.",
+    "Use the same lens for the same meaning every time; change the distance, not the focal length."
+   ],
+   "numbers": [
+    "World 24-28 mm, hero 50-65 mm, detail 90-100 mm (full frame, 36 mm sensor)",
+    "Logo front view 70-100 mm so its sides stay parallel",
+    "Upright 9:16: the view is much narrower, so divide the focal length by about 1.5 (50 becomes 35 mm)",
+    "Under 20 mm straight logos and bottles bend"
+   ],
+   "tools": [
+    "Blender: sensor width 36 mm, sensor fit Auto uses the longer side, so set it to Horizontal when you switch to 9:16",
+    "Orion: camera lens in the studio_blender scene, in mm"
+   ],
+   "pitfalls": [
+    "A wide lens close to a logo or a face",
+    "A new focal length in every shot",
+    "Zooming when the story wants to come nearer: move the camera"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "اختيار العدسات لفيلم البراند"
+  },
+  {
+   "id": "camera_speed_limits",
+   "area": "filmmaking_camera",
+   "level": "pro",
+   "name": "How fast a camera may move: pans that stutter or judder",
+   "when": "Pans or orbits stutter, or a slow premium move looks dead, above all in 4K.",
+   "how": [
+    "Time how long a detail needs to cross the whole frame.",
+    "Slow premium moves: stay slower than the stutter limit.",
+    "Fast moves: go much faster, with motion blur, and land on something clear.",
+    "Avoid the speeds between the two.",
+    "Start and end every move with an ease, and never cut during the ease unless the next shot moves too."
+   ],
+   "numbers": [
+    "At 24 fps a detail should take about 7 s or more to cross the frame, or under 0.5 s as a whip",
+    "Shutter 180 degrees (half the frame time)",
+    "Premium push in: 3-8% larger over 3-5 s",
+    "Orbit 6-12 degrees per second; slow-in and slow-out 12-24 frames"
+   ],
+   "tools": [
+    "Blender: motion blur shutter 0.5, camera on a path with F-curve easing",
+    "Orion: orbit in degrees for the scene; motion_blur true; 30 fps moves a little more safely than 24"
+   ],
+   "pitfalls": [
+    "A sharp bright edge on black panned at middle speed, which stutters most",
+    "Motion blur off to save render time",
+    "Moves that all go in the same direction at the same speed"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "سرعة حركة الكاميرا والتقطيع في البان"
+  },
+  {
+   "id": "vertical_3d_story_framing",
+   "area": "filmmaking_camera",
+   "level": "advanced",
+   "name": "Framing a 3D story for 9:16",
+   "when": "A brand reel, or a 16:9 film that also needs an upright version.",
+   "how": [
+    "Stack the picture: ground, hero, sky or light, one above the other.",
+    "Move the camera up, down and forward; sideways moves show little.",
+    "Build depth with something near at the bottom edge and a far light on top.",
+    "Keep faces, marks and words in the middle band.",
+    "For wide things (wings, cities) turn them three-quarter or show them rising diagonally."
+   ],
+   "numbers": [
+    "Keep words and logo out of the top 14% and the bottom 20%, in paid reels the bottom 35%, and 6% on each side",
+    "Hero 55-75% of the height",
+    "Horizon at 30-40% from the bottom",
+    "A wingspan across 9:16 fits at about 35-45 degrees of bank"
+   ],
+   "tools": [
+    "Orion: comp 1080x1920 or 2160x3840 and render the scene again at that shape; do not crop the wide film",
+    "Blender: a second camera with its own resolution, not a crop"
+   ],
+   "pitfalls": [
+    "Cropping the middle of a 16:9 render",
+    "A tiny hero in the centre with empty space above and below",
+    "Text on the lower fifth, under the app's own buttons"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "كادر طولي 9:16 لقصة ثري دي"
+  },
+  {
+   "id": "dark_premium_exposure",
+   "area": "lighting",
+   "level": "pro",
+   "name": "Dark and premium, but readable on a phone",
+   "when": "Black or near-black brand look; the render looks rich on the monitor and is a black rectangle on a phone.",
+   "how": [
+    "Light the outline first: a thin strip light behind and above.",
+    "Add one soft key that shows material on a third of the hero, and leave the rest dark.",
+    "Keep the background a little above black and tinted with the brand colour, brighter behind the dark side of the hero.",
+    "Put the brightest point where the story is and nowhere else.",
+    "Check a still at thumbnail size and at half screen brightness."
+   ],
+   "numbers": [
+    "Background 3-8% of display brightness, never 0",
+    "Lit part of the hero 35-60%, rim 75-90%, only sparks and glints above 95%",
+    "Rim 1.5-2 stops over the key, key to fill 8:1",
+    "Separation between hero edge and background at least 15% brightness"
+   ],
+   "tools": [
+    "Orion: lights 'dramatic', background a tinted near-black instead of #000000, ambient_power 0.2-0.4",
+    "Blender: false colour view to check; Resolve: waveform"
+   ],
+   "pitfalls": [
+    "Lifting everything with fill until it is grey",
+    "Pure black behind a black product",
+    "Vignette on top of an already dark frame"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "مشهد غامق وفخم وواضح على الموبايل"
+  },
+  {
+   "id": "ember_and_fire_look",
+   "area": "lighting",
+   "level": "pro",
+   "name": "Embers, sparks and firelight in 3D",
+   "when": "Fire, ash, forging, coffee roasting, phoenix or any warm birth-of-light scene.",
+   "how": [
+    "Make embers small, bright and few near the lens, and dim and many far away.",
+    "Colour by heat: deep red when dying, orange in the body, yellow only at the source.",
+    "Let them rise, slow down and swirl; each one fades before it stops.",
+    "Light the hero with a flickering warm area light where the fire is, not only with the particles.",
+    "Cool the rest of the scene a little so the warm reads."
+   ],
+   "numbers": [
+    "Embers 900-1200 K, flame 1700-2000 K, cool fill 6500-8000 K",
+    "Life 1.5-4 s, size 0.1-0.6% of the frame width, three size classes",
+    "Flicker: 10-20% of power with noise at 4-8 changes per second",
+    "60-200 embers in view; over 400 becomes snow"
+   ],
+   "tools": [
+    "Blender: Blackbody node into Emission; particle or geometry-node points with turbulence",
+    "Orion: scatter with shape 'sphere', material glow and drift, or the particles and glow effects on a layer"
+   ],
+   "pitfalls": [
+    "Pure yellow or white embers",
+    "All embers moving at the same speed in one direction",
+    "Orange light and orange background with no cool area"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "شكل الجمر والشرر والنار وإضاءتها"
+  },
+  {
+   "id": "brand_colours_as_light",
+   "area": "lighting",
+   "level": "advanced",
+   "name": "Using the brand's own colours as light and material",
+   "when": "The client gave two to four brand colours and the 3D scene must look like them, not like a template.",
+   "how": [
+    "Give each colour one job: ground, hero material, light, accent.",
+    "Use the darkest as the tint of background and haze, the strongest as the rim light or the glowing part, the palest for key light and text.",
+    "Leave the key light almost neutral, so the materials show their true colour.",
+    "Never add a second accent for variety; change brightness instead.",
+    "Compare a still with the flat brand sheet side by side."
+   ],
+   "numbers": [
+    "Area share about 60% ground, 30% neutral hero and light, 10% strong brand colour",
+    "Key light saturation under 15%",
+    "Glowing parts show their colour only when not overexposed: peak near 90%",
+    "Shades for shadows: same hue, 40-70% darker"
+   ],
+   "tools": [
+    "Blender: type the hex into the colour field (it converts sRGB); AgX softens strong colours, so check brand colours in Standard or put the flat logo on top after rendering",
+    "Orion: scene palette and background with the brand hex values; the logo as an image layer above the film"
+   ],
+   "pitfalls": [
+    "Teal and orange because films do it",
+    "Coloured key light on a coloured product, which makes a third colour",
+    "Rendering the final logo through the film look, which changes its official colour"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "استخدام ألوان البراند في الإضاءة والخامات ثري دي"
+  },
+  {
+   "id": "glow_without_mud",
+   "area": "lighting",
+   "level": "advanced",
+   "name": "Glow that looks expensive",
+   "when": "Neon edges, light inside a logo or energy lines look foggy, or the whole frame glows.",
+   "how": [
+    "Make a few thin parts emit strongly and keep everything else free of glow.",
+    "Keep the core near white-hot and let the colour sit in the halo and on nearby surfaces.",
+    "Let the light fall on the hero and floor; a glow that lights nothing looks pasted.",
+    "Build it in with an overshoot, then breathe slowly.",
+    "Use two halos: small and strong, large and faint."
+   ],
+   "numbers": [
+    "Glowing area under 5% of the frame",
+    "Halo radii about 0.5% and 4% of the frame width, the large one at 20-30% of the small one's strength",
+    "Overshoot 120-140% for 3-5 frames, then 100%",
+    "Breathing 5-8% over 2-4 s"
+   ],
+   "tools": [
+    "Blender 4.2 and later: no Bloom tick box in EEVEE, use the Glare node set to Bloom in the compositor",
+    "Orion: material kind 'glow' plus the glow effect on the layer with a high threshold"
+   ],
+   "pitfalls": [
+    "A low threshold that makes skin, text and sky glow",
+    "Glow on small text",
+    "The same pulse on every element at the same time"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "توهج نضيف من غير ضباب"
+  },
+  {
+   "id": "logo_landing_and_hold",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "Landing a 3D logo and holding it",
+   "when": "The last shot of a promo or logo film: the mark arrives and must be read and remembered.",
+   "how": [
+    "Come from a three-quarter angle and finish exactly front-on.",
+    "Let the last 10% of the turn take a third of the time.",
+    "Put the hit on the frame when it faces front, and a light sweep just after it.",
+    "Change to the flat official logo while a little motion remains.",
+    "Hold; bring the line or address after the logo has been read."
+   ],
+   "numbers": [
+    "Arrive 1-1.6 s, light sweep 12-18 frames, hold at least 2 s, 2.5-3 s with a text line",
+    "Logo 45-60% of the width upright, 25-35% in 16:9, clear space around it as in the brand file",
+    "Swap over 6-10 frames, lined up within 1 pixel",
+    "Camera after landing: under 1% larger per second"
+   ],
+   "tools": [
+    "Orion: studio_model or studio_blender logo, then the real file as an image layer with a short fade, lined up on a frozen frame",
+    "Blender: orthographic or 100 mm camera for the last frames"
+   ],
+   "pitfalls": [
+    "Still turning when the film ends",
+    "Thick extrusion that closes thin gaps in the mark: depth under 15% of its height",
+    "Lens flare over the name"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "اللوجو في آخر الفيديو: كام ثانية يفضل ثابت"
+  },
+  {
+   "id": "render_plan_4k_short",
+   "area": "three_d_motion",
+   "level": "pro",
+   "name": "Planning a 4K 3D render that finishes",
+   "when": "A 20-60 second brand film is asked for in 4K on one computer.",
+   "how": [
+    "Work and approve at a quarter of the size with few samples; nobody judges motion on 4K frames.",
+    "Render three test frames in full size: the darkest, the busiest and the one with glass; multiply by the frame count.",
+    "Keep type, flat logo and interface out of 3D and add them in the studio at full size.",
+    "Render frames as images, so a crash costs one frame.",
+    "If the time is too long: drop samples first, then light bounces, then render at 1440p and enlarge, and say so."
+   ],
+   "numbers": [
+    "4K is 4 times the pixels of 1080p and about 4 times the time",
+    "30 s at 24 fps = 720 frames: 20 s a frame is 4 hours, 60 s is 12 hours",
+    "Cycles with a denoiser: 64-256 samples, noise threshold 0.02-0.05",
+    "Upright 4K is 2160x3840; video for upload 35-45 Mbit/s in H.264 at 24-30 fps"
+   ],
+   "tools": [
+    "Orion: quality 'draft' and 'only':[seconds] for tests, then 'good'; the comp itself may be 3840 on its long side",
+    "Blender: persistent data on, so scene data is kept between frames"
+   ],
+   "pitfalls": [
+    "Calling an enlarged 1080p file 4K without telling the client",
+    "Testing only the first, empty frame",
+    "Denoising so hard that fine dark texture crawls"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "وقت وخطة رندر 4K"
+  },
+  {
+   "id": "depth_by_value_layers",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "Three depth layers in every 3D frame",
+   "when": "A 3D scene that still looks like a flat picture with an object in the middle.",
+   "how": [
+    "Foreground: something dark, near and out of focus at an edge.",
+    "Middle: the hero, with the strongest contrast.",
+    "Background: lower contrast, a little lighter or bluer, with one shape that tells the place.",
+    "Move the camera sideways a little so the three slide against each other.",
+    "Put light haze between middle and background."
+   ],
+   "numbers": [
+    "Foreground covers 10-20% of the frame, blurred over 2% of its width",
+    "Distances roughly 1 : 3 : 10 from the camera",
+    "Background contrast under half of the hero's",
+    "Side move of 2-4% of the hero's distance"
+   ],
+   "tools": [
+    "Blender: Volume Scatter density 0.005-0.03 on a box in metre scale, or a mist pass added later",
+    "Orion: two studio_blender films, or picture layers at different z with a moving camera"
+   ],
+   "pitfalls": [
+    "Haze in front of the hero",
+    "A foreground object sharper than the hero",
+    "Every object at the same distance in a row"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "تلات طبقات عمق في الكادر"
+  },
+  {
+   "id": "brand_film_sound_arc",
+   "area": "sound_music",
+   "level": "pro",
+   "name": "Sound plan for a 30 second brand story",
+   "when": "A cinematic brand film needs sound that tells the story before music is chosen, or the music feels glued on.",
+   "how": [
+    "Start with one real close sound (ember, breath, metal) and almost no music.",
+    "Bring in a low tone and a slow pulse as the hero starts moving.",
+    "Take instruments away in the setback.",
+    "Leave a gap just before the turn, then open the full range: low hit, wide chords.",
+    "End with a short sound logo and let it ring out after the last frame of movement."
+   ],
+   "numbers": [
+    "Gap 8-12 frames (0.3-0.5 s) before the hit",
+    "Hit: 40-60 Hz body, 2-4 kHz edge, tail 1.5-3 s",
+    "-14 LUFS for the whole film, peaks under -1 dBTP, opening about 10 dB quieter than the peak",
+    "Sound logo 2-4 notes, 1-2 s"
+   ],
+   "tools": [
+    "Orion: studio_sound with drop = the second of the turn and add for the real sounds",
+    "Resolve or Reaper: one bus each for voice, music, effects"
+   ],
+   "pitfalls": [
+    "Music at full power from the first second",
+    "A whoosh on every cut",
+    "A hit that lands two frames after the picture"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "خطة الصوت والموسيقى لفيلم براند"
+  },
+  {
+   "id": "arabic_brand_voice_and_lines",
+   "area": "sound_music",
+   "level": "advanced",
+   "name": "Arabic voice and lines for a brand film",
+   "when": "An Arabic or Egyptian brand story with a narrator or words on screen.",
+   "how": [
+    "Choose one register and stay in it: light formal Arabic for heritage and institutions, Egyptian for warmth and daily life.",
+    "Write for the ear: short sentences, the verb early, one thought per breath.",
+    "Leave the turn and the logo without voice.",
+    "Show at most one line at a time, moved as a whole line or word, never letter by letter.",
+    "Read it aloud against the picture before recording or making any voice."
+   ],
+   "numbers": [
+    "1.8-2.2 Arabic words per second, so 35-45 words in 30 s with pauses",
+    "Words on screen 2-5 per line",
+    "Arabic text needs about 15% more line height than Latin of the same size",
+    "Voice 6-10 dB over the music"
+   ],
+   "tools": [
+    "Orion: text layers with 'by' line or word; fonts with real Arabic shapes such as Cairo, Almarai or Tajawal",
+    "Any voice: mark the vowels on names and brand words"
+   ],
+   "pitfalls": [
+    "Translating an English script word for word",
+    "Mixing dialect and formal Arabic in one sentence",
+    "Letter spacing on Arabic, which breaks the joined letters"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "تعليق صوتي ونصوص عربي لفيلم براند"
+  },
+  {
+   "id": "quiet_opening_hook",
+   "area": "short_form",
+   "level": "advanced",
+   "name": "A cinematic hook without shouting",
+   "when": "A premium brand film for reels where a slow logo or fade from black loses the viewer.",
+   "how": [
+    "Open on movement that has already begun, at macro size.",
+    "Show something that asks a question: what is this, why is it glowing.",
+    "Let a clear close sound start on the first frame.",
+    "Change the picture once before two seconds are over.",
+    "Put the brand name in only when the question is answered."
+   ],
+   "numbers": [
+    "First frame not black and with at least one area over 50% brightness",
+    "Movement visible within 3 frames, first cut or big change at 1.2-2 s",
+    "No logo in the first 3 s, unless the platform or client requires it",
+    "Optional words: 3-6, in the middle band"
+   ],
+   "tools": [
+    "Orion: start the film layer 0.3-0.5 s into its move; check the first frame as the cover picture",
+    "Any editor: trim the ease-in of the first shot"
+   ],
+   "pitfalls": [
+    "A 1-second fade from black",
+    "An empty landscape first",
+    "A loud hit at frame one with nothing to see"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, brand film audit for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "بداية هادية تشد من أول ثانية"
+  }
+ ]
+}

@@ -1,4 +1,1 @@
-"""Nix Agent MCP server and OpenAI-compatible HTTP gateway."""
-
-__version__ = "1.0.0"
-__all__ = ["__version__"]
+"""Old name kept for tool settings outside this folder that still start `python -m nix_mcp`."""

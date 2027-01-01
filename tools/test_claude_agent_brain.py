@@ -1,12 +1,14 @@
-"""Unit tests for Nix-Agent-2 P0 security fixes, CoALA Memory Bank, and Claude Agent SDK helpers."""
+"""Unit tests for Orion P0 security fixes, CoALA Memory Bank, and Claude Agent SDK helpers."""
 
 from __future__ import annotations
 
+import asyncio
 import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -42,6 +44,64 @@ class TestPolicyGate(unittest.TestCase):
         self.assertEqual(cc.evaluate_policy_gate("c1", "read_file", {"path": "a.py"}, "review")[0], "allow")
         self.assertEqual(cc.evaluate_policy_gate("c1", "write_file", {"path": "a.py"}, "review")[0], "ask")
         self.assertEqual(cc.evaluate_policy_gate("c1", "memory_store", {"key": "k", "content": "v"}, "review")[0], "ask")
+
+
+class TestPlanReminder(unittest.TestCase):
+    def test_a_task_list_nobody_ticks_is_brought_up(self) -> None:
+        steps = ["Study the brand", "Write the story"]
+        self.addCleanup(cae._PLANS.pop, "c_plan", None)
+        self.assertEqual(cae._plan_reminder("c_none"), "")
+        for plan, wanted in (({"steps": steps, "status": "active"}, "step 1 of 2, 'Study the brand'"), ({"steps": steps, "status": "active", "done": 1}, "step 2 of 2"),
+                             ({"steps": steps, "status": "completed"}, "")):
+            cae._PLANS["c_plan"] = dict(plan)
+            said = [cae._plan_reminder("c_plan") for _ in range(cae.PLAN_QUIET)]
+            self.assertEqual("".join(said[:-1]), "")
+            self.assertIn(wanted, said[-1])
+            self.assertEqual(bool(said[-1]), bool(wanted))
+
+    def test_a_long_job_that_uses_all_its_steps_says_what_is_left(self) -> None:
+        import claude_agent_sdk
+
+        class ResultMessage:
+            subtype, is_error, result, num_turns, usage, total_cost_usd, errors = "error_max_turns", True, None, 80, {}, 0, ["Reached maximum number of turns (80)"]
+
+        async def turns(**kw):
+            yield ResultMessage()
+        seen, saved = [], []
+        self.addCleanup(cae._PLANS.pop, "c_long", None)
+        cae._PLANS["c_long"] = {"steps": ["Story", "Pictures", "Sound"], "status": "active", "done": 1}
+        deps = {"cid": "c_long", "workspace": Path(tempfile.gettempdir()), "add_message": lambda *a, **k: saved.append(a)}
+        with mock.patch.dict(cae._DEPS, deps), mock.patch.object(claude_agent_sdk, "query", turns), mock.patch.object(cae, "_mcp_servers", lambda *a: {}), \
+                mock.patch.object(cae, "_build_tools", lambda cid: []):
+            asyncio.run(cae._run_async("c_long", "go", lambda kind, data: seen.append((kind, data)), False, "High", 80, None, "x"))
+        self.assertNotIn("error", [kind for kind, _ in seen])   # an error would only offer Retry, from the start
+        self.assertTrue(dict(seen)["done"]["ok"])
+        for part in ("all its 80 steps", "1 of 3", "Pictures; Sound", "continue"):
+            self.assertIn(part, dict(seen)["delta"]["text"])
+        self.assertIn("Pictures; Sound", saved[-1][2])
+
+    def test_what_the_user_writes_during_a_run_reaches_the_next_step_once(self) -> None:
+        self.addCleanup(cae.not_read, "c_now")
+        runs = lambda: asyncio.run(cae._tool("read_file", "x", {}, "c_now").handler({"path": "a"}))["content"][0]["text"]
+        with mock.patch.dict(cae._DEPS, {"execute_tool": lambda name, args, cid: "file text"}):
+            self.assertEqual(runs(), "file text")
+            self.assertTrue(cae.say_now("c_now", "the floor must be black"))
+            self.assertTrue(cae.say_now("c_other", "not for this chat"))
+            self.addCleanup(cae.not_read, "c_other")
+            said = runs()
+            self.assertTrue(said.startswith("file text"))
+            self.assertRegex(said, r"from them, not from the tool.*\n.*floor must be black")
+            self.assertNotIn("not for this chat", said)
+            self.assertEqual(runs(), "file text")
+        self.assertFalse(cae.say_now("c_now", "  "))
+        self.assertTrue(all(cae.say_now("c_now", "x") for _ in range(5)))
+        self.assertFalse(cae.say_now("c_now", "a sixth"))
+        self.assertEqual(len(cae.not_read("c_now")), 5)   # the next turn gets what was not read
+        self.assertEqual(cae.not_read("c_now"), [])
+
+    def test_shell_note_asks_for_quoted_paths(self) -> None:
+        if os.name == "nt":
+            self.assertIn("double quotes", cae._SHELL_NOTE)
 
 
 class TestCoalaMemoryFts(unittest.TestCase):
@@ -87,7 +147,7 @@ class TestClaudeAgentHelpers(unittest.TestCase):
             env = cae._build_safe_env()
             self.assertNotIn("OPENAI_API_KEY", env)
             self.assertEqual(env.get("PYTHONUTF8"), "1")
-            self.assertEqual(env.get("ANTHROPIC_API_KEY"), "nix-agent")
+            self.assertEqual(env.get("ANTHROPIC_API_KEY"), "orion")
         finally:
             os.environ.pop("OPENAI_API_KEY", None)
 
@@ -108,7 +168,7 @@ class TestClaudeAgentHelpers(unittest.TestCase):
 
 class TestAuthDpapiStorage(unittest.TestCase):
     def test_oauth_store_encrypts_tokens_on_windows_and_roundtrips(self) -> None:
-        from nix_mcp.auth import OAuthCredentialStore
+        from orion_mcp.auth import OAuthCredentialStore
 
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "auth.json"

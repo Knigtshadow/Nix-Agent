@@ -1,4 +1,4 @@
-"""Neural Subject-from-Background Isolation Engine for Nix-Agent-2 (Meta SAM 3 / SAM 2.1 + RVM ONNX Real-Time Matting)."""
+"""Neural Subject-from-Background Isolation Engine for Orion (Meta SAM 3 / SAM 2.1 + RVM ONNX Real-Time Matting)."""
 
 from __future__ import annotations
 

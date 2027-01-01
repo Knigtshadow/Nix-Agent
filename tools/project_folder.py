@@ -14,7 +14,7 @@ import sys
 import threading
 from pathlib import Path
 
-_current: contextvars.ContextVar[Path | None] = contextvars.ContextVar("nix_project_folder", default=None)
+_current: contextvars.ContextVar[Path | None] = contextvars.ContextVar("orion_project_folder", default=None)
 _picked: set[str] = set()
 _dialog = threading.Lock()
 
@@ -91,6 +91,18 @@ def pick(start: str = "") -> str:
 def was_picked(folder: Path) -> bool:
     """Only the user's own choice in the dialog can open a new folder to the agent."""
     return os.path.normcase(str(folder)) in _picked
+
+
+def missing(rows: list[dict], name: str) -> str:
+    """Why this project cannot be worked in, or "". Another folder must never quietly take its place."""
+    row = next((r for r in rows if str(r.get("name") or "").lower() == name.lower()), None)
+    if not name:
+        return ""
+    if row is None:
+        return f"There is no project called “{name}” here. Create it, or choose another project."
+    if str(row.get("path") or ".").strip() not in ("", ".") and of_project(rows, name) is None:
+        return f"The folder of “{name}” cannot be used: {row['path']}"
+    return ""
 
 
 def of_project(rows: list[dict], name: str) -> Path | None:

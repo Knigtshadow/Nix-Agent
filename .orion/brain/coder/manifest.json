@@ -1,0 +1,18 @@
+{
+ "reader.onnx": "40ffa65d8c687c824dd204d66e33dc0f98ffbcc22e11fb8e47b1250f63b15449",
+ "reader_tokens.json": "f499ea8f3bbc1d8bb86637315aa370755a31c844ad5ca5a17fe686b176e9a360",
+ "heat": 1.0,
+ "share": 0.55,
+ "reader_run": "second",
+ "reader_kind": "int4_words_int8_layers",
+ "heads": {
+  "job": 7,
+  "kind": 16,
+  "stack": 12,
+  "pattern": 13,
+  "risk": 3,
+  "verify": 5,
+  "tool": 6
+ },
+ "model.npz": "89ec6d075b8470ab7cf3b5e14412b9b3db5205fdd7fd4deaff49e4d6716dc8f1"
+}

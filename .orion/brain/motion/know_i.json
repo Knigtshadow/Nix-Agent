@@ -1,0 +1,624 @@
+{
+ "topics": [
+  {
+   "id": "picture_to_3d_layers",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "From a generated picture to real 3D layers",
+   "when": "A generated or given picture should become part of a 3D film instead of a sliding photo.",
+   "how": [
+    "Take the picture apart: every object on its own layer, with colour, height, normal and roughness maps.",
+    "Put the returned forms into one scene where they stood, then spread them in depth.",
+    "Give each form its own material; keep the picture's colour unless the brand says otherwise.",
+    "Rebuild floor and room in 3D, and use the old background only far behind and blurred.",
+    "Give each part its own move, then one slow camera move over all of them."
+   ],
+   "numbers": [
+    "Depth of a soft form 0.2-0.35 of its width, a flat mark 0.08-0.12",
+    "Camera within 35 degrees of the front of a form",
+    "Starts of the parts 3-6 frames apart"
+   ],
+   "tools": [
+    "Orion: studio_layers, then studio_blender with type form; keys flap for wings, sway for tails"
+   ],
+   "pitfalls": [
+    "Turning a form right round: its back is only a guess",
+    "Leaving the whole picture as one card"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "تحويل الصورة لطبقات تلاتية الابعاد"
+  },
+  {
+   "id": "material_trio",
+   "area": "three_d_motion",
+   "level": "basic",
+   "name": "Three materials and no more",
+   "when": "Any 3D scene that looks cheap or busy.",
+   "how": [
+    "Choose one hero material for the thing that must be remembered.",
+    "Choose one quiet material for what stands beside it.",
+    "Choose one dark or matte material for the ground, so the hero stands out.",
+    "Repeat them in every shot, so the film looks like one world."
+   ],
+   "numbers": [
+    "Hero 1 material, 60-70% of the attention",
+    "Roughness apart by 0.25 or more between neighbours"
+   ],
+   "tools": [
+    "Orion: Alpha's Material line names all three"
+   ],
+   "pitfalls": [
+    "Everything glossy: nothing looks precious",
+    "A new material in every shot"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "تلات خامات بس"
+  },
+  {
+   "id": "roughness_breakup",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "Roughness that is never one number",
+   "when": "Surfaces look like plastic or like a computer made them.",
+   "how": [
+    "Keep the colour clean and vary the roughness instead: smudges, soft wear, faint scratches.",
+    "Make large soft patches first, then fine detail over them.",
+    "Check with a moving light: the highlight should break up a little as it travels."
+   ],
+   "numbers": [
+    "Variation of 15-35% around the base roughness",
+    "Scratches seen only in the highlight, bump 0.02-0.08"
+   ],
+   "tools": [
+    "Orion: wear 0.2-0.8 on a high-end material",
+    "Blender: noise texture into a map range, into roughness"
+   ],
+   "pitfalls": [
+    "Dirt in the colour, which looks like a stain",
+    "Scratches all over at one size"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "خشونة السطح مش رقم واحد"
+  },
+  {
+   "id": "metal_needs_a_room",
+   "area": "three_d_motion",
+   "level": "basic",
+   "name": "Metal is what it reflects",
+   "when": "Chrome, steel or gold looks black, grey or flat.",
+   "how": [
+    "Give it a room to reflect: a studio map or large soft boxes.",
+    "Place one long strip light so a clean bright line runs along the edge.",
+    "Leave a dark gap between the lights: the contrast is what reads as metal.",
+    "Move the light or the object slowly so the line travels."
+   ],
+   "numbers": [
+    "Chrome roughness 0.02-0.06, steel 0.2-0.3, satin gold 0.22-0.3",
+    "Strip light about 1 wide and 6 tall for an object of 4"
+   ],
+   "tools": [
+    "Orion: lights softbox or rim, room studio",
+    "Blender: metallic 1, colour of the metal in base colour"
+   ],
+   "pitfalls": [
+    "Lighting metal with small lamps only",
+    "Metallic between 0.2 and 0.8 on a clean metal"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "المعدن هو اللي بينعكس عليه"
+  },
+  {
+   "id": "gold_without_kitsch",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "Gold that looks expensive",
+   "when": "Jewellery, awards, luxury, feast greetings.",
+   "how": [
+    "Use a satin finish, not a mirror.",
+    "Light from the side and behind, with a dark front.",
+    "Put it beside black lacquer or deep stone, never beside another bright colour.",
+    "Show it in few places: an edge, a letter, one object."
+   ],
+   "numbers": [
+    "Gold in 10-20% of the frame",
+    "Colour near #F2B65A, roughness 0.25-0.3"
+   ],
+   "tools": [
+    "Orion: satin_gold with lacquer and obsidian, lights rim"
+   ],
+   "pitfalls": [
+    "Yellow instead of gold",
+    "Gold glitter over everything"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "دهب شكله غالي مش رخيص"
+  },
+  {
+   "id": "glass_that_reads",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "Glass you can see",
+   "when": "Glass, crystal or ice disappears or turns black.",
+   "how": [
+    "Put something behind it to bend: a gradient, a light or a shape.",
+    "Place dark cards at the sides so the edges draw a line.",
+    "Use thick, rounded edges: thin flat glass has nothing to show.",
+    "Let coloured glass keep a pale colour, because light passes it twice."
+   ],
+   "numbers": [
+    "Refraction index: glass 1.5, crystal 1.52-1.6, ice 1.31",
+    "12 or more light bounces through glass"
+   ],
+   "tools": [
+    "Orion: crystal, ice or smoked_glass with quality studio and a background"
+   ],
+   "pitfalls": [
+    "Glass on a transparent layer with nothing behind it",
+    "Strong colour that turns nearly black"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "ازاز باين في الصورة"
+  },
+  {
+   "id": "clear_coat_layers",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "Two layers: paint under clear coat",
+   "when": "Cars, helmets, devices, sport products, glossy logos.",
+   "how": [
+    "Keep the paint below fairly rough, with its colour and flakes.",
+    "Add a smooth coat on top with its own sharp reflection.",
+    "Watch for two highlights at once: a wide one in the paint, a sharp one in the coat."
+   ],
+   "numbers": [
+    "Base roughness 0.3-0.4, coat 0.02-0.05",
+    "Flakes smaller than 1% of the object"
+   ],
+   "tools": [
+    "Orion: car_paint, enamel or lacquer",
+    "Blender: coat weight 1 on the principled shader"
+   ],
+   "pitfalls": [
+    "Flakes so large they look like glitter",
+    "Coat on a matte or soft material"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "طبقتين: لون تحت ورنيش"
+  },
+  {
+   "id": "light_inside_materials",
+   "area": "three_d_motion",
+   "level": "pro",
+   "name": "Materials that light goes into",
+   "when": "Wax, skin, jade, milk, marble, soap, sweets look like painted plaster.",
+   "how": [
+    "Turn on light scattering inside the surface, warm for food and skin.",
+    "Set the depth by real size: a candle glows deeper than a statue.",
+    "Put a light behind or beside the thin parts so they glow."
+   ],
+   "numbers": [
+    "Depth 0.05-0.15 of the object for wax, 0.02-0.05 for porcelain",
+    "Thin edges up to 2 stops brighter when lit from behind"
+   ],
+   "tools": [
+    "Orion: wax, jade, pearl, ceramic or silicone"
+   ],
+   "pitfalls": [
+    "So much scattering that the form loses its shape",
+    "Front light only"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "خامات النور بيدخل جواها"
+  },
+  {
+   "id": "thin_film_colours",
+   "area": "three_d_motion",
+   "level": "pro",
+   "name": "Colours that shift with the angle",
+   "when": "Pearl, oil, soap bubble, hologram, futuristic metal.",
+   "how": [
+    "Start from a neutral, fairly smooth surface.",
+    "Add a very thin film and change its thickness to choose the colours.",
+    "Turn the object or move the camera: a still frame shows only half of the effect."
+   ],
+   "numbers": [
+    "Film 250-600 nanometres",
+    "A turn of 20-40 degrees in a shot is enough to see it"
+   ],
+   "tools": [
+    "Orion: iridescent, pearl or liquid_metal; film sets the thickness"
+   ],
+   "pitfalls": [
+    "Rainbow over the brand colour",
+    "Using it on every object"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "الوان بتتغير مع الزاوية"
+  },
+  {
+   "id": "cloth_and_leather",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "Cloth and leather that feel real",
+   "when": "Fashion, furniture, bags, heritage brands.",
+   "how": [
+    "Give cloth a soft light edge where it turns away.",
+    "Show the weave or the grain at its true size; move closer instead of making it bigger.",
+    "Use low side light so the surface casts tiny shadows.",
+    "Add thickness and a stitched or rounded edge."
+   ],
+   "numbers": [
+    "Roughness 0.8-0.95 for cloth, 0.4-0.55 for leather",
+    "Grain visible from about 15% of the frame height"
+   ],
+   "tools": [
+    "Orion: velvet, fabric or leather; grain changes the pattern's size"
+   ],
+   "pitfalls": [
+    "Front light that flattens the weave",
+    "Cloth as shiny as plastic"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "قماش وجلد تحس بيهم"
+  },
+  {
+   "id": "stone_and_wood_scale",
+   "area": "three_d_motion",
+   "level": "basic",
+   "name": "Stone and wood at their true size",
+   "when": "Marble, concrete or wood looks like wallpaper or a toy.",
+   "how": [
+    "Decide how large the object is in real life.",
+    "Scale the veins or rings to that size.",
+    "Polish marble, leave concrete rough, give wood a thin varnish.",
+    "Turn the pattern a little from object to object."
+   ],
+   "numbers": [
+    "Marble roughness 0.1-0.2, concrete 0.8-0.95, varnished wood 0.35-0.45",
+    "3-7 veins across a slab"
+   ],
+   "tools": [
+    "Orion: marble, concrete or wood with grain 0.5-3"
+   ],
+   "pitfalls": [
+    "Veins at the same size on a ring and on a wall",
+    "The same pattern on every block"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "حجر وخشب بحجمهم الحقيقي"
+  },
+  {
+   "id": "bevel_every_edge",
+   "area": "three_d_motion",
+   "level": "basic",
+   "name": "Every edge catches light",
+   "when": "Hard surface models look like blocks.",
+   "how": [
+    "Round every edge a little, more on large objects.",
+    "Keep the rounding equal along one object.",
+    "Light from behind or the side so the rounded edge draws a thin line."
+   ],
+   "numbers": [
+    "Rounding 1-3% of the object's size",
+    "The bright edge is 1-4 px wide at 1080"
+   ],
+   "tools": [
+    "Orion: bevel on an object, corner and edge on a panel"
+   ],
+   "pitfalls": [
+    "Perfectly sharp corners",
+    "Rounding so large that it looks inflated"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "كل حافة لازم تمسك نور"
+  },
+  {
+   "id": "rim_light_reveal",
+   "area": "lighting",
+   "level": "advanced",
+   "name": "Reveal by rim light",
+   "when": "Teasers, dark luxury, a mark or product that should appear slowly.",
+   "how": [
+    "Start with both rim lights off and the shape only a hint.",
+    "Raise one strip from behind over the first beat.",
+    "Raise the second a little later, in the brand's other colour.",
+    "Add the soft front light last, just before the hero moment."
+   ],
+   "numbers": [
+    "First strip up in 20-30 frames, second 10-14 frames later",
+    "Front light 10-15% of the strips"
+   ],
+   "tools": [
+    "Orion: lights rim; or a list of lights with keys on power"
+   ],
+   "pitfalls": [
+    "Full front light from the first frame",
+    "Both strips at one strength"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "كشف الشكل بنور الحافة"
+  },
+  {
+   "id": "softbox_product_light",
+   "area": "lighting",
+   "level": "basic",
+   "name": "Softbox light for a product",
+   "when": "A product on a clean background.",
+   "how": [
+    "One large box high on one side as the key.",
+    "One tall strip on the other side for the edge.",
+    "One wide box above and behind to part it from the ground.",
+    "Use dark cards where a white product melts into a white ground."
+   ],
+   "numbers": [
+    "Key to fill about 3 to 1",
+    "Boxes as large as the product or larger"
+   ],
+   "tools": [
+    "Orion: lights softbox"
+   ],
+   "pitfalls": [
+    "Small lamps that leave hard dots on gloss",
+    "Equal light from all sides"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "اضاءة سوفت بوكس للمنتج"
+  },
+  {
+   "id": "light_beams_haze",
+   "area": "lighting",
+   "level": "pro",
+   "name": "Beams of light in thin haze",
+   "when": "Cinematic depth, a stage, a dramatic entrance.",
+   "how": [
+    "Add very thin haze in the whole space.",
+    "Use one narrow strong light from behind or above.",
+    "Let the subject cut the beam.",
+    "Keep the ground darker than the beam."
+   ],
+   "numbers": [
+    "Haze 0.1-0.35 in Orion",
+    "Beam 2-3 stops over the background"
+   ],
+   "tools": [
+    "Orion: haze with lights rim or dramatic and a background"
+   ],
+   "pitfalls": [
+    "Haze so thick that colours turn grey",
+    "Haze on a transparent layer, where it cannot show"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "شعاع نور في ضباب خفيف"
+  },
+  {
+   "id": "shadow_on_the_ground",
+   "area": "three_d_motion",
+   "level": "basic",
+   "name": "Things must touch the ground",
+   "when": "Objects float or look pasted in.",
+   "how": [
+    "Give the object a contact shadow, darkest where it touches.",
+    "Let the floor mirror it a little, blurred with distance.",
+    "Let the floor fade into the background, with no hard horizon.",
+    "If it should float, keep the shadow soft and apart, and let it move with the object."
+   ],
+   "numbers": [
+    "Contact shadow darkest within 2-3% of the object's height",
+    "Floor roughness 0.2-0.5"
+   ],
+   "tools": [
+    "Orion: floor with wet_floor or concrete; it fades into the background by itself"
+   ],
+   "pitfalls": [
+    "No shadow at all",
+    "A mirror floor brighter than the subject"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "لازم الجسم يلمس الارض"
+  },
+  {
+   "id": "true_colours_render",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "Brand colours through the render",
+   "when": "The orange turns pink or the logo looks washed out.",
+   "how": [
+    "Use a neutral view for brand work, and a film view only for mood.",
+    "Put the brand colour on the surface, not in strong light as well.",
+    "Keep the brightest light white or nearly white.",
+    "Compare a frame with the brand's colour code before the long render."
+   ],
+   "numbers": [
+    "A background should be within 2 steps of its code",
+    "Film view pales strong colours clearly"
+   ],
+   "tools": [
+    "Orion: quality studio keeps colours true; filmic true gives the film look"
+   ],
+   "pitfalls": [
+    "Coloured key light on a coloured logo",
+    "Judging colour on a bloom"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "الوان البراند بعد الرندر"
+  },
+  {
+   "id": "render_ladder",
+   "area": "three_d_motion",
+   "level": "advanced",
+   "name": "Draft, look, finish: the render ladder",
+   "when": "Any 3D shot longer than a second.",
+   "how": [
+    "Block the move in draft.",
+    "Render two or three single moments at good quality and judge them.",
+    "Fix light and material on those stills, never on the film.",
+    "Render one frame at the finished quality and size, and time it.",
+    "Multiply by the number of frames, tell the user, then render."
+   ],
+   "numbers": [
+    "24-30 fps; 10 s are 240-300 frames",
+    "96 samples with noise removal for a finished frame"
+   ],
+   "tools": [
+    "Orion: quality draft, good with only, then studio with full_size"
+   ],
+   "pitfalls": [
+    "A 4K render before anyone approved the look",
+    "Judging motion on a still"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "سلم الرندر من مسودة للنهائي"
+  },
+  {
+   "id": "bloom_with_care",
+   "area": "three_d_motion",
+   "level": "basic",
+   "name": "A little bloom, never fog",
+   "when": "Neon, screens, light edges and metal highlights.",
+   "how": [
+    "Let only the brightest points spill.",
+    "Set it on the brightest shot, then keep it for the whole film.",
+    "Turn it off and on again: if the first thing you notice is the glow, halve it."
+   ],
+   "numbers": [
+    "Bloom 0.15-0.3 in Orion, up to 0.4 for neon",
+    "Only what is brighter than white spills"
+   ],
+   "tools": [
+    "Orion: bloom on the scene"
+   ],
+   "pitfalls": [
+    "Glow over text, which makes it hard to read",
+    "Glow in place of light"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "توهج بسيط مش ضباب"
+  },
+  {
+   "id": "liquid_metal_motion",
+   "area": "three_d_motion",
+   "level": "pro",
+   "name": "Liquid metal that forms a mark",
+   "when": "Futuristic openers, music, technology, a mark being born.",
+   "how": [
+    "Begin with one slow drop or ribbon, close to the camera.",
+    "Let it stretch and lose its shape in the middle of the move.",
+    "Bring in the real mark under a wave of light while the liquid calms.",
+    "End on the exact logo, still, with one last highlight passing."
+   ],
+   "numbers": [
+    "Calm 1 s, stretch 1.5-2 s, lock in 8-12 frames, hold 1 s or more",
+    "Roughness 0.03-0.08 with a studio room"
+   ],
+   "tools": [
+    "Orion: liquid_metal, twist and lumpy on the drop, then reveal dissolve on the logo"
+   ],
+   "pitfalls": [
+    "The logo itself melting and staying bent",
+    "Fast camera and fast liquid together"
+   ],
+   "sources": [
+    {
+     "title": "Claude Opus 5.6, materials and render for Orion Alpha",
+     "url": "teacher:claude-opus-5-6"
+    }
+   ],
+   "name_ar": "معدن سايل بيكون اللوجو"
+  }
+ ]
+}

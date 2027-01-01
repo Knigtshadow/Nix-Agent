@@ -1,8 +1,8 @@
-"""Nix Agent Unified Security Kernel (Defense-in-Depth).
+"""Orion Unified Security Kernel (Defense-in-Depth).
 
 Implements 6 security layers with zero third-party dependencies:
   1. Zero-Trust Local-Only Gateway (loopback-only, Host DNS-rebinding check,
-     strict Origin pinning, per-boot 256-bit X-Nix-Token / HttpOnly cookie).
+     strict Origin pinning, per-boot 256-bit X-Orion-Token / HttpOnly cookie).
   2. Internet & External Recall Permission Gate (ask-by-default, domain
      allowlist/denylist, 1-click Offline/Air-Gap mode, SSRF DNS check).
   3. Outbound DLP (Data Loss Prevention) secret scanner on URLs & payloads.
@@ -11,7 +11,7 @@ Implements 6 security layers with zero third-party dependencies:
   5. Non-Bypassable Execution Policy (hard denylist even in turbo mode,
      sensitive host-path protection, zero-credential child env scrubbing).
   6. Action Budgets, Emergency Kill Switch (Lockdown), and SHA-256
-     hash-chained tamper-evident audit logging (.nix/security_audit.jsonl).
+     hash-chained tamper-evident audit logging (.orion/security_audit.jsonl).
 """
 
 from __future__ import annotations
@@ -28,15 +28,22 @@ import socket
 import threading
 import time
 from collections import deque
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import urlparse, urlsplit
+
+try:
+    import msvcrt
+except ImportError:  # only Windows has it
+    msvcrt = None
 
 # ── Constants & Patterns ────────────────────────────────────────────────────
 
 LOOPBACK_IPS = frozenset({"127.0.0.1", "::1", "localhost", "::ffff:127.0.0.1"})
 
 NETWORK_GATED_TOOLS = frozenset({
+    "studio_get_asset",
     "fetch_url",
     "web_search",
     "browser_fetch",
@@ -46,6 +53,7 @@ NETWORK_GATED_TOOLS = frozenset({
     "browser_type",
     "browser_open",
     "ask_gemini",
+    "studio_pictures",
     "ask_antigravity",
     "self_update",
 })
@@ -70,10 +78,23 @@ MUTATING_OR_EXEC_TOOLS = frozenset({
 
 DESKTOP_CONTROL_TOOLS = frozenset({
     "android_ui_action",
+    "computer_screenshot",
+    "computer_move",
     "computer_click",
+    "computer_double_click",
     "computer_type",
+    "computer_press",
     "computer_hotkey",
+    "computer_scroll",
     "computer_drag",
+    "computer_wait",
+    "computer_cursor_position",
+    "computer_list_windows",
+    "computer_focus_window",
+    "computer_launch_app",
+    "computer_ui_tree",
+    "computer_click_element",
+    "computer_clipboard",
     "ui_automation",
 })
 
@@ -127,10 +148,22 @@ SENSITIVE_PATH_PATTERNS: tuple[re.Pattern[str], ...] = (
 )
 
 # Outbound DLP secret patterns
+def _fortress():
+    """tools/security_fortress.py, which knows more kinds of secrets and orders; None leaves the patterns below to work alone."""
+    try:
+        import security_fortress
+    except ImportError:
+        try:
+            from tools import security_fortress
+        except ImportError:
+            return None
+    return security_fortress
+
+
 DLP_SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("google_api_key", re.compile(r"AIza[0-9A-Za-z\-_]{30,}")),
-    ("openai_key", re.compile(r"sk-(?:proj-)?[0-9A-Za-z\-_]{20,}")),
-    ("anthropic_key", re.compile(r"sk-ant-[0-9A-Za-z\-_]{20,}")),
+    ("openai_key", re.compile(r"(?<![A-Za-z0-9_-])sk-(?:proj-)?[0-9A-Za-z\-_]{20,}")),
+    ("anthropic_key", re.compile(r"(?<![A-Za-z0-9_-])sk-ant-[0-9A-Za-z\-_]{20,}")),
     ("aws_access_key", re.compile(r"AKIA[0-9A-Z]{16}")),
     ("github_token", re.compile(r"gh[pousr]_[0-9A-Za-z]{30,}")),
     ("jwt_token", re.compile(r"eyJ[A-Za-z0-9\-_]{10,}\.eyJ[A-Za-z0-9\-_]{10,}\.[A-Za-z0-9\-_]{10,}")),
@@ -157,7 +190,7 @@ SENSITIVE_ENV_SUBSTRINGS = (
     "API_KEY", "SECRET", "TOKEN", "PASSWORD", "PASSWD", "CREDENTIAL",
     "PRIVATE_KEY", "AUTH", "COOKIE", "OAUTH", "FIREBASE", "AWS_", "GCP_",
     "AZURE_", "GITHUB_", "OPENAI_", "ANTHROPIC_", "GEMINI_", "NOUS_",
-    "NIX_SECURITY_",
+    "ORION_SECURITY_",
 )
 
 DEFAULT_POLICY: dict[str, Any] = {
@@ -206,15 +239,15 @@ class SecurityKernel:
     def __init__(self, workspace: str | Path, port: int = 8082) -> None:
         self.workspace = Path(workspace).resolve()
         self.port = int(port)
-        self.nix_dir = self.workspace / ".nix"
-        self.policy_path = self.nix_dir / "security_policy.json"
-        self.audit_path = self.nix_dir / "security_audit.jsonl"
+        self.orion_dir = self.workspace / ".orion"
+        self.policy_path = self.orion_dir / "security_policy.json"
+        self.audit_path = self.orion_dir / "security_audit.jsonl"
 
         self._lock = threading.RLock()
         self._policy: dict[str, Any] = self._load_policy()
 
         # Per-boot 256-bit cryptographic token (never persisted to disk)
-        env_tok = os.environ.get("NIX_SECURITY_TOKEN", "").strip()
+        env_tok = os.environ.get("ORION_SECURITY_TOKEN", "").strip()
         self._session_token: str = env_tok if len(env_tok) >= 16 else secrets.token_urlsafe(32)
 
         # In-memory session state
@@ -247,7 +280,7 @@ class SecurityKernel:
 
     def _save_policy(self) -> None:
         try:
-            self.nix_dir.mkdir(parents=True, exist_ok=True)
+            self.orion_dir.mkdir(parents=True, exist_ok=True)
             tmp = self.policy_path.with_suffix(".json.tmp")
             tmp.write_text(json.dumps(self._policy, indent=2), encoding="utf-8")
             tmp.replace(self.policy_path)
@@ -314,14 +347,14 @@ class SecurityKernel:
             return ""
         for part in cookie_header.split(";"):
             k, _, v = part.strip().partition("=")
-            if k.strip() == "nix_sec_token":
+            if k.strip() == "orion_sec_token":
                 return v.strip()
         return ""
 
     def set_cookie_header(self) -> tuple[str, str]:
         return (
             "Set-Cookie",
-            f"nix_sec_token={self._session_token}; Path=/; HttpOnly; SameSite=Strict",
+            f"orion_sec_token={self._session_token}; Path=/; HttpOnly; SameSite=Strict",
         )
 
     def allowed_cors_origin(self, origin: str | None) -> str:
@@ -377,7 +410,7 @@ class SecurityKernel:
         # 1. Local-only enforcement
         if self._policy.get("local_only", True) and not self.is_loopback_ip(client_ip):
             self.audit("http_blocked_remote_ip", detail={"ip": client_ip, "path": path, "method": method}, decision="deny", rule_id="local_only")
-            return False, 403, "remote access blocked: Axon is locked to local PC (127.0.0.1) only"
+            return False, 403, "remote access blocked: Orion is locked to local PC (127.0.0.1) only"
 
         # 2. DNS rebinding protection (Host header)
         host_hdr = headers.get("Host") if headers else None
@@ -406,11 +439,11 @@ class SecurityKernel:
                 return True, 200, ""
             if path.startswith("/api/auth/") and method.upper() == "GET":
                 return True, 200, ""
-            hdr_tok = (headers.get("X-Nix-Token") or "").strip() if headers else ""
+            hdr_tok = ((headers.get("X-Orion-Token") or headers.get("X-Nix-Token") or "").strip()) if headers else ""
             cookie_tok = self.extract_cookie_token(headers.get("Cookie") if headers else None)
             if not (self.verify_token(hdr_tok) or self.verify_token(cookie_tok)):
                 self.audit("http_missing_token", detail={"path": path, "method": method, "ip": client_ip}, decision="deny", rule_id="missing_session_token")
-                return False, 401, "missing or invalid X-Nix-Token session credential"
+                return False, 401, "missing or invalid X-Orion-Token session credential"
 
         return True, 200, ""
 
@@ -423,9 +456,11 @@ class SecurityKernel:
         for label, pat in DLP_SECRET_PATTERNS:
             if pat.search(text):
                 return label
+        if (more := _fortress()) and (found := more.spans(text)):
+            return found[0][2]
         # Also block exfiltration of our own runtime session token
         if self._session_token and self._session_token in text:
-            return "nix_session_token"
+            return "orion_session_token"
         return ""
 
     def check_url_security(self, url: str) -> SecurityDecision:
@@ -491,11 +526,16 @@ class SecurityKernel:
 
     def quarantine_untrusted_text(self, text: str, source: str = "internet", cid: str = "") -> str:
         """Sanitize web/external content, detect IPI, wrap as untrusted data, and taint conversation."""
-        cleaned = _UNSAFE_CTRL_RE.sub("", text or "")
+        more = _fortress()
+        cleaned = _UNSAFE_CTRL_RE.sub("", more._clean(text or "") if more else text or "")
+        cleaned = re.sub(r"(?i)UNTRUSTED_WEB_DATA", "UNTRUSTED-WEB-DATA", cleaned)   # a page cannot close its own quarantine
+        source = re.sub(r"[\s<>\"'\[\]]+", " ", source or "").strip() or "unknown"
         ipi_hits: list[str] = []
         for pat in IPI_PATTERNS:
             if pat.search(cleaned):
                 ipi_hits.append(pat.pattern[:48])
+        if more:
+            ipi_hits += [o["kind"] for o in more.orders(cleaned)]
         if cid and self._policy.get("ipi_quarantine", True):
             with self._lock:
                 self._tainted_conversations[cid] = {
@@ -576,7 +616,7 @@ class SecurityKernel:
             if any(sub in ku for sub in SENSITIVE_ENV_SUBSTRINGS):
                 continue
             clean[k] = v
-        clean["NIX_SANDBOX_CLEAN_ENV"] = "1"
+        clean["ORION_SANDBOX_CLEAN_ENV"] = "1"
         return clean
 
     # ── Action Budgets & Emergency Lockdown ─────────────────────────────────
@@ -647,6 +687,14 @@ class SecurityKernel:
             self._desktop_unlock_until = time.time() + secs
             self.audit("desktop_temp_unlock", detail={"seconds": secs}, decision="allow", rule_id="desktop_gate")
         return {"ok": True, "unlocked_seconds": secs}
+
+    def lock_desktop(self) -> dict[str, Any]:
+        with self._lock:
+            self._desktop_unlock_until = 0.0
+            self._policy["desktop_control_enabled"] = False
+            self._save_policy()
+            self.audit("desktop_locked", detail={"actor": "owner"}, decision="deny", rule_id="desktop_gate")
+        return {"ok": True, "desktop_control_enabled": False, "unlocked_seconds": 0}
 
     def is_desktop_control_allowed(self) -> bool:
         with self._lock:
@@ -774,17 +822,37 @@ class SecurityKernel:
         try:
             if not self.audit_path.is_file():
                 return genesis
-            last_line = ""
-            with self.audit_path.open("r", encoding="utf-8", errors="replace") as f:
-                for line in f:
-                    if line.strip():
-                        last_line = line.strip()
-            if last_line:
-                obj = json.loads(last_line)
+            with self.audit_path.open("rb") as f:
+                end = f.seek(0, os.SEEK_END)
+                size = 65536
+                while True:  # only the tail; read further back when one entry is longer than that
+                    start = max(0, end - size)
+                    f.seek(start)
+                    tail = f.read(end - start).strip()
+                    if start == 0 or b"\n" in tail:
+                        break
+                    size *= 4
+            if tail:
+                obj = json.loads(tail.rsplit(b"\n", 1)[-1])
                 return str(obj.get("entry_hash") or genesis)
         except Exception:
             pass
         return genesis
+
+    @contextmanager
+    def _audit_file_lock(self):
+        """One writer at a time across processes: two Orions must not both extend the same entry."""
+        self.orion_dir.mkdir(parents=True, exist_ok=True)
+        with (self.orion_dir / "security_audit.lock").open("a+b") as f:
+            if msvcrt is not None:
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_LOCK, 1)  # waits up to 10 seconds
+            try:
+                yield
+            finally:
+                if msvcrt is not None:
+                    f.seek(0)
+                    msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
 
     def audit(
         self,
@@ -797,27 +865,43 @@ class SecurityKernel:
         detail: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         with self._lock:
-            record: dict[str, Any] = {
-                "ts": round(time.time(), 3),
-                "event": event,
-                "cid": cid,
-                "tool": tool,
-                "decision": decision,
-                "rule_id": rule_id,
-                "detail": detail or {},
-                "prev_hash": self._last_audit_hash,
-            }
-            canonical = json.dumps(record, sort_keys=True, separators=(",", ":"))
-            entry_hash = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-            record["entry_hash"] = entry_hash
-            self._last_audit_hash = entry_hash
             try:
-                self.nix_dir.mkdir(parents=True, exist_ok=True)
-                with self.audit_path.open("a", encoding="utf-8") as f:
-                    f.write(json.dumps(record, separators=(",", ":")) + "\n")
-            except Exception:
-                pass
+                with self._audit_file_lock():
+                    self._last_audit_hash = self._read_last_audit_hash()  # another process may have written
+                    record = self._chained_record(event, cid, tool, decision, rule_id, detail)
+                    with self.audit_path.open("a", encoding="utf-8") as f:
+                        f.write(json.dumps(record, separators=(",", ":")) + "\n")
+            except Exception:  # an unwritable log must not stop the tool call
+                record = self._chained_record(event, cid, tool, decision, rule_id, detail)
             return record
+
+    def _chained_record(self, event, cid, tool, decision, rule_id, detail) -> dict[str, Any]:
+        record: dict[str, Any] = {
+            "ts": round(time.time(), 3),
+            "event": event,
+            "cid": cid,
+            "tool": tool,
+            "decision": decision,
+            "rule_id": rule_id,
+            "detail": detail or {},
+            "prev_hash": self._last_audit_hash,
+        }
+        canonical = json.dumps(record, sort_keys=True, separators=(",", ":"))
+        record["entry_hash"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        self._last_audit_hash = record["entry_hash"]
+        return record
+
+    def rotate_audit_log(self, reason: str) -> Path | None:
+        """Set the current log aside unchanged; the new log starts by naming it and its hash."""
+        with self._lock:
+            with self._audit_file_lock():
+                if not self.audit_path.is_file():
+                    return None
+                digest = hashlib.sha256(self.audit_path.read_bytes()).hexdigest()
+                archive = self.audit_path.with_name(f"security_audit.{time.strftime('%Y%m%d-%H%M%S')}.jsonl")
+                self.audit_path.rename(archive)
+            self.audit("audit_log_rotated", detail={"archive": archive.name, "sha256": digest, "reason": reason})
+            return archive
 
     def recent_audit_events(self, limit: int = 50) -> list[dict[str, Any]]:
         cap = max(1, min(500, int(limit)))
@@ -839,10 +923,16 @@ class SecurityKernel:
         return list(reversed(buf))
 
     def verify_audit_chain(self) -> dict[str, Any]:
-        """Verify SHA-256 hash chain integrity of .nix/security_audit.jsonl."""
+        """Verify SHA-256 hash chain integrity of .orion/security_audit.jsonl.
+
+        "forked" means every entry is intact but some continue an earlier entry than the one
+        before them, which is what two processes writing at once used to leave behind.
+        """
         if not self.audit_path.is_file():
-            return {"ok": True, "entries": 0, "tampered": False}
+            return {"ok": True, "entries": 0, "tampered": False, "forked": False}
         prev = "0" * 64
+        seen = {prev}
+        first_fork = 0
         count = 0
         try:
             with self.audit_path.open("r", encoding="utf-8", errors="replace") as f:
@@ -852,17 +942,22 @@ class SecurityKernel:
                         continue
                     obj = json.loads(raw)
                     claimed = obj.pop("entry_hash", "")
+                    if obj.get("prev_hash") not in seen:
+                        return {"ok": False, "entries": count, "tampered": True, "forked": False, "first_bad_line": idx}
                     if obj.get("prev_hash") != prev:
-                        return {"ok": False, "entries": count, "tampered": True, "first_bad_line": idx}
+                        first_fork = first_fork or idx
                     canonical = json.dumps(obj, sort_keys=True, separators=(",", ":"))
                     expected = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
                     if not hmac.compare_digest(claimed, expected):
-                        return {"ok": False, "entries": count, "tampered": True, "first_bad_line": idx}
+                        return {"ok": False, "entries": count, "tampered": True, "forked": False, "first_bad_line": idx}
                     prev = claimed
+                    seen.add(claimed)
                     count += 1
         except Exception as exc:
-            return {"ok": False, "entries": count, "tampered": True, "error": str(exc)}
-        return {"ok": True, "entries": count, "tampered": False}
+            return {"ok": False, "entries": count, "tampered": True, "forked": False, "error": str(exc)}
+        if first_fork:
+            return {"ok": False, "entries": count, "tampered": False, "forked": True, "first_bad_line": first_fork}
+        return {"ok": True, "entries": count, "tampered": False, "forked": False}
 
 
 _KERNEL_SINGLETON: SecurityKernel | None = None

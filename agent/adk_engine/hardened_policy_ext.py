@@ -1,6 +1,6 @@
-"""Hardened policy, auth, and hardware-acceleration utilities for Nix-Agent-2.
+"""Hardened policy, auth, and hardware-acceleration utilities for Orion.
 
-Addresses all P0/P1 findings from the Nix Agent 3 audit:
+Addresses all P0/P1 findings from the Orion 3 audit:
 - Flag-prefix bypass prevention for python/node/git commands
 - Windows drive-letter (C:\, D:\) and UNC (\\server\share) path containment
 - Constant-time API token verification (hmac.compare_digest)

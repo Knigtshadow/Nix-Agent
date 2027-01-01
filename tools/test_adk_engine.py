@@ -1,4 +1,4 @@
-"""Unit tests for Nix Agent 2 ADK Multi-Agent Engine."""
+"""Unit tests for Orion ADK Multi-Agent Engine."""
 
 from __future__ import annotations
 
@@ -122,7 +122,7 @@ def test_adk_memory_bridge_and_studio_protocol(tmp_path: Path) -> None:
     ev = AgentEvent(kind="plan", agent="OrchestratorAgent", message="Ready")
     sse = format_sse_event(ev).decode("utf-8")
     assert "event: plan" in sse and "OrchestratorAgent" in sse
-    assert "nix-studio" in STUDIO_PROTOCOL_SPEC["clients"]
+    assert "orion-studio" in STUDIO_PROTOCOL_SPEC["clients"]
 
 
 def test_auto_selector_and_all_four_domains_with_real_media(tmp_path: Path) -> None:

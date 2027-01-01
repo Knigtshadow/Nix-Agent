@@ -1,4 +1,4 @@
-"""Human-in-the-loop Draft Skills Manager for Nix-Agent-2.
+"""Human-in-the-loop Draft Skills Manager for Orion.
 
 Prevents skill poisoning: self-authored skills are saved under learned/ with
 status: draft and excluded from production matching until explicitly promoted.

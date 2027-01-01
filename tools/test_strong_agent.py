@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for Nix Agent 2 strong agent pillars (MemoryBank, LocalWorkers, LoopAgent, UIBridge)."""
+"""Tests for Orion strong agent pillars (MemoryBank, LocalWorkers, LoopAgent, UIBridge)."""
 from __future__ import annotations
 
 import json
@@ -25,7 +25,7 @@ import gemini_cli_brain as gcli
 
 class TestMemoryBank(unittest.TestCase):
     def test_working_declarative_and_procedural_memory(self):
-        tmp = Path(tempfile.mkdtemp(prefix="nix-mb-"))
+        tmp = Path(tempfile.mkdtemp(prefix="orion-mb-"))
         try:
             bank = mb.MemoryBank(tmp / "mb.db")
             wm = bank.update_working_memory(
@@ -55,7 +55,7 @@ class TestMemoryBank(unittest.TestCase):
 
 class TestLocalWorkers(unittest.TestCase):
     def test_asset_indexer_and_specialist_router(self):
-        tmp = Path(tempfile.mkdtemp(prefix="nix-lw-"))
+        tmp = Path(tempfile.mkdtemp(prefix="orion-lw-"))
         try:
             (tmp / "a_roll").mkdir()
             (tmp / "b_roll").mkdir()
@@ -91,7 +91,7 @@ class TestLocalWorkers(unittest.TestCase):
 
 class TestLoopAgentAndVerification(unittest.TestCase):
     def test_loop_agent_self_corrects_and_records_reflection(self):
-        tmp = Path(tempfile.mkdtemp(prefix="nix-la-"))
+        tmp = Path(tempfile.mkdtemp(prefix="orion-la-"))
         try:
             bank = mb.MemoryBank(tmp / "mb.db")
             agent = la.LoopAgent(memory_bank=bank, max_iterations=3)
@@ -125,7 +125,7 @@ class TestLoopAgentAndVerification(unittest.TestCase):
 
 class TestUIBridge(unittest.TestCase):
     def test_prompt_build_dry_submit_and_ingest(self):
-        tmp = Path(tempfile.mkdtemp(prefix="nix-uib-"))
+        tmp = Path(tempfile.mkdtemp(prefix="orion-uib-"))
         try:
             (tmp / "script.py").write_text("x = 1\n", encoding="utf-8")
             p_res = uib.build_gemini_ui_prompt("Add greet function", tmp, session_id="ui-1")
@@ -136,7 +136,7 @@ class TestUIBridge(unittest.TestCase):
             self.assertEqual(sub["status"], "success")
             self.assertTrue(sub["data"]["dry_run"])
 
-            gem_reply = '<nix_file path="greet.py">\ndef hi():\n    return "hi"\n</nix_file>'
+            gem_reply = '<orion_file path="greet.py">\ndef hi():\n    return "hi"\n</orion_file>'
             ing = uib.ingest_gemini_response(gem_reply, tmp, dry_run=False)
             self.assertEqual(ing["status"], "success")
             self.assertTrue((tmp / "greet.py").is_file())
@@ -151,11 +151,11 @@ class TestGeminiCliBrain(unittest.TestCase):
         self.assertFalse(st["uses_antigravity"])
         self.assertFalse(st["uses_api_key"])
 
-        tmp = Path(tempfile.mkdtemp(prefix="nix-gcli-"))
+        tmp = Path(tempfile.mkdtemp(prefix="orion-gcli-"))
         try:
             bank = mb.MemoryBank(tmp / "mb.db")
             def _fake_gen(prompt: str, model: str, ws: Path):
-                return True, '<nix_file path="demo.py">\ndef run():\n    return 123\n</nix_file>', ""
+                return True, '<orion_file path="demo.py">\ndef run():\n    return 123\n</orion_file>', ""
 
             res = gcli.run_local_gemini_task(
                 session_id="gcli-1",

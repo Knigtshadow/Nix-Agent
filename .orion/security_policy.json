@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "local_only": true,
+  "require_session_token": true,
+  "internet_permission_mode": "ask_always",
+  "offline_mode": false,
+  "allowed_domains": [],
+  "blocked_domains": [],
+  "block_ssrf_loopback": true,
+  "dlp_scan_outbound": true,
+  "ipi_quarantine": true,
+  "hard_deny_destructive": true,
+  "zero_credential_subprocesses": true,
+  "desktop_control_enabled": false,
+  "lockdown": false,
+  "action_budgets": {
+    "commands_per_turn": 12,
+    "writes_per_turn": 25,
+    "network_per_turn": 6,
+    "commands_per_minute": 30
+  }
+}

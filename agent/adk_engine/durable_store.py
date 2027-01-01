@@ -1,4 +1,4 @@
-"""SQLite-Backed Durable Execution Store for Nix-Agent-2 (DBOS-Pattern Crash Recovery & HITL Interrupts).
+"""SQLite-Backed Durable Execution Store for Orion (DBOS-Pattern Crash Recovery & HITL Interrupts).
 
 Runs natively on Windows and Android Termux with zero external servers (pure Python sqlite3 + WAL mode):
 - Checkpoints every workflow run and individual step (LLM call, FFmpeg render, MCP tool) to disk.

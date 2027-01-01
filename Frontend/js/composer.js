@@ -5,6 +5,49 @@
   const input = () => $('#input');
   let queued = null;
 
+  /* ---------- drafts ---------- */
+  /* One unsent message per chat. The text is kept on disk; files and mentions last until the window closes. */
+  function draftBook(store) {
+    let texts = store.json('orion.drafts', {});
+    const extras = new Map();
+    const read = key => ({ text: texts[key] || '', attachments: [...(extras.get(key)?.attachments || [])], calls: [...(extras.get(key)?.calls || [])] });
+    function save(key, { text, attachments, calls }) {
+      texts = store.json('orion.drafts', {}); /* another window may have saved since */
+      delete texts[key]; /* written again at the end, so the oldest is the first to go */
+      if (text.trim()) texts[key] = text;
+      attachments.length || calls.length ? extras.set(key, { attachments: [...attachments], calls: [...calls] }) : extras.delete(key);
+      Object.keys(texts).slice(0, -50).forEach(k => delete texts[k]);
+      store.setJson('orion.drafts', texts);
+    }
+    return {
+      read, save,
+      has: key => key in texts || extras.has(key),
+      add(key, d) { const was = read(key); save(key, { text: [was.text, d.text].filter(s => s.trim()).join('\n'), attachments: [...was.attachments, ...d.attachments], calls: [...was.calls, ...d.calls] }); },
+      move(from, to) { const d = read(from); save(from, { text: '', attachments: [], calls: [] }); save(to, d); }
+    };
+  }
+  /* end of draftBook */
+  const book = draftBook(store);
+  let shown = 'new', saving = 0; /* the chat whose draft is in the box */
+  function keepDraft() {
+    clearTimeout(saving);
+    book.save(shown, { text: input().value, attachments: state.attachments, calls: state.calls });
+  }
+  function loadDraft(key) {
+    shown = key;
+    const d = book.read(key);
+    input().value = d.text; state.attachments = d.attachments; state.calls = d.calls;
+    dropSuggest(); paintChips(); grow(); sync();
+  }
+  on('chat-switched', () => { const key = state.cid || 'new'; if (key !== shown) { keepDraft(); loadDraft(key); } });
+  /* a new chat has its id now: what was typed or queued meanwhile belongs to it */
+  on('chat-created', ({ cid, here }) => {
+    if (queued && queued.cid === null) queued.cid = cid;
+    if (here && shown === 'new') { keepDraft(); book.move('new', cid); shown = cid; }
+  });
+  on('chat-deleted', cid => book.save(cid, { text: '', attachments: [], calls: [] }));
+  addEventListener('pagehide', keepDraft);
+
   /* ---------- models and permissions ---------- */
   const current = () => state.models.find(m => m.id === state.model);
 
@@ -14,11 +57,12 @@
     /* a variant id fixes the level; keep the request in step with the label */
     if (m && N.modelNames.idEffort(m)) state.effort = N.modelNames.idEffort(m);
     const efforts = (m && m.efforts) || [];
-    const duo = state.model === 'nix-orchestrator' ? N.picker.duoHtml() : '';
-    $('#modelBtn').title = duo ? N.picker.duoText() + ' (Ctrl+/)' : 'Select model (Ctrl+/)';
+    const duo = N.picker.duoHtml();   /* '' unless the model is a pair */
+    $('#modelBtn').title = $('#modelBtn').dataset.title = duo ? N.picker.duoText() + ' (Ctrl+/)' : 'Select model (Ctrl+/)';
     $('#modelBtn').innerHTML = duo ? `<span class="name">${esc(name)}</span>${duo}${N.icon('chevDown')}` : `${N.modelNames.vendor(name, m && m.provider)}<span class="name">${esc(name)}</span>${efforts.length ? `<span class="sub">${esc(state.effort)}</span>` : ''}${N.icon('chevDown')}`;
     const perm = state.permModes.find(p => p.id === state.permMode);
     $('#permBtn').innerHTML = `${N.icon('shield')}<span class="name">${esc(perm ? perm.label : state.permMode)}</span>${N.icon('chevDown')}`;
+    N.picker?.markLow();
   }
 
   async function loadModels() {
@@ -67,16 +111,44 @@
     box.oninput = () => rows.forEach((r, i) => (r.hidden = !names[i].toLowerCase().includes(box.value.trim().toLowerCase())));
     box.focus();
   }
+  /* Focus folder: a sub-folder of the project the user is working in. Stored per project in
+     localStorage; "Main source" clears it and returns to the project root. */
+  const focusKey = () => 'orion-focus:' + state.project;
+  const getFocus = () => { try { return localStorage.getItem(focusKey()) || ''; } catch (_) { return ''; } };
+  function setFocus(path) {
+    try { path ? localStorage.setItem(focusKey(), path) : localStorage.removeItem(focusKey()); } catch (_) {}
+    paintHomebar();
+  }
+  function focusPillHtml() {
+    const f = getFocus();
+    const label = f ? f.split(/[\\/]/).filter(Boolean).pop() : 'Main source';
+    return `<button class="pill focus-pill${f ? ' on' : ''}" data-h="focus" title="${esc(f || 'Main source')}">${N.icon('folderOpen')}<span class="name">Focus: ${esc(label)}</span>${N.icon('chevDown')}</button>`;
+  }
+  async function focusMenu(btn) {
+    const f = getFocus();
+    menu(btn, [
+      { label: 'Main source', hint: 'Back to the whole project', icon: 'back', checked: !f, run: () => setFocus('') },
+      { label: 'Choose a folder…', hint: f ? 'Currently: ' + f : 'Pick the folder to work on', icon: 'folderOpen', checked: !!f,
+        run: async () => {
+          try {
+            const { path } = await api.post('/api/projects/pick', {});
+            if (path) setFocus(path);
+          } catch (_) {}
+        } }
+    ]);
+  }
   function paintHomebar() {
     const bar = $('#homebar');
     bar.innerHTML = `<button class="pill" data-h="computer">${N.icon('laptop')}<span class="name">This Computer</span>${N.icon('chevDown')}</button>` +
       `<button class="pill" data-h="project">${N.icon('folder')}<span class="name">${esc(state.project || 'No Project')}</span>${N.icon('chevDown')}</button>` +
-      (state.project ? `<button class="pill" data-h="checkout">${N.icon('fork')}<span class="name">Local Checkout</span>${N.icon('chevDown')}</button>` : '');
+      (state.project ? `<button class="pill" data-h="checkout">${N.icon('fork')}<span class="name">Local Checkout</span>${N.icon('chevDown')}</button>` : '') +
+      (state.project ? focusPillHtml() : '');
     bar.onclick = async e => {
       const b = e.target.closest('[data-h]');
       if (!b) return;
       N.picker.close();
-      if (b.dataset.h === 'project') projectMenu(b);
+      if (b.dataset.h === 'focus') focusMenu(b);
+      else if (b.dataset.h === 'project') projectMenu(b);
       /* these two have one real choice each, and say what it is */
       else if (b.dataset.h === 'computer') menu(b, [{ label: 'This Computer', hint: 'Tools and commands run on this PC', checked: true }]);
       else {
@@ -210,10 +282,12 @@
       $('button', el).onclick = () => { queued = null; sync(); };
       q.appendChild(el);
     }
+    clearTimeout(saving); saving = setTimeout(keepDraft, 300);
   }
 
   function grow() {
     const t = input();
+    t.dir = N.dirOf(t.value);
     t.style.height = 'auto';
     t.style.height = Math.min(t.scrollHeight, 220) + 'px';
   }
@@ -246,10 +320,21 @@
     if (state.run) {
       if (state.run.cid !== state.cid) return toast('Another conversation is still running');
       queued = { text, attachments, calls, cid: state.cid };
-      if (store.get('nix.queueMode', 'queue') === 'now') N.chat.stop(); // the queued message goes as soon as this run ends
+      if (store.get('orion.queueMode', 'queue') === 'now') N.chat.stop(); // the queued message goes as soon as this run ends
     } else dispatch(text, attachments, calls);
     t.value = ''; state.attachments = []; state.calls = [];
     dropSuggest(); closeMenu(); paintChips(); grow(); sync();
+  }
+
+  /* Stop: the message that waited goes back into the box, neither sent nor lost. */
+  function unqueue() {
+    if (!queued) return;
+    const t = input(), back = queued;
+    queued = null;
+    t.value = [back.text, t.value].filter(s => s.trim()).join('\n');
+    state.attachments = [...back.attachments, ...state.attachments];
+    state.calls = [...back.calls, ...state.calls];
+    paintChips(); grow(); sync();
   }
 
   /* A task asked for by voice: sent or queued without touching what is typed. */
@@ -264,8 +349,8 @@
     if (!queued) return sync();
     const next = queued;
     queued = null;
-    if (next.cid === state.cid || next.cid === null) dispatch(next.text, next.attachments, next.calls);
-    else { input().value = next.text; grow(); }
+    if (next.cid === state.cid) dispatch(next.text, next.attachments, next.calls);
+    else { book.add(next.cid || 'new', next); N.sidebar.render(); toast('Your waiting message is kept as a draft in its chat'); }
     sync();
   });
   on('run-state', sync);
@@ -314,7 +399,7 @@
         if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey) { e.preventDefault(); return choose(suggest.items[suggest.i].item); }
         if (e.key === 'Escape') { e.preventDefault(); if (scope) { scope = ''; return updateSuggestions(); } return dropSuggest(); }
       }
-      const needsMod = store.get('nix.sendKey', 'enter') === 'mod';
+      const needsMod = store.get('orion.sendKey', 'enter') === 'mod';
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && (!needsMod || e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); }
     });
     t.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); upload(f); } });
@@ -322,14 +407,30 @@
     box.addEventListener('dragleave', () => box.classList.remove('drag'));
     box.addEventListener('drop', e => { e.preventDefault(); box.classList.remove('drag'); upload([...e.dataTransfer.files]); });
     $('#sendBtn').onclick = submit;
-    $('#stopBtn').onclick = () => { queued = null; N.chat.stop(); };
+    /* AI Prompt and Refinement: the draft is rewritten into a gap-free brief in place, so the user can review it before sending */
+    $('#refineBtn').onclick = async () => {
+      const box = input(), draft = box.value.trim();
+      if (!draft) return toast('Write a draft first, then press AI Prompt & Refine');
+      const btn = $('#refineBtn');
+      btn.disabled = true; btn.classList.add('busy');
+      try {
+        const d = await api.post('/api/prompt/refine', { text: draft });
+        box.value = d.text || draft;
+        box.dispatchEvent(new Event('input'));
+        box.focus();
+        toast('Prompt refined. Review it, then send.');
+      } catch (e) { toast(e.message || 'Refinement failed'); }
+      finally { btn.disabled = false; btn.classList.remove('busy'); }
+    };
+    $('#stopBtn').onclick = () => { unqueue(); N.chat.stop(); };
     $('#addBtn').onclick = addMenu;
     $('#modelBtn').onclick = () => N.picker.open();
     $('#permBtn').onclick = permMenu;
     $('#micBtn').onclick = toggleMic;
     $('#fileInput').onchange = e => { upload([...e.target.files]); e.target.value = ''; };
-    paintPills(); sync();
+    loadDraft('new');
+    paintPills();
   }
 
-  N.composer = { init, use, loadModels, loadPermissions, setPermission, paintPills, say };
+  N.composer = { init, use, loadModels, loadPermissions, setPermission, paintPills, say, hasDraft: cid => cid !== shown && book.has(cid) };
 })();

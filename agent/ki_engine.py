@@ -1,6 +1,6 @@
-"""Nix Agent Dual-Tier Knowledge Items (KI) Subsystem (stdlib only).
+"""Orion Dual-Tier Knowledge Items (KI) Subsystem (stdlib only).
 
-Implements Nix Agent's dual-tier persistent knowledge architecture:
+Implements Orion's dual-tier persistent knowledge architecture:
   - Tier 1 (data/brain/<conv_id>/logs/overview.txt): immutable chronological
     episodic execution logs written per conversation turn.
   - Tier 2 (data/knowledge/<topic>/metadata.json + artifacts/*.md): distilled
@@ -135,7 +135,7 @@ class DualTierKnowledgeStore:
         self._synthesizer = synthesizer
         self._executor = ThreadPoolExecutor(
             max_workers=max(1, min(int(max_workers), 4)),
-            thread_name_prefix="nix-knowledge-subagent",
+            thread_name_prefix="orion-knowledge-subagent",
         )
         self.brain_dir.mkdir(parents=True, exist_ok=True)
         self.knowledge_dir.mkdir(parents=True, exist_ok=True)
@@ -150,20 +150,20 @@ class DualTierKnowledgeStore:
         self._executor.shutdown(wait=wait)
 
     def _seed_architecture_ki(self) -> None:
-        meta_path = self.knowledge_dir / "nix_desktop_android_parity" / "metadata.json"
+        meta_path = self.knowledge_dir / "orion_desktop_android_parity" / "metadata.json"
         if meta_path.is_file():
             return
         try:
             self.consolidate_ki(
-                topic="nix_desktop_android_parity",
+                topic="orion_desktop_android_parity",
                 summary=(
-                    "Nix Agent Thin-Shell + Shared Hub architecture & Clean-Room Android Desktop-Parity "
+                    "Orion Thin-Shell + Shared Hub architecture & Clean-Room Android Desktop-Parity "
                     "blueprint (4-Zone BREAKPOINTS_V2, 4-Backend HarnessTransport, 33ms Frame Coalescer, SEP-1865 MCP Apps, "
                     "A2UI Native Compose, StrongBox Approval Gate, and WAL SQLite + Thought Signature persistence)."
                 ),
                 artifact_name="architecture_blueprint.md",
                 markdown_content=(
-                    "# Nix Agent Desktop & Clean-Room Android Parity Architecture\n\n"
+                    "# Orion Desktop & Clean-Room Android Parity Architecture\n\n"
                     "## 1. Thin-Shell & Shared Hub Pattern\n"
                     "- **Desktop**: Thin launcher + shared hub over ConnectRPC, SSE, and WebSockets.\n"
                     "- **Wire Race Mitigations**: Guard against premature EOFs with monotonic `seq_id` cursor replay.\n\n"
@@ -173,10 +173,10 @@ class DualTierKnowledgeStore:
                     "- **Zone 3**: Per-Conversation Overview Panel (Review +added/-deleted, Files, Terminal, Plugins).\n"
                     "- **Zone 4**: Tabbed Side Panel (Preview vs. Pinned tabs, Diff Review, Swarm Board, Built-in Browser).\n\n"
                     "## 3. Pluggable Dual-Engine Backend\n"
-                    "- **Nix CLI Main Agent**: Streaming NDJSON autonomous runtime with native session resume.\n"
-                    "- **Nix Native Agent**: Full tool-calling loop powered by Nous Portal (Hermes proxy :8645 or direct API) and Direct Gemini API.\n"
+                    "- **Orion CLI Main Agent**: Streaming NDJSON autonomous runtime with native session resume.\n"
+                    "- **Orion Native Agent**: Full tool-calling loop powered by Nous Portal (Hermes proxy :8645 or direct API) and Direct Gemini API.\n"
                 ),
-                source_refs=["research/nix_agent_android_parity_2026"],
+                source_refs=["research/orion_agent_android_parity_2026"],
             )
         except Exception:  # noqa: BLE001
             pass

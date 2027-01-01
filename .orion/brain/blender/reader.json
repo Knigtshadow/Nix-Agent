@@ -1,0 +1,18 @@
+{
+ "form": "int4_fine",
+ "megabytes": 53,
+ "ms": 10.4,
+ "right": {
+  "1": 330,
+  "3": 427,
+  "5": 467
+ },
+ "of": 655,
+ "whole_one": {
+  "1": 335,
+  "3": 433,
+  "5": 470
+ },
+ "reader": "6b0545a08561c1261e43fa5a54074e3e89e70aa59e0bba57b476bba56786250c",
+ "tokens": "f499ea8f3bbc1d8bb86637315aa370755a31c844ad5ca5a17fe686b176e9a360"
+}

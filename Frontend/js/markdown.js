@@ -47,9 +47,22 @@
 
   const cells = row => row.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, '|'));
 
-  function md(src) {
+  /* Which way a piece of text runs: by its words, so a Latin name or code at the start does not flip Arabic. */
+  const RTL = /[\p{Script=Arabic}\p{Script=Hebrew}]/gu;
+  function dirOf(text) {
+    const words = String(text || '').replace(/`[^`]*`|https?:\/\/\S+/g, '');
+    const rtl = (words.match(RTL) || []).length;
+    if (!rtl) return 'ltr';
+    return rtl >= (words.match(/\p{Script=Latin}/gu) || []).length || /^\P{L}*[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(words) ? 'rtl' : 'ltr';
+  }
+  const dir = text => dirOf(text) === 'rtl' ? ' dir="rtl"' : '';
+
+  const md = src => blocks(src).map(b => b.html).join('');
+
+  /* One { html, end } per block; `end` is the line after it. */
+  function blocks(src) {
     const lines = String(src || '').replace(/\r\n?/g, '\n').split('\n');
-    const out = [];
+    const out = { list: [], push(html) { this.list.push({ html, end: i }); } };
     let i = 0, m;
     const blockStart = l => /^(\s*```|#{1,6}\s|>\s?|\s*([-*+]|\d+[.)])\s|\s*(---|\*\*\*)\s*$)/.test(l);
     while (i < lines.length) {
@@ -63,18 +76,18 @@
         out.push(codeBlock(body.join('\n'), m[1]));
       } else if ((m = line.match(/^(#{1,6})\s+(.*)/))) {
         const n = Math.min(m[1].length, 4);
-        out.push(`<h${n}>${inline(m[2])}</h${n}>`); i++;
+        i++; out.push(`<h${n}${dir(m[2])}>${inline(m[2])}</h${n}>`);
       } else if (/^\s*(---|\*\*\*)\s*$/.test(line)) {
-        out.push('<hr>'); i++;
+        i++; out.push('<hr>');
       } else if (line.includes('|') && /^\s*\|?\s*:?-{2,}[\s|:-]*$/.test(lines[i + 1] || '')) {
         const head = cells(line), rows = [];
         i += 2;
         while (i < lines.length && lines[i].includes('|') && lines[i].trim()) rows.push(cells(lines[i++]));
-        out.push(`<div class="md-table"><table><thead><tr>${head.map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${head.map((_, k) => `<td>${inline(r[k] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+        out.push(`<div class="md-table"${dir(head.concat(...rows).join(' '))}><table><thead><tr>${head.map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${head.map((_, k) => `<td>${inline(r[k] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
       } else if (/^>\s?/.test(line)) {
         const q = [];
         while (i < lines.length && /^>\s?/.test(lines[i])) q.push(lines[i++].replace(/^>\s?/, ''));
-        out.push(`<blockquote>${md(q.join('\n'))}</blockquote>`);
+        out.push(`<blockquote${dir(q.join(' '))}>${md(q.join('\n'))}</blockquote>`);
       } else if ((m = line.match(/^(\s*)([-*+]|\d+[.)])\s+/))) {
         const ordered = /\d/.test(m[2]), base = m[1].length, items = [];
         while (i < lines.length) {
@@ -88,15 +101,54 @@
         }
         const tag = ordered ? 'ol' : 'ul';
         const start = ordered && parseInt(m[2], 10) !== 1 ? ` start="${parseInt(m[2], 10)}"` : '';
-        out.push(`<${tag}${start}>${items.map(it => `<li>${inline(it[0])}${it.length > 1 ? md(it.slice(1).join('\n')) : ''}</li>`).join('')}</${tag}>`);
+        out.push(`<${tag}${start}${dir(items.flat().join(' '))}>${items.map(it => `<li>${inline(it[0])}${it.length > 1 ? md(it.slice(1).join('\n')) : ''}</li>`).join('')}</${tag}>`);
       } else {
         const p = [line];
         i++;
         while (i < lines.length && lines[i].trim() && !blockStart(lines[i]) && !(lines[i].includes('|') && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1] || ''))) p.push(lines[i++]);
-        out.push(`<p>${p.map(inline).join('<br>')}</p>`);
+        out.push(`<p${dir(p.join(' '))}>${p.map(inline).join('<br>')}</p>`);
       }
     }
-    return out.join('');
+    return out.list;
+  }
+
+  /* A reply that is still growing. Blocks that nothing later can change are left behind, so each call reads only the end.
+     `from` is the index of the first block in `list`. */
+  function mdFeed(s, raw) {
+    if (s.head === undefined || !raw.startsWith(s.head)) { s.head = ''; s.kept = 0; }
+    const src = raw.slice(s.head.length), list = blocks(src), from = s.kept;
+    if (!src.includes('\r')) {
+      const lines = src.split('\n');
+      let n = 0;
+      /* a block is settled once the two lines after it are complete: a table needs both to show itself */
+      while (n < list.length && list[n].end <= lines.length - 3) n++;
+      if (n) { s.head += lines.slice(0, list[n - 1].end).join('\n') + '\n'; s.kept += n; }
+    }
+    return { from, list: list.map(b => b.html) };
+  }
+
+  /* Draw a growing reply, touching only the blocks that changed. */
+  function mdPaint(el, raw) {
+    const s = el.feed || (el.feed = { html: [] });
+    const { from, list } = mdFeed(s, raw);
+    list.forEach((html, j) => {
+      const k = from + j, old = el.children[k];
+      if (old && s.html[k] === html) return;
+      const t = document.createElement('template');
+      t.innerHTML = html;
+      const next = t.content.firstElementChild;
+      if (!old) el.appendChild(next);
+      else if (old.tagName !== next.tagName || old.className !== next.className) old.replaceWith(next);
+      else {
+        for (const a of ['dir', 'start']) next.hasAttribute(a) ? old.setAttribute(a, next.getAttribute(a)) : old.removeAttribute(a);
+        /* a code block keeps its frame, and with it the place it is scrolled to */
+        if (old.className === 'code') ['.code-head span', 'code'].forEach(q => old.querySelector(q).replaceChildren(...next.querySelector(q).childNodes));
+        else old.replaceChildren(...next.childNodes);
+      }
+      s.html[k] = html;
+    });
+    s.html.length = from + list.length;
+    while (el.children.length > s.html.length) el.lastElementChild.remove();
   }
 
   document.addEventListener('click', e => {
@@ -117,5 +169,5 @@
     });
   }
 
-  Object.assign(N, { md, codeBlock, codeLines });
+  Object.assign(N, { md, mdFeed, mdPaint, dirOf, codeBlock, codeLines });
 })();

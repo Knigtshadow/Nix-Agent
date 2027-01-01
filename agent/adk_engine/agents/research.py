@@ -17,13 +17,13 @@ class ResearchSubagent(BaseAgent):
 
     def execute(self, ctx: AgentContext) -> AgentResult:
         ws = Path(ctx.workspace)
-        out_dir = ws / ".nix_adk_outputs" / ctx.task_id
+        out_dir = ws / ".orion_adk_outputs" / ctx.task_id
         out_dir.mkdir(parents=True, exist_ok=True)
 
         ext_counts: Dict[str, int] = {}
         top_dirs = []
         total_files = 0
-        skip = {".git", "node_modules", "__pycache__", ".venv", "venv", ".nix_adk_outputs", ".nix_adk_checkpoints"}
+        skip = {".git", "node_modules", "__pycache__", ".venv", "venv", ".orion_adk_outputs", ".orion_adk_checkpoints"}
 
         try:
             for item in sorted(ws.iterdir()):
@@ -51,7 +51,7 @@ class ResearchSubagent(BaseAgent):
 
         top_exts = sorted(ext_counts.items(), key=lambda kv: kv[1], reverse=True)[:10]
         lines = [
-            "# Nix ADK Workspace Research Report",
+            "# Orion ADK Workspace Research Report",
             f"- **Goal:** {ctx.goal}",
             f"- **Workspace:** `{ws}`",
             f"- **Model:** `{self.resolve_model(ctx)}`",

@@ -171,7 +171,7 @@
     actions.lastElementChild.classList.remove('primary');
     header.appendChild(actions);
     box.appendChild(header);
-    const hero = h('<div class="au-hero"><div><b>Set up or change an automation in chat</b><small>Describe what should run and when. The agent asks follow-up questions and sets the schedule. It runs while Nix is open.</small></div></div>');
+    const hero = h('<div class="au-hero"><div><b>Set up or change an automation in chat</b><small>Describe what should run and when. The agent asks follow-up questions and sets the schedule. It runs while Orion is open.</small></div></div>');
     hero.appendChild(button('Set up in chat', automateInChat, 'primary'));
     box.appendChild(hero);
     if (!list.length) return box.appendChild(h('<div class="au-empty"><h3>No automations yet</h3><p>Run a prompt on a schedule, like a morning summary of yesterday\'s changes. Runs show up here.</p></div>'));
@@ -204,7 +204,7 @@
   }
 
   /* ---------- plugins: marketplace and installed, as two-column cards ---------- */
-  let pluginTab = store.get('nix.pluginTab', 'installed');
+  let pluginTab = store.get('orion.pluginTab', 'installed');
   let pluginKind = '';   // '' shows every kind
   const KINDS = [['plugins', 'Plugins'], ['skills', 'Skills'], ['mcp_servers', 'MCP Servers'], ['rules', 'Rules'], ['hooks', 'Hooks']];
   /* A lettered tile in a colour derived from the name: our own icons, not vendor artwork. */
@@ -292,7 +292,7 @@
 
     [['market', 'Marketplace'], ['installed', 'Installed']].forEach(([k, label]) => {
       const b = h(`<button role="radio" data-k="${k}">${label}</button>`);
-      b.onclick = () => { pluginTab = k; store.set('nix.pluginTab', k); paint(); };
+      b.onclick = () => { pluginTab = k; store.set('orion.pluginTab', k); paint(); };
       $('.seg', header).appendChild(b);
     });
     input.oninput = paint;
@@ -303,7 +303,7 @@
   /* ---------- theme ---------- */
   function applyTheme(t) {
     document.documentElement.dataset.theme = t;
-    store.set('nix.theme', t);
+    store.set('orion.theme', t);
   }
 
   /* ---------- search ---------- */
@@ -337,7 +337,7 @@
   let gateEl = null, gatePoll = 0;
   function gate(force) {
     if (gateEl) return;
-    gateEl = h(`<div class="auth"><div><img src="assets/nix-logo-mark.svg" alt=""><h2>Sign in to Axon</h2>
+    gateEl = h(`<div class="auth"><div><img src="assets/orion-logo-mark.svg" alt=""><h2>Sign in to Orion</h2>
       <p class="note">Sign in with your Google account. Your session stays signed in across restarts.</p>
       <button class="btn primary">Sign in with Google</button>${force ? '<button class="btn" data-x>Cancel</button>' : ''}<p class="note" aria-live="polite"></p></div></div>`);
     document.body.appendChild(gateEl);
@@ -349,7 +349,7 @@
       } catch { /* keep waiting */ }
     };
     $('.btn.primary', gateEl).onclick = () => {
-      const w = window.open('/auth/google/start?popup=1&prompt=select_account', 'nix-auth', 'width=520,height=680');
+      const w = window.open('/auth/google/start?popup=1&prompt=select_account', 'orion-auth', 'width=520,height=680');
       if (!w) { location.href = '/auth/google/start?popup=0&prompt=select_account'; return; }
       status.textContent = 'Waiting for sign-in to finish…';
       clearInterval(gatePoll);
@@ -357,7 +357,7 @@
     };
     const x = $('[data-x]', gateEl);
     if (x) x.onclick = () => { clearInterval(gatePoll); gateEl.remove(); gateEl = null; };
-    addEventListener('message', e => { if (e.origin === location.origin && e.data?.type === 'nix:google-auth-complete') finish(); });
+    addEventListener('message', e => { if (e.origin === location.origin && e.data?.type === 'orion:google-auth-complete') finish(); });
   }
 
   on('unauthorized', () => gate(false));

@@ -1,5 +1,5 @@
 """
-silent_subprocess.py — Global Windows CREATE_NO_WINDOW guard for Nix Agent 2.
+silent_subprocess.py — Global Windows CREATE_NO_WINDOW guard for Orion.
 
 Importing this module once at server/agent startup ensures that every subprocess
 spawned by NA2 (ffmpeg, ffprobe, rclone, git, node, python workers) on Windows

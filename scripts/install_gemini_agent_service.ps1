@@ -13,13 +13,13 @@ if (-not $isAdmin) {
     exit 0
 }
 
-$Root = "D:\AI projects\Nix-Agent-2"
+$Root = "D:\AI projects\Orion"
 $BridgePy = Join-Path $Root "scripts\pc_drive_bridge.py"
 $LogDir = Join-Path $Root "logs"
 $DriveId = "1q2hczmoS6X6pP8F39yHborrO44XGIUdK"
 $SvcName = "GeminiAgentService"
 $DisplayName = "Gemini Agent Service"
-$Desc = "Nix-Agent-2 Always-On Silent Google Drive Bridge & Autonomous PC Agent Service"
+$Desc = "Orion Always-On Silent Google Drive Bridge & Autonomous PC Agent Service"
 
 New-Item -ItemType Directory -Force $LogDir | Out-Null
 
@@ -80,8 +80,8 @@ Get-CimInstance Win32_Process -Filter "Name LIKE 'python%'" -ErrorAction Silentl
 # Pass full Machine+User PATH + RCLONE_CONFIG so LocalSystem finds rclone, node, python, nvidia-smi
 $FullPath = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
 $EnvPairs = @(
-    "NIX_WORKSPACE=$Root",
-    "NIX_PORT=8081",
+    "ORION_WORKSPACE=$Root",
+    "ORION_PORT=8082",
     "PYTHONUNBUFFERED=1",
     "PATH=$FullPath"
 )

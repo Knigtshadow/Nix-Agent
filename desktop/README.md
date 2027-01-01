@@ -1,12 +1,13 @@
-# Nix Agent desktop app (Tauri)
+# Orion desktop app (Tauri)
 
-A small Rust shell around the web frontend. It attaches to a Nix Agent server on
-8082 or 8081, or starts `tools/server.py` hidden (and stops it on exit). `NIX_PORT`
-overrides the port and `NIX_ROOT` the project folder. Needs Python on PATH and the
-Edge WebView2 runtime.
+A small Rust shell around the web frontend. All Orion windows share one server on
+8082: the app attaches to it, or starts `tools/server.py` hidden when none is running.
+That server keeps running after the window closes. `ORION_PORT` overrides the port and
+`ORION_ROOT` the project folder. Needs Python on PATH and the Edge WebView2 runtime.
 
-This is the main desktop app: `Nix Agent.lnk` in the project root opens it. The
-Electron shell stays as a fallback.
+This is the main desktop app: `Orion.lnk` in the project root opens it. The
+Electron shell stays as a fallback: `desktop/Orion.electron.exe` is the old launcher
+(copy it over the root `Orion.exe` to go back). The launcher source is `launcher.cs`.
 
 ## Build
 
@@ -14,7 +15,7 @@ From this folder's `src-tauri`, with Rust (MSVC) installed:
 
     cargo build --release
 
-The app is `src-tauri/target/release/NixAgentDesktop.exe`.
+The app is `src-tauri/target/release/OrionAgentDesktop.exe`.
 
 ## Compared with the Electron shell (`electron/main.js`)
 

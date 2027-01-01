@@ -11,10 +11,10 @@ if hasattr(_sp_s, 'CREATE_NO_WINDOW'):
     _sp_s.Popen = _SilentPopen
 # --- END_SILENT_SUBPROCESS_PATCH ---
 #!/usr/bin/env python3
-"""Nix-Agent-2 / Gemini Agent Service — Policy-Guarded Full-PC Autonomous Agent Bridge (v7 — Main Google Drive Root).
+"""Orion / Gemini Agent Service — Policy-Guarded Full-PC Autonomous Agent Bridge (v7 — Main Google Drive Root).
 
 Runs silently as Windows SCM Service `GeminiAgentService` (`CREATE_NO_WINDOW`, 2s real-time
-Drive inbox polling). Expands beyond Nix-Agent-2 to manage approved PC workspaces, system
+Drive inbox polling). Expands beyond Orion to manage approved PC workspaces, system
 diagnostics, developer/media toolchains, and multi-step autonomous pipelines under a local
 user-editable `data/drive_bridge/bridge_policy.json`.
 
@@ -29,14 +29,14 @@ Allowed Actions:
   - project_exec            : Run allowlisted dev/media tools (python, pip, node, npm, npx, git,
                               ffmpeg, ffprobe, rclone, pytest) inside an approved cwd
   - pipeline_batch          : Execute a sequential multi-step list of allowlisted actions
-  - sync_backend            : Pull latest Nix-Agent-2 backend/scripts from Drive
-  - full_app_test_and_build : Full Nix-Agent-2 CI/CD sync + compile + restart + 5-endpoint test
-  - py_compile_all          : Syntax check Nix-Agent-2 backend Python files
+  - sync_backend            : Pull latest Orion backend/scripts from Drive
+  - full_app_test_and_build : Full Orion CI/CD sync + compile + restart + 5-endpoint test
+  - py_compile_all          : Syntax check Orion backend Python files
   - restart_backend         : Compile-check & restart tools/server.py on port 8081
   - stop_backend            : Stop tools/server.py
   - launch_electron         : Launch Electron desktop window
   - run_live_tests          : Probe all 5 ADK 2.0 HTTP endpoints on 127.0.0.1:8081
-  - run_script              : Run an allowlisted .ps1 or .py script inside Nix-Agent-2/scripts/
+  - run_script              : Run an allowlisted .ps1 or .py script inside Orion/scripts/
   - self_reload_service     : Pull latest pc_drive_bridge.py, verify py_compile, and exit so NSSM restarts cleanly
 """
 
@@ -63,16 +63,16 @@ HEARTBEAT_FILE = BRIDGE_DIR / "heartbeat.json"
 POLICY_FILE = BRIDGE_DIR / "bridge_policy.json"
 PID_FILE = BRIDGE_DIR / "bridge.pid"
 
-PORT = int(os.environ.get("NIX_PORT", "8081"))
-POLL_SEC = float(os.environ.get("NIX_BRIDGE_POLL_SEC", "0.5"))
-RCLONE_REMOTE = os.environ.get("NIX_RCLONE_REMOTE", "gdrive:")
-DRIVE_ROOT_ID = os.environ.get("NIX_DRIVE_ROOT_ID", "1q2hczmoS6X6pP8F39yHborrO44XGIUdK")
+PORT = int(os.environ.get("ORION_PORT", "8081"))
+POLL_SEC = float(os.environ.get("ORION_BRIDGE_POLL_SEC", "0.5"))
+RCLONE_REMOTE = os.environ.get("ORION_RCLONE_REMOTE", "gdrive:")
+DRIVE_ROOT_ID = os.environ.get("ORION_DRIVE_ROOT_ID", "1q2hczmoS6X6pP8F39yHborrO44XGIUdK")
 # Primary bridge folders in Main Google Drive root (My Drive/Gemini_PC_Bridge)
-DRIVE_BRIDGE_ROOT_ID = os.environ.get("NIX_DRIVE_BRIDGE_ROOT_ID", "1mwgUyP0yZ_ptYJYbwQFPIiZDGzJ2u8bz")
-DRIVE_INBOX_ID = os.environ.get("NIX_DRIVE_INBOX_ID", "1T0CYbpnc_PXOlWs7bXD_4dJP9XNHYjbI")
-DRIVE_OUTBOX_ID = os.environ.get("NIX_DRIVE_OUTBOX_ID", "1VeHMQo5GgaPpJi_LJf2RS5CVklvWYMJc")
-# Legacy Nix-Agent-2 inbox kept as fallback so older callers never break
-LEGACY_DRIVE_INBOX_ID = os.environ.get("NIX_LEGACY_DRIVE_INBOX_ID", "1NnUCbcs-ahqFWKzkwlgB0iZFUJj71PQd")
+DRIVE_BRIDGE_ROOT_ID = os.environ.get("ORION_DRIVE_BRIDGE_ROOT_ID", "1mwgUyP0yZ_ptYJYbwQFPIiZDGzJ2u8bz")
+DRIVE_INBOX_ID = os.environ.get("ORION_DRIVE_INBOX_ID", "1T0CYbpnc_PXOlWs7bXD_4dJP9XNHYjbI")
+DRIVE_OUTBOX_ID = os.environ.get("ORION_DRIVE_OUTBOX_ID", "1VeHMQo5GgaPpJi_LJf2RS5CVklvWYMJc")
+# Legacy Orion inbox kept as fallback so older callers never break
+LEGACY_DRIVE_INBOX_ID = os.environ.get("ORION_LEGACY_DRIVE_INBOX_ID", "1NnUCbcs-ahqFWKzkwlgB0iZFUJj71PQd")
 
 _WIN_NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 
@@ -152,7 +152,7 @@ def _resolve_allowed_path(raw_path: str) -> Path:
             raise PermissionError(f"Blocked protected path fragment '{bad}' in '{p}'.")
     pol = _load_policy()
     roots = [Path(r).resolve() for r in (pol.get("allowed_roots") or []) if r]
-    # Always include Nix-Agent-2 ROOT itself
+    # Always include Orion ROOT itself
     if ROOT.resolve() not in roots:
         roots.append(ROOT.resolve())
     for r in roots:
@@ -570,10 +570,10 @@ def _restart_backend() -> Dict[str, Any]:
         return {"ok": False, "stage": "py_compile", **comp}
     _stop_backend()
     env = dict(os.environ)
-    env["NIX_HOST"] = "0.0.0.0"
-    env["NIX_PORT"] = str(PORT)
-    env["NIX_WORKSPACE"] = str(ROOT)
-    env["NIX_AUTO_PULL_UPDATES"] = "1"
+    env["ORION_HOST"] = "0.0.0.0"
+    env["ORION_PORT"] = str(PORT)
+    env["ORION_WORKSPACE"] = str(ROOT)
+    env["ORION_AUTO_PULL_UPDATES"] = "1"
     kw: Dict[str, Any] = {
         "cwd": str(ROOT),
         "env": env,

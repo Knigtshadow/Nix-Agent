@@ -1,0 +1,2208 @@
+{
+ "topics": [
+  {
+   "id": "kf_keyframe_basics",
+   "area": "keyframes_graphs",
+   "level": "basic",
+   "name": "Keyframes, interpolation and holds",
+   "when": "Any time a property has to change over time: position, scale, opacity, rotation, colour.",
+   "how": [
+    "Set the start value and add a key at the first frame.",
+    "Move the playhead and change the value; the app adds the second key.",
+    "Choose the interpolation between keys: linear, bezier (smooth) or hold/constant (jump).",
+    "Use the fewest keys that describe the move; add a key only where the motion changes.",
+    "Scrub and play at full speed, not only scrubbing."
+   ],
+   "numbers": [
+    "2 keys make a move, 3 make a move with a change of mind",
+    "hold = value jumps at the next key with no in-between",
+    "Blender key: I, interpolation menu: T",
+    "After Effects toggle hold key: Ctrl+Alt+H"
+   ],
+   "tools": [
+    "Omni Studio: 3D objects take keys like {\"at\": [[0,[0,0,1.4]],[1,[0,0,-0.45]]]} as [seconds, value] pairs plus an ease (linear, back, bounce, elastic).",
+    "After Effects: stopwatch per property, U shows all keyed properties.",
+    "Blender: I over a field, Dope Sheet for timing, Graph Editor for curves.",
+    "Resolve: Inspector diamond buttons on the Edit page; Fusion Spline Editor for curves."
+   ],
+   "pitfalls": [
+    "Keys on every frame make motion impossible to edit.",
+    "Linear keys on everything look robotic."
+   ],
+   "sources": [
+    {
+     "title": "Wikipedia: Key frame",
+     "url": "https://en.wikipedia.org/wiki/Key_frame"
+    },
+    {
+     "title": "Blender Manual: F-Curve properties (interpolation, easing)",
+     "url": "https://docs.blender.org/manual/en/latest/editors/graph_editor/fcurves/properties.html"
+    },
+    {
+     "title": "Adobe After Effects help: animation basics and the Graph Editor",
+     "url": "http://help.adobe.com/en_US/aftereffects/cs/using/WS3878526689cb91655866c1103906c6dea-7e18a.html"
+    }
+   ]
+  },
+  {
+   "id": "kf_timing_spacing",
+   "area": "keyframes_graphs",
+   "level": "basic",
+   "name": "Timing and spacing",
+   "when": "Deciding how long a move takes and how the in-between frames are spread.",
+   "how": [
+    "Pick the duration first: count frames the action needs to read.",
+    "Decide the spacing: evenly spaced frames = constant speed, bunched frames = slow.",
+    "Bunch frames near the poses you want the eye to rest on.",
+    "Test small changes of 2 to 4 frames; timing lives in tiny differences."
+   ],
+   "numbers": [
+    "a head turn in 4 frames reads as shock, in 12 frames as calm (at 24 fps)",
+    "UI and title entrances: 8-18 frames (about 0.3-0.75 s)",
+    "large moves across the frame: 18-36 frames",
+    "a hold after a move: at least 6-12 frames so it reads"
+   ],
+   "tools": [
+    "After Effects: Alt+drag the last key of a group to stretch timing proportionally.",
+    "Blender: Dope Sheet, select keys, S to scale in time.",
+    "Omni Studio: change the seconds in each key pair; keep entrance keys around 0.4-0.8 s."
+   ],
+   "pitfalls": [
+    "Everything the same duration feels mechanical.",
+    "Too fast to read, especially text."
+   ],
+   "sources": [
+    {
+     "title": "Animation Mentor: the 12 principles of animation",
+     "url": "https://www.animationmentor.com/blog/tutorial-12-principles-of-animation/"
+    },
+    {
+     "title": "Diamond Animator: the 12 principles with moving examples",
+     "url": "https://diamondanimator.com/blog/12-principles-of-animation/"
+    }
+   ]
+  },
+  {
+   "id": "kf_ease_in_out",
+   "area": "keyframes_graphs",
+   "level": "basic",
+   "name": "Slow in and slow out (ease in and ease out)",
+   "when": "Almost every move of a physical object; things speed up from rest and slow down into rest.",
+   "how": [
+    "Start with a smooth ease on both keys.",
+    "Decide which end matters: an entrance should ease out hard into its landing (decelerate).",
+    "An exit accelerates away: ease in at the start, fast at the end.",
+    "Check the value curve: an S shape means ease in and out; a straight line means linear."
+   ],
+   "numbers": [
+    "After Effects Easy Ease (F9) = speed 0 and 33.33% influence each side",
+    "Shift+F9 ease in, Ctrl+Shift+F9 ease out",
+    "entrances usually ease out with 70-90% incoming influence",
+    "CSS ease-in-out = cubic-bezier(0.42, 0, 0.58, 1)"
+   ],
+   "tools": [
+    "After Effects: select keys, F9, then shape in the Graph Editor.",
+    "Blender: Bezier is default; Ctrl+E sets Easing Type for Sine to Expo interpolations.",
+    "Resolve Fusion: select points in the Spline Editor and press S for smooth.",
+    "Omni Studio: use ease out style eases for entrances and keep linear only for constant spins."
+   ],
+   "pitfalls": [
+    "Easy Ease at 33% everywhere looks generic and slow to start.",
+    "Easing a constant loop (a spinner) makes it stutter at the loop point."
+   ],
+   "sources": [
+    {
+     "title": "Adobe After Effects help: animation basics and the Graph Editor",
+     "url": "http://help.adobe.com/en_US/aftereffects/cs/using/WS3878526689cb91655866c1103906c6dea-7e18a.html"
+    },
+    {
+     "title": "Animation Mentor: the 12 principles of animation",
+     "url": "https://www.animationmentor.com/blog/tutorial-12-principles-of-animation/"
+    },
+    {
+     "title": "Blender Manual: F-Curve properties (interpolation, easing)",
+     "url": "https://docs.blender.org/manual/en/latest/editors/graph_editor/fcurves/properties.html"
+    }
+   ]
+  },
+  {
+   "id": "kf_cubic_bezier_values",
+   "area": "keyframes_graphs",
+   "level": "advanced",
+   "name": "Cubic-bezier values you can reuse",
+   "when": "When a curve needs to be the same across tools, in code or CSS, or when you want a named feel.",
+   "how": [
+    "A cubic-bezier is four numbers: x1, y1, x2, y2 of two handles; start (0,0) and end (1,1) are fixed.",
+    "x values stay between 0 and 1; y values can go above 1 or below 0 for overshoot and anticipation.",
+    "Pick from the presets, then tweak one handle at a time.",
+    "Translate to After Effects: the handle x becomes influence in percent (x1 0.33 = 33% outgoing)."
+   ],
+   "numbers": [
+    "ease (0.25, 0.1, 0.25, 1)",
+    "ease-in (0.42, 0, 1, 1)",
+    "ease-out (0, 0, 0.58, 1)",
+    "ease-in-out (0.42, 0, 0.58, 1)",
+    "easeOutCubic (0.33, 1, 0.68, 1)",
+    "easeInOutCubic (0.65, 0, 0.35, 1)",
+    "easeOutBack (0.34, 1.56, 0.64, 1)",
+    "easeInOutBack (0.68, -0.6, 0.32, 1.6)",
+    "snappy motion-design out: roughly (0.16, 1, 0.3, 1)"
+   ],
+   "tools": [
+    "CSS and web players: transition-timing-function: cubic-bezier(...).",
+    "After Effects: Flow-style panels or set influence numerically via Keyframe Velocity (Ctrl+Shift+K).",
+    "Blender: Bezier keys with handle types Free or Aligned; move handles to the same proportions.",
+    "Omni Studio: ease back approximates easeOutBack."
+   ],
+   "pitfalls": [
+    "A bezier only sets shape between two keys; it cannot create a bounce with several peaks.",
+    "y values past about 1.6 overshoot too far for text."
+   ],
+   "sources": [
+    {
+     "title": "MDN: easing-function",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/easing-function"
+    },
+    {
+     "title": "W3C CSS Easing Functions Level 2",
+     "url": "https://www.w3.org/TR/css-easing-2/"
+    },
+    {
+     "title": "CSS easing functions explained, with preset values",
+     "url": "https://basicfreetools.com/blog/css-easing-functions-explained/"
+    }
+   ]
+  },
+  {
+   "id": "kf_speed_vs_value_graph",
+   "area": "keyframes_graphs",
+   "level": "advanced",
+   "name": "Speed graph versus value graph",
+   "when": "Shaping a move in a graph editor and deciding which view to use.",
+   "how": [
+    "Value graph: the vertical axis is the property value; the slope is the speed.",
+    "Speed graph: the vertical axis is the speed; the area under it is the distance.",
+    "Use the value graph for exact values, overshoots and bounces.",
+    "Use the speed graph to shape acceleration, especially for spatial position on a path.",
+    "Separate Dimensions on Position in After Effects to edit X and Y value curves independently."
+   ],
+   "numbers": [
+    "After Effects: Shift+F3 toggles the Graph Editor",
+    "temporal properties default to the value graph, spatial to the speed graph",
+    "speed graph unit: pixels per second",
+    "keep influence at or below about 90% on both sides to avoid a spike"
+   ],
+   "tools": [
+    "After Effects: Graph Type menu: Auto-Select, Edit Value Graph, Edit Speed Graph.",
+    "Blender Graph Editor shows value curves only; read speed as slope.",
+    "Resolve Fusion Spline Editor is a value graph."
+   ],
+   "pitfalls": [
+    "Editing the speed graph of unseparated Position hides the overshoot.",
+    "A flat spot in the value graph means a stop, even if you did not want one."
+   ],
+   "sources": [
+    {
+     "title": "Adobe After Effects help: animation basics and the Graph Editor",
+     "url": "http://help.adobe.com/en_US/aftereffects/cs/using/WS3878526689cb91655866c1103906c6dea-7e18a.html"
+    },
+    {
+     "title": "Speed Graph vs Value Graph in After Effects",
+     "url": "https://olafmotion.com/motion-knowledge/speed-graph-vs-value-graph-after-effects/"
+    }
+   ]
+  },
+  {
+   "id": "kf_influence_tuning",
+   "area": "keyframes_graphs",
+   "level": "advanced",
+   "name": "Influence and handle length: from soft to snappy",
+   "when": "Making the same two keys feel heavy, soft, snappy or springy.",
+   "how": [
+    "Start from Easy Ease.",
+    "Lengthen the incoming handle of the last key (70-95%) for a long, luxurious slow-down.",
+    "Shorten the outgoing handle of the first key (10-30%) so the move starts quickly.",
+    "Compare against the reference timing by playing in real time."
+   ],
+   "numbers": [
+    "soft: 33/33",
+    "snappy entrance: out 10-20%, in 80-90%",
+    "heavy object: out 60-75%, in 40-50%",
+    "exponential feel: speed curve peak in the first 20-30% of the move"
+   ],
+   "tools": [
+    "After Effects: drag handles in the speed graph or type numbers in Keyframe Velocity.",
+    "Blender: scale handles with S after selecting the handle points.",
+    "Resolve Fusion: drag tangents in the Spline Editor."
+   ],
+   "pitfalls": [
+    "Long handles on both sides make a move feel late and mushy.",
+    "Very high influence on both sides creates a fast spike in the middle."
+   ],
+   "sources": [
+    {
+     "title": "Adobe After Effects help: animation basics and the Graph Editor",
+     "url": "http://help.adobe.com/en_US/aftereffects/cs/using/WS3878526689cb91655866c1103906c6dea-7e18a.html"
+    },
+    {
+     "title": "Speed Graph vs Value Graph in After Effects",
+     "url": "https://olafmotion.com/motion-knowledge/speed-graph-vs-value-graph-after-effects/"
+    }
+   ]
+  },
+  {
+   "id": "kf_overshoot_settle",
+   "area": "keyframes_graphs",
+   "level": "advanced",
+   "name": "Overshoot and settle",
+   "when": "Elements that land with energy: pops, logos, UI cards, scale-ins.",
+   "how": [
+    "Animate past the target by a small amount.",
+    "Return below it by a smaller amount.",
+    "Settle on the target; each swing shorter and smaller.",
+    "Or use a back or elastic ease, or an inertia expression."
+   ],
+   "numbers": [
+    "first overshoot 5-15% of the move (scale 100 to 108 then 100)",
+    "2-3 swings with each about half the previous",
+    "swing period 4-8 frames at 24-30 fps",
+    "easeOutBack (0.34, 1.56, 0.64, 1)"
+   ],
+   "tools": [
+    "Omni Studio: set ease back for one overshoot, elastic for a spring, bounce for a floor hit.",
+    "After Effects: keys on the value graph, or an inertial bounce expression on the property.",
+    "Blender: Interpolation Back (Dynamic Effects) with Back amount, or Elastic with amplitude and period."
+   ],
+   "pitfalls": [
+    "Overshooting body text makes it unreadable.",
+    "Overshoot on every element cheapens the piece; keep it for the hero."
+   ],
+   "sources": [
+    {
+     "title": "Blender Manual: F-Curve properties (interpolation, easing)",
+     "url": "https://docs.blender.org/manual/en/latest/editors/graph_editor/fcurves/properties.html"
+    },
+    {
+     "title": "CSS easing functions explained, with preset values",
+     "url": "https://basicfreetools.com/blog/css-easing-functions-explained/"
+    },
+    {
+     "title": "Diamond Animator: the 12 principles with moving examples",
+     "url": "https://diamondanimator.com/blog/12-principles-of-animation/"
+    }
+   ]
+  },
+  {
+   "id": "kf_squash_stretch",
+   "area": "keyframes_graphs",
+   "level": "basic",
+   "name": "Squash and stretch",
+   "when": "Giving weight and flexibility to balls, characters, icons and logo bounces.",
+   "how": [
+    "Stretch along the direction of travel when fast.",
+    "Squash on impact, perpendicular to the surface.",
+    "Keep the volume: when one axis grows the other shrinks.",
+    "Set the anchor at the contact point so it squashes into the floor."
+   ],
+   "numbers": [
+    "keep scaleX x scaleY near constant (120 x 83)",
+    "cartoon squash 20-40%, product or logo 5-10%",
+    "impact squash lasts 1-3 frames"
+   ],
+   "tools": [
+    "After Effects: unlink scale and key X and Y separately; anchor at the bottom.",
+    "Blender: Simple Deform Stretch or scale on a parent empty at the contact point.",
+    "Omni Studio: key scale as [x,y,z] values around the impact time."
+   ],
+   "pitfalls": [
+    "Changing volume makes the object look like it shrinks.",
+    "Squash on rigid things (glass, metal) breaks believability."
+   ],
+   "sources": [
+    {
+     "title": "Animation Mentor: the 12 principles of animation",
+     "url": "https://www.animationmentor.com/blog/tutorial-12-principles-of-animation/"
+    },
+    {
+     "title": "Diamond Animator: the 12 principles with moving examples",
+     "url": "https://diamondanimator.com/blog/12-principles-of-animation/"
+    }
+   ]
+  },
+  {
+   "id": "kf_anticipation",
+   "area": "keyframes_graphs",
+   "level": "basic",
+   "name": "Anticipation",
+   "when": "Before a big or fast move, so the viewer sees it coming.",
+   "how": [
+    "Move slightly in the opposite direction first.",
+    "Hold or slow at the extreme of the wind-up.",
+    "Release into the main action fast."
+   ],
+   "numbers": [
+    "wind-up 10-20% of the main move's distance",
+    "wind-up lasts 4-10 frames",
+    "easeInBack (0.36, 0, 0.66, -0.56) builds it into one curve"
+   ],
+   "tools": [
+    "After Effects: add a key just before the move with the value pulled back.",
+    "Blender: Back interpolation with Ease In.",
+    "Omni Studio: add a key pulling the value back before the main key."
+   ],
+   "pitfalls": [
+    "Anticipation on tiny UI moves feels sluggish.",
+    "Skipping it makes fast moves pop with no warning."
+   ],
+   "sources": [
+    {
+     "title": "Animation Mentor: the 12 principles of animation",
+     "url": "https://www.animationmentor.com/blog/tutorial-12-principles-of-animation/"
+    },
+    {
+     "title": "Diamond Animator: the 12 principles with moving examples",
+     "url": "https://diamondanimator.com/blog/12-principles-of-animation/"
+    }
+   ]
+  },
+  {
+   "id": "kf_follow_through_overlap",
+   "area": "keyframes_graphs",
+   "level": "advanced",
+   "name": "Follow-through and overlapping action",
+   "when": "Anything with parts: hair, tails, cloth, antennas, lines of text, grouped UI.",
+   "how": [
+    "Stop the main body first.",
+    "Let loose parts keep going and stop later.",
+    "Offset child parts by a few frames behind the parent.",
+    "Give lighter parts more drag and more overshoot."
+   ],
+   "numbers": [
+    "child lag 2-4 frames per link",
+    "follow-through lasts 30-60% of the main move",
+    "hair or tail: each segment 1-2 frames behind the previous"
+   ],
+   "tools": [
+    "After Effects: offset keys of child layers; parent to a null; or use a delay expression per layer index.",
+    "Blender: offset keys in the Dope Sheet, or use spring bones or cloth.",
+    "Omni Studio: parent objects and start child keys a little later."
+   ],
+   "pitfalls": [
+    "Everything stopping on the same frame looks stiff.",
+    "Too much drag makes objects look like rubber."
+   ],
+   "sources": [
+    {
+     "title": "Animation Mentor: the 12 principles of animation",
+     "url": "https://www.animationmentor.com/blog/tutorial-12-principles-of-animation/"
+    },
+    {
+     "title": "Diamond Animator: the 12 principles with moving examples",
+     "url": "https://diamondanimator.com/blog/12-principles-of-animation/"
+    }
+   ]
+  },
+  {
+   "id": "kf_offsets_stagger",
+   "area": "keyframes_graphs",
+   "level": "basic",
+   "name": "Offsets and stagger",
+   "when": "Animating lists, letters, icons, grids or several layers entering together.",
+   "how": [
+    "Build the move once on the first element.",
+    "Copy it to the others and shift each start by a fixed step.",
+    "Choose an order: reading order, centre out, or random.",
+    "Keep the total stagger shorter than the move itself so it reads as one gesture."
+   ],
+   "numbers": [
+    "stagger step 1-3 frames for letters, 2-5 frames for words or cards",
+    "about 40-100 ms per item in UI",
+    "total spread under about 0.5-1 s"
+   ],
+   "tools": [
+    "After Effects: select layers, Animation > Keyframe Assistant > Sequence Layers, or offset with a valueAtTime(time - index*d) expression.",
+    "Blender: Dope Sheet, offset channels, or Graph Editor Offset in an NLA strip.",
+    "Omni Studio: vary the start time of each layer's keys; vary the eases too."
+   ],
+   "pitfalls": [
+    "Equal stagger across 50 items takes forever; cap the total.",
+    "Staggered Arabic letters break joining; stagger words instead."
+   ],
+   "sources": [
+    {
+     "title": "Diamond Animator: the 12 principles with moving examples",
+     "url": "https://diamondanimator.com/blog/12-principles-of-animation/"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus-5.5"
+    }
+   ]
+  },
+  {
+   "id": "kf_arcs",
+   "area": "keyframes_graphs",
+   "level": "basic",
+   "name": "Arcs and motion paths",
+   "when": "Moving characters, hands, thrown objects and camera moves.",
+   "how": [
+    "Plot where the object travels, not just the start and end.",
+    "Bend the path into an arc with spatial handles.",
+    "Check the path in the viewer; fix zig-zags."
+   ],
+   "numbers": [
+    "a thrown object follows a parabola",
+    "limb swings arc around the joint",
+    "spatial bezier handles about one third of the path length"
+   ],
+   "tools": [
+    "After Effects: pull spatial handles on the motion path; Layer > Transform > Auto-Orient along path.",
+    "Blender: Object > Motion Paths to display and correct the trajectory.",
+    "Omni Studio: add a middle key off the straight line to bow the path."
+   ],
+   "pitfalls": [
+    "Linear spatial keys make objects travel in straight lines and corners.",
+    "Changing timing can change the spatial path in After Effects; check both."
+   ],
+   "sources": [
+    {
+     "title": "Animation Mentor: the 12 principles of animation",
+     "url": "https://www.animationmentor.com/blog/tutorial-12-principles-of-animation/"
+    },
+    {
+     "title": "Diamond Animator: the 12 principles with moving examples",
+     "url": "https://diamondanimator.com/blog/12-principles-of-animation/"
+    }
+   ]
+  },
+  {
+   "id": "kf_secondary_action",
+   "area": "keyframes_graphs",
+   "level": "advanced",
+   "name": "Secondary action",
+   "when": "Adding life that supports the main action without stealing it.",
+   "how": [
+    "Finish the primary action first.",
+    "Add a smaller action that tells more about mood: a glow pulse, a wiggle, a blink.",
+    "Keep it lower in amplitude and later in time."
+   ],
+   "numbers": [
+    "secondary amplitude 10-30% of the primary",
+    "starts 2-6 frames after the primary"
+   ],
+   "tools": [
+    "After Effects: wiggle(freq, amp) with small amp on a child property.",
+    "Blender: Noise modifier on an F-curve with low strength.",
+    "Omni Studio: spin or glow keys on a secondary object."
+   ],
+   "pitfalls": [
+    "A secondary action louder than the primary confuses the read."
+   ],
+   "sources": [
+    {
+     "title": "Animation Mentor: the 12 principles of animation",
+     "url": "https://www.animationmentor.com/blog/tutorial-12-principles-of-animation/"
+    }
+   ]
+  },
+  {
+   "id": "kf_pose_to_pose",
+   "area": "keyframes_graphs",
+   "level": "advanced",
+   "name": "Pose to pose and straight ahead; blocking then splining",
+   "when": "Planning character or complex motion-graphics moves.",
+   "how": [
+    "Block key poses first with stepped (hold) keys.",
+    "Add breakdowns that decide the arc and favour.",
+    "Check timing in stepped mode.",
+    "Convert to spline, then fix drift and overshoot in the graph.",
+    "Use straight ahead for fire, water, chaotic effects."
+   ],
+   "numbers": [
+    "blocking: one key pose every 6-12 frames",
+    "breakdowns favour one pose, for example 1/3 or 2/3 of the way",
+    "step preview before spline"
+   ],
+   "tools": [
+    "Blender: set keys to Constant (T) for blocking, then Bezier.",
+    "After Effects: hold keys (Ctrl+Alt+H) then convert to bezier.",
+    "Resolve Fusion: step keys via the Spline Editor."
+   ],
+   "pitfalls": [
+    "Going to spline too early hides weak poses.",
+    "Splining without checking adds floaty in-betweens."
+   ],
+   "sources": [
+    {
+     "title": "Animation Mentor: the 12 principles of animation",
+     "url": "https://www.animationmentor.com/blog/tutorial-12-principles-of-animation/"
+    },
+    {
+     "title": "Wikipedia: Inbetweening",
+     "url": "https://en.wikipedia.org/wiki/Inbetweening"
+    }
+   ]
+  },
+  {
+   "id": "kf_staging_clarity",
+   "area": "keyframes_graphs",
+   "level": "basic",
+   "name": "Staging and clarity",
+   "when": "Every shot: making sure the viewer looks at one thing at a time.",
+   "how": [
+    "Decide the one idea of the moment.",
+    "Move only what matters; keep the rest still or quiet.",
+    "Use contrast, size and clear silhouettes to lead the eye.",
+    "Do not start two major moves on the same frame in different places."
+   ],
+   "numbers": [
+    "one hero motion at a time",
+    "background motion under 20-30% of the hero's speed or contrast"
+   ],
+   "tools": [
+    "Any tool: check the silhouette by filling all layers black.",
+    "Omni Studio: overlap starts, but keep one lead layer per beat."
+   ],
+   "pitfalls": [
+    "Busy frames where everything moves read as noise."
+   ],
+   "sources": [
+    {
+     "title": "Animation Mentor: the 12 principles of animation",
+     "url": "https://www.animationmentor.com/blog/tutorial-12-principles-of-animation/"
+    },
+    {
+     "title": "Diamond Animator: the 12 principles with moving examples",
+     "url": "https://diamondanimator.com/blog/12-principles-of-animation/"
+    }
+   ]
+  },
+  {
+   "id": "kf_weight_exaggeration",
+   "area": "keyframes_graphs",
+   "level": "pro",
+   "name": "Weight, mass and exaggeration",
+   "when": "Making objects feel heavy or light and pushing motion so it reads on small screens.",
+   "how": [
+    "Heavy: slower start, longer anticipation, little overshoot, fast impact.",
+    "Light: quick start, drift, more overshoot and float.",
+    "Exaggerate poses and timing 10-30% past realistic, then pull back what feels silly.",
+    "Add impact cues: small camera shake, squash, dust."
+   ],
+   "numbers": [
+    "heavy object: out influence 60-75%",
+    "light object: easeOutBack with overshoot",
+    "camera shake on impact 2-6 frames, 2-10 px at 1080p"
+   ],
+   "tools": [
+    "After Effects: shake via a short wiggle on a camera null, keyed off after 6 frames.",
+    "Blender: Noise modifier with restricted frame range.",
+    "Omni Studio: bounce ease for heavy landings, elastic for light ones."
+   ],
+   "pitfalls": [
+    "Realistic physics often looks dull; reality is not the target.",
+    "Exaggerating everything removes contrast."
+   ],
+   "sources": [
+    {
+     "title": "Animation Mentor: the 12 principles of animation",
+     "url": "https://www.animationmentor.com/blog/tutorial-12-principles-of-animation/"
+    },
+    {
+     "title": "Diamond Animator: the 12 principles with moving examples",
+     "url": "https://diamondanimator.com/blog/12-principles-of-animation/"
+    }
+   ]
+  },
+  {
+   "id": "kf_motion_blur",
+   "area": "keyframes_graphs",
+   "level": "advanced",
+   "name": "Motion blur",
+   "when": "Fast moves in motion graphics and 3D, so frames blend like a camera would.",
+   "how": [
+    "Turn motion blur on for the layers and the comp or render.",
+    "Start from a 180 degree shutter.",
+    "Raise samples on fast or rotating objects until no stepping shows.",
+    "Match the blur of live footage when compositing."
+   ],
+   "numbers": [
+    "180 degree shutter at 24 fps = 1/48 s exposure",
+    "shutter speed = angle/360 x 1/fps",
+    "After Effects: shutter angle 180, phase -90, samples 16 min / 128 max",
+    "Blender: Motion Blur shutter 0.5 frames = 180 degrees"
+   ],
+   "tools": [
+    "After Effects: layer switch plus the comp button, settings in Composition Settings > Advanced.",
+    "Blender: Render Properties > Motion Blur.",
+    "Resolve: Motion Blur effect in Fusion or OpenFX; vector blur for retimed clips."
+   ],
+   "pitfalls": [
+    "No blur on fast moves causes strobing.",
+    "Blur on text that must be read mid-move makes it smear; keep text moves shorter."
+   ],
+   "sources": [
+    {
+     "title": "DIYPhotography: 180 degree shutter rule",
+     "url": "https://www.diyphotography.net/180-degree-shutter-rule/"
+    },
+    {
+     "title": "ProVideo Coalition: the 180 shutter angle rule is broken",
+     "url": "https://www.provideocoalition.com/the-180-shutter-angle-rule-is-broken/"
+    },
+    {
+     "title": "Wikipedia: Motion blur",
+     "url": "https://en.wikipedia.org/wiki/Motion_blur"
+    }
+   ]
+  },
+  {
+   "id": "kf_frame_rates",
+   "area": "keyframes_graphs",
+   "level": "pro",
+   "name": "Frame rates and animating on ones and twos",
+   "when": "Setting up a project and matching the look of film, TV or games.",
+   "how": [
+    "Pick the delivery rate first and animate at it.",
+    "23.976 or 24 for cinema feel, 25 or 50 for PAL regions, 29.97, 30 or 60 for web and sports.",
+    "Animate on twos (a new pose every 2 frames) for a hand-drawn feel.",
+    "Avoid mixing rates; conform footage before editing."
+   ],
+   "numbers": [
+    "24, 25, 30, 50, 60 fps",
+    "on twos at 24 fps = 12 drawings per second",
+    "60 fps UI feels smooth, 24 fps feels cinematic",
+    "slow motion: shoot 60 or 120, play at 24 or 30"
+   ],
+   "tools": [
+    "After Effects: Composition Settings frame rate; Posterize Time effect for on-twos.",
+    "Blender: Output Properties frame rate; Stepped Interpolation modifier for twos.",
+    "Resolve: set timeline frame rate before importing; it cannot change later.",
+    "ffmpeg: -r or fps filter to conform."
+   ],
+   "pitfalls": [
+    "Converting 24 to 30 with frame blending makes ghosting.",
+    "Pans at 24 fps judder if too fast."
+   ],
+   "sources": [
+    {
+     "title": "Wikipedia: Frame rate",
+     "url": "https://en.wikipedia.org/wiki/Frame_rate"
+    },
+    {
+     "title": "ProVideo Coalition: the 180 shutter angle rule is broken",
+     "url": "https://www.provideocoalition.com/the-180-shutter-angle-rule-is-broken/"
+    }
+   ]
+  },
+  {
+   "id": "kf_smear_frames",
+   "area": "keyframes_graphs",
+   "level": "pro",
+   "name": "Smear frames and multiples",
+   "when": "Very fast moves in stylised 2D or 3D where a single frame must carry the motion.",
+   "how": [
+    "Find the fastest frame or two of the move.",
+    "Stretch the shape along the path so it spans the gap between poses.",
+    "Or draw multiples: 2-4 ghost copies along the path.",
+    "Return to the normal shape on the next frame."
+   ],
+   "numbers": [
+    "a smear lasts 1-2 frames",
+    "multiples: 2-4 copies with falling opacity"
+   ],
+   "tools": [
+    "After Effects: Echo effect for multiples, or a stretched duplicate on one frame.",
+    "Blender: shape keys or lattice keyed for one frame; Grease Pencil for 2D smears."
+   ],
+   "pitfalls": [
+    "Smears that last 3 or more frames become visible mistakes."
+   ],
+   "sources": [
+    {
+     "title": "Animation Mentor: the 12 principles of animation",
+     "url": "https://www.animationmentor.com/blog/tutorial-12-principles-of-animation/"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus-5.5"
+    }
+   ]
+  },
+  {
+   "id": "kf_graph_cleanup",
+   "area": "keyframes_graphs",
+   "level": "pro",
+   "name": "Graph cleanup and smoothness",
+   "when": "Final polish: removing wobbles, pops and floaty drift.",
+   "how": [
+    "Look at every curve; remove keys that do not change direction.",
+    "Flatten tangents on holds so values do not drift.",
+    "Fix rotation flips: use Euler filter or unroll angles.",
+    "Check for overshoot you did not key: Bezier clamping.",
+    "Play at final frame rate with motion blur on."
+   ],
+   "numbers": [
+    "Blender handle type Auto Clamped prevents overshoot",
+    "hold drift under 0.5 px at 1080p",
+    "rotations under 180 degrees between keys"
+   ],
+   "tools": [
+    "Blender: Key > Clean Channels, Key > Discontinuity (Euler) Filter, Smooth (Alt+O).",
+    "After Effects: Smoother panel (tolerance), Graph Editor.",
+    "Resolve Fusion: Spline Editor Reduce Points."
+   ],
+   "pitfalls": [
+    "Over-cleaning removes intended texture.",
+    "Auto tangents create overshoot between close keys."
+   ],
+   "sources": [
+    {
+     "title": "Blender Manual: editing F-Curves",
+     "url": "https://docs.blender.org/manual/en/latest/editors/graph_editor/fcurves/editing.html"
+    },
+    {
+     "title": "Blender Manual: F-Curve properties (interpolation, easing)",
+     "url": "https://docs.blender.org/manual/en/latest/editors/graph_editor/fcurves/properties.html"
+    }
+   ]
+  },
+  {
+   "id": "kf_loops_cycles",
+   "area": "keyframes_graphs",
+   "level": "advanced",
+   "name": "Loops and cycles",
+   "when": "Background loops, spinning logos, GIFs and seamless social loops.",
+   "how": [
+    "Make the first and last key equal.",
+    "Match the tangents at the ends (linear for spins, same ease both ends).",
+    "Cycle the curve with an expression or modifier.",
+    "Render exactly one loop length."
+   ],
+   "numbers": [
+    "loop lengths 2, 4 or 8 s to match music at 120 bpm",
+    "spin loop: 360 degrees in whole seconds with linear keys"
+   ],
+   "tools": [
+    "After Effects: loopOut(\"cycle\") or loopOut(\"pingpong\").",
+    "Blender: Cycles F-modifier; set make cyclic.",
+    "Omni Studio: spin [deg/s x,y,z] for constant turns."
+   ],
+   "pitfalls": [
+    "An extra frame at the end doubles a pose and makes a hitch."
+   ],
+   "sources": [
+    {
+     "title": "Blender Manual: F-Curve properties (interpolation, easing)",
+     "url": "https://docs.blender.org/manual/en/latest/editors/graph_editor/fcurves/properties.html"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus-5.5"
+    }
+   ]
+  },
+  {
+   "id": "type_hierarchy",
+   "area": "typography_text",
+   "level": "basic",
+   "name": "Type hierarchy on screen",
+   "when": "Any frame with more than one line of text.",
+   "how": [
+    "Decide the order of reading: one headline, one support line, small details.",
+    "Separate levels by size, weight, colour and spacing, not all at once.",
+    "Animate the headline first, support after.",
+    "Limit to 2-3 levels per frame."
+   ],
+   "numbers": [
+    "headline 1.5-2x the support size",
+    "2 typefaces max, 2-3 weights",
+    "details no smaller than about 24 px at 1080p"
+   ],
+   "tools": [
+    "Omni Studio: one hero text layer, smaller supporting layers entering later.",
+    "After Effects: Character panel size and weight; Essential Graphics for templates.",
+    "Resolve: Text+ in Fusion with separate layers for each level."
+   ],
+   "pitfalls": [
+    "Three lines at the same size have no order.",
+    "Too many weights look accidental."
+   ],
+   "sources": [
+    {
+     "title": "Kerning, tracking and leading: the spacing guide",
+     "url": "https://lettertype.org/blog/kerning-tracking-leading-typography-guide"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus-5.5"
+    }
+   ]
+  },
+  {
+   "id": "type_safe_areas",
+   "area": "typography_text",
+   "level": "basic",
+   "name": "Safe areas for text",
+   "when": "Placing text for TV, web and vertical platforms.",
+   "how": [
+    "Turn on title and action safe guides.",
+    "Keep all text inside title safe; keep important action inside action safe.",
+    "For vertical social, also keep clear of the platform buttons at the right and the caption area at the bottom."
+   ],
+   "numbers": [
+    "HD title safe 90%, action safe 93% (SMPTE ST 2046-1)",
+    "old SD title safe 80%, action safe 90%",
+    "1080p action safe 1786 x 1004",
+    "9:16: keep text roughly between 15% and 75% of the height and away from the right 15%"
+   ],
+   "tools": [
+    "After Effects: Title/Action Safe toggle in the Composition panel.",
+    "Resolve: View > Safe Area.",
+    "Blender: camera Safe Areas in the camera's Viewport Display."
+   ],
+   "pitfalls": [
+    "Text at the edge gets cut by overscan or covered by app UI."
+   ],
+   "sources": [
+    {
+     "title": "Wikipedia: Safe area (television)",
+     "url": "https://en.wikipedia.org/wiki/Safe_area_(television)"
+    },
+    {
+     "title": "NAB: Television safe areas redefined (2010)",
+     "url": "https://www.nab.org/xert/scitech/pdfs/tv031510.pdf"
+    }
+   ]
+  },
+  {
+   "id": "type_size_on_screen",
+   "area": "typography_text",
+   "level": "basic",
+   "name": "Text sizes that read on screens",
+   "when": "Choosing point or pixel sizes for titles, lower thirds and captions.",
+   "how": [
+    "Design at the delivery size and preview on a phone.",
+    "Use bigger sizes for vertical video watched on phones.",
+    "Check the smallest text at the final compression."
+   ],
+   "numbers": [
+    "1080p captions: cap height about 4-6% of frame height",
+    "vertical 1080x1920 captions: 48-72 px",
+    "headlines on phone video: 80-140 px"
+   ],
+   "tools": [
+    "Omni Studio: preview at the export aspect ratio.",
+    "Resolve: Text+ size relative to frame."
+   ],
+   "pitfalls": [
+    "Thin weights below about 30 px break up after compression."
+   ],
+   "sources": [
+    {
+     "title": "Subtitle line length and reading speed: numbers that work",
+     "url": "https://bolcaps.com/guides/subtitle-reading-speed-and-line-length"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus-5.5"
+    }
+   ]
+  },
+  {
+   "id": "type_kerning_tracking",
+   "area": "typography_text",
+   "level": "advanced",
+   "name": "Kerning and tracking on screen",
+   "when": "Large titles, all caps, logos and animated tracking reveals.",
+   "how": [
+    "Set leading first, then tracking for overall density, then kern problem pairs.",
+    "Use optical kerning for display fonts with poor tables.",
+    "Track all caps open; track large display type slightly tight.",
+    "Animate tracking for a reveal, ending on the final value."
+   ],
+   "numbers": [
+    "all caps: +25 to +75 (thousandths of an em)",
+    "large headlines: -10 to -30",
+    "small uppercase labels about +80",
+    "problem pairs: AV, To, WA"
+   ],
+   "tools": [
+    "After Effects: Character panel kerning Metrics or Optical, tracking field; text animator Tracking Amount.",
+    "Resolve Text+: Tracking and per-character Kerning in the Text tab.",
+    "CSS: letter-spacing in em."
+   ],
+   "pitfalls": [
+    "Fixing one bad pair with tracking moves every letter.",
+    "Never track Arabic; it breaks the joins."
+   ],
+   "sources": [
+    {
+     "title": "Kerning, tracking and letterspacing guide",
+     "url": "https://www.typographymaster.com/guide/kerning-tracking-letterspacing"
+    },
+    {
+     "title": "Kerning, tracking and leading: the spacing guide",
+     "url": "https://lettertype.org/blog/kerning-tracking-leading-typography-guide"
+    }
+   ]
+  },
+  {
+   "id": "type_leading_line_length",
+   "area": "typography_text",
+   "level": "basic",
+   "name": "Leading and line length",
+   "when": "Multi-line titles, quotes and explainer text.",
+   "how": [
+    "Keep display lines short and break by meaning.",
+    "Use tighter leading for big display type, more for paragraphs.",
+    "Balance lines so they are of similar length."
+   ],
+   "numbers": [
+    "display leading 1.0-1.2x size",
+    "paragraph leading 1.3-1.5x",
+    "Arabic needs more: about 1.4-1.6x",
+    "max 42 characters per line for captions"
+   ],
+   "tools": [
+    "After Effects: Paragraph panel leading; break lines manually.",
+    "Omni Studio: one line per layer for display text."
+   ],
+   "pitfalls": [
+    "A single word alone on the last line (a widow) looks careless."
+   ],
+   "sources": [
+    {
+     "title": "Kerning, tracking and leading: the spacing guide",
+     "url": "https://lettertype.org/blog/kerning-tracking-leading-typography-guide"
+    },
+    {
+     "title": "Subtitle line length and reading speed: numbers that work",
+     "url": "https://bolcaps.com/guides/subtitle-reading-speed-and-line-length"
+    }
+   ]
+  },
+  {
+   "id": "type_font_pairing",
+   "area": "typography_text",
+   "level": "basic",
+   "name": "Font choice and pairing",
+   "when": "Setting the voice of a video with type.",
+   "how": [
+    "Pick one display face for character and one text face for reading.",
+    "Match x-height and weight feel.",
+    "Pair by contrast: serif with sans, geometric with humanist.",
+    "For bilingual work pick an Arabic face designed with the Latin one."
+   ],
+   "numbers": [
+    "2 families max",
+    "body at regular or medium, not light",
+    "contrast between weights at least 2 steps (400 vs 700)"
+   ],
+   "tools": [
+    "Check the licence covers video and broadcast."
+   ],
+   "pitfalls": [
+    "Free display fonts often lack kerning and Arabic support."
+   ],
+   "sources": [
+    {
+     "title": "RTL design best practices for web and mobile",
+     "url": "https://blog.thatinygiants.com/en/rtl-design-best-practices/"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus-5.5"
+    }
+   ]
+  },
+  {
+   "id": "type_contrast_legibility",
+   "area": "typography_text",
+   "level": "basic",
+   "name": "Contrast and legibility over footage",
+   "when": "Text over moving images, bright skies or busy backgrounds.",
+   "how": [
+    "Check contrast against the busiest frame behind the text.",
+    "Add a subtle shadow, stroke or a scrim behind the text.",
+    "Prefer a gradient or blurred box over heavy outlines.",
+    "Check on a phone at low brightness."
+   ],
+   "numbers": [
+    "WCAG contrast 4.5:1 for normal text, 3:1 for large",
+    "scrim 40-60% black",
+    "shadow blur 6-12 px, offset 2-4 px at 1080p"
+   ],
+   "tools": [
+    "After Effects: Drop Shadow, or a shape layer box with Gaussian blur.",
+    "Resolve: Text+ Shading tab for outlines and shadows.",
+    "Omni Studio: add a backing shape layer."
+   ],
+   "pitfalls": [
+    "White text over a bright sky disappears.",
+    "Thick black outlines look amateur."
+   ],
+   "sources": [
+    {
+     "title": "Subtitle reading speed: CPS and line length limits",
+     "url": "https://meetwave.io/blog/subtitle-reading-speed"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus-5.5"
+    }
+   ]
+  },
+  {
+   "id": "type_captions_sound_off",
+   "area": "typography_text",
+   "level": "basic",
+   "name": "Captions for sound-off viewing",
+   "when": "Social video, where most people watch muted, and accessibility.",
+   "how": [
+    "Transcribe and segment by meaning, not by length.",
+    "Keep a subtitle within one shot where possible.",
+    "Time each caption to start with the speech.",
+    "Keep the reading speed under the limit; split long sentences."
+   ],
+   "numbers": [
+    "max 42 characters per line, 2 lines",
+    "17-20 characters per second",
+    "min 5/6 s (20 frames at 24 fps), max 7 s",
+    "at least 2 frames between captions"
+   ],
+   "tools": [
+    "Resolve: Subtitle track, Create Subtitles from Audio, then style the track.",
+    "After Effects: import SRT via Premiere or text layers.",
+    "ffmpeg: subtitles filter to burn in an SRT."
+   ],
+   "pitfalls": [
+    "Ending a line on an article or preposition.",
+    "Captions straddling a cut."
+   ],
+   "sources": [
+    {
+     "title": "Subtitle reading speed: CPS and line length limits",
+     "url": "https://meetwave.io/blog/subtitle-reading-speed"
+    },
+    {
+     "title": "Subtitle line length and reading speed: numbers that work",
+     "url": "https://bolcaps.com/guides/subtitle-reading-speed-and-line-length"
+    }
+   ]
+  },
+  {
+   "id": "type_short_form_captions",
+   "area": "typography_text",
+   "level": "advanced",
+   "name": "Short-form word-by-word captions",
+   "when": "Reels, Shorts and TikTok talking heads.",
+   "how": [
+    "Split into 2-5 words per caption.",
+    "Highlight the spoken word with colour or scale.",
+    "Place captions in the lower-middle third, above the platform UI.",
+    "Pop each caption in with a quick scale (about 90 to 100%) in 3-5 frames."
+   ],
+   "numbers": [
+    "2-5 words, 15-25 characters per line",
+    "one line usually",
+    "highlight colour on the current word only",
+    "pop-in 3-5 frames"
+   ],
+   "tools": [
+    "Orion: auto captions then style; Omni Studio caption layers.",
+    "Resolve: subtitles from audio, then Text+ for styling.",
+    "After Effects: text animator with range selector keyed per word."
+   ],
+   "pitfalls": [
+    "Emoji and effects on every word tire viewers."
+   ],
+   "sources": [
+    {
+     "title": "Subtitle line length and reading speed: numbers that work",
+     "url": "https://bolcaps.com/guides/subtitle-reading-speed-and-line-length"
+    },
+    {
+     "title": "Subtitle reading speed: CPS and line length limits",
+     "url": "https://meetwave.io/blog/subtitle-reading-speed"
+    }
+   ]
+  },
+  {
+   "id": "type_lower_thirds",
+   "area": "typography_text",
+   "level": "basic",
+   "name": "Lower thirds",
+   "when": "Naming a speaker, place or source.",
+   "how": [
+    "Put the name on the first line, the role smaller below.",
+    "Align to the title safe edge on the speaker's open side.",
+    "Animate in, hold, animate out."
+   ],
+   "numbers": [
+    "in 10-15 frames, hold 4-6 s, out 8-12 frames",
+    "name about 1.5x the role size",
+    "bottom edge at the title safe line"
+   ],
+   "tools": [
+    "After Effects or Premiere: Essential Graphics templates.",
+    "Resolve: Fusion Titles or Text+.",
+    "Omni Studio: lower third layer with bar and two text lines."
+   ],
+   "pitfalls": [
+    "Lower thirds over someone's mouth or chin."
+   ],
+   "sources": [
+    {
+     "title": "Wikipedia: Safe area (television)",
+     "url": "https://en.wikipedia.org/wiki/Safe_area_(television)"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus-5.5"
+    }
+   ]
+  },
+  {
+   "id": "type_kinetic_basics",
+   "area": "typography_text",
+   "level": "advanced",
+   "name": "Kinetic typography basics",
+   "when": "Lyric videos, quotes, explainers and promo text driven by voice or music.",
+   "how": [
+    "Time each word or phrase to the voice or beat.",
+    "Give each phrase one clear motion idea.",
+    "Use scale, position and weight to stress key words.",
+    "Transition by moving the camera or pushing text off, not by cutting."
+   ],
+   "numbers": [
+    "hold each phrase long enough to read twice: about 0.3 s per word plus 0.5-1 s",
+    "beats at 120 bpm = 0.5 s",
+    "entrance 6-12 frames"
+   ],
+   "tools": [
+    "After Effects: text animators, markers on the audio for timing.",
+    "Omni Studio: text layers with key actions synced to sound.",
+    "Blender: text objects with Geometry Nodes."
+   ],
+   "pitfalls": [
+    "Too many moves per line; readers lose the words."
+   ],
+   "sources": [
+    {
+     "title": "Diamond Animator: the 12 principles with moving examples",
+     "url": "https://diamondanimator.com/blog/12-principles-of-animation/"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus-5.5"
+    }
+   ]
+  },
+  {
+   "id": "type_per_character_animation",
+   "area": "typography_text",
+   "level": "advanced",
+   "name": "Per-character animation with range selectors",
+   "when": "Typewriter, cascading letters, wave and scramble effects.",
+   "how": [
+    "Add a text animator with the property you want (position, opacity, scale).",
+    "Animate the range selector offset from 0 to 100%.",
+    "Use ease high and ease low for smooth falloff.",
+    "Set shape to ramp up, and randomize order for scramble."
+   ],
+   "numbers": [
+    "1-2 frames per character",
+    "ease high and low 50-100%",
+    "offset animated over 0.5-1.5 s"
+   ],
+   "tools": [
+    "After Effects: Animate > Position, range selector offset; Advanced > Based On characters, words or lines.",
+    "Resolve Text+: Follower modifier.",
+    "Blender: Geometry Nodes String to Curves with per-instance delay."
+   ],
+   "pitfalls": [
+    "Per-character animation on Arabic breaks joining; base on words."
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus-5.5"
+    },
+    {
+     "title": "Kerning, tracking and letterspacing guide",
+     "url": "https://www.typographymaster.com/guide/kerning-tracking-letterspacing"
+    }
+   ]
+  },
+  {
+   "id": "type_reveal_techniques",
+   "area": "typography_text",
+   "level": "advanced",
+   "name": "Text reveals with masks and mattes",
+   "when": "Clean, premium title entrances.",
+   "how": [
+    "Put the text inside a box or mask.",
+    "Slide the text from behind the mask edge.",
+    "Or wipe a matte across it.",
+    "Finish with a small settle."
+   ],
+   "numbers": [
+    "slide distance 100% of line height",
+    "duration 10-20 frames",
+    "easeOutCubic or snappier"
+   ],
+   "tools": [
+    "After Effects: track matte (alpha) or layer mask.",
+    "Resolve Fusion: Rectangle mask on the Text+ node.",
+    "Omni Studio: mask or clip layer with text sliding in."
+   ],
+   "pitfalls": [
+    "Soft masks on small text look blurry."
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus-5.5"
+    }
+   ]
+  },
+  {
+   "id": "type_arabic_joining",
+   "area": "typography_text",
+   "level": "pro",
+   "name": "Arabic letter joining in motion",
+   "when": "Any Arabic title, caption or kinetic type.",
+   "how": [
+    "Use a text engine that shapes Arabic (joins letters and applies forms).",
+    "Animate by word or line, never split letters into separate layers.",
+    "To stretch a word, use kashida (tatweel) inside the word, not letter-spacing.",
+    "Check each word looks joined on every frame."
+   ],
+   "numbers": [
+    "tracking 0 for Arabic",
+    "kashida: U+0640",
+    "size about 10-20% larger than the paired Latin"
+   ],
+   "tools": [
+    "After Effects: Preferences > Type > South Asian and Middle Eastern engine; Paragraph panel direction right to left.",
+    "Resolve Text+: choose a font with Arabic and check shaping.",
+    "Blender text objects do not shape Arabic; use pre-shaped text or Geometry Nodes with care.",
+    "Omni Studio: keep each Arabic phrase as one text layer."
+   ],
+   "pitfalls": [
+    "Letters shown unjoined are wrong, not stylish.",
+    "Fake bold and italic on Arabic look broken."
+   ],
+   "sources": [
+    {
+     "title": "Wikipedia: Arabic typography",
+     "url": "https://en.wikipedia.org/wiki/Arabic_typography"
+    },
+    {
+     "title": "RTL design best practices for web and mobile",
+     "url": "https://blog.thatinygiants.com/en/rtl-design-best-practices/"
+    }
+   ]
+  },
+  {
+   "id": "type_rtl_motion",
+   "area": "typography_text",
+   "level": "pro",
+   "name": "Right-to-left motion and layout",
+   "when": "Arabic or Hebrew videos and bilingual pieces.",
+   "how": [
+    "Mirror the reading flow: text enters from the right and reveals right to left.",
+    "Stagger words from the rightmost first.",
+    "Mirror arrows and progress bars; keep numbers, logos and clocks unmirrored.",
+    "Fix mixed text with directional marks."
+   ],
+   "numbers": [
+    "progress bars fill right to left",
+    "U+200F right-to-left mark, U+200E left-to-right mark",
+    "start on the right title safe edge"
+   ],
+   "tools": [
+    "After Effects: paragraph direction RTL and right alignment.",
+    "Resolve: right alignment and test mixed numbers.",
+    "Omni Studio: reverse the stagger order for Arabic."
+   ],
+   "pitfalls": [
+    "Phone numbers and prices reorder wrongly in RTL lines.",
+    "Mirroring the whole layout including logos."
+   ],
+   "sources": [
+    {
+     "title": "RTL design best practices for web and mobile",
+     "url": "https://blog.thatinygiants.com/en/rtl-design-best-practices/"
+    },
+    {
+     "title": "Wikipedia: Bidirectional text",
+     "url": "https://en.wikipedia.org/wiki/Bidirectional_text"
+    }
+   ]
+  },
+  {
+   "id": "type_arabic_sizing_pairing",
+   "area": "typography_text",
+   "level": "advanced",
+   "name": "Arabic sizing, line height and pairing with Latin",
+   "when": "Bilingual titles and captions.",
+   "how": [
+    "Pick an Arabic face designed for screens with a matching Latin.",
+    "Set Arabic slightly larger to match Latin visual size.",
+    "Give more line height for tall ascenders and deep descenders.",
+    "Avoid bold and italic; use size and colour for stress."
+   ],
+   "numbers": [
+    "Arabic about +2 pt or 10-20% larger",
+    "line height 1.4-1.6",
+    "never letter-space Arabic"
+   ],
+   "tools": [
+    "Any tool: compare both scripts on the same baseline at the final size."
+   ],
+   "pitfalls": [
+    "Latin-only fonts render Arabic with fallback glyphs."
+   ],
+   "sources": [
+    {
+     "title": "RTL design best practices for web and mobile",
+     "url": "https://blog.thatinygiants.com/en/rtl-design-best-practices/"
+    },
+    {
+     "title": "Wikipedia: Arabic typography",
+     "url": "https://en.wikipedia.org/wiki/Arabic_typography"
+    }
+   ]
+  },
+  {
+   "id": "type_title_sequences",
+   "area": "typography_text",
+   "level": "pro",
+   "name": "Title sequences and credits",
+   "when": "Openers, end credits and chapter titles.",
+   "how": [
+    "Decide the rhythm with the music.",
+    "Give each card a clear hold.",
+    "Keep a consistent system: position, size and entrance style.",
+    "End with the main title held longest."
+   ],
+   "numbers": [
+    "card hold 2-4 s",
+    "roll speed: each line on screen at least 2-3 s",
+    "main title hold 3-5 s"
+   ],
+   "tools": [
+    "After Effects: one precomp per card; markers on music.",
+    "Resolve: Fusion Titles; Text+ with Rolling option for credits.",
+    "Omni Studio: title layers timed to sound."
+   ],
+   "pitfalls": [
+    "Credit rolls too fast judder and cannot be read."
+   ],
+   "sources": [
+    {
+     "title": "Wikipedia: Safe area (television)",
+     "url": "https://en.wikipedia.org/wiki/Safe_area_(television)"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus-5.5"
+    }
+   ]
+  },
+  {
+   "id": "type_3d_text",
+   "area": "typography_text",
+   "level": "advanced",
+   "name": "3D extruded text",
+   "when": "Logo reveals, hero titles, product promos.",
+   "how": [
+    "Extrude shallow first; increase only if needed.",
+    "Add a small bevel to catch light.",
+    "Light with a key and a rim so edges read.",
+    "Animate rotation into the camera and settle."
+   ],
+   "numbers": [
+    "extrusion 0.2-0.4 of text height",
+    "bevel 2-5% of height",
+    "Omni 3D title example: depth 0.35, bevel 0.03"
+   ],
+   "tools": [
+    "Omni Studio: 3D object type text with depth, bevel and material.",
+    "Blender: Text object Geometry Extrude and Bevel Depth.",
+    "After Effects: Cinema 4D renderer extrusion."
+   ],
+   "pitfalls": [
+    "Flat front-lit 3D text looks 2D.",
+    "Deep extrusion hides the letter shapes."
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus-5.5"
+    }
+   ]
+  },
+  {
+   "id": "type_tracked_into_scene",
+   "area": "typography_text",
+   "level": "pro",
+   "name": "Text tracked into a live shot",
+   "when": "Floating labels or titles that sit on real surfaces in footage.",
+   "how": [
+    "Track the shot: planar for a surface, 3D camera track for space.",
+    "Attach the text to the track.",
+    "Match the light, blur, grain and perspective.",
+    "Add shadows or occlusion if something passes in front."
+   ],
+   "numbers": [
+    "track with at least 8 good points per 3D solve",
+    "grain matched at 1:1",
+    "motion blur equal to the plate's shutter"
+   ],
+   "tools": [
+    "After Effects: 3D Camera Tracker, Mocha for planar.",
+    "Resolve Fusion: Camera Tracker or Planar Tracker.",
+    "Blender: Movie Clip Editor camera solve."
+   ],
+   "pitfalls": [
+    "Sharp clean text over soft grainy footage looks pasted on."
+   ],
+   "sources": [
+    {
+     "title": "Wikipedia: Motion blur",
+     "url": "https://en.wikipedia.org/wiki/Motion_blur"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus-5.5"
+    }
+   ]
+  },
+  {
+   "id": "type_aspect_reflow",
+   "area": "typography_text",
+   "level": "advanced",
+   "name": "Reflowing text for 16:9, 1:1 and 9:16",
+   "when": "Delivering the same video to several platforms.",
+   "how": [
+    "Design for the narrowest format first.",
+    "Stack lines vertically for 9:16.",
+    "Rescale and reposition rather than crop.",
+    "Check safe zones for each platform."
+   ],
+   "numbers": [
+    "16:9 1920x1080, 1:1 1080x1080, 9:16 1080x1920, 4:5 1080x1350"
+   ],
+   "tools": [
+    "Omni Studio: export per aspect and adjust layer positions.",
+    "Resolve: separate timelines per aspect.",
+    "After Effects: comps per aspect driven by one master text."
+   ],
+   "pitfalls": [
+    "Cropping 16:9 to 9:16 cuts text off."
+   ],
+   "sources": [
+    {
+     "title": "Wikipedia: Aspect ratio (image)",
+     "url": "https://en.wikipedia.org/wiki/Aspect_ratio_(image)"
+    },
+    {
+     "title": "Wikipedia: Safe area (television)",
+     "url": "https://en.wikipedia.org/wiki/Safe_area_(television)"
+    }
+   ]
+  },
+  {
+   "id": "cam_shot_sizes",
+   "area": "filmmaking_camera",
+   "level": "basic",
+   "name": "Shot sizes",
+   "when": "Planning or reading any scene.",
+   "how": [
+    "Establish the place with a wide.",
+    "Show action with medium and full shots.",
+    "Show feeling with close-ups.",
+    "Cut by at least one size step."
+   ],
+   "numbers": [
+    "EWS, WS, FS, MFS (knees), MS (waist), MCU (chest), CU (face), ECU (eye)",
+    "insert 1-2 s, CU 2-3 s, wide 4-6 s as a pacing guide"
+   ],
+   "tools": [
+    "Blender: set camera and focal length per shot in markers bound to cameras (Ctrl+B).",
+    "Omni Studio: camera orbit and distance for each beat.",
+    "Resolve: crop with Zoom for punch-ins on 4K sources."
+   ],
+   "pitfalls": [
+    "Cutting from medium to slightly tighter medium is a jump cut."
+   ],
+   "sources": [
+    {
+     "title": "B&H Explora: filmmaking 101, camera shot types",
+     "url": "https://www.bhphotovideo.com/explora/video/tips-and-solutions/filmmaking-101-camera-shot-types"
+    },
+    {
+     "title": "Wikipedia: Camera angle",
+     "url": "https://en.wikipedia.org/wiki/Camera_angle"
+    }
+   ]
+  },
+  {
+   "id": "cam_focal_lengths_feel",
+   "area": "filmmaking_camera",
+   "level": "basic",
+   "name": "Focal lengths: 24, 35, 50, 85 mm and how they feel",
+   "when": "Picking a lens, or a virtual camera focal length in 3D.",
+   "how": [
+    "24 mm: wide, spaces feel big, faces close up distort; good for establishing and energy.",
+    "35 mm: storyteller, shows actor and room together; good for handheld and two-shots.",
+    "50 mm: close to natural seeing, neutral, observational.",
+    "85 mm: portrait, flattering faces, soft background, intimate singles.",
+    "Pick by the emotion, then set the distance to get the size."
+   ],
+   "numbers": [
+    "full-frame 24 mm about 74-84 degrees horizontal",
+    "50 mm about 40-47 degrees horizontal",
+    "face-filling at 24 mm: about 0.9 m away; at 85 mm: about 3x farther",
+    "Super 35 crop: 35 mm frames like about 50 mm full frame"
+   ],
+   "tools": [
+    "Blender: camera Lens Focal Length, sensor 36 mm for full frame.",
+    "After Effects: camera preset 24, 35, 50, 85 mm.",
+    "Omni Studio: wider orbit feels like a wide lens; keep faces and products on longer lenses."
+   ],
+   "pitfalls": [
+    "Wide lenses close on faces look like a horror film.",
+    "Long lenses everywhere flatten space."
+   ],
+   "sources": [
+    {
+     "title": "Previs Pro: lens choice for character",
+     "url": "https://wiki.previspro.com/shots/lens-choice-for-character"
+    },
+    {
+     "title": "Focal length in film: 24mm to 200mm explained",
+     "url": "https://flashboards.yaroflasher.com/learn/lenses-and-focus/focal-length/"
+    }
+   ]
+  },
+  {
+   "id": "cam_lens_compression",
+   "area": "filmmaking_camera",
+   "level": "advanced",
+   "name": "Perspective, distance and compression",
+   "when": "Making backgrounds feel near or far, and matching 3D cameras to plates.",
+   "how": [
+    "Perspective comes from camera distance, not the lens itself.",
+    "Step back and use a longer lens to compress background to the subject.",
+    "Move close with a wide lens to exaggerate depth and speed."
+   ],
+   "numbers": [
+    "85 mm needs about 3x the distance of a 24-28 mm for the same face size",
+    "long lens 135-200 mm stacks background"
+   ],
+   "tools": [
+    "Blender: keep sensor size matched to the real camera when solving.",
+    "After Effects: camera zoom value changes with comp width; use focal length."
+   ],
+   "pitfalls": [
+    "Zooming in instead of moving closer changes size, not perspective."
+   ],
+   "sources": [
+    {
+     "title": "Previs Pro: lens choice for character",
+     "url": "https://wiki.previspro.com/shots/lens-choice-for-character"
+    },
+    {
+     "title": "Focal length in film: 24mm to 200mm explained",
+     "url": "https://flashboards.yaroflasher.com/learn/lenses-and-focus/focal-length/"
+    }
+   ]
+  },
+  {
+   "id": "cam_rule_of_thirds",
+   "area": "filmmaking_camera",
+   "level": "basic",
+   "name": "Rule of thirds and composition",
+   "when": "Framing subjects, titles and products.",
+   "how": [
+    "Divide the frame into 3x3.",
+    "Put eyes on the top third line.",
+    "Place the subject on a vertical line with space facing where it looks.",
+    "Break it on purpose for symmetry or confrontation."
+   ],
+   "numbers": [
+    "eyes near the upper third line",
+    "thirds points at 33% and 67%"
+   ],
+   "tools": [
+    "After Effects: Grid and Guides > Proportional Grid.",
+    "Resolve: View > Safe Area or grid overlays.",
+    "Blender: camera Composition Guides > Thirds."
+   ],
+   "pitfalls": [
+    "Centering everything gets static unless symmetry is the point."
+   ],
+   "sources": [
+    {
+     "title": "Wikipedia: Rule of thirds",
+     "url": "https://en.wikipedia.org/wiki/Rule_of_thirds"
+    }
+   ]
+  },
+  {
+   "id": "cam_headroom_lead_room",
+   "area": "filmmaking_camera",
+   "level": "basic",
+   "name": "Headroom and lead room",
+   "when": "Framing people and moving subjects.",
+   "how": [
+    "Leave a small space above the head.",
+    "Give more room in front of a subject's look or movement.",
+    "Cut tighter on close-ups, trimming the top of the head is allowed."
+   ],
+   "numbers": [
+    "headroom about 5-10% of frame height in MS",
+    "lead room about two thirds of the frame on the looking side"
+   ],
+   "tools": [
+    "Blender: camera shift X and Y to reframe without moving.",
+    "Omni Studio: offset the subject from centre."
+   ],
+   "pitfalls": [
+    "Too much headroom makes people look like they sink."
+   ],
+   "sources": [
+    {
+     "title": "B&H Explora: filmmaking 101, camera shot types",
+     "url": "https://www.bhphotovideo.com/explora/video/tips-and-solutions/filmmaking-101-camera-shot-types"
+    },
+    {
+     "title": "Wikipedia: Rule of thirds",
+     "url": "https://en.wikipedia.org/wiki/Rule_of_thirds"
+    }
+   ]
+  },
+  {
+   "id": "cam_180_degree_rule",
+   "area": "filmmaking_camera",
+   "level": "basic",
+   "name": "The 180 degree rule",
+   "when": "Dialogue, chases and any two subjects facing each other.",
+   "how": [
+    "Draw a line between the two subjects.",
+    "Keep all cameras on one side.",
+    "To cross, move the camera across on screen, cut to a neutral shot on the line, or let the subject cross."
+   ],
+   "numbers": [
+    "one 180 degree half circle of camera positions",
+    "neutral shot on the line as a buffer"
+   ],
+   "tools": [
+    "Blender: mark the axis with an empty and keep cameras on one side.",
+    "Resolve: check eyelines when cutting shot reverse shot."
+   ],
+   "pitfalls": [
+    "Crossing the line flips who is on the left and confuses screen direction."
+   ],
+   "sources": [
+    {
+     "title": "Wikipedia: 180-degree rule",
+     "url": "https://en.wikipedia.org/wiki/180-degree_rule"
+    },
+    {
+     "title": "NFI: 180 degree rule",
+     "url": "https://www.nfi.edu/180-degree-rule/"
+    }
+   ]
+  },
+  {
+   "id": "cam_30_degree_rule",
+   "area": "filmmaking_camera",
+   "level": "advanced",
+   "name": "The 30 degree rule and cutting angles",
+   "when": "Cutting between two shots of the same subject.",
+   "how": [
+    "Move the camera at least 30 degrees around the subject between cuts.",
+    "Or change size by at least one step.",
+    "Match the eyeline height."
+   ],
+   "numbers": [
+    "30 degrees minimum angle change",
+    "one or more shot size steps"
+   ],
+   "tools": [
+    "Resolve: cut to a different angle or punch in by at least 20-30% on 4K."
+   ],
+   "pitfalls": [
+    "Small changes cause jump cuts."
+   ],
+   "sources": [
+    {
+     "title": "Wikipedia: 180-degree rule",
+     "url": "https://en.wikipedia.org/wiki/180-degree_rule"
+    },
+    {
+     "title": "B&H Explora: filmmaking 101, camera shot types",
+     "url": "https://www.bhphotovideo.com/explora/video/tips-and-solutions/filmmaking-101-camera-shot-types"
+    }
+   ]
+  },
+  {
+   "id": "cam_dolly_vs_zoom",
+   "area": "filmmaking_camera",
+   "level": "basic",
+   "name": "Dolly moves and zooms",
+   "when": "Pushing in on a subject or revealing the scene.",
+   "how": [
+    "Dolly in to bring the viewer closer with real parallax.",
+    "Dolly out to reveal or isolate.",
+    "Use a zoom for a surveillance, documentary or retro feel.",
+    "Ease the start and end of every move."
+   ],
+   "numbers": [
+    "slow push: 5-10% frame size change over 4-8 s",
+    "ease 20-40% at each end"
+   ],
+   "tools": [
+    "Blender: animate camera location; use a Follow Path on a curve.",
+    "After Effects: camera position with a point of interest.",
+    "Omni Studio: camera orbit and distance keys."
+   ],
+   "pitfalls": [
+    "A zoom on a fake 3D scene shows no parallax and looks flat."
+   ],
+   "sources": [
+    {
+     "title": "NFI: camera movements",
+     "url": "https://www.nfi.edu/camera-movements/"
+    },
+    {
+     "title": "MasterClass: guide to camera moves",
+     "url": "https://www.masterclass.com/articles/guide-to-camera-moves"
+    }
+   ]
+  },
+  {
+   "id": "cam_truck_pedestal",
+   "area": "filmmaking_camera",
+   "level": "basic",
+   "name": "Truck and pedestal",
+   "when": "Following action sideways or rising with a subject.",
+   "how": [
+    "Truck: move the camera left or right, keeping the same angle.",
+    "Pedestal: raise or lower the camera without tilting.",
+    "Keep foreground elements in frame to show the motion."
+   ],
+   "numbers": [
+    "truck speed matched to a walking subject: about 1.4 m/s",
+    "pedestal to stay at eye level"
+   ],
+   "tools": [
+    "Blender: move camera on its local X or Y.",
+    "After Effects: 3D camera on a null.",
+    "Omni Studio: move the camera or the layers in parallax."
+   ],
+   "pitfalls": [
+    "Confusing truck with pan removes parallax."
+   ],
+   "sources": [
+    {
+     "title": "NFI: camera movements",
+     "url": "https://www.nfi.edu/camera-movements/"
+    },
+    {
+     "title": "MasterClass: guide to camera moves",
+     "url": "https://www.masterclass.com/articles/guide-to-camera-moves"
+    }
+   ]
+  },
+  {
+   "id": "cam_crane_jib",
+   "area": "filmmaking_camera",
+   "level": "advanced",
+   "name": "Crane and jib shots",
+   "when": "Grand openings, reveals and endings.",
+   "how": [
+    "Start high on a wide establishing view.",
+    "Drop into the action while tilting to keep the subject.",
+    "Or rise away at the end to close the scene."
+   ],
+   "numbers": [
+    "duration 5-12 s",
+    "combine with slight pan or tilt"
+   ],
+   "tools": [
+    "Blender: camera parented to an empty at the pivot; rotate the empty.",
+    "After Effects: camera parented to a null."
+   ],
+   "pitfalls": [
+    "A crane move with no subject change is just showy."
+   ],
+   "sources": [
+    {
+     "title": "NFI: camera movements",
+     "url": "https://www.nfi.edu/camera-movements/"
+    },
+    {
+     "title": "MasterClass: guide to camera moves",
+     "url": "https://www.masterclass.com/articles/guide-to-camera-moves"
+    }
+   ]
+  },
+  {
+   "id": "cam_pan_tilt",
+   "area": "filmmaking_camera",
+   "level": "basic",
+   "name": "Pans and tilts",
+   "when": "Following a subject or showing a space from a fixed spot.",
+   "how": [
+    "Rotate the camera on its axis.",
+    "Lead the subject slightly.",
+    "Start and end on a composed frame."
+   ],
+   "numbers": [
+    "at 24 fps a slow pan: objects take 5-7 s or more to cross the frame to avoid judder",
+    "use 180 degree shutter"
+   ],
+   "tools": [
+    "Blender: rotate camera Z for pan, X for tilt.",
+    "After Effects: camera orientation."
+   ],
+   "pitfalls": [
+    "Fast pans at 24 fps strobe."
+   ],
+   "sources": [
+    {
+     "title": "NFI: camera movements",
+     "url": "https://www.nfi.edu/camera-movements/"
+    },
+    {
+     "title": "ProVideo Coalition: the 180 shutter angle rule is broken",
+     "url": "https://www.provideocoalition.com/the-180-shutter-angle-rule-is-broken/"
+    }
+   ]
+  },
+  {
+   "id": "cam_parallax",
+   "area": "filmmaking_camera",
+   "level": "advanced",
+   "name": "Parallax and layered depth",
+   "when": "2.5D photo animation, motion graphics depth and camera moves.",
+   "how": [
+    "Split the image into foreground, mid and background layers.",
+    "Move the camera; near layers move more than far ones.",
+    "Fill holes behind cut-outs.",
+    "Add atmospheric haze to the far layers."
+   ],
+   "numbers": [
+    "near layer 2-4x the far layer's motion",
+    "three to five depth layers"
+   ],
+   "tools": [
+    "After Effects: 3D layers at different Z and a camera.",
+    "Blender: image planes at depths.",
+    "Omni Studio: layers at depths with a slow camera move."
+   ],
+   "pitfalls": [
+    "Everything moving at one speed has no depth."
+   ],
+   "sources": [
+    {
+     "title": "Wikipedia: Parallax",
+     "url": "https://en.wikipedia.org/wiki/Parallax"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus-5.5"
+    }
+   ]
+  },
+  {
+   "id": "cam_depth_of_field",
+   "area": "filmmaking_camera",
+   "level": "advanced",
+   "name": "Depth of field",
+   "when": "Isolating a subject or matching a 3D render to a lens.",
+   "how": [
+    "Lower f-number, closer focus and longer lens give shallower depth.",
+    "Set focus on the eyes.",
+    "Use shallow depth to guide attention."
+   ],
+   "numbers": [
+    "f/1.4-2.8 shallow, f/8-11 deep",
+    "virtual camera DoF: match the real f-stop"
+   ],
+   "tools": [
+    "Blender: camera Depth of Field, focus object, f-stop.",
+    "After Effects: camera Depth of Field, focus distance, aperture.",
+    "Resolve: Lens Blur with depth map in Fusion."
+   ],
+   "pitfalls": [
+    "Too shallow for text makes it blur."
+   ],
+   "sources": [
+    {
+     "title": "Wikipedia: Depth of field",
+     "url": "https://en.wikipedia.org/wiki/Depth_of_field"
+    }
+   ]
+  },
+  {
+   "id": "cam_rack_focus",
+   "area": "filmmaking_camera",
+   "level": "advanced",
+   "name": "Rack focus",
+   "when": "Shifting attention from one subject to another.",
+   "how": [
+    "Start focused on one subject.",
+    "Pull focus to the other on a beat.",
+    "Ease the focus change."
+   ],
+   "numbers": [
+    "rack duration 0.5-2 s",
+    "ease both ends"
+   ],
+   "tools": [
+    "Blender: key focus distance.",
+    "After Effects: key camera focus distance."
+   ],
+   "pitfalls": [
+    "A rack with nothing new to see."
+   ],
+   "sources": [
+    {
+     "title": "Wikipedia: Depth of field",
+     "url": "https://en.wikipedia.org/wiki/Depth_of_field"
+    },
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus-5.5"
+    }
+   ]
+  },
+  {
+   "id": "cam_coverage",
+   "area": "filmmaking_camera",
+   "level": "advanced",
+   "name": "Coverage",
+   "when": "Shooting or building a scene so the editor has choices.",
+   "how": [
+    "Shoot a master wide of the whole scene.",
+    "Shoot mediums and singles of each person.",
+    "Shoot overs and reverses for dialogue.",
+    "Get inserts and cutaways.",
+    "Keep continuity of action and props."
+   ],
+   "numbers": [
+    "master, two-shot, OTS A and B, CU A and B, inserts",
+    "shoot each setup for the whole scene"
+   ],
+   "tools": [
+    "Blender: several cameras bound to markers.",
+    "Resolve: multicam clips for multi-camera shoots."
+   ],
+   "pitfalls": [
+    "Missing a wide leaves no recovery."
+   ],
+   "sources": [
+    {
+     "title": "Wikipedia: Shot reverse shot",
+     "url": "https://en.wikipedia.org/wiki/Shot_reverse_shot"
+    },
+    {
+     "title": "B&H Explora: filmmaking 101, camera shot types",
+     "url": "https://www.bhphotovideo.com/explora/video/tips-and-solutions/filmmaking-101-camera-shot-types"
+    }
+   ]
+  },
+  {
+   "id": "cam_camera_angles",
+   "area": "filmmaking_camera",
+   "level": "basic",
+   "name": "Camera angles",
+   "when": "Showing power, weakness or unease.",
+   "how": [
+    "Eye level: neutral.",
+    "Low angle: power and size.",
+    "High angle: smallness.",
+    "Dutch tilt: unease."
+   ],
+   "numbers": [
+    "dutch tilt 10-25 degrees",
+    "low angle below waist height"
+   ],
+   "tools": [
+    "Blender: camera rotation X and Y.",
+    "After Effects: camera orientation."
+   ],
+   "pitfalls": [
+    "Overusing dutch angles looks cheap."
+   ],
+   "sources": [
+    {
+     "title": "Wikipedia: Camera angle",
+     "url": "https://en.wikipedia.org/wiki/Camera_angle"
+    }
+   ]
+  },
+  {
+   "id": "cam_handheld_shake",
+   "area": "filmmaking_camera",
+   "level": "advanced",
+   "name": "Handheld feel and camera shake",
+   "when": "Documentary feel and energy in 3D or graphics.",
+   "how": [
+    "Add low-frequency drift and a little high-frequency shake.",
+    "Keep the shake subtle.",
+    "Use stronger shake on impacts."
+   ],
+   "numbers": [
+    "drift 0.5-2 Hz",
+    "shake a few pixels at 1080p"
+   ],
+   "tools": [
+    "After Effects: wiggle on a camera null.",
+    "Blender: Noise modifier on camera rotation."
+   ],
+   "pitfalls": [
+    "Constant heavy shake tires viewers."
+   ],
+   "sources": [
+    {
+     "title": "teacher knowledge",
+     "url": "teacher:opus-5.5"
+    }
+   ]
+  },
+  {
+   "id": "cam_virtual_camera_3d",
+   "area": "filmmaking_camera",
+   "level": "pro",
+   "name": "Setting up a virtual camera like a real one",
+   "when": "3D motion and matching renders to live footage.",
+   "how": [
+    "Pick a sensor size (36 mm full frame or 24.9 mm Super 35).",
+    "Set real focal lengths.",
+    "Add DoF and motion blur at real values.",
+    "Move it with rigs: dolly, crane, orbit."
+   ],
+   "numbers": [
+    "sensor 36 mm",
+    "focal 24-85 mm",
+    "shutter 180 degrees"
+   ],
+   "tools": [
+    "Blender: camera sensor and focal length.",
+    "After Effects: camera focal length and film size."
+   ],
+   "pitfalls": [
+    "A 15 mm virtual lens on product shots distorts."
+   ],
+   "sources": [
+    {
+     "title": "Wikipedia: Depth of field",
+     "url": "https://en.wikipedia.org/wiki/Depth_of_field"
+    },
+    {
+     "title": "Focal length in film: 24mm to 200mm explained",
+     "url": "https://flashboards.yaroflasher.com/learn/lenses-and-focus/focal-length/"
+    }
+   ]
+  },
+  {
+   "id": "cam_shutter_frame_rate",
+   "area": "filmmaking_camera",
+   "level": "advanced",
+   "name": "Shutter angle and frame rate on set",
+   "when": "Setting the camera for natural motion or stylised looks.",
+   "how": [
+    "Set 180 degree shutter by default.",
+    "Narrow for crisp action, widen for dreamy blur.",
+    "Match shutter to lights to avoid flicker."
+   ],
+   "numbers": [
+    "24 fps at 180 degrees = 1/48 s",
+    "50 Hz regions: 1/50, 1/100; 60 Hz: 1/60, 1/120",
+    "45-90 degrees for crisp action"
+   ],
+   "tools": [
+    "Camera menu shutter angle or speed."
+   ],
+   "pitfalls": [
+    "Very short shutter at high frame rates looks choppy."
+   ],
+   "sources": [
+    {
+     "title": "DIYPhotography: 180 degree shutter rule",
+     "url": "https://www.diyphotography.net/180-degree-shutter-rule/"
+    },
+    {
+     "title": "ProVideo Coalition: the 180 shutter angle rule is broken",
+     "url": "https://www.provideocoalition.com/the-180-shutter-angle-rule-is-broken/"
+    }
+   ]
+  },
+  {
+   "id": "cam_aspect_ratios",
+   "area": "filmmaking_camera",
+   "level": "advanced",
+   "name": "Aspect ratios",
+   "when": "Choosing a frame shape for cinema, TV or social.",
+   "how": [
+    "2.39:1 for cinema scope.",
+    "1.85:1 for flat cinema.",
+    "16:9 for TV and YouTube.",
+    "9:16 for vertical."
+   ],
+   "numbers": [
+    "2.39:1, 1.85:1, 16:9, 4:5, 9:16"
+   ],
+   "tools": [
+    "Resolve: Output Blanking.",
+    "Blender: Output resolution."
+   ],
+   "pitfalls": [
+    "Fake letterboxing of vertical video."
+   ],
+   "sources": [
+    {
+     "title": "Wikipedia: Aspect ratio (image)",
+     "url": "https://en.wikipedia.org/wiki/Aspect_ratio_(image)"
+    }
+   ]
+  },
+  {
+   "id": "cam_dolly_zoom",
+   "area": "filmmaking_camera",
+   "level": "pro",
+   "name": "Dolly zoom",
+   "when": "A moment of realization or unease.",
+   "how": [
+    "Move the camera toward the subject while zooming out.",
+    "Keep the subject the same size.",
+    "Background stretches or compresses."
+   ],
+   "numbers": [
+    "focal from 24 to 85 mm while moving back",
+    "duration 1-3 s"
+   ],
+   "tools": [
+    "Blender: key focal length and location together.",
+    "After Effects: key zoom and position."
+   ],
+   "pitfalls": [
+    "Overuse makes it gimmicky."
+   ],
+   "sources": [
+    {
+     "title": "Wikipedia: Dolly zoom",
+     "url": "https://en.wikipedia.org/wiki/Dolly_zoom"
+    }
+   ]
+  }
+ ]
+}

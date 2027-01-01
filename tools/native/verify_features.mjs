@@ -1,4 +1,4 @@
-// Verify all new features in the native Nix Agent app.
+// Verify all new features in the native Orion app.
 const list = await (await fetch('http://127.0.0.1:9222/json/list')).json();
 const page = list.find((t) => t.type === 'page' && t.url.includes('desktop=1'));
 if (!page) { console.log('NO PAGE', list.map(p=>p.url)); process.exit(1); }
@@ -16,7 +16,7 @@ const structure = await ev(`(() => {
   const navs = [...document.querySelectorAll('.sidebar .nav[data-page]')].map(n => ({ page: n.dataset.page, label: n.textContent.trim() }));
   return JSON.stringify({
     ready: !!document.querySelector('#app')?.classList.contains('ready'),
-    nativeBridge: !!window.nixNative,
+    nativeBridge: !!window.orionNative,
     titlebar: !!document.querySelector('.native-titlebar'),
     navs,
     pages: ['browser','terminal','swarm'].map(p => ({ p, exists: !!document.querySelector('#page-'+p) })),

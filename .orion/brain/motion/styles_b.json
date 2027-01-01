@@ -1,0 +1,1490 @@
+{
+ "styles": [
+  {
+   "id": "paper_collage",
+   "name": "Paper collage",
+   "name_ar": "كولاج ورقي",
+   "summary": "Cut-out photos and torn paper pile up on a textured table, moving in small steps as if shot by hand.",
+   "use_for": [
+    "fashion and lifestyle brands",
+    "cafes and food with a handmade side",
+    "festivals, culture and music events",
+    "brand stories and campaigns with photos"
+   ],
+   "avoid_for": [
+    "dense numbers",
+    "software interfaces",
+    "formal finance or medical notices"
+   ],
+   "seconds": [
+    12,
+    30
+   ],
+   "shot_seconds": [
+    1.2,
+    2.8
+   ],
+   "palette": {
+    "mood": "warm_earth",
+    "background": "#EFE6D5",
+    "text": "#1E1B18",
+    "accents": [
+     "#D9432F",
+     "#E8B23A",
+     "#2F5D8A"
+    ],
+    "note": "Kraft and cream paper as the base. One red paper leads; mustard and blue appear as small scraps only. Print photos in black and white or faded colour so the paper stays the loudest thing."
+   },
+   "type": {
+    "families": [
+     "Anton",
+     "Special Elite"
+    ],
+    "arabic_families": [
+     "Lalezar",
+     "Cairo"
+    ],
+    "hero_px": 230,
+    "support_px": 58,
+    "note": "Hero words sit on torn strips 85-95% of the frame wide. Special Elite is for small labels only. Set Arabic as whole words on one strip."
+   },
+   "type_recipes": [
+    "stack_build",
+    "word_pop",
+    "highlight_swipe"
+   ],
+   "layout": [
+    "One main cut-out 700-950 px tall, overlapping the headline strip",
+    "Overlap at least three layers; let scraps run off two edges",
+    "White or torn rim 10-16 px round each photo, rotated 2-6 degrees",
+    "Headline between y 280 and y 900"
+   ],
+   "motion": {
+    "ease": "hold keys stepped at 12 fps; each piece overshoots about 4% then sticks",
+    "stagger_frames": 3,
+    "transitions": [
+     "torn sheet pulled across in 0.5-0.8 s",
+     "new paper slapped on top",
+     "paper ball crumples and opens"
+    ],
+    "note": "Hold every pose for two frames of a 24 fps video. Swap paper texture two or three times a second. Shift a piece 1-3 px and 0.5 degrees per step. Do not blur the movement."
+   },
+   "depth": "layered",
+   "pace": "medium",
+   "sound": "lofi_warm",
+   "shots": [
+    {
+     "purpose": "hook",
+     "seconds": 1.6,
+     "what": "The main cut-out slaps down in the centre at 900 px tall, followed two steps later by a red strip with the 230 px hook word."
+    },
+    {
+     "purpose": "build",
+     "seconds": 3,
+     "what": "Three scraps arrive one by one around it: a pattern, a ticket and a second photo. Each has a hard 14 px shadow and a small rotation."
+    },
+    {
+     "purpose": "detail",
+     "seconds": 3,
+     "what": "The view pushes in 8% on one photo. A mustard strip slides under the key word and a taped label names it."
+    },
+    {
+     "purpose": "turn",
+     "seconds": 2.4,
+     "what": "A torn sheet pulls across the frame from right to left and leaves a new blue background with a second cut-out."
+    },
+    {
+     "purpose": "close",
+     "seconds": 3,
+     "what": "All pieces gather into one full-frame poster. Brand name at 200 px on a strip, call to action at 58 px below; only the texture keeps flickering."
+    }
+   ],
+   "pitfalls": [
+    "Smooth easing or motion blur kills the handmade feel",
+    "Soft glowing shadows look digital; use short hard ones",
+    "Scraps scattered evenly with empty table between them look weak",
+    "Flickering small text cannot be read; keep the text itself still"
+   ],
+   "sources": [
+    {
+     "title": "How to Make a Paper Animation in After Effects",
+     "url": "https://papertoolkit.com/blogs/how-to-make-paper-animation-in-after-effects/"
+    },
+    {
+     "title": "Collage animation in After Effects",
+     "url": "https://photography.tutsplus.com/articles/collage-animation-in-after-effects--cms-93666"
+    },
+    {
+     "title": "How to Make Torn Paper Effect in Procreate",
+     "url": "https://www.styleframe.ai/blog/how-to-make-torn-paper-effect-in-procreate"
+    }
+   ]
+  },
+  {
+   "id": "hand_drawn",
+   "name": "Hand drawn",
+   "name_ar": "رسم يدوي",
+   "summary": "Marker lines draw themselves on a page, wobble slightly and explain or decorate the message.",
+   "use_for": [
+    "teaching and school content",
+    "personal brands and coaches",
+    "kids and family services",
+    "simple how-it-works stories",
+    "warm thank-you or greeting reels"
+   ],
+   "avoid_for": [
+    "luxury launches",
+    "hard news",
+    "precise dashboards"
+   ],
+   "seconds": [
+    15,
+    45
+   ],
+   "shot_seconds": [
+    2,
+    4.5
+   ],
+   "palette": {
+    "mood": "clean_light",
+    "background": "#FBF9F3",
+    "text": "#22252B",
+    "accents": [
+     "#2F6BFF",
+     "#FF6B4A"
+    ],
+    "note": "Off-white page, near-black ink. Blue is for drawing, coral only for circles, arrows and the key word."
+   },
+   "type": {
+    "families": [
+     "Gochi Hand",
+     "Patrick Hand"
+    ],
+    "arabic_families": [
+     "Playpen Sans Arabic",
+     "Mada"
+    ],
+    "hero_px": 190,
+    "support_px": 60,
+    "note": "Hand-lettered headline two or three words per line, filling 80% of the width. Draw Arabic with a wipe in reading direction, one word at a time."
+   },
+   "type_recipes": [
+    "outline_fill",
+    "highlight_swipe",
+    "wave_float"
+   ],
+   "layout": [
+    "One big drawing 750-900 px wide per scene",
+    "Heading above the drawing, short label joined by an arrow",
+    "Faint notebook lines or dots at 10% strength",
+    "All strokes 10-16 px wide so they survive a phone screen"
+   ],
+   "motion": {
+    "ease": "ease-out on the stroke: quick start, gentle end; boil held for 2-3 frames",
+    "stagger_frames": 5,
+    "transitions": [
+     "page flips",
+     "scribble fills the frame, then clears",
+     "a line runs out of one drawing and starts the next"
+    ],
+    "note": "Draw a line in 0.4-0.9 s, a full picture in under 2 s. Loop three or four slightly different tracings, 1-2 px apart, at about 8-12 changes a second."
+   },
+   "depth": "flat",
+   "pace": "medium",
+   "sound": "playful_pluck",
+   "shots": [
+    {
+     "purpose": "hook",
+     "seconds": 2,
+     "what": "A thick blue line races in and becomes a 900 px wide question mark or object while the 190 px hook is written above it."
+    },
+    {
+     "purpose": "problem",
+     "seconds": 4,
+     "what": "The object turns into a simple scene: a stick person, a messy pile, a coral scribble over the head."
+    },
+    {
+     "purpose": "idea",
+     "seconds": 4,
+     "what": "The scribble unwinds into a straight arrow that leads to a neat drawing of the solution."
+    },
+    {
+     "purpose": "steps",
+     "seconds": 6,
+     "what": "Three icons 300 px each are drawn in turn, with a one- or two-word label and a coral tick."
+    },
+    {
+     "purpose": "close",
+     "seconds": 3,
+     "what": "A hand-drawn circle wraps the brand name at 180 px; an underline swipes in and a small doodle waves."
+    }
+   ],
+   "pitfalls": [
+    "Thin lines vanish on phones; stay above 8 px",
+    "Boiling small text makes it hard to read",
+    "Drawing everything slowly bores the viewer; let small parts pop in",
+    "Perfectly smooth vector curves do not look drawn"
+   ],
+   "sources": [
+    {
+     "title": "Line Boil Animation: Boiling Lines Explained",
+     "url": "https://doodraw.com/blog/boiling-lines-animation/"
+    },
+    {
+     "title": "Line Boil Effect: What It Is and How to Make It in Code",
+     "url": "https://motionboard.app/recipes/line-boil-effect/"
+    },
+    {
+     "title": "Every Line Boil Setting, Explained",
+     "url": "https://boiler.jejestudios.com/guides/line-boil-settings-explained"
+    }
+   ]
+  },
+  {
+   "id": "flat_explainer",
+   "name": "Flat explainer",
+   "name_ar": "شرح بالرسوم المسطحة",
+   "summary": "Clean vector people, icons and shapes show a problem, how the service works and what the viewer gains.",
+   "use_for": [
+    "how a service or app works",
+    "clinics, insurance, banks and delivery",
+    "public awareness messages",
+    "staff onboarding and training"
+   ],
+   "avoid_for": [
+    "mood films",
+    "luxury goods",
+    "detailed statistics"
+   ],
+   "seconds": [
+    20,
+    60
+   ],
+   "shot_seconds": [
+    2.5,
+    5
+   ],
+   "palette": {
+    "mood": "pastel_soft",
+    "background": "#EAF3FF",
+    "text": "#1C2B4A",
+    "accents": [
+     "#FF7A59",
+     "#2EC4B6",
+     "#FFD166"
+    ],
+    "note": "Pale blue base. Coral always marks the person or action, teal the solution, yellow small highlights. Keep these jobs the same all the way through."
+   },
+   "type": {
+    "families": [
+     "Poppins",
+     "Nunito"
+    ],
+    "arabic_families": [
+     "Tajawal",
+     "Cairo"
+    ],
+    "hero_px": 140,
+    "support_px": 56,
+    "note": "One short sentence per scene, bold, two lines at most. Support text never under 48 px."
+   },
+   "type_recipes": [
+    "line_mask_rise",
+    "word_pop",
+    "word_swap"
+   ],
+   "layout": [
+    "Main person or object 900-1100 px tall in the lower two thirds",
+    "Heading in the top third, inside the safe area",
+    "One flat ground shape ties the scene together",
+    "No outlines; same corner radius on every shape"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.34,1.3,0.64,1) for entrances, cubic-bezier(0.65,0,0.35,1) for moves",
+    "stagger_frames": 4,
+    "transitions": [
+     "a shape grows and becomes the next background",
+     "icon morphs into the next icon",
+     "camera slides sideways along one long scene"
+    ],
+    "note": "Move the main part first, then arms, props and shadows 2-4 frames later. Entrances 0.4-0.6 s. Never use constant speed except for wheels or belts."
+   },
+   "depth": "flat",
+   "pace": "medium",
+   "sound": "playful_pluck",
+   "shots": [
+    {
+     "purpose": "problem",
+     "seconds": 4,
+     "what": "A person 1000 px tall stands with a growing stack of papers; a 140 px heading asks the viewer's own question."
+    },
+    {
+     "purpose": "tension",
+     "seconds": 3,
+     "what": "The stack leans and falls; the background turns from pale blue to coral as a circle wipes through."
+    },
+    {
+     "purpose": "answer",
+     "seconds": 5,
+     "what": "The service icon opens like a door and the person walks through; the mess becomes three tidy teal shapes."
+    },
+    {
+     "purpose": "how it works",
+     "seconds": 9,
+     "what": "Three steps, 3 s each: one icon at 520 px, one verb, one line of support. Each icon morphs into the next."
+    },
+    {
+     "purpose": "result",
+     "seconds": 4,
+     "what": "The person sits relaxed; a yellow shape spreads behind and the heading changes one word to the benefit."
+    },
+    {
+     "purpose": "close",
+     "seconds": 3,
+     "what": "Everything shrinks into the logo at 480 px wide with one action line at 64 px."
+    }
+   ],
+   "pitfalls": [
+    "Too many messages in one video",
+    "Tiny people floating in a big empty colour field",
+    "Stock icons in mixed drawing styles",
+    "Even, constant speed looks like a template"
+   ],
+   "sources": [
+    {
+     "title": "Motion Graphics That Actually Communicate",
+     "url": "https://www.designer-daily.com/motion-graphics-that-actually-communicate-lessons-from-explainer-videos-213110"
+    },
+    {
+     "title": "How to Make a Motion Graphics Explainer Video",
+     "url": "https://pexo.ai/tutorial/how-to-make-a-motion-graphics-explainer-video"
+    },
+    {
+     "title": "How To Create Flat Design Animation",
+     "url": "https://duitdesign.com/how-to-make-animations-with-flat-designs.html"
+    }
+   ]
+  },
+  {
+   "id": "data_infographic",
+   "name": "Data infographic",
+   "name_ar": "إنفوجرافيك البيانات",
+   "summary": "One big number or chart at a time builds, compares and ends on the point it proves.",
+   "use_for": [
+    "yearly results and reports",
+    "market and price comparisons",
+    "survey findings",
+    "before and after figures",
+    "rankings over time"
+   ],
+   "avoid_for": [
+    "stories with no real numbers",
+    "emotional greetings",
+    "pure mood pieces"
+   ],
+   "seconds": [
+    12,
+    40
+   ],
+   "shot_seconds": [
+    2.5,
+    5
+   ],
+   "palette": {
+    "mood": "tech_blue",
+    "background": "#0B1B33",
+    "text": "#F4F8FF",
+    "accents": [
+     "#27A4FF",
+     "#FFC24B"
+    ],
+    "note": "Navy base. All normal data is blue; amber marks only the one value that matters. Grid lines #24395C."
+   },
+   "type": {
+    "families": [
+     "Space Grotesk",
+     "Inter"
+    ],
+    "arabic_families": [
+     "IBM Plex Sans Arabic",
+     "Cairo"
+    ],
+    "hero_px": 320,
+    "support_px": 54,
+    "note": "Hero number 280-420 px with same-width digits so it does not shake. Unit at half size. Choose Arabic or Western digits once and keep them."
+   },
+   "type_recipes": [
+    "count_up",
+    "line_mask_rise",
+    "highlight_swipe"
+   ],
+   "layout": [
+    "One chart per scene, 920 px wide and 800-1000 px tall",
+    "Headline states the finding, not the topic",
+    "Values written at the end of the bars; five to eight bars at most",
+    "Source line at 40 px inside the safe area"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.16,1,0.3,1), long soft landing on the final value",
+    "stagger_frames": 3,
+    "transitions": [
+     "the number shrinks and becomes a chart label",
+     "bars slide and turn into a line",
+     "zoom into one bar until it fills the frame"
+    ],
+    "note": "Build a chart in 1-2 s, then hold at least 1.2 s on the final value. Count up in 0.9-1.4 s, start bars from zero."
+   },
+   "depth": "flat",
+   "pace": "medium",
+   "sound": "minimal_pulse",
+   "shots": [
+    {
+     "purpose": "hook",
+     "seconds": 2.5,
+     "what": "One number at 400 px counts up in the centre and lands with a soft thud; its meaning appears under it at 64 px."
+    },
+    {
+     "purpose": "context",
+     "seconds": 4,
+     "what": "The number shrinks to the top corner while five bars grow to 920 px wide, each with its value at the end."
+    },
+    {
+     "purpose": "compare",
+     "seconds": 4,
+     "what": "Four bars dim to 35%; the amber one grows and a bracket shows the difference as a counted number."
+    },
+    {
+     "purpose": "trend",
+     "seconds": 5,
+     "what": "The amber bar folds into a line that draws from left to right; the view follows its tip to the last point."
+    },
+    {
+     "purpose": "point",
+     "seconds": 3.5,
+     "what": "The takeaway in one sentence at 130 px, key figure in amber, source and logo beneath."
+    }
+   ],
+   "pitfalls": [
+    "Cutting before the final value has been read",
+    "Bars that do not start at zero mislead",
+    "Rainbow colours hide the point",
+    "Made-up figures; ask the client for the source"
+   ],
+   "sources": [
+    {
+     "title": "11 Data Visualization Animation Examples That Land",
+     "url": "https://www.aicssanimations.com/guides/data-visualization-animation-examples"
+    },
+    {
+     "title": "How to Animate a Bar Chart Race",
+     "url": "https://kpistudio.app/guides/how-to-animate-a-bar-chart-race"
+    },
+    {
+     "title": "How to Make a Bar Chart Race Video",
+     "url": "https://www.videotto.com/blog/how-to-make-a-bar-chart-race-video"
+    }
+   ]
+  },
+  {
+   "id": "listicle_cards",
+   "name": "Listicle cards",
+   "name_ar": "بطاقات مرقمة",
+   "summary": "Numbered tips on big cards that swipe, flip or stack; one short idea per card.",
+   "use_for": [
+    "tips and mistakes to avoid",
+    "top five picks",
+    "checklists and steps",
+    "content made to be saved and shared"
+   ],
+   "avoid_for": [
+    "one single message",
+    "slow brand films",
+    "long arguments"
+   ],
+   "seconds": [
+    14,
+    35
+   ],
+   "shot_seconds": [
+    2.2,
+    4
+   ],
+   "palette": {
+    "mood": "bold_primary",
+    "background": "#FFD93B",
+    "text": "#14151A",
+    "accents": [
+     "#5B3DF5",
+     "#FF4D3D"
+    ],
+    "note": "Yellow room, white (#FFFFFF) card. Purple for the giant numeral, red for warnings or the final card. The card can change colour each time, the text colour may not."
+   },
+   "type": {
+    "families": [
+     "Archivo Black",
+     "Inter"
+    ],
+    "arabic_families": [
+     "Cairo",
+     "Almarai"
+    ],
+    "hero_px": 160,
+    "support_px": 60,
+    "note": "Numeral 420 px or larger, tip 120-160 px in two to five words, one support line at 60 px."
+   },
+   "type_recipes": [
+    "flip_cards",
+    "word_pop",
+    "stack_build"
+   ],
+   "layout": [
+    "Card 940 x 1150 px, 56 px corners, text kept above y 1250",
+    "Giant numeral top corner, cropped slightly by the card edge",
+    "Two more cards peek 24-40 px behind to promise more",
+    "Counter such as 2/5 always in the same spot"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.22,1.2,0.36,1), card settles in 0.35 s",
+    "stagger_frames": 2,
+    "transitions": [
+     "card thrown sideways with 8-12 degrees of turn",
+     "card flips on its vertical edge",
+     "next card rises from the stack"
+    ],
+    "note": "Give each tip about 3 s, or up to 5 s if it needs a support line. Swipe on the beat. For Arabic, swipe towards the right and read right to left."
+   },
+   "depth": "layered",
+   "pace": "fast",
+   "sound": "electronic_drive",
+   "shots": [
+    {
+     "purpose": "hook",
+     "seconds": 2,
+     "what": "The stack drops in at full size: '5 mistakes' fills the top card with a 500 px numeral."
+    },
+    {
+     "purpose": "tip 1",
+     "seconds": 3,
+     "what": "Top card flies off; card 1 shows numeral, a three-word tip and one 380 px icon that does a single action."
+    },
+    {
+     "purpose": "tip 2",
+     "seconds": 3,
+     "what": "Card flips to a new colour; same layout, the icon changes and the counter ticks to 2/5."
+    },
+    {
+     "purpose": "tips 3-4",
+     "seconds": 6,
+     "what": "Two cards arrive faster and stack at angles, so the pile visibly grows."
+    },
+    {
+     "purpose": "best tip",
+     "seconds": 3.5,
+     "what": "The last card is red and slightly larger, with a short pause before it turns over."
+    },
+    {
+     "purpose": "close",
+     "seconds": 2.5,
+     "what": "All cards fan out as a readable summary, then 'save this' at 150 px beside the handle."
+    }
+   ],
+   "pitfalls": [
+    "More than one idea per card",
+    "Paragraphs on a card",
+    "Every card using a different layout",
+    "Counter or button hidden under the app's own controls"
+   ],
+   "sources": [
+    {
+     "title": "Listicle talking head video: how to shoot, edit and prompt it",
+     "url": "https://www.usevyra.com/formats/listicle-talking-head"
+    },
+    {
+     "title": "Reel Templates: 9 Patterns That Earn Saves",
+     "url": "https://fider.in/en/reel-templates-patterns/"
+    },
+    {
+     "title": "Instagram Reels safe zones",
+     "url": "https://carouselstudio.design/en/blog/instagram-safe-zones"
+    },
+    {
+     "title": "Reel styles prompt library",
+     "url": "template:Reel_Styles_Prompts.md"
+    }
+   ]
+  },
+  {
+   "id": "documentary_news",
+   "name": "Documentary news",
+   "name_ar": "وثائقي إخباري",
+   "summary": "Archive photos, papers and maps explain a real story, with a marker picking out the words that matter.",
+   "use_for": [
+    "history and origin stories",
+    "why something happened",
+    "local issues and investigations",
+    "company heritage",
+    "places and routes"
+   ],
+   "avoid_for": [
+    "product promos with no story",
+    "children's fun content",
+    "short stings"
+   ],
+   "seconds": [
+    30,
+    90
+   ],
+   "shot_seconds": [
+    2,
+    4.5
+   ],
+   "palette": {
+    "mood": "retro_faded",
+    "background": "#E9E1CF",
+    "text": "#1A1A1A",
+    "accents": [
+     "#FFE04A",
+     "#C8372D"
+    ],
+    "note": "Aged paper base and black-and-white photos. Yellow is only the marker, red only routes, circles and dates."
+   },
+   "type": {
+    "families": [
+     "Libre Franklin",
+     "Playfair Display"
+    ],
+    "arabic_families": [
+     "IBM Plex Sans Arabic",
+     "Amiri"
+    ],
+    "hero_px": 150,
+    "support_px": 54,
+    "note": "Heavy capitals on a yellow label for facts; serif for quotes and newspaper text. Quote crops show words at 90 px or more."
+   },
+   "type_recipes": [
+    "highlight_swipe",
+    "typewriter",
+    "line_mask_rise"
+   ],
+   "layout": [
+    "Photo or document fills the full width, cropped tight",
+    "Label near the top, 72-90 px, dark on yellow",
+    "Map fills the frame with one route only",
+    "Date stamp 220 px when time changes"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.4,0,0.2,1) for camera; graphics stepped at 12 fps",
+    "stagger_frames": 4,
+    "transitions": [
+     "match one shape between two photos",
+     "sheet of paper slides over in 0.5-1 s",
+     "push into a map until a photo takes over"
+    ],
+    "note": "Push in 5-10% over the whole shot. Marker sweep takes 6-8 frames, circles and arrows 8-15 frames, both on the spoken word."
+   },
+   "depth": "layered",
+   "pace": "medium",
+   "sound": "minimal_pulse",
+   "shots": [
+    {
+     "purpose": "question",
+     "seconds": 3.5,
+     "what": "A full-frame archive photo with a slow push; a yellow label asks the one question the film answers."
+    },
+    {
+     "purpose": "place",
+     "seconds": 4,
+     "what": "Map fills the screen, view travels to one point, a red ring draws round it, name at 130 px."
+    },
+    {
+     "purpose": "evidence",
+     "seconds": 5,
+     "what": "A newspaper or letter fills the frame; everything dims except one line and the marker sweeps over it."
+    },
+    {
+     "purpose": "people",
+     "seconds": 4,
+     "what": "A cut-out portrait 1100 px tall separates from its background, name label typed beside it."
+    },
+    {
+     "purpose": "turning point",
+     "seconds": 4,
+     "what": "Date at 260 px stamps on, then two photos match on one shape to show before and after."
+    },
+    {
+     "purpose": "answer",
+     "seconds": 5,
+     "what": "Three earlier images return as a pinned row, joined by a red line; the final line gives the answer."
+    },
+    {
+     "purpose": "close",
+     "seconds": 3,
+     "what": "Last photo holds, sources and channel name at 54 px."
+    }
+   ],
+   "pitfalls": [
+    "Fake documents or invented quotes",
+    "Highlighting whole paragraphs instead of a few words",
+    "Maps with every city name on",
+    "Images shown with no link to the sentence being spoken"
+   ],
+   "sources": [
+    {
+     "title": "Vox-Style Motion Graphics: 10 Moves Behind the Look",
+     "url": "https://vox.style/blog/vox-style-motion-graphics"
+    },
+    {
+     "title": "How Vox-Style Edits Are Built",
+     "url": "https://earnedits.com/how-vox-style-edits-are-built/"
+    },
+    {
+     "title": "How to Get the Vox Explainer Look",
+     "url": "https://www.typeflow.studio/blog/vox-style-explainer-videos"
+    }
+   ]
+  },
+  {
+   "id": "cinematic_trailer",
+   "name": "Cinematic trailer",
+   "name_ar": "إعلان سينمائي",
+   "summary": "A film-like build: wide moody scenes, slow camera, very short title lines, then a big hit and the name.",
+   "use_for": [
+    "launch teasers",
+    "real estate and tourism",
+    "events and openings",
+    "films, games and series",
+    "national and heritage occasions"
+   ],
+   "avoid_for": [
+    "step-by-step teaching",
+    "price lists",
+    "daily tips"
+   ],
+   "seconds": [
+    20,
+    60
+   ],
+   "shot_seconds": [
+    2,
+    5
+   ],
+   "palette": {
+    "mood": "dark_luxury",
+    "background": "#07090D",
+    "text": "#EDE7DB",
+    "accents": [
+     "#C98B3C",
+     "#3E6A78"
+    ],
+    "note": "Near-black with warm amber light against cool teal shadow. Titles are warm white, never pure white on black for long."
+   },
+   "type": {
+    "families": [
+     "Cinzel",
+     "Oswald"
+    ],
+    "arabic_families": [
+     "Reem Kufi",
+     "Amiri"
+    ],
+    "hero_px": 150,
+    "support_px": 48,
+    "note": "One to four words per title. Letter gap opens slowly from 0.08 to 0.2 em in Latin. Never space Arabic letters: use a slow scale from 100 to 106% instead. The name spans at least 80% of the width."
+   },
+   "type_recipes": [
+    "tracking_spread",
+    "light_sweep",
+    "depth_push"
+   ],
+   "layout": [
+    "Full 9:16 picture; no black bars that shrink it",
+    "Hero object or place covers more than half the frame",
+    "Title alone in the middle band, nothing competing",
+    "Fog, dust and a strong back light give depth"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.45,0,0.15,1); camera drifts with almost no visible start or stop",
+    "stagger_frames": 6,
+    "transitions": [
+     "dip to black on a low hit",
+     "light flare or smoke passes the lens",
+     "cut from motion to stillness"
+    ],
+    "note": "Calm, then pressure, then release. Shots go 4-5 s, then 2 s, then under 1 s before a near-silent gap of 0.5-0.8 s and the title hit."
+   },
+   "depth": "full_3d",
+   "pace": "calm",
+   "sound": "cinematic_rise",
+   "shots": [
+    {
+     "purpose": "world",
+     "seconds": 5,
+     "what": "A huge dark scene appears through haze; the camera creeps forward with a low drone."
+    },
+    {
+     "purpose": "first line",
+     "seconds": 3,
+     "what": "Three words at 150 px emerge from the light, letter gap opening slowly, then fade to black."
+    },
+    {
+     "purpose": "promise",
+     "seconds": 5,
+     "what": "Camera glides round the hero place or object while amber light travels along its edge."
+    },
+    {
+     "purpose": "pressure",
+     "seconds": 6,
+     "what": "Six quick shots, each shorter than the last, one single word between them on the beat."
+    },
+    {
+     "purpose": "silence",
+     "seconds": 0.8,
+     "what": "Black. Sound drops away except a breath or a small metal ring."
+    },
+    {
+     "purpose": "title",
+     "seconds": 4,
+     "what": "The name lands at 200 px, filling the width, with a layered low hit; dust falls and light sweeps across."
+    },
+    {
+     "purpose": "details",
+     "seconds": 3,
+     "what": "Date and place at 60 px, brand below."
+    }
+   ],
+   "pitfalls": [
+    "Explaining everything instead of teasing",
+    "A big hit on every cut leaves none for the title",
+    "Small thin titles lost in a black frame",
+    "Bars at top and bottom waste a vertical frame"
+   ],
+   "sources": [
+    {
+     "title": "Trailer Sound Design: How to Sound Design a Trailer",
+     "url": "https://cinematicsfx.com/how-to-sound-design-a-trailer"
+    },
+    {
+     "title": "Cinematic Trailer Director",
+     "url": "https://1777.studio/prompts/cinematic-trailer-director"
+    },
+    {
+     "title": "How to Make a Movie Trailer: Structure, Cuts",
+     "url": "https://flashboards.yaroflasher.com/learn/editing/movie-trailer/"
+    }
+   ]
+  },
+  {
+   "id": "logo_reveal",
+   "name": "Logo reveal",
+   "name_ar": "ظهور الشعار",
+   "summary": "A short sting that builds the mark from its own shapes and lands on a clean, still logo.",
+   "use_for": [
+    "video intros and endings",
+    "new brand or rebrand",
+    "app opening",
+    "sponsor or event stings"
+   ],
+   "avoid_for": [
+    "explaining a service",
+    "offers with many details",
+    "long stories"
+   ],
+   "seconds": [
+    2,
+    6
+   ],
+   "shot_seconds": [
+    0.4,
+    2.5
+   ],
+   "palette": {
+    "mood": "mono_contrast",
+    "background": "#0A0A0A",
+    "text": "#FFFFFF",
+    "accents": [
+     "#FF5A1F"
+    ],
+    "note": "Start in one tone; the brand's own colour arrives at the impact. Replace the accent with the client's exact colour."
+   },
+   "type": {
+    "families": [
+     "Sora",
+     "Manrope"
+    ],
+    "arabic_families": [
+     "Alexandria",
+     "Readex Pro"
+    ],
+    "hero_px": 200,
+    "support_px": 52,
+    "note": "The mark fills 60-75% of the width. Use the client's real wordmark file, never retype it. Tagline 52 px, after the mark has settled."
+   },
+   "type_recipes": [
+    "outline_fill",
+    "light_sweep",
+    "scale_slam"
+   ],
+   "layout": [
+    "Mark dead centre, slightly above the middle",
+    "Nothing else on screen at the end",
+    "Clear space round the mark equal to one of its letters",
+    "Works as a still picture on the last frame"
+   ],
+   "motion": {
+    "ease": "quick ease-in into the hit, then cubic-bezier(0.16,1,0.3,1) with 3-5% overshoot",
+    "stagger_frames": 2,
+    "transitions": [
+     "cut on the hit",
+     "mark opens as a window to the video",
+     "shape wipe in the brand colour"
+    ],
+    "note": "Small pull-back of 4-6 frames before the main move. Mark readable by about half the running time. Hold the final frame for at least 1 s; no loop unless asked."
+   },
+   "depth": "layered",
+   "pace": "fast",
+   "sound": "cinematic_rise",
+   "shots": [
+    {
+     "purpose": "spark",
+     "seconds": 0.6,
+     "what": "One piece of the mark (a dot, stroke or corner) appears at 500 px and pulls back slightly."
+    },
+    {
+     "purpose": "build",
+     "seconds": 1.2,
+     "what": "The piece splits and travels along the mark's own geometry; other parts lock in 2 frames apart."
+    },
+    {
+     "purpose": "hit",
+     "seconds": 0.4,
+     "what": "Last part snaps home, the brand colour floods in, one short ring spreads out."
+    },
+    {
+     "purpose": "name",
+     "seconds": 0.8,
+     "what": "Wordmark slides out from behind the symbol, whole; light passes once over it."
+    },
+    {
+     "purpose": "hold",
+     "seconds": 1.2,
+     "what": "Full logo at 720 px wide stays still while the sound tail fades."
+    }
+   ],
+   "pitfalls": [
+    "Taking more than 6 s",
+    "Effects unrelated to the shape of the mark",
+    "Drawing outlines on a solid heavy wordmark looks like a render fault",
+    "Changing the logo's proportions or colours"
+   ],
+   "sources": [
+    {
+     "title": "The Logo Animation Guide",
+     "url": "https://brainy.ink/paper/logo-animation-guide"
+    },
+    {
+     "title": "30-Second Logo Reveals for TV Ads",
+     "url": "https://logodesigns.site/30-second-logo-reveals-designing-impactful-animations-for-tv"
+    },
+    {
+     "title": "Logo Animation: Types, Examples and When It's Worth It",
+     "url": "https://designify.design/blog/logo-animation"
+    }
+   ]
+  },
+  {
+   "id": "gradient_aura",
+   "name": "Gradient aura",
+   "name_ar": "هالة متدرجة",
+   "summary": "Large soft colour clouds drift behind calm modern words, with fine grain and almost no objects.",
+   "use_for": [
+    "wellness, skincare and therapy",
+    "music and podcast covers",
+    "AI and modern tech brands",
+    "quotes and gentle announcements"
+   ],
+   "avoid_for": [
+    "busy offers",
+    "step-by-step teaching",
+    "detailed product shots"
+   ],
+   "seconds": [
+    8,
+    24
+   ],
+   "shot_seconds": [
+    3,
+    6
+   ],
+   "palette": {
+    "mood": "pastel_soft",
+    "background": "#F3E9F7",
+    "text": "#2A1F3D",
+    "accents": [
+     "#FF9E7A",
+     "#B79CFF",
+     "#8FD8FF"
+    ],
+    "note": "Peach, lilac and sky melt together. Keep the area behind text to one light tone. A night version is fine: #150F2B with the same three colours glowing."
+   },
+   "type": {
+    "families": [
+     "Instrument Sans",
+     "Instrument Serif"
+    ],
+    "arabic_families": [
+     "Readex Pro",
+     "Almarai"
+    ],
+    "hero_px": 170,
+    "support_px": 54,
+    "note": "Two to five words, medium weight, filling 80% of the width. One word may be in serif italic. Keep text dark on light, contrast 4.5:1 or better."
+   },
+   "type_recipes": [
+    "blur_rise",
+    "wave_float",
+    "word_swap"
+   ],
+   "layout": [
+    "Text is the hero: two or three lines, left aligned or centred, at least 80% wide",
+    "One large glowing circle or oval 900-1300 px behind it",
+    "No icons, no boxes",
+    "Grain over everything at 4-8%"
+   ],
+   "motion": {
+    "ease": "sine in and out over 3-6 s for colour; cubic-bezier(0.16,1,0.3,1) over 1.2 s for text",
+    "stagger_frames": 5,
+    "transitions": [
+     "colours flow into the next mix",
+     "text dissolves through blur",
+     "glow grows until the frame is one tone"
+    ],
+    "note": "Colour never stops and never hurries: about 10-15% of the frame every 4 s. Words come out of a 20 px blur."
+   },
+   "depth": "layered",
+   "pace": "calm",
+   "sound": "ambient_air",
+   "shots": [
+    {
+     "purpose": "breathe",
+     "seconds": 3,
+     "what": "The frame is filled with peach and lilac light that slowly opens; a 1100 px glow swells once like a breath."
+    },
+    {
+     "purpose": "line one",
+     "seconds": 4,
+     "what": "Three words at 170 px rise out of a blur, hold still, colours pass behind them."
+    },
+    {
+     "purpose": "shift",
+     "seconds": 4,
+     "what": "The glow slides upward, sky blue enters from below; only one word in the sentence changes."
+    },
+    {
+     "purpose": "line two",
+     "seconds": 4,
+     "what": "The answer or benefit in serif italic, larger than before, as the background settles."
+    },
+    {
+     "purpose": "close",
+     "seconds": 3.5,
+     "what": "Brand name at 160 px, one action at 54 px; the glow shrinks gently behind it."
+    }
+   ],
+   "pitfalls": [
+    "Small thin text floating in an empty gradient",
+    "Text over the busiest colour border",
+    "Visible bands when grain is missing",
+    "Fast colour changes feel like a screensaver"
+   ],
+   "sources": [
+    {
+     "title": "Grainy Gradient: definition and examples",
+     "url": "https://freedesignmd.com/lexicon/grainy-gradient"
+    },
+    {
+     "title": "Grainy Gradient Blur: Graphic Style, History & Examples",
+     "url": "https://www.omoro.io/styles/grainy-gradient-blur"
+    },
+    {
+     "title": "11 Animated Gradient Examples",
+     "url": "https://www.aicssanimations.com/guides/animated-gradient-examples"
+    }
+   ]
+  },
+  {
+   "id": "arabic_calligraphic",
+   "name": "Arabic calligraphic",
+   "name_ar": "خط عربي وزخرفة",
+   "summary": "One Arabic word, phrase or geometric pattern is drawn and lit as the main picture.",
+   "use_for": [
+    "Ramadan, Eid and national days",
+    "mosques, charities and culture",
+    "Arabic brands with heritage",
+    "weddings and formal invitations",
+    "poetry and proverbs"
+   ],
+   "avoid_for": [
+    "tech tutorials",
+    "fast sales with many prices",
+    "text with no Arabic idea"
+   ],
+   "seconds": [
+    8,
+    30
+   ],
+   "shot_seconds": [
+    2.5,
+    6
+   ],
+   "palette": {
+    "mood": "dark_luxury",
+    "background": "#0C2A26",
+    "text": "#F3E6C8",
+    "accents": [
+     "#D4A64A",
+     "#1F6F63"
+    ],
+    "note": "Deep green or midnight with warm gold. For Eid or daytime use cream #F6EFE0 with green ink. Gold is flat or softly lit, not shiny plastic."
+   },
+   "type": {
+    "families": [
+     "Cormorant Garamond",
+     "Marcellus"
+    ],
+    "arabic_families": [
+     "Aref Ruqaa",
+     "Amiri"
+    ],
+    "hero_px": 420,
+    "support_px": 64,
+    "note": "The Arabic word fills 80-90% of the width. Diacritics follow after the letters. Use Reem Kufi for square modern looks. Latin is only a small second line."
+   },
+   "type_recipes": [
+    "outline_fill",
+    "light_sweep",
+    "line_mask_rise"
+   ],
+   "layout": [
+    "The word is the picture: centre, 80-90% wide",
+    "An eight-point star pattern grows from the centre and forms a border or a light behind",
+    "Second line 64 px beneath with clear space",
+    "Plan every move right to left"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.5,0,0.1,1), slow at the start like a pen being placed",
+    "stagger_frames": 6,
+    "transitions": [
+     "pattern opens like a gate",
+     "gold line runs out and draws the next word",
+     "dissolve through ink or light"
+    ],
+    "note": "Reveal along the pen path with a thick stroke mask, 1.5-3 s per word. Move whole joined words only. A stretch must lengthen a real join, never open a gap."
+   },
+   "depth": "layered",
+   "pace": "calm",
+   "sound": "orchestral",
+   "shots": [
+    {
+     "purpose": "ground",
+     "seconds": 2.5,
+     "what": "A thin gold line starts at the centre and grows into a large eight-point star that fills the width."
+    },
+    {
+     "purpose": "writing",
+     "seconds": 4.5,
+     "what": "The pen path writes the main word at 420 px from right to left; ink edge catches the light."
+    },
+    {
+     "purpose": "marks",
+     "seconds": 1.5,
+     "what": "Dots and vowel marks drop into place softly, one group at a time."
+    },
+    {
+     "purpose": "glow",
+     "seconds": 3,
+     "what": "The pattern turns 15 degrees behind the word; light passes over the letters once."
+    },
+    {
+     "purpose": "meaning",
+     "seconds": 3.5,
+     "what": "The second line rises whole below: greeting, date or verse of poetry."
+    },
+    {
+     "purpose": "close",
+     "seconds": 2.5,
+     "what": "The pattern closes round the brand mark at 420 px wide, quiet hold."
+    }
+   ],
+   "pitfalls": [
+    "Animating letters one at a time breaks the joins",
+    "Letter spacing on Arabic",
+    "Mirrored or reversed text from a bad font engine; check every frame",
+    "Wrong spelling or marks, above all in religious text: have a reader check",
+    "Shiny stock gold with ten lanterns"
+   ],
+   "sources": [
+    {
+     "title": "How to Animate Arabic Text in After Effects",
+     "url": "https://huzaifarafiq.com/writing/arabic-text-after-effects/"
+    },
+    {
+     "title": "Khalas! An Arabic Kinetic Typography Short",
+     "url": "https://contra.com/p/WkgZ377s-khalas-an-arabic-kinetic-typography-short"
+    },
+    {
+     "title": "Kufi text reveal reference",
+     "url": "https://elements.envato.com/bismillah-arabic-kufi-text-animation-9R99LJT"
+    }
+   ]
+  },
+  {
+   "id": "cartoon_character",
+   "name": "Cartoon character",
+   "name_ar": "شخصية كرتونية",
+   "summary": "A bold character acts out the message with stretchy moves, big faces and quick jokes.",
+   "use_for": [
+    "kids products and schools",
+    "snacks and fast food",
+    "mascots",
+    "funny everyday problems",
+    "friendly safety messages"
+   ],
+   "avoid_for": [
+    "mourning or serious news",
+    "luxury minimal brands",
+    "dense data"
+   ],
+   "seconds": [
+    10,
+    35
+   ],
+   "shot_seconds": [
+    1,
+    3
+   ],
+   "palette": {
+    "mood": "bold_primary",
+    "background": "#36B7F0",
+    "text": "#17130F",
+    "accents": [
+     "#FFCF24",
+     "#FF4F3A",
+     "#FFFFFF"
+    ],
+    "note": "Flat bright sky blue, character in yellow and red, thick dark outline. Background always one step quieter than the character."
+   },
+   "type": {
+    "families": [
+     "Baloo 2",
+     "Luckiest Guy"
+    ],
+    "arabic_families": [
+     "Baloo Bhaijaan 2",
+     "Lemonada"
+    ],
+    "hero_px": 210,
+    "support_px": 64,
+    "note": "Fat rounded words, one to three at a time, 85% wide, dark outline 10-14 px. They bounce as part of the acting."
+   },
+   "type_recipes": [
+    "drop_bounce",
+    "word_pop",
+    "scale_slam"
+   ],
+   "layout": [
+    "Character 1100-1400 px tall; face at least 450 px in close shots",
+    "Clear outline pose that reads as a shadow",
+    "Word above the head or thrown by the character",
+    "Simple background with one prop"
+   ],
+   "motion": {
+    "ease": "anticipate 4-6 frames, stretch on the move, squash on landing, settle with 2 smaller bounces",
+    "stagger_frames": 2,
+    "transitions": [
+     "character runs across and pulls the next scene",
+     "smash zoom into the mouth or eye",
+     "cloud puff"
+    ],
+    "note": "Stretch to 115-125% tall and narrow the width to keep the same volume; squash to about 80%. A shock turn takes 4 frames, a calm one 12. Hold a funny face for at least 12 frames."
+   },
+   "depth": "layered",
+   "pace": "fast",
+   "sound": "playful_pluck",
+   "shots": [
+    {
+     "purpose": "entrance",
+     "seconds": 1.5,
+     "what": "The character falls into frame, squashes flat, springs up to 1300 px tall and blinks at the viewer."
+    },
+    {
+     "purpose": "problem",
+     "seconds": 3,
+     "what": "Close-up face, eyes go huge; the trouble (hunger, broken tap, bad grade) appears behind."
+    },
+    {
+     "purpose": "try and fail",
+     "seconds": 4,
+     "what": "Two quick wrong attempts, each ending in a different squashed pose and a comic hit."
+    },
+    {
+     "purpose": "fix",
+     "seconds": 3.5,
+     "what": "The product arrives; the character catches it, stretches with joy and dances for two beats."
+    },
+    {
+     "purpose": "close",
+     "seconds": 3,
+     "what": "Name bounces down at 210 px, the character leans on it and winks."
+    }
+   ],
+   "pitfalls": [
+    "Moving the body but keeping one dead face",
+    "Everything bouncing at the same time",
+    "Character small in a big set",
+    "Copying a famous cartoon's design"
+   ],
+   "sources": [
+    {
+     "title": "12 Principles of Animation, in Plain Words",
+     "url": "https://copydraw.com/blog/12-principles-of-animation/"
+    },
+    {
+     "title": "The 12 Principles of Animation: What Each One Means, With Motion Design Examples",
+     "url": "https://maybelabs.ai/blog/principles-of-animation"
+    },
+    {
+     "title": "The 12 Principles of Animation Explained Simply",
+     "url": "https://axum-graphics.com/blog/twelve-principles-of-animation/"
+    }
+   ]
+  },
+  {
+   "id": "eye_guide_flow",
+   "name": "Eye-guide flow",
+   "name_ar": "خط يقود العين",
+   "summary": "One glowing dot, line or shape travels without a cut and turns into every scene on its way.",
+   "use_for": [
+    "design and motion studios",
+    "process or journey stories",
+    "software and AI launches",
+    "a chain of short ideas",
+    "delivery and travel routes"
+   ],
+   "avoid_for": [
+    "many unrelated messages",
+    "photo-led stories",
+    "long spoken teaching"
+   ],
+   "seconds": [
+    12,
+    30
+   ],
+   "shot_seconds": [
+    1.5,
+    4
+   ],
+   "palette": {
+    "mood": "neon_night",
+    "background": "#050308",
+    "text": "#FFFFFF",
+    "accents": [
+     "#EF9A4C",
+     "#A5520E",
+     "#FFE6A8"
+    ],
+    "note": "Near-black with one light. White core, amber glow. The whole theme may switch once to blue (#4B78EC, #25449E) as a surprise. Unlit words are #737373."
+   },
+   "type": {
+    "families": [
+     "Inter",
+     "Manrope"
+    ],
+    "arabic_families": [
+     "IBM Plex Sans Arabic",
+     "Readex Pro"
+    ],
+    "hero_px": 180,
+    "support_px": 56,
+    "note": "Medium or semi-bold, close letter spacing in Latin only. Two to four words fill 85% of the width; words light up as the dot passes."
+   },
+   "type_recipes": [
+    "blur_rise",
+    "word_swap",
+    "depth_push",
+    "echo_repeat"
+   ],
+   "layout": [
+    "The guide is always on screen and always the brightest thing",
+    "Next scene begins exactly where the guide stops",
+    "Hero words 85% wide, right beside the path",
+    "Path makes big arcs and uses the full height"
+   ],
+   "motion": {
+    "ease": "cubic-bezier(0.85,0,0.15,1) for travel, cubic-bezier(0.16,1,0.3,1) for landing",
+    "stagger_frames": 3,
+    "transitions": [
+     "dot stretches into a line, then a frame",
+     "ring spreads and changes the colours",
+     "camera follows the line into the next space",
+     "shape morphs on contact"
+    ],
+    "note": "120 beats a minute: one hop each 0.5 s, big landing every 2 s. Core dot 36-60 px on a 1080 wide frame with a wide glow and tapered trail. Never teleport it; keep direction and speed through each change."
+   },
+   "depth": "layered",
+   "pace": "medium",
+   "sound": "electronic_drive",
+   "shots": [
+    {
+     "purpose": "hook",
+     "seconds": 3,
+     "what": "A bright dot swings across a 180 px sentence, lighting words as it passes, then lands as the full stop with a ring."
+    },
+    {
+     "purpose": "pull",
+     "seconds": 2,
+     "what": "It hits the word; letters break apart and rush after the dot down the frame."
+    },
+    {
+     "purpose": "chain",
+     "seconds": 4,
+     "what": "The dot hops across four large pills on the beat; each lights up with one word."
+    },
+    {
+     "purpose": "path",
+     "seconds": 4,
+     "what": "It stretches into a line, draws a road, curve or product outline 950 px wide, and the camera rides along."
+    },
+    {
+     "purpose": "surprise",
+     "seconds": 3,
+     "what": "It taps a button; a ring spreads and flips the whole scene from amber to blue."
+    },
+    {
+     "purpose": "close",
+     "seconds": 4,
+     "what": "All light falls back into the dot; it drops and opens into the logo at 760 px wide."
+    }
+   ],
+   "pitfalls": [
+    "A tiny dot in a black empty frame; give it glow, trail and large words",
+    "Hard cuts, or the guide disappearing",
+    "Two moving things competing for the eye",
+    "The path crossing under app buttons near the bottom"
+   ],
+   "sources": [
+    {
+     "title": "Glowing Dot Eye-Guide Motion System notes",
+     "url": "template:SPEC.md"
+    },
+    {
+     "title": "Six Essential Motion Design Transitions",
+     "url": "https://schoolofmotion.com/blog/six-essential-motion-design-transitions-tutorial"
+    },
+    {
+     "title": "The importance of the rule of six and eye trace",
+     "url": "https://artlist.io/blog/eye-trace-and-rule-of-six-editing/"
+    }
+   ]
+  }
+ ]
+}
