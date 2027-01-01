@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,6 +37,20 @@ def run(name: str, *args: str, timeout: int = 900, cwd: str | None = None) -> by
     if proc.returncode:
         raise ValueError(f"{name} failed: {proc.stderr.decode('utf-8', 'replace')[-800:]}")
     return proc.stdout
+
+
+@lru_cache(maxsize=4)
+def _graph_option(exe: str) -> str:
+    out = subprocess.run([exe, "-version"], capture_output=True, timeout=30,
+                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.decode("utf-8", "replace")
+    major = re.match(r"ffmpeg version n?(\d+)\.", out)
+    return "-filter_complex_script" if major and int(major[1]) < 7 else "-/filter_complex"
+
+
+def graph_option() -> str:
+    """The option that reads a filter graph from a file. FFmpeg 7 brought the new spelling; older ones only know the old."""
+    exe = find("ffmpeg")
+    return _graph_option(exe) if exe else "-/filter_complex"
 
 
 def samples(path: Path):

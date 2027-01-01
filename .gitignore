@@ -51,6 +51,7 @@ dist/
 build/
 *.bak*
 _*.py
+!__init__.py
 _*.json
 drive_bus/
 updates/

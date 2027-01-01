@@ -71,7 +71,7 @@ def test_static_and_ui() -> None:
             bad.append(f"{pf.relative_to(ROOT)}: {e}")
     check("Static: py_compile all Python files", not bad, f"{len(py_files)} files checked" if not bad else "; ".join(bad[:3]))
 
-    frontend_dir = ROOT / "frontend" if (ROOT / "frontend").is_dir() else ROOT / "New UI"
+    frontend_dir = ROOT / "Frontend"
     idx_html = (frontend_dir / "index.html").read_text(encoding="utf-8")
     app_css = (frontend_dir / "css" / "app.css").read_text(encoding="utf-8")
     check("UI: Modular frontend/index.html loads separate CSS/JS files", 'href="css/app.css"' in idx_html and 'src="js/main.js"' in idx_html, f"{len(idx_html)} bytes")

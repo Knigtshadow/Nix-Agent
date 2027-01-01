@@ -3,7 +3,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parent.parent
-FRONTEND_DIR = ROOT / "frontend" if (ROOT / "frontend").is_dir() else ROOT / "New UI"
+FRONTEND_DIR = ROOT / "Frontend"
 
 
 def main() -> None:
