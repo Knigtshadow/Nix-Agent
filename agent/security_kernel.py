@@ -249,6 +249,8 @@ class SecurityKernel:
         # Per-boot 256-bit cryptographic token (never persisted to disk)
         env_tok = os.environ.get("ORION_SECURITY_TOKEN", "").strip()
         self._session_token: str = env_tok if len(env_tok) >= 16 else secrets.token_urlsafe(32)
+        # Browsers share cookies between all ports of a host: without its own name, a second Orion would sign the first one's pages out
+        self._cookie_name = "orion_sec_token" if self.port == 8082 else f"orion_sec_token_{self.port}"
 
         # In-memory session state
         self._session_allowed_domains: set[str] = set()
@@ -347,14 +349,14 @@ class SecurityKernel:
             return ""
         for part in cookie_header.split(";"):
             k, _, v = part.strip().partition("=")
-            if k.strip() == "orion_sec_token":
+            if k.strip() == self._cookie_name:
                 return v.strip()
         return ""
 
     def set_cookie_header(self) -> tuple[str, str]:
         return (
             "Set-Cookie",
-            f"orion_sec_token={self._session_token}; Path=/; HttpOnly; SameSite=Strict",
+            f"{self._cookie_name}={self._session_token}; Path=/; HttpOnly; SameSite=Strict",
         )
 
     def allowed_cors_origin(self, origin: str | None) -> str:

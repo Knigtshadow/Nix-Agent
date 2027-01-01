@@ -75,6 +75,7 @@ def _d(name: str) -> Any:
 
 
 _SESSIONS: dict[str, str] = {}
+_HEARD: dict[str, float] = {}   # when this engine last finished a turn of a chat: what came later was said to another model
 _PLANS: dict[str, dict[str, Any]] = {}
 
 
@@ -228,6 +229,15 @@ def _resolve_workspace_path(rel_or_abs: str) -> Path:
 
 # how the tools say that they did not do the thing (see tools/server.py)
 _FAILED = re.compile(r"\s*(tool error|command failed|fetch failed|\[Sandbox Blocked\]|\w+_\w+ (error|failed):)")
+
+
+_READS = re.compile(r"(read_file|search)$")
+_FILM_ANSWER = re.compile(r"\s*(studio|blender)_\w+ (error|failed):")
+
+
+def _did_not_work(name: str, output: str) -> bool:
+    """A failed call says so itself. A file with a film tool's old answer in it was still read."""
+    return bool(_FAILED.match(output)) and not (_READS.search(name) and _FILM_ANSWER.match(output))
 
 
 def _json_result(payload: Any) -> dict[str, Any]:
@@ -1601,7 +1611,7 @@ async def _run_async(
                     if type(block).__name__ == "ToolResultBlock":
                         tid = str(getattr(block, "tool_use_id", None) or "")
                         output = _extract_text(getattr(block, "content", ""))
-                        ok = not (getattr(block, "is_error", False) or _FAILED.match(output))
+                        ok = not (getattr(block, "is_error", False) or _did_not_work(tool_names.get(tid, ""), output))
                         emit("tool_result", {"id": tid, "ok": ok, "output": output[: int(_d("tool_output_cap"))]})
                         tool_count += 1
                         # saved as the call and its result, so a reopened chat still shows the steps
@@ -1649,20 +1659,26 @@ async def _run_async(
 
 _ORCHESTRATOR_BRIEF = (
     "[Orchestrator mode]\n"
-    "You lead this request; subagents do the work. For anything with more than one step:\n"
-    "1. Plan it with think_plan as separate parts.\n"
-    "2. Give each part to a subagent with the Task tool (it may be listed as Agent). "
-    "ask_antigravity and ask_gemini are off in this mode. Its brief must stand alone: goal, files, "
-    "and what done looks like. Use researcher to find things, architect to design, coder to build, "
-    "verifier to check.\n"
-    "3. Read what comes back, send it again if it falls short, and have verifier check the result.\n"
-    "4. Report what was done and what was not.\n"
+    "You lead this request and answer for the result.\n"
+    "1. Say in one sentence what the user wants to have at the end. A short message (\"try\", \"carry on\") is about the chat "
+    "before it. If the goal is still unclear after reading that, ask one question and stop; do not search the folders for a goal.\n"
+    "2. Plan it with think_plan: each part with what done looks like.\n"
+    "3. Share out only parts that can be finished apart from each other. Give such a part to a subagent with the Task tool "
+    "(it may be listed as Agent); send independent ones in the same message so they run together. ask_antigravity and ask_gemini are off in this mode. "
+    "Its brief must stand alone: goal, files, and what done looks like. Use researcher to find things, architect to design, "
+    "coder to build, verifier to check.\n"
+    "4. A film is one composition that one agent builds: do its steps yourself, in the order the film steps name. "
+    "Start with the next open step; looking again or reading old files does not close a step.\n"
+    "5. Files left by earlier runs (omni/requests, old logs) say what was true then, not now. studio_look says what is true now.\n"
+    "6. Read what comes back, send it again if it falls short, and have verifier check the result.\n"
+    "7. Report what was done and what was not, with the path of each finished file.\n"
     "Answer a simple question or a one-step change yourself."
 )
 
 
 def forget_session(cid: str) -> None:
     """Drop the SDK session, so the next turn starts from the compacted summary."""
+    _HEARD.pop(cid, None)
     _SESSIONS.pop(cid, None)
 
 
@@ -1698,12 +1714,20 @@ def run_claude_agent_sdk_agent(
             "cid": cid,
         }
     )
+    if deps.get("workspace") and not read_only:
+        import omni_tools
+
+        omni_tools.tidy(Path(deps["workspace"]))
     prompt = _build_prompt(message, slash_spec, context_files)
     session_id = _SESSIONS.get(cid)
     summary = str(deps.get("history_summary") or "")
     if summary and not session_id:
         # a compacted conversation starts a fresh session that carries the summary
         prompt = f"{summary}{_film_so_far()}\n\n[Current request]\n{prompt}"
+    missed = deps["chat_since"](_HEARD.get(cid, 0) if session_id else 0) if callable(deps.get("chat_since")) else ""
+    if missed:   # Orion was restarted, or another model answered: "try" and "carry on" mean nothing without it
+        film = "" if summary or session_id else _film_so_far()
+        prompt = f"{missed}{film}\n\n" + (prompt if summary and not session_id else f"[Current request]\n{prompt}")
     system_prompt = str(deps.get("system_prompt") or "")
     if not system_prompt and callable(deps.get("build_system_prompt")):
         system_prompt = str(deps["build_system_prompt"](None))
@@ -1793,3 +1817,5 @@ def run_claude_agent_sdk_agent(
                 "ok": False,
             },
         )
+    finally:
+        _HEARD[cid] = time.time()

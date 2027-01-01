@@ -398,6 +398,21 @@ def _run(name: str, args: dict, folder: Path, guard, cancelled=None) -> str:
         return f"{name} failed: {exc}"
 
 
+def tidy(folder: Path, older: float = 600) -> int:
+    """Put answers of earlier runs out of sight: read again later, "failed" or "working" in them is taken for news. Nothing is deleted."""
+    box, moved = folder / "omni" / "requests", 0
+    for path in [*box.glob("*.txt"), *box.glob("*.working")] if box.is_dir() else []:
+        try:
+            if path.is_symlink() or time.time() - path.stat().st_mtime < older or path.suffix == ".txt" and any(path.with_suffix(s).exists() for s in (".json", ".working")):
+                continue   # another run may still be reading it
+            (box / ".old").mkdir(exist_ok=True)
+            os.replace(path, box / ".old" / path.name)
+            moved += 1
+        except OSError:
+            continue
+    return moved
+
+
 class Desk:
     """For an agent that can only touch the project folder: it leaves requests as files, Orion does them and writes the answer beside them."""
 
@@ -407,6 +422,7 @@ class Desk:
 
     def __enter__(self):
         self.box.mkdir(parents=True, exist_ok=True)
+        tidy(self.folder)
         (self.box / "guide.md").write_text(run("studio_look", {"guide": True}, self.folder, None), encoding="utf-8")
         self.pool = ThreadPoolExecutor(4)
         self.thread = threading.Thread(target=self._watch, daemon=True)

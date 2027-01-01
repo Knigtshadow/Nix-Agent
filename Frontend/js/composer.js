@@ -409,18 +409,32 @@
     $('#sendBtn').onclick = submit;
     /* AI Prompt and Refinement: the draft is rewritten into a gap-free brief in place, so the user can review it before sending */
     $('#refineBtn').onclick = async () => {
-      const box = input(), draft = box.value.trim();
+      const box = input(), draft = box.value.trim(), btn = $('#refineBtn');
       if (!draft) return toast('Write a draft first, then press AI Prompt & Refine');
-      const btn = $('#refineBtn');
-      btn.disabled = true; btn.classList.add('busy');
+      const key = shown;
+      btn.disabled = true; btn.classList.add('busy'); btn.setAttribute('aria-busy', 'true');
+      toast('Writing your brief…');
+      const began = Date.now(), tick = setInterval(() => toast(`Writing your brief… ${Math.round((Date.now() - began) / 1000)} s`), 3000);
       try {
-        const d = await api.post('/api/prompt/refine', { text: draft });
-        box.value = d.text || draft;
-        box.dispatchEvent(new Event('input'));
-        box.focus();
-        toast('Prompt refined. Review it, then send.');
-      } catch (e) { toast(e.message || 'Refinement failed'); }
-      finally { btn.disabled = false; btn.classList.remove('busy'); }
+        const d = await api.post('/api/prompt/refine', { text: draft, model: state.model, conversation_id: state.cid, orchestra: N.picker.orchestra() });
+        const fill = d.fill || [];
+        if (key !== shown && !(key === 'new' && box.value.trim() === draft)) { /* the user went to another chat: the brief goes to the draft it was made from */
+          const was = book.read(key);
+          if (was.text.trim() !== draft) return toast('Your draft changed, so I left it as it is.');
+          book.save(key, { ...was, text: d.text });
+          return toast('Your brief is ready in the chat you started it in.');
+        }
+        if (box.value.trim() !== draft) return toast('Your draft changed, so I left it as it is.');
+        box.focus(); box.select();
+        /* typed in rather than set, so Ctrl+Z brings the draft back */
+        if (!document.execCommand('insertText', false, d.text)) { box.value = d.text; box.dispatchEvent(new Event('input')); }
+        const gap = box.value.search(/\[(?:fill in|اكتب هنا) ?:/i);
+        if (gap >= 0) box.setSelectionRange(gap, box.value.indexOf(']', gap) + 1);
+        else { box.setSelectionRange(0, 0); box.scrollTop = 0; }
+        toast(fill.length ? `Brief ready. Still yours to fill in: ${fill.slice(0, 3).join(', ')}. Ctrl+Z brings your draft back.`
+          : 'Brief ready. Review it, then send. Ctrl+Z brings your draft back.');
+      } catch (e) { toast(e.message || 'Refinement failed. Your draft is unchanged.'); }
+      finally { clearInterval(tick); btn.disabled = false; btn.classList.remove('busy'); btn.removeAttribute('aria-busy'); }
     };
     $('#stopBtn').onclick = () => { unqueue(); N.chat.stop(); };
     $('#addBtn').onclick = addMenu;
