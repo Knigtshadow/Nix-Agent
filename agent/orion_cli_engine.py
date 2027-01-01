@@ -1298,6 +1298,8 @@ def orion_cli_complete(
 
     try:
         proc = subprocess.run(cmd, **run_kwargs)
+    except subprocess.TimeoutExpired:   # its own text repeats the whole prompt
+        return False, f"The Orion CLI did not answer within {timeout:g} seconds", {}
     except Exception as exc:  # noqa: BLE001
         return False, f"CLI execution failed: {exc}", {}
 

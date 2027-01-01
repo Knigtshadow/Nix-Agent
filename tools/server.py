@@ -4928,6 +4928,13 @@ def _history_summary(cid: str) -> str:
     return str(row["content"]) if row else ""
 
 
+def _chat_since(cid: str, since: float) -> str:
+    """What was said in this chat after `since` (0: all of it), for an engine that did not hear it."""
+    import chat_recap
+
+    return chat_recap.recap(get_messages(cid, times=True), since)
+
+
 def auto_compact(cid: str, model: str) -> dict | None:
     """Compact a conversation on its own once its history gets large."""
     import claude_agent_engine
@@ -10214,31 +10221,38 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 return self._json({"error": "conversation not found"}, 404)
             return self._json(res)
         if path == "/api/prompt/refine" and not patch:
-            # AI Prompt and Refinement: rewrite a draft prompt into a complete, gap-free brief before it is sent
+            # AI Prompt and Refinement: rewrite a draft prompt into a complete brief before it is sent
             draft = str(body.get("text") or "").strip()
             if not draft:
                 return self._json({"error": "Write a prompt first"}, 400)
-            model = str(body.get("model") or "").strip()
-            refine_prompt = (
-                "You are Orion's prompt refiner. Turn the draft below into a complete brief that an agent can execute "
-                "without asking any further questions. Keep the user's language (Arabic or English). Do not ask questions; "
-                "fill every gap with the most sensible default and list it under Assumptions.\n\n"
-                "Output exactly these sections, in Markdown:\n"
-                "## Goal\n## Context and research (what to look up or check first)\n## Requirements (every detail, including "
-                "format, size, timing, style, materials, effects)\n## Assumptions (each gap and the default chosen)\n"
-                "## Build plan (ordered steps, including any scripts to write)\n## Acceptance checks (how to verify the result)\n"
-                "## Final deliverable (exactly what to output)\n\n"
-                f"DRAFT:\n{draft}"
-            )
+            import chat_recap
+            import prompt_refiner
+
+            chat = chat_recap.recap([*get_messages(str(body.get("conversation_id") or ""), times=True), {"role": "user"}])
+            mine = body.get("orchestra") if isinstance(body.get("orchestra"), dict) else {}
+            stays = next((m for m in (str(body.get("model") or ""), str(mine.get("lead") or "")) if m.startswith("local:")), "")
+            if stays:   # the user chose a model on this PC: the draft does not go online
+                try:
+                    if not _ensure_anthropic_bridge() or not _bridge_runs_local_models():
+                        raise RuntimeError("The model on this PC cannot be reached. Your draft is unchanged.")
+                    _ensure_local_model(stays)
+                except RuntimeError as exc:
+                    return self._json({"error": str(exc)}, 502)
+                writers = (prompt_refiner.local(stays, f"http://127.0.0.1:{_bridge_port()}/v1/messages"),)
+            else:
+                def slow(messages: list[dict]) -> str:   # only when the quick model is gone: it starts a whole agent
+                    ok, text, _usage = orion_cli.orion_cli_complete(
+                        "\n\n".join(m["content"] for m in messages), None, effort="Low", workspace=DATA, timeout=90.0)
+                    if not ok:
+                        raise ValueError(text)
+                    return text
+
+                writers = (prompt_refiner.quick, slow)
             try:
-                ok, text, _usage = orion_cli.orion_cli_complete(
-                    refine_prompt, model or None, effort="Medium", workspace=run_folder(), timeout=180.0,
-                )
+                done = prompt_refiner.refine(draft, chat, writers)
             except Exception as e:  # noqa: BLE001
                 return self._json({"error": f"Refinement failed: {e}"}, 500)
-            if not ok or not text:
-                return self._json({"error": text or "Refinement returned nothing"}, 502)
-            return self._json({"ok": True, "text": text.strip()})
+            return self._json(done, 200 if done["ok"] else 502)
         if path == "/api/projects/pick" and not patch:
             # the window opens on this computer, so only a browser on this computer may ask for it
             if not self._is_loopback_client():
@@ -11258,6 +11272,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                         # a swarm can outlive its chat turn; then nobody sees its questions
                         "run_live": lambda: bool(agent_run) and run_get(cid) is agent_run and not agent_run["done"],
                         "history_summary": _history_summary(cid),
+                        "chat_since": lambda since: _chat_since(cid, since),
                         "orchestrate": leads,
                         "orchestra": who,
                     },

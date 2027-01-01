@@ -22,6 +22,7 @@ BUDGET = int(os.environ.get("ORION_MAX_TOOL_CALLS") or 300)   # calls in one rep
 # what differs each time although nothing new is said: names of saved pictures, ids, times taken, a count of looks
 _ALWAYS_NEW = re.compile(r"blob-\d+-\w+|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f-]{20,}\b|\b(?=\w*\d)[0-9a-f]{12,}\b|\b\d{10,}\b|"
                          r"\b\d+(?:\.\d+)? ?(?:ms|milliseconds|seconds elapsed)\b|\(look \d+ at", re.IGNORECASE)
+_WORKING = re.compile(r"\d+ of \d+ done, working")   # Blender is still drawing: waiting is right
 _STOPPED = "ORION STOP: "   # video_gates: the film's own tests saw no progress
 
 _POLLING = re.compile(r"status|wait|poll|read_terminal|manage_task|sleep|board", re.IGNORECASE)
@@ -76,11 +77,16 @@ class LoopGuard:
             return _text(output)[len(_STOPPED):].partition("\n")[0][:500]
         if _POLLING.search(name):    # checking on long work is expected to repeat
             return None
+        unchanged = "studio_look" in name and _text(output).startswith("NOTHING CHANGED") and not _WORKING.search(_text(output))
+        if unchanged:
+            args = ""   # the same picture, however the look was asked for
         result = _ALWAYS_NEW.sub("_", _text(output)[:4000])[:2000]
         same = (name, args, result, _files(args))
         error = (name, result) if ok is False else None
         self.recent.append((same, error))
         if sum(s == same for s, _ in self.recent) >= REPEATS:
+            if unchanged:
+                return f"the same unchanged film was looked at {REPEATS} times more."
             return f"`{name}` ran {REPEATS} times with the same input and the same result."
         if error and sum(e == error for _, e in self.recent) >= REPEATS:
             return f"`{name}` failed {REPEATS} times with the same error: {result[:200]}"
