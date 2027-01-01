@@ -81,7 +81,7 @@ Get-CimInstance Win32_Process -Filter "Name LIKE 'python%'" -ErrorAction Silentl
 $FullPath = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
 $EnvPairs = @(
     "ORION_WORKSPACE=$Root",
-    "ORION_PORT=8081",
+    "ORION_PORT=8082",
     "PYTHONUNBUFFERED=1",
     "PATH=$FullPath"
 )

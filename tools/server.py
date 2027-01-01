@@ -55,6 +55,7 @@ from datetime import datetime, timedelta
 import contextlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import socket
 import sys
 
 # PTY support is Unix-only; on Windows the terminal falls back to piped subprocess I/O.
@@ -680,8 +681,9 @@ AGENT_PROFILES = {
                       "possible with minimal tool use."},
 }
 
-# Pure read-only calls the agent may issue together in one batch.
-PARALLEL_READS = {"read_file", "list_dir", "search", "glob_files", "fetch_url", "recall"}
+# Pure read-only calls the agent may issue together in one batch. The batch asks for no
+# permission, so nothing from GATED_TOOLS (such as fetch_url) belongs here.
+PARALLEL_READS = {"read_file", "list_dir", "search", "glob_files", "recall"}
 
 _db_lock = threading.Lock()
 _http_server = None  # set in main(); used by the desktop-only /api/shutdown
@@ -755,6 +757,8 @@ _runs_lock = threading.Lock()
 RUN_BUFFER_CAP = 4000
 
 def run_begin(cid: str) -> dict:
+    if SECURITY_KERNEL is not None:
+        SECURITY_KERNEL.reset_turn_budget(cid)
     with _runs_lock:
         run = {"seq": 0, "events": [], "done": False, "wake": threading.Condition(),
                "guard": loop_guard.LoopGuard()}
@@ -2028,6 +2032,9 @@ def evaluate_local_permission(mode: str, name: str, args: dict, read_only: bool 
     m = (mode or "default").strip().lower()
     if m not in ("review", "default", "auto", "turbo"):
         m = "default"
+    # First, so that no kernel "ask" below can offer the user a way out of read-only
+    if read_only and (name in GATED_TOOLS or name == "clear_cache" or name in omni_tools.CHANGES):
+        return "deny", "read-only mode blocks mutating/network tools"
     # Unified SecurityKernel check (non-bypassable denylist, lockdown, DLP, SSRF, internet gate, IPI taint)
     if SECURITY_KERNEL is not None:
         sec = SECURITY_KERNEL.evaluate_tool_call(name, args, mode=m, cid=cid, read_only=read_only)
@@ -2035,8 +2042,6 @@ def evaluate_local_permission(mode: str, name: str, args: dict, read_only: bool 
             return "deny", sec.reason
         if sec.decision == "ask" and m != "review":
             return "ask", sec.reason
-    if read_only and (name in GATED_TOOLS or name == "clear_cache" or name in omni_tools.CHANGES):
-        return "deny", "read-only mode blocks mutating/network tools"
     if name == "install_capability":  # downloading software is the user's call in every mode
         return "ask", f"install {args.get('name')} from the internet and accept its licence"
     if m == "turbo":
@@ -2052,6 +2057,22 @@ def evaluate_local_permission(mode: str, name: str, args: dict, read_only: bool 
     if name in GATED_TOOLS or risk:
         return "ask", risk or f"sensitive operation ({name})"
     return "allow", ""
+
+
+def _was_refused(ev: dict) -> bool:
+    """True when the headless Antigravity engine refused this step instead of running it."""
+    out = str(ev.get("output") or "")
+    return ev.get("ok") is False and any(
+        s in out for s in ("permission check failed", "user denied permission", "headless mode"))
+
+
+def _refused_reply(refused: bool, read_only: bool) -> str:
+    """What to say when a turn ends without an answer because a step was refused."""
+    if not refused:
+        return ""
+    if read_only:
+        return "Nothing was changed: plan mode is read-only, and a step that needed permission was refused. Send the request without `/plan` to carry it out."
+    return "I stopped because a step was refused: this engine cannot ask for approval here. You can change this under Permissions."
 
 
 def _tool_risk(name: str, args: dict) -> str:
@@ -3419,6 +3440,11 @@ def run_boost_pipeline(cid: str, task: str, model: str, emit) -> None:
     emit("phase", {"phase": "done"})
     emit("done", {"elapsed": 0, "turns": 1, "tools": 0, "subagents": 4})
 
+def _unoffered_reason(name: str, offered: set[str], read_only: bool) -> str:
+    """Why a read-only run must refuse this call, or ''. A model can name tools it was never given."""
+    return f"read-only mode does not offer '{name}'" if read_only and name not in offered else ""
+
+
 def _hook_gate_tool(cid: str, name: str, args: dict, preset: str, hook_cfg: dict,
                     hook_payload: dict, emit) -> tuple[str, dict]:
     """Run PreToolUse for a tool call. Returns (action, args).
@@ -3595,7 +3621,9 @@ def _run_claude_agent_sdk_background(
             perm_mode=perm_mode,
             deps={
                 "execute_tool": execute_tool,
-                "permission_check": _claude_permission,
+                # nobody is there to approve a background job, so it gets its own budget but not the
+                # ask-after-reading-the-web rule, which looks the chat up by its plain id
+                "permission_check": lambda *a: _claude_permission(*a, cid=f"background:{cid}"),
                 "wait_approval": wait_approval,
                 "build_system_prompt": build_system_prompt,
                 "workspace": str(workspace or run_folder()),
@@ -3814,15 +3842,16 @@ def _to_anthropic_messages(messages: list[dict] | None) -> tuple[str, list[dict]
 
 
 def _claude_permission(perm_mode: str, auto_approve: bool, preset: str,
-                      name: str, args: dict, read_only: bool) -> tuple[str, str]:
+                      name: str, args: dict, read_only: bool, cid: str = "") -> tuple[str, str]:
+    """`cid` ties the call to its chat: the per-turn budget and the caution after reading web pages are kept per chat."""
     if read_only:
-        return evaluate_local_permission("plan", name, args, True)
+        return evaluate_local_permission("plan", name, args, True, cid)
     mode = (perm_mode or "").strip().lower()
     if mode not in ("review", "default", "auto", "turbo"):
         mode = "turbo" if (auto_approve or str(preset).lower() == "turbo") else "default"
     if auto_approve and mode == "default" and str(preset).lower() == "turbo":
         mode = "turbo"
-    return evaluate_local_permission(mode, name, args, read_only)
+    return evaluate_local_permission(mode, name, args, read_only, cid)
 
 
 def run_claude_sdk_agent(cid: str, message: str, model: str, preset: str, emit,
@@ -3975,7 +4004,7 @@ def run_claude_sdk_agent(cid: str, message: str, model: str, preset: str, emit,
                 args = t["input"] or {}
                 emit("phase", {"phase": TOOL_PHASE.get(name, "running"), "tool": name})
                 pol_decision, pol_reason = cog.evaluate_policy_gate(cid, name, args, preset)
-                decision, reason = _claude_permission(perm_mode, auto_approve, preset, name, args, read_only)
+                decision, reason = _claude_permission(perm_mode, auto_approve, preset, name, args, read_only, cid)
                 if pol_decision == "deny":
                     decision, reason = "deny", pol_reason
                 elif pol_decision in ("ask", "force_ask") and decision != "deny":
@@ -4126,6 +4155,7 @@ def agent_loop(cid: str, model: str, preset: str, emit, read_only: bool = False,
                     _existing_tool_names.add(_fn)
         except Exception:  # noqa: BLE001
             pass
+    offered = {t["function"]["name"] for t in tools}
     _agy_ctx = {
         "cid": cid,
         "workspace": str(run_folder()),
@@ -4288,6 +4318,15 @@ def agent_loop(cid: str, model: str, preset: str, emit, read_only: bool = False,
             add_message(cid, "assistant", content or None, tool_calls=calls,
                         reasoning=reasoning, prompt_tokens=pt, completion_tokens=ct)
             msgs.append({"role": "assistant", "content": content or None, "tool_calls": calls})
+
+            refused = [(c, _unoffered_reason(c["function"]["name"], offered, read_only)) for c in calls]
+            for c, why in refused:
+                if why:
+                    emit("tool_result", {"id": c["id"], "ok": False, "output": why})
+                    add_message(cid, "tool", why, tool_call_id=c["id"], name=c["function"]["name"])
+                    msgs.append({"role": "tool", "tool_call_id": c["id"], "content": why})
+                    tools_run += 1
+            calls = [c for c, why in refused if not why]
 
             # Separate parallel subagent spawns from ordinary tools.
             sub_calls = [c for c in calls if c["function"]["name"] == "spawn_subagent"]
@@ -4523,7 +4562,7 @@ def agent_loop(cid: str, model: str, preset: str, emit, read_only: bool = False,
                     emit("tool_result", {"id": c["id"], "ok": not result.startswith("manage_subagents error"), "output": result[:1200]})
                 elif name in GATED_TOOLS or mode == "review":
                     summary = args.get("path") or args.get("command") or name
-                    decision, auto_reason = evaluate_local_permission(mode, name, args, read_only=read_only)
+                    decision, auto_reason = evaluate_local_permission(mode, name, args, read_only=read_only, cid=cid)
                     if decision == "allow":
                         if mode == "turbo":
                             emit("auto_approved", {"id": c["id"], "name": name, "summary": summary})
@@ -5750,6 +5789,12 @@ def _get_permission_mode() -> str:
             val = "default"
         _PERM_MODE_CACHE = val if val in _PERM_MODES else "default"
         return _PERM_MODE_CACHE
+
+
+def _requested_permission_mode(body: dict) -> str:
+    """The mode a request names, else the one saved in Settings."""
+    mode = str(body.get("permission_mode") or "").strip().lower()
+    return mode if mode in _PERM_MODES else _get_permission_mode()
 
 
 def _get_permissions_payload() -> dict:
@@ -9448,7 +9493,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 sess = get_task_manager().start_task(
                     goal=goal_txt,
                     workspace=str(body.get("project_path") or WORKSPACE),
-                    permission_mode=str(body.get("permission_mode") or "turbo"),
+                    permission_mode=_requested_permission_mode(body),
                     max_iterations=int(body.get("max_iterations") or 2),
                     require_hitl=bool(body.get("require_hitl", False)),
                 )
@@ -9496,7 +9541,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     goal=goal_txt,
                     workspace=proj_dir,
                     mode=str(body.get("mode") or "tasks"),
-                    permission_mode=str(body.get("permission_mode") or "turbo"),
+                    permission_mode=_requested_permission_mode(body),
                     orchestrator_model=req_orch,
                     executor_model=req_exec,
                 )
@@ -9580,6 +9625,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     code=body.get("code"),
                     context_files=body.get("context_files"),
                     offline_mode=bool(body.get("offline_mode", False)),
+                    permission_mode=_requested_permission_mode(body),
                 ):
                     self.wfile.write(frame)
                     self.wfile.flush()
@@ -9617,7 +9663,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     goal=goal_txt,
                     workspace=str(body.get("project_path") or WORKSPACE),
                     mode=str(body.get("mode") or "tasks"),
-                    permission_mode=str(body.get("permission_mode") or "turbo"),
+                    permission_mode=_requested_permission_mode(body),
                     orchestrator_model=req_orch,
                     executor_model=req_exec,
                     on_event=_emit_sse,
@@ -10268,7 +10314,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     mcp_servers=body.get("mcp_servers") if isinstance(body.get("mcp_servers"), list) else [],
                     budget_usd_cap=float(body.get("budget_usd_cap") or 5.0),
                     max_iterations=int(body.get("max_iterations") or 2),
-                    permission_mode=str(body.get("permission_mode") or "turbo"),
+                    permission_mode=_requested_permission_mode(body),
                 ):
                     self.wfile.write(frame)
                     self.wfile.flush()
@@ -10833,6 +10879,12 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             called = ""
         called_message = f"{called}\n\n[Request]\n{message}" if called else message
 
+        slash = ag.parse_slash_command(message, workspace=WORKSPACE)
+        slash_spec = slash.get("spec")
+        # /plan or the "plan" permission mode, on every route below
+        asked_mode = str(body.get("perm_mode") or body.get("permission_mode") or "").strip().lower()
+        read_only_req = read_only_req or asked_mode == "plan" or bool((slash_spec or {}).get("read_only"))
+
         # Direct Gemini CLI (stream-json) & Gemini Desktop App Bridge chat routing
         if model.startswith("gemini-desktop/") or engine == "gemini_desktop":
             self._sse_cid = cid
@@ -10841,7 +10893,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             self._sse_begin()
             self._sse("start", {"conversation_id": cid, "model": model, "preset": preset, "effort": effort, "profile": profile, "engine": "gemini_desktop"})
             ok_d, txt_d, err_d, st_d = _gemini_desktop_chat(f"{called_message}\n\n{loop_guard.GROUND_RULES}", cid, model, effort, self._sse,
-                                                             read_only=read_only_req or str(body.get("perm_mode") or "").lower() == "plan")
+                                                             read_only=read_only_req)
             if ok_d:
                 in_t = int(st_d.get("input_tokens") or 0)
                 out_t = int(st_d.get("output_tokens") or 0)
@@ -10857,9 +10909,6 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
             run_end(cid)
             return
 
-        slash = ag.parse_slash_command(message, workspace=WORKSPACE)
-        slash_spec = slash.get("spec")
-        read_only_req = read_only_req or bool((slash_spec or {}).get("read_only"))
         if read_only_req and not slash_spec:
             slash_spec = {
                 "mode": "research",
@@ -11002,7 +11051,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     perm_mode=_perm,
                     deps={
                         "execute_tool": execute_tool,
-                        "permission_check": _claude_permission,
+                        "permission_check": lambda *a: _claude_permission(*a, cid=cid),
                         "wait_approval": wait_approval,
                         "build_system_prompt": build_system_prompt,
                         "workspace": str(run_folder()),
@@ -11054,6 +11103,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                 acc_tokens: list[str] = []
                 saved_steps: set = set()
                 done_emitted = False
+                refused = False
                 ae_asked: dict = {}  # call id -> arguments of the After Effects steps being asked about
                 ae_auto: set = set()
 
@@ -11107,6 +11157,7 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                         self._sse("thinking", {"text": ev.get("text", ""), "step_index": ev.get("step_index")})
                     elif et == "tool":
                         self._sse("tool", ev)
+                        refused = refused or _was_refused(ev)
                         if ev.get("status") in ("done", "error") and ev.get("id") not in saved_steps:
                             saved_steps.add(ev.get("id"))
                             _save_step(cid, ev)
@@ -11130,6 +11181,10 @@ b{{color:#7dd3fc}} button{{margin-top:18px;padding:8px 16px;border-radius:8px;bo
                     elif et == "done":
                         done_emitted = True
                         final_resp = str(ev.get("response") or "".join(acc_tokens))
+                        if not final_resp.strip():
+                            final_resp = _refused_reply(refused, read_only_req)
+                            if final_resp:
+                                self._sse("delta", {"text": final_resp})
                         usage_d = ev.get("usage") if isinstance(ev.get("usage"), dict) else {}
                         in_t = int(usage_d.get("input_tokens") or usage_d.get("prompt_tokens") or 0)
                         out_t = int(usage_d.get("output_tokens") or usage_d.get("completion_tokens") or 0)
@@ -11242,9 +11297,15 @@ def build_tree(base: Path, depth: int) -> list:
     return out
 
 class SinglePortHTTPServer(ThreadingHTTPServer):
-    """Single-port HTTP server with SO_REUSEADDR so Orion always stays on one port."""
-    allow_reuse_address = True
+    """One Orion per port. On Windows SO_REUSEADDR would let a second server share the port
+    and answer some of the requests, so there the port is taken exclusively instead."""
+    allow_reuse_address = os.name != "nt"
     daemon_threads = True
+
+    def server_bind(self) -> None:
+        if os.name == "nt":
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
 
     def handle_error(self, request, client_address) -> None:
         exc_type, _, _ = sys.exc_info()
@@ -11326,6 +11387,10 @@ def _run_heavy_job(
 def main() -> None:
     global _http_server, _auto_researcher, _heavy_tasks, _firebase
     global _ag_storage, _ag_settings, _brain_loop
+    try:  # before any background work, so a second Orion never runs the schedule twice
+        server = SinglePortHTTPServer((HOST, PORT), Handler)
+    except OSError as exc:
+        sys.exit(f"Orion cannot use port {PORT}: {exc}. Another Orion is probably running; use that one or set ORION_PORT.")
     cache_home.install(ROOT)   # temp and cache files stay in the app, cleared after 48 hours
     import voice_live
     voice_live.preload_speech_model(ROOT / "data" / "models" / "whisper")
@@ -11391,7 +11456,6 @@ def main() -> None:
         threading.Thread(target=_start_visual_feeder, daemon=True).start()
     else:
         print("Automated Visual Feeder: DISABLED by default (set ORION_ENABLE_VISUAL_FEEDER=1 to enable)")
-    server = SinglePortHTTPServer((HOST, PORT), Handler)
     _http_server = server
     print(f"Orion server on http://{HOST}:{PORT}  (single-port mode, workspace {WORKSPACE})")
     cli_h = orion_cli.orion_cli_status(live=False)

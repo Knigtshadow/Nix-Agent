@@ -7,8 +7,8 @@ Set-Location $Root
 cmd /c "rclone copyto gdrive:package.json `"$Root\package.json`" --drive-root-folder-id $DriveId >nul 2>&1"
 cmd /c "rclone copyto gdrive:electron/main.js `"$Root\electron\main.js`" --drive-root-folder-id $DriveId >nul 2>&1"
 
-# 2. Verify backend is serving Orion frontend on 127.0.0.1:8081
-$resp = Invoke-WebRequest -Uri "http://127.0.0.1:8081/" -UseBasicParsing -TimeoutSec 5
+# 2. Verify backend is serving Orion frontend on 127.0.0.1:8082
+$resp = Invoke-WebRequest -Uri "http://127.0.0.1:8082/" -UseBasicParsing -TimeoutSec 5
 $title = if ($resp.Content -match "<title>(.*?)</title>") { $Matches[1] } else { "Orion" }
 Write-Host "Backend Frontend HTTP $($resp.StatusCode) | Title: $title"
 

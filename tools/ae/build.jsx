@@ -72,6 +72,10 @@ orionRun(function () {
             doc.fillColor = rgb(d.color, [1, 1, 1]);
             doc.justification = ParagraphJustification.CENTER_JUSTIFY;
             try { doc.font = d.font || "SegoeUI-Bold"; } catch (eFont) { skipped.push("font " + d.font); }
+            var strong = /[A-Za-z\u00C0-\u08FF\u0900-\u1FFF\u200F\uFB1D-\uFDFF\uFE70-\uFEFC]/.exec(String(d.text || ""));
+            if (strong && /[\u0590-\u08FF\u200F\uFB1D-\uFDFF\uFE70-\uFEFC]/.test(strong[0])) {   // Arabic, Hebrew: needs After Effects 24
+                try { doc.direction = ParagraphDirection.DIRECTION_RIGHT_TO_LEFT; } catch (eWay) { skipped.push("right-to-left text direction"); }
+            }
             source.setValue(doc);
             layer.property("ADBE Transform Group").property("ADBE Position").setValue([W / 2, H / 2]);
         } else if (d.type === "shape") {

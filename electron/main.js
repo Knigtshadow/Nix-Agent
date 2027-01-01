@@ -2,17 +2,16 @@
  * Orion — Standalone Electron desktop runtime.
  *
  * The window never loads a web address. The UI is served from the custom
- * `orion://app/` scheme; requests are proxied by this main process to the
- * Python backend, which runs as a hidden child process bound to loopback on a
- * random port. The security token is generated here and injected into every
- * proxied request, so the renderer never sees the backend address or token.
+ * `orion://app/` scheme; requests are proxied by this main process to the one
+ * Orion server on this computer (port 8082, or ORION_PORT) that every Orion window
+ * shares. It is started here only when none is running, and it stays up when this
+ * window closes, because other windows may be using it. The session token is read
+ * from the server and added to each request, so the renderer never sees it.
  */
 const { app, BrowserWindow, session, shell, protocol, net } = require('electron');
-const { spawn, spawnSync } = require('child_process');
-const crypto = require('crypto');
+const { spawn } = require('child_process');
 const fs = require('fs');
 const http = require('http');
-const netMod = require('net');
 const path = require('path');
 
 protocol.registerSchemesAsPrivileged([
@@ -25,9 +24,8 @@ protocol.registerSchemesAsPrivileged([
 const ROOT = path.resolve(__dirname, '..');
 const PERSIST_PARTITION = 'persist:orion';
 const APP_ORIGIN = 'orion://app';
-const SEC_TOKEN = crypto.randomBytes(32).toString('base64url');
-let backendPort = 0;
-let serverProc = null;
+const PORT = Number(process.env.ORION_PORT) || 8082;
+let secToken = '';
 let mainWin = null;
 
 function logDebug(msg) {
@@ -40,23 +38,19 @@ function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-function freePort() {
-  return new Promise((resolve, reject) => {
-    const srv = netMod.createServer();
-    srv.unref();
-    srv.on('error', reject);
-    srv.listen(0, '127.0.0.1', () => {
-      const port = srv.address().port;
-      srv.close(() => resolve(port));
-    });
-  });
-}
-
-function probeBackend(port, timeoutMs = 1000) {
+/** True when Orion answers on the shared port. Also picks up the server's current session token. */
+function attach(timeoutMs = 1500) {
   return new Promise((resolve) => {
-    const req = http.get(`http://127.0.0.1:${port}/`, (res) => {
-      res.resume();
-      resolve(res.statusCode >= 200 && res.statusCode < 500);
+    const req = http.get(`http://127.0.0.1:${PORT}/`, (res) => {
+      let page = '';
+      res.setEncoding('utf8');
+      res.on('data', (part) => { page += part; });
+      res.on('end', () => {
+        const found = /orion_sec_token=([^;]+)/.exec((res.headers['set-cookie'] || []).join(';'));
+        const ours = page.includes('<title>Orion</title>');
+        if (ours && found) secToken = found[1];
+        resolve(ours);
+      });
     });
     req.on('error', () => resolve(false));
     req.setTimeout(timeoutMs, () => {
@@ -66,38 +60,28 @@ function probeBackend(port, timeoutMs = 1000) {
   });
 }
 
-function killServer() {
-  if (!serverProc || serverProc.killed) return;
-  try {
-    if (process.platform === 'win32' && serverProc.pid) {
-      spawnSync('taskkill', ['/PID', String(serverProc.pid), '/T', '/F'], { windowsHide: true });
-    } else {
-      serverProc.kill();
-    }
-  } catch (_) {}
-  serverProc = null;
-}
-
-async function startBackend() {
-  backendPort = await freePort();
+async function ensureBackend() {
+  if (await attach()) return;
   const py = process.platform === 'win32' ? 'pythonw' : 'python3';
-  serverProc = spawn(py, [path.join(ROOT, 'tools', 'server.py')], {
+  // Two windows opened together may both get here: the server takes its port exclusively, so one of them wins.
+  spawn(py, [path.join(ROOT, 'tools', 'server.py')], {
     cwd: ROOT,
     env: {
+      ORION_ENGINE_PROXY: 'http://127.0.0.1:8645',
       ...process.env,
       ORION_HOST: '127.0.0.1',
-      ORION_PORT: String(backendPort),
-      ORION_SECURITY_TOKEN: SEC_TOKEN,
+      ORION_PORT: String(PORT),
+      ORION_WORKSPACE: ROOT,
       PYTHONUTF8: '1',
       PYTHONIOENCODING: 'utf-8',
     },
     windowsHide: true,
     stdio: 'ignore',
-    detached: false,
-  });
+    detached: true,
+  }).unref();
   for (let i = 0; i < 60; i++) {
     await sleep(400);
-    if (await probeBackend(backendPort)) return;
+    if (await attach()) return;
   }
 }
 
@@ -106,18 +90,22 @@ function registerProtocol() {
   // Handlers are per-session: register on the partition the window uses.
   session.fromPartition(PERSIST_PARTITION).protocol.handle('orion', async (req) => {
     const u = new URL(req.url);
-    const target = `http://127.0.0.1:${backendPort}${u.pathname}${u.search}`;
+    const target = `http://127.0.0.1:${PORT}${u.pathname}${u.search}`;
     const headers = new Headers(req.headers);
-    headers.set('Origin', `http://127.0.0.1:${backendPort}`);
-    headers.set('Referer', `http://127.0.0.1:${backendPort}/`);
-    headers.set('X-Orion-Token', SEC_TOKEN);
+    headers.set('Origin', `http://127.0.0.1:${PORT}`);
+    headers.set('Referer', `http://127.0.0.1:${PORT}/`);
     const init = { method: req.method, headers, redirect: 'follow' };
     if (req.method !== 'GET' && req.method !== 'HEAD' && req.body) {
       init.body = req.body;
       init.duplex = 'half';
     }
     try {
-      const res = await net.fetch(target, init);
+      headers.set('X-Orion-Token', secToken);
+      let res = await net.fetch(target, init);
+      if (res.status === 401 && await attach() && !init.body) { // the server was restarted and has a new token
+        headers.set('X-Orion-Token', secToken);
+        res = await net.fetch(target, init);
+      }
       if (u.pathname !== '/api/live/audio' || !res.ok) logDebug(`proxy ${req.method} ${u.pathname} -> ${res.status}`); // live voice posts many times a second
       return res;
     } catch (err) {
@@ -203,28 +191,6 @@ async function createWindow() {
       }, 280);
     });
   } catch (_) {}
-
-  // Restart the backend when its Python sources change
-  let beTimer = null;
-  const restartBackendIfOwned = async () => {
-    killServer();
-    try {
-      await startBackend();
-    } catch (_) {}
-    if (mainWin && !mainWin.isDestroyed()) mainWin.loadURL(`${APP_ORIGIN}/`);
-  };
-  for (const sub of ['tools', 'agent']) {
-    const dir = path.join(ROOT, sub);
-    if (!fs.existsSync(dir)) continue;
-    try {
-      fs.watch(dir, { recursive: true }, (_ev, fname) => {
-        const s = String(fname || '');
-        if (!s || !/\.py$/i.test(s) || s.includes('__pycache__')) return;
-        if (beTimer) clearTimeout(beTimer);
-        beTimer = setTimeout(restartBackendIfOwned, 900);
-      });
-    } catch (_) {}
-  }
 }
 
 const gotLock = app.requestSingleInstanceLock();
@@ -239,7 +205,7 @@ if (!gotLock) {
   });
   app.whenReady().then(async () => {
     registerProtocol();
-    await startBackend();
+    await ensureBackend();
     await createWindow();
   });
 }
@@ -254,6 +220,5 @@ app.on('before-quit', () => {
 });
 
 app.on('window-all-closed', () => {
-  killServer();
   if (process.platform !== 'darwin') app.quit();
 });

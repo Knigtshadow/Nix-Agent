@@ -218,7 +218,7 @@
       ),
     ]);
 
-    const chainLabel = chain.tampered ? 'TAMPERED' : `Verified (${chain.entries || 0} entries)`;
+    const chainLabel = chain.tampered ? 'TAMPERED' : chain.forked ? `Entries intact, order forked (${chain.entries || 0} entries)` : `Verified (${chain.entries || 0} entries)`;
     const eventRows = [
       row('Audit log integrity (SHA-256 chain)', chainLabel),
       ...events.slice(0, 8).map(ev => row(

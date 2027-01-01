@@ -3,7 +3,7 @@
     Orion Windows PC Backend v2.0 Wiring, Verification & Auto-Start Script
 .DESCRIPTION
     Verifies all 42+ ADK 2.0 backend modules mirrored via Google Drive for Desktop,
-    rebuilds the local updater manifest, restarts tools/server.py on port 8081
+    rebuilds the local updater manifest, restarts tools/server.py on port 8082
     (Electron desktop port), and runs live HTTP + ADK 2.0 statistical health checks.
     Leaves frontend/ 100% untouched.
 #>
@@ -58,14 +58,14 @@ try {
     Write-Host "Updater manifest note: $_" -ForegroundColor DarkYellow
 }
 
-# 5. Restart tools/server.py on port 8081 (Electron desktop app port)
-Write-Host "`n[4/5] Starting Orion Backend Server on http://127.0.0.1:8081 ..." -ForegroundColor Yellow
+# 5. Restart tools/server.py on port 8082 (Electron desktop app port)
+Write-Host "`n[4/5] Starting Orion Backend Server on http://127.0.0.1:8082 ..." -ForegroundColor Yellow
 $Existing = Get-CimInstance Win32_Process -Filter "Name LIKE 'python%'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match "tools[\\/]+server\.py" }
 foreach ($p in $Existing) {
     try { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue } catch {}
 }
 $env:ORION_HOST = "0.0.0.0"
-$env:ORION_PORT = "8081"
+$env:ORION_PORT = "8082"
 $env:ORION_WORKSPACE = $Root
 $env:ORION_AUTO_PULL_UPDATES = "1"
 Start-Process -FilePath "python" -ArgumentList "-u", "`"$Root\tools\server.py`"" -WorkingDirectory $Root -WindowStyle Hidden
@@ -75,20 +75,20 @@ $Ready = $false
 for ($i = 0; $i -lt 30; $i++) {
     Start-Sleep -Milliseconds 400
     try {
-        $h = Invoke-RestMethod -Uri "http://127.0.0.1:8081/api/health" -TimeoutSec 2
+        $h = Invoke-RestMethod -Uri "http://127.0.0.1:8082/api/health" -TimeoutSec 2
         if ($h.server -eq "ok") { $Ready = $true; break }
     } catch {}
 }
 if (-not $Ready) {
-    throw "Backend server did not respond on http://127.0.0.1:8081/api/health within 12s. Check server.log."
+    throw "Backend server did not respond on http://127.0.0.1:8082/api/health within 12s. Check server.log."
 }
 
 # 6. Live HTTP Integration Probe across all new ADK 2.0 endpoints
 Write-Host "`n[5/5] Verifying live Desktop API endpoints..." -ForegroundColor Yellow
 foreach ($ep in @("/api/health", "/api/adk/status", "/api/adk/brain/status", "/api/adk/telemetry/stats", "/api/adk/eval/run")) {
-    $resp = Invoke-RestMethod -Uri ("http://127.0.0.1:8081" + $ep) -TimeoutSec 10
+    $resp = Invoke-RestMethod -Uri ("http://127.0.0.1:8082" + $ep) -TimeoutSec 10
     Write-Host ("  OK  {0}" -f $ep) -ForegroundColor Green
 }
 
-Write-Host "`n=== Orion PC Backend v2.0 is LIVE & WIRED on http://127.0.0.1:8081 ===" -ForegroundColor Cyan
+Write-Host "`n=== Orion PC Backend v2.0 is LIVE & WIRED on http://127.0.0.1:8082 ===" -ForegroundColor Cyan
 Write-Host "You can now launch your Electron desktop app; it will attach automatically and auto-reload on future backend updates."

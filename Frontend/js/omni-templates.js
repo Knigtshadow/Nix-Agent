@@ -25,7 +25,7 @@
     const media = preview(t);
     const face = h('button', {
       class: 'tpl-face', 'aria-pressed': String(Boolean(state)), title: t.title,
-      onclick: () => { if (busy || confirmed === t.key) return; picked = t.key; draw(); },
+      onclick: () => { if (busy || confirmed === t.key) return; picked = t.key; draw(); showConfirm(); },
       onpointerenter: () => media.play?.().catch(() => {}), onpointerleave: () => { if (!state) media.pause?.(); }
     }, media, h('span', { class: 'tpl-name' }, t.title), h('small', {}, t.category.replace(/-/g, ' ')));
     if (state) media.autoplay = true;
@@ -35,6 +35,14 @@
     if (state === 'confirmed') item.append(h('div', { class: 'tpl-done', role: 'status' }, '✓ Selection confirmed for template'));
     return item;
   }
+
+  /* A short window hides the button under the card: scroll the list just far enough. */
+  const showConfirm = () => requestAnimationFrame(() => {
+    const list = box.parentElement, button = box.querySelector('.tpl-confirm');
+    if (!list || !button) return;
+    const over = button.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom;
+    if (over > 0) list.scrollTop += over + 8;
+  });
 
   async function confirm(t) {
     if (busy) return;

@@ -1076,6 +1076,8 @@ def _build_agents() -> dict:
         "mcp__orion__video_breakdown",
         "mcp__orion__video_frames",
         "mcp__orion__manage_task",
+        "mcp__orion__coder_brain",
+        "mcp__orion__coder_learn",
         "Task",
     ]
     agents = {
@@ -1085,7 +1087,8 @@ def _build_agents() -> dict:
             tools=coder_tools + ["mcp__orion__blender_film", "mcp__orion__blender_script", "mcp__orion__studio_look",
                                  "mcp__orion__studio_act", "mcp__orion__studio_model", "mcp__orion__studio_get_asset",
                                  "mcp__orion__studio_story", "mcp__orion__studio_pictures", "mcp__orion__studio_blender",
-                                 "mcp__orion__studio_sound", "mcp__orion__studio_swarm"],
+                                 "mcp__orion__studio_sound", "mcp__orion__studio_swarm",
+                                 "mcp__orion__studio_brain", "mcp__orion__studio_learn"],
             mcpServers=["orion"],
             model=_subagent_model(),
             permissionMode="default",
@@ -1159,8 +1162,8 @@ def _permission_decision(tool_name: str, tool_input: dict, read_only: bool, perm
 
 
 async def _can_use_tool(tool_name: str, tool_input: dict, context):
-    read_only = bool(_DEPS.get("read_only"))
     perm_mode = str(_DEPS.get("perm_mode") or "default")
+    read_only = bool(_DEPS.get("read_only")) or perm_mode == "plan"
     auto_approve = bool(_DEPS.get("auto_approve"))
     preset = str(_DEPS.get("preset") or "default")
     cid = str(_DEPS.get("cid") or "")
@@ -1310,8 +1313,11 @@ def _extract_text(content) -> str:
 
 
 def _permission_mode(perm_mode: str, read_only: bool) -> str:
+    # Not the SDK's own "plan": it tells the model to write a plan file and finish with
+    # ExitPlanMode, neither of which Orion offers, so the run went round in circles.
+    # "default" sends each call to _can_use_tool, which refuses every change.
     if read_only or perm_mode == "plan":
-        return "plan"
+        return "default"
     if perm_mode == "turbo":
         return "bypassPermissions"
     # Not the SDK's own "auto": its safety check only runs for Anthropic models, so every

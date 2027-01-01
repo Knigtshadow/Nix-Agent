@@ -49,6 +49,82 @@
     spread: (k, c, t, i, n) => ({ o: k, x: (i - (n - 1) / 2) * .5 * (1 - out(k)) }), blurin: k => ({ o: k, s: 1 + .6 * (1 - out(k)), b: 14 * (1 - k) })
   };
 
+  /* ---------- joined and right-to-left writing ---------- */
+  /* these scripts change shape with their neighbours or run right to left, so their words are drawn whole and never letter by letter */
+  const JOINED = /[\p{Script=Arabic}\p{Script=Syriac}\p{Script=Mandaic}\p{Script=Nko}\p{Script=Adlam}\p{Script=Mongolian}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}]/u;
+  const ARABIC = /[\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}]/u;
+  const RTL = /[\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Hebrew}\p{Script=Mandaic}\p{Script=Samaritan}\p{Script=Nko}\p{Script=Adlam}\u200f]/u;
+  const whole = line => JOINED.test(line) || RTL.test(line);
+  const PAIRS = { '(': ')', '[': ']', '{': '}' };
+  const kind = ch => /[\u0660-\u0669\u066b\u066c]/.test(ch) ? 'AN' : /[0-9\u06f0-\u06f9]/.test(ch) ? 'EN' : /[+-]/.test(ch) ? 'ES' : /[#%\u00b0\u2030\u066a]|\p{Sc}/u.test(ch) ? 'ET' : /[,.:/\u00a0\u060c]/.test(ch) ? 'CS'
+    : /\p{Mn}|\p{Me}/u.test(ch) ? 'NSM' : ch === '\u200e' ? 'L' : ch === '\u200f' ? 'R' : /\p{Cf}/u.test(ch) ? 'NSM' : /\p{L}|\p{Mc}|\p{N}/u.test(ch) ? ARABIC.test(ch) ? 'AL' : RTL.test(ch) ? 'R' : 'L' : 'ON';
+  /* the Unicode bidirectional rules (UAX 9) for one line, without embeddings: a level for each character, odd ones run right to left.
+     The first strong letter sets the direction of the line; start it with U+200F or U+200E to force one */
+  function levels(chars) {
+    const k = chars.map(kind), n = k.length, first = k.find(x => x === 'L' || x === 'R' || x === 'AL'), base = first === 'R' || first === 'AL' ? 1 : 0, own = base ? 'R' : 'L';
+    let last = own;
+    for (let i = 0; i < n; i++) {
+      if (k[i] === 'NSM') k[i] = i ? k[i - 1] : own;
+      if (k[i] === 'L' || k[i] === 'R' || k[i] === 'AL') last = k[i]; else if (k[i] === 'EN' && last === 'AL') k[i] = 'AN';
+    }
+    for (let i = 0; i < n; i++) if (k[i] === 'AL') k[i] = 'R';
+    for (let i = 1; i < n - 1; i++) if (k[i - 1] === k[i + 1] && (k[i - 1] === 'EN' && /^[EC]S$/.test(k[i]) || k[i - 1] === 'AN' && k[i] === 'CS')) k[i] = k[i - 1];
+    for (let i = 1; i < n; i++) if (k[i] === 'ET' && k[i - 1] === 'EN') k[i] = 'EN';
+    for (let i = n - 2; i >= 0; i--) if (k[i] === 'ET' && k[i + 1] === 'EN') k[i] = 'EN';
+    last = own;
+    for (let i = 0; i < n; i++) { if (/^(ES|ET|CS)$/.test(k[i])) k[i] = 'ON'; if (k[i] === 'L' || k[i] === 'R') last = k[i]; else if (k[i] === 'EN' && last === 'L') k[i] = 'L'; }
+    const way = x => x === 'L' ? 'L' : x === 'ON' ? '' : 'R', open = [], pairs = [];
+    for (let i = 0; i < n; i++) if (k[i] === 'ON') {   /* brackets follow what is inside them */
+      if (PAIRS[chars[i]]) open.push(i);
+      else for (let j = open.length - 1; j >= 0; j--) if (PAIRS[chars[open[j]]] === chars[i]) { pairs.push([open[j], i]); open.length = j; break; }
+    }
+    for (const [a, b] of pairs.sort((p, q) => p[0] - q[0])) {
+      const inside = k.slice(a + 1, b).map(way);
+      if (inside.includes(own)) k[a] = k[b] = own;
+      else if (inside.some(Boolean)) k[a] = k[b] = k.slice(0, a).map(way).filter(Boolean).at(-1) || own;
+    }
+    for (let i = 0; i < n; i++) if (k[i] === 'ON') {
+      let j = i; while (j < n && k[j] === 'ON') j++;
+      const before = i ? way(k[i - 1]) : own, after = j < n ? way(k[j]) : own;
+      k.fill(before === after ? before : own, i, j); i = j - 1;
+    }
+    const level = k.map(x => base ? x === 'R' ? 1 : 2 : x === 'L' ? 0 : x === 'R' ? 1 : 2);
+    for (let i = n - 1; i >= 0 && !chars[i].trim(); i--) level[i] = base;
+    return level;
+  }
+  /* a line as whole words in reading order, each with its place on the line. A word such as "x2-<Arabic>" has a part for each direction */
+  function wordsOf(c, line, spacing) {
+    const chars = [...line], level = levels(chars), parts = [], row = [];
+    let word = null;
+    chars.forEach((ch, i) => {
+      const blank = !ch.trim(), near = parts.at(-1);
+      if (near && near.blank === blank && near.level === level[i]) { near.text += ch; return; }
+      const part = { text: ch, level: level[i], blank };
+      parts.push(part);
+      if (blank) word = null; else { if (!word) row.push(word = { ch: '', parts: [] }); word.parts.push(part); }
+    });
+    for (const p of parts) {
+      p.dir = p.level % 2 ? 'rtl' : 'ltr'; p.gap = JOINED.test(p.text) ? 0 : spacing;   /* spacing would pull joined letters apart */
+      c.direction = p.dir; c.letterSpacing = `${p.gap}px`; p.w = c.measureText(p.text).width;
+    }
+    c.direction = 'inherit'; c.letterSpacing = '0px';
+    const order = [...parts];
+    for (const least of [2, 1]) for (let i = 0; i < order.length; i++) if (order[i].level >= least) {
+      let j = i; while (j < order.length && order[j].level >= least) j++;
+      order.splice(i, j - i, ...order.slice(i, j).reverse()); i = j - 1;
+    }
+    let x = 0;
+    for (const p of order) { p.x = x; x += p.w; }
+    row.wide = x - (order.at(-1)?.gap || 0); row.whole = true;
+    for (const g of row) {
+      g.ch = g.parts.map(p => p.text).join('');
+      g.x = Math.min(...g.parts.map(p => p.x)); g.mid = (g.x + Math.max(...g.parts.map(p => p.x + p.w))) / 2;
+    }
+    return row;
+  }
+  /* decode for a whole word: one code sign for each letter. Arabic gets its own digits, which never join */
+  const coded = (p, t) => [...p.text].filter(ch => !/\p{M}|\p{Cf}/u.test(ch)).map(ch => { const code = TEXT.decode(0, ch, t).c; return whole(ch) ? String.fromCharCode((ARABIC.test(ch) ? 0x660 : 48) + code.charCodeAt(0) % 10) : code; }).join('');
+
   /* ---------- shaders ---------- */
   const VERT = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }';
   const FLAT = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }';
@@ -208,7 +284,8 @@
     drawText(l, it, t) {
       const c = it.ctx, into = t - l.start, left = l.end - t, size = at(l, 'size', t), spacing = at(l, 'spacing', t);
       const ratio = clamp(this.quality * Math.max(1, at(l, 'scale', t) / 100), .25, 3), lines = l.text.split('\n');
-      const pieces = l.by === 'line' ? lines.length : l.by === 'word' ? l.text.split(/\s+/).filter(Boolean).length : [...l.text.replace(/\s/g, '')].length;
+      /* lines with joined or right-to-left writing move by word where others move by letter */
+      const pieces = l.by === 'line' ? lines.length : lines.reduce((n, line) => n + (l.by === 'word' || whole(line) ? line.split(/\s+/).filter(Boolean).length : [...line.replace(/\s/g, '')].length), 0);
       const inTime = l.anim === 'none' ? 0 : l.animTime + l.stagger * Math.max(0, pieces - 1);
       const outTime = l.animOut === 'none' ? 0 : l.animTime + l.stagger * Math.max(0, pieces - 1);
       const moving = l.anim === 'wave' || into < inTime || left < outTime;
@@ -217,9 +294,9 @@
       it.stamp = stamp;
       const font = `${l.weight} ${size}px "${l.font}", system-ui, sans-serif`;
       c.font = font;
-      const rows = lines.map(line => [...line].map(ch => ({ ch, w: c.measureText(ch).width + spacing })));
+      const rows = lines.map(line => whole(line) ? wordsOf(c, line, spacing) : [...line].map(ch => ({ ch, w: c.measureText(ch).width + spacing })));
       /* measure whole prefixes, so kerning stays right */
-      rows.forEach((row, r) => { let text = '', x = 0; for (const g of row) { text += g.ch; const next = c.measureText(text).width + spacing * [...text].length; g.x = x; g.w = next - x; x = next; } row.wide = x - (row.length ? spacing : 0); });
+      rows.forEach(row => { if (row.whole) return; let text = '', x = 0; for (const g of row) { text += g.ch; const next = c.measureText(text).width + spacing * [...text].length; g.x = x; g.w = next - x; x = next; } row.wide = x - (row.length ? spacing : 0); });
       const wide = Math.max(1, ...rows.map(r => r.wide)), step = size * 1.16, pad = size * .9;
       it.w = wide + pad * 2; it.h = step * rows.length + pad * 2;
       it.inner = [wide, step * rows.length];
@@ -239,7 +316,7 @@
           if (blank) { if (l.by === 'word' && inWord) piece++; inWord = false; continue; }
           inWord = true;
           const i = piece;
-          if (l.by === 'letter') piece++;
+          if (l.by === 'letter' || l.by === 'word' && row.whole) piece++;
           let p = {};
           if (l.anim !== 'none') { const k = clamp((into - i * l.stagger) / l.animTime); if (k < 1 || l.anim === 'wave') p = TEXT[l.anim](k, g.ch, into, i, pieces); }
           if (l.animOut !== 'none' && left < outTime) p = TEXT[l.animOut](clamp((left - (pieces - 1 - i) * l.stagger) / l.animTime), g.ch, into, i, pieces);
@@ -247,13 +324,23 @@
           if (o <= 0) continue;
           const s = p.s ?? 1, turn = (p.r || 0) * RAD;
           c.setTransform(ratio * cw / Math.ceil(it.w * ratio), 0, 0, ratio * ch / Math.ceil(it.h * ratio), 0, 0);
-          c.translate(from + g.x + (g.w - spacing) / 2 + (p.x || 0) * size, y + (p.y || 0) * size);
+          c.translate(from + (row.whole ? g.mid : g.x + (g.w - spacing) / 2) + (p.x || 0) * size, y + (p.y || 0) * size);
           c.rotate(turn); c.scale(s * (p.sx ?? 1), s);
           c.globalAlpha = o; c.filter = p.b > .3 ? `blur(${p.b * ratio}px)` : 'none';
+          if (row.whole) {
+            for (const part of g.parts) {
+              const code = p.c && p.c !== g.ch, args = code ? [coded(part, into), part.x + part.w / 2 - g.mid, 0, part.w] : [part.text, part.x + part.w / 2 - g.mid, 0];
+              c.direction = code ? 'ltr' : part.dir; c.letterSpacing = code ? '0px' : `${part.gap}px`;
+              if (l.stroke) c.strokeText(...args);
+              c.fillText(...args);
+            }
+            c.direction = 'inherit'; c.letterSpacing = '0px';
+            continue;
+          }
           if (l.stroke) c.strokeText(p.c || g.ch, 0, 0);
           c.fillText(p.c || g.ch, 0, 0);
         }
-        if (l.by === 'word' && inWord) piece++;
+        if (l.by === 'word' && inWord && !row.whole) piece++;
       });
       c.globalAlpha = 1; c.filter = 'none';
       this.upload(it);

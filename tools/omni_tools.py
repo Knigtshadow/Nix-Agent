@@ -15,8 +15,9 @@ from pathlib import Path
 import omni
 import omni_make
 
-NAMES = ("studio_look", "studio_act", "studio_model", "studio_get_asset", "studio_story", "studio_pictures", "studio_blender", "studio_sound", "studio_swarm")
-CHANGES = NAMES[1:]
+LOOKS = ("studio_look", "studio_brain", "coder_brain")
+CHANGES = ("studio_act", "studio_model", "studio_get_asset", "studio_story", "studio_pictures", "studio_blender", "studio_sound", "studio_swarm", "studio_learn", "coder_learn")
+NAMES = LOOKS + CHANGES
 MAX_ASSET = 60_000_000
 # what the first bytes must look like: the web page's own label for a file is not proof
 _KINDS = ((b"\x89PNG\r\n\x1a\n", ".png"), (b"\xff\xd8\xff", ".jpg"), (b"GIF8", ".gif"), (b"glTF", ".glb"), (b"ID3", ".mp3"),
@@ -73,6 +74,19 @@ def get_asset(folder: Path, url: str, name: str, credit: str, agent: str, guard)
     return src
 
 
+def _checked(comp: dict) -> list[str]:
+    """What the strict checker says about the layers; works with the studio closed. A broken checker never hides the composition."""
+    try:
+        import motion_check
+
+        found = motion_check.check_comp(comp)
+    except Exception:  # noqa: BLE001
+        return []
+    found.sort(key=lambda p: (p["level"] != "reject", p["at"]))
+    return ["Checker (REJECT must be fixed before the video is shown as done):",
+            *(f"- {p['level'].upper()} {p['at']:g}s {p.get('layer') or ''}: {p['text']}"[:300] for p in found[:15])] if found else []
+
+
 def look(folder: Path, agent: str = "Orion", wait: float = 20) -> tuple[str, Path | None]:
     """The composition in short, and a fresh contact sheet if the studio is open to draw one."""
     comp = omni.load(folder)
@@ -98,14 +112,34 @@ def look(folder: Path, agent: str = "Orion", wait: float = 20) -> tuple[str, Pat
         lines += [f"Effect '{k}' cannot be drawn: {str(v)[:300]}" for k, v in problems.items()] + [f"File not found for {m}" for m in missing]
     elif comp["layers"]:
         lines.append("No picture: Omni Studio is not open, so nothing could draw a preview.")
+    if comp["layers"]:
+        lines += _checked(comp)
     answers = [f"- “{i['text']}” → {i['status']}: {i['answer']}" for i in omni.ideas(folder)[-6:] if i["status"] != "open" and i["by"] != "You"]
     lines += ["Longer work:", *(f"- {x}" for x in work)] if work else []
     return "\n".join(lines + (["The user's answers:", *answers] if answers else [])), sheet if fresh else None
 
 
+def _checked_args(name: str, args: dict) -> dict:
+    """The arguments as the schemas want them; ValueError says what is wrong. Nulls, lists sent as JSON text and a scene without its wrapper are put right first."""
+    import unified_brain_router as router
+
+    args = {k: v for k, v in args.items() if v is not None} if isinstance(args, dict) else args
+    spec = next((s["function"]["parameters"]["properties"] for s in schemas() if s["function"]["name"] == name), None)
+    if spec and isinstance(args, dict):
+        if name == "studio_blender" and "scene" not in args:   # what omni/requests sends
+            args = {"scene": {k: v for k, v in args.items() if k != "agent"}, **({"agent": args["agent"]} if "agent" in args else {})}
+        args = {k: json.loads(v) if isinstance(v, str) and spec.get(k, {}).get("type") in ("array", "object") else v for k, v in args.items()}
+        if name == "studio_story" and isinstance(args.get("research"), list):
+            args["research"] = [r if isinstance(r, dict) else {"note": str(r)} for r in args["research"]]
+    if errors := router.validate_call(name, args):
+        raise ValueError("; ".join(errors[:5]))
+    return args
+
+
 def run(name: str, args: dict, folder: Path, guard, cancelled=None) -> str:
-    agent = str(args.get("agent") or "Orion")
     try:
+        args = _checked_args(name, args)
+        agent = str(args.get("agent") or "Orion")
         if name == "studio_look":
             if args.get("guide"):
                 import omni_model
@@ -116,6 +150,22 @@ def run(name: str, args: dict, folder: Path, guard, cancelled=None) -> str:
             if args.get("wait"):
                 omni_make.wait(folder, cancelled=cancelled)
             return look(folder, agent)[0]
+        if name in ("studio_brain", "studio_learn"):
+            import motion_brain
+
+            if name == "studio_learn":
+                return motion_brain.learn(args.get("brief"), str(args.get("style") or ""), **{k: args[k] for k in ("kind", "job", "recipe", "palette", "pace", "depth", "sound") if args.get(k)})
+            if args.get("find"):
+                return motion_brain.find(str(args["find"]))
+            return motion_brain.advise(str(args.get("brief") or "")) or "The motion brain has nothing for that; go by the brief."
+        if name in ("coder_brain", "coder_learn"):
+            import coder_brain
+
+            if name == "coder_learn":
+                return coder_brain.learn(str(args.get("job") or "fix_bug"), str(args.get("brief") or ""), **{k: args[k] for k in ("kind", "stack", "pattern", "risk", "verify", "tool") if args.get(k)})
+            if args.get("find"):
+                return coder_brain.find(str(args["find"]))
+            return coder_brain.advise(str(args.get("brief") or "")) or "Orion Coder has nothing for that; proceed by reading the codebase."
         if name == "studio_act":
             actions = args.get("actions")
             return json.dumps(omni.act(folder, json.loads(actions) if isinstance(actions, str) else actions, agent), ensure_ascii=False)
@@ -242,6 +292,18 @@ def with_desk(events, folder: Path, decide=None, cancelled=None):
         yield from events
 
 
+def _known(what: str) -> dict:
+    import motion_brain_schema
+
+    return {"type": "string", "enum": list(getattr(motion_brain_schema, what))}
+
+
+def _known_coder(what: str) -> dict:
+    import coder_brain_schema
+
+    return {"type": "string", "enum": list(getattr(coder_brain_schema, what))}
+
+
 def schemas() -> list[dict]:
     text = {"type": "string"}
     who = {"type": "string", "description": "Your name on the cursor the user watches, e.g. 'Layout'. In a swarm each agent uses its own."}
@@ -254,6 +316,16 @@ def schemas() -> list[dict]:
         one("studio_look", "See the Omni Studio composition: its layers, and a fresh contact sheet at omni/preview.jpg. "
             "Call once with guide=true to learn the layer fields, actions, effects, presets and Blender scenes. wait=true first waits (up to 100 s) "
             "for pictures and Blender.", {"guide": {"type": "boolean"}, "wait": {"type": "boolean"}, "agent": who}, []),
+        one("studio_brain", "Ask Orion Alpha, Orion's trained video brain. brief: a small trained model tells the job and the kind of video (ad, wedding, podcast clip, data film...), what it needs, and picks style, "
+            "type animation, colour, pace, depth and sound, with ready studio_act fields. "
+            "find: look up any craft question (editing, montage, colour grading, light, effects, keyframes and graphs, 3D, filmmaking, sound), a kind of video, style, type animation, 3D idea, film shot, transition or sound craft.", {"brief": text, "find": text}, []),
+        one("studio_learn", "Teach the motion brain what the user really wanted for a brief: the style, the kind of video or the job. Only after the user picked or corrected it, never from your own opinion.",
+            {"brief": {"type": "string", "description": "The user's request in their words"}, "style": _known("STYLES"), "kind": _known("KINDS"), "job": _known("JOBS"),
+             "recipe": _known("RECIPES"), "palette": _known("PALETTES"), "pace": _known("PACES"), "depth": _known("DEPTHS"), "sound": _known("SOUNDS")}, ["brief"]),
+        one("coder_brain", "Ask Orion Coder, Orion's trained software engineering brain. brief: classifies job, task kind, stack, engineering pattern, risk, verification mode, and tool chain with a Dependency-Node Protocol. find: look up coding/debugging/architecture craft topics.", {"brief": text, "find": text}, []),
+        one("coder_learn", "Teach Orion Coder a user-confirmed correction for a coding brief (job, kind, stack, pattern, risk, verify, tool). Only call after user confirmation.",
+            {"brief": {"type": "string", "description": "The user's coding request"}, "job": _known_coder("JOBS"), "kind": _known_coder("KINDS"), "stack": _known_coder("STACKS"),
+             "pattern": _known_coder("PATTERNS"), "risk": _known_coder("RISKS"), "verify": _known_coder("VERIFIES"), "tool": _known_coder("TOOLS")}, ["brief", "job"]),
         one("studio_story", "Write the storyboard the user watches: research notes, concept, script and shots. Send a few shots at a time; a shot with a "
             "known id is updated. It answers with each shot's time, a plan score, and what is weak or missing.",
             {"title": text, "concept": text, "audience": text, "format": {"type": "string", "enum": ["reel", "ad", "feed", "promo", "explainer", "cartoon"]},

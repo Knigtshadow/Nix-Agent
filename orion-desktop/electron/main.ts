@@ -1,182 +1,139 @@
-import { app, BrowserWindow, dialog, ipcMain, net, protocol, session, shell, utilityProcess, type IpcMainEvent, type IpcMainInvokeEvent, type UtilityProcess } from 'electron';
-import { existsSync } from 'node:fs';
-import { isAbsolute, join, relative, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { ApprovalBroker } from './approvals';
-import { clampSize, TerminalManager } from './terminals';
-import type { AgentEvent, Channels, ChatRequest, HostCommand, HostMessage } from './shared/ipc';
+import { app, BrowserWindow, dialog, nativeTheme, session, shell, type WebContents } from 'electron';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { hasServer, isOrion, orionPort, startServer } from './backend';
 
-const CH: Channels = {
-  chatSend: 'chat:send',
-  chatCancel: 'chat:cancel',
-  agentEvent: 'agent:event',
-  approvalRequest: 'approval:request',
-  approvalRespond: 'approval:respond',
-  workspaceChoose: 'workspace:choose',
-  termCreate: 'term:create',
-  termWrite: 'term:write',
-  termResize: 'term:resize',
-  termKill: 'term:kill',
-  termData: 'term:data',
-  termExit: 'term:exit',
-};
-
-const ROOT = app.getAppPath();
-const RENDERER_DIR = join(ROOT, 'dist', 'renderer');
-const AGENT_HOST = join(ROOT, 'out', 'agent-core', 'host.js');
-const DEV_URL = app.isPackaged ? undefined : process.env['ORION_DEV_URL'];
-const APP_ORIGIN = 'app://orion';
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; " +
-  "media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
-
-protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
+const DEFAULT_ROOT = 'D:\\AI projects\\Orion';
+const SPLASH = join(__dirname, '..', 'shell.html');
+const WEB_PREFERENCES = { contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true } as const;
 
 let win: BrowserWindow | null = null;
-let agent: UtilityProcess | null = null;
-let workspace: string | null = null;
-const approvals = new ApprovalBroker();
-const activeChats = new Set<string>();
+/** The one web origin the app trusts, known once the server answers. */
+let origin: string | undefined;
 
-const toRenderer = (channel: string, ...args: unknown[]): void => {
-  if (win && !win.isDestroyed()) win.webContents.send(channel, ...args);
-};
-const terminals = new TerminalManager(
-  (id, data) => toRenderer(CH.termData, id, data),
-  (id, code) => toRenderer(CH.termExit, id, code),
-);
+const settingsFile = (): string => join(app.getPath('userData'), 'settings.json');
 
-/** Serves only the built renderer (and the fallback page), never arbitrary files. */
-function serveApp(): void {
-  protocol.handle('app', async request => {
-    const url = new URL(request.url);
-    const built = existsSync(join(RENDERER_DIR, 'index.html'));
-    const base = built ? RENDERER_DIR : join(ROOT, 'out');
-    const name = url.pathname === '/' ? (built ? 'index.html' : 'shell.html') : decodeURIComponent(url.pathname).slice(1);
-    const file = resolve(base, name);
-    const inside = relative(base, file);
-    const allowed = url.host === 'orion' && inside !== '' && !inside.startsWith('..') && !isAbsolute(inside) && (built || inside === 'shell.html');
-    if (!allowed || !existsSync(file)) return new Response('Not found', { status: 404 });
-    const response = await net.fetch(pathToFileURL(file).toString());
-    const headers = new Headers(response.headers);
-    headers.set('Content-Security-Policy', CSP);
-    headers.set('X-Content-Type-Options', 'nosniff');
-    return new Response(response.body, { status: response.status, headers });
-  });
+function savedRoot(): string | undefined {
+  try {
+    const { projectRoot } = JSON.parse(readFileSync(settingsFile(), 'utf8')) as { projectRoot?: unknown };
+    return typeof projectRoot === 'string' ? projectRoot : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
-const trustedOrigin = (url: string): boolean =>
-  url.startsWith(`${APP_ORIGIN}/`) || (!!DEV_URL && new URL(url).origin === new URL(DEV_URL).origin);
-
-/** Every IPC message must come from the top frame of our own window. */
-function fromApp(event: IpcMainInvokeEvent | IpcMainEvent): boolean {
-  const frame = event.senderFrame;
-  return !!win && !!frame && event.sender === win.webContents && frame === win.webContents.mainFrame && trustedOrigin(frame.url);
+function saveRoot(projectRoot: string): void {
+  if (projectRoot === savedRoot()) return;
+  mkdirSync(app.getPath('userData'), { recursive: true });
+  writeFileSync(settingsFile(), JSON.stringify({ projectRoot }, null, 2));
 }
 
-function handle(channel: string, fn: (...args: unknown[]) => unknown): void {
-  ipcMain.handle(channel, (event, ...args: unknown[]) => {
-    if (!fromApp(event)) throw new Error('Blocked: untrusted sender.');
-    return fn(...args);
-  });
+/** ORION_ROOT, the saved folder or the default; asks when tools/server.py is not there. */
+async function projectRoot(parent: BrowserWindow): Promise<string | undefined> {
+  const fromEnv = process.env['ORION_ROOT'];
+  if (fromEnv && hasServer(fromEnv)) return fromEnv;
+  let root = savedRoot() ?? DEFAULT_ROOT;
+  while (!hasServer(root)) {
+    const { response } = await dialog.showMessageBox(parent, {
+      type: 'warning', title: 'Orion', buttons: ['Choose folder', 'Quit'], defaultId: 0, cancelId: 1,
+      message: 'The Orion project folder was not found.', detail: `There is no tools\\server.py in ${root}.`,
+    });
+    if (response !== 0) return undefined;
+    const picked = await dialog.showOpenDialog(parent, { title: 'Choose the Orion project folder', properties: ['openDirectory'] });
+    if (!picked.canceled && picked.filePaths[0]) root = picked.filePaths[0];
+  }
+  saveRoot(root);
+  return root;
 }
 
-function isChatRequest(value: unknown): value is ChatRequest {
-  const r = value as Partial<ChatRequest> | null;
-  return !!r && typeof r.chatId === 'string' && typeof r.text === 'string' && r.text.length <= 1_000_000 &&
-    !!r.provider && (r.provider.kind === 'cloud' || r.provider.kind === 'local') &&
-    typeof r.provider.model === 'string' && typeof r.provider.baseUrl === 'string' && /^https?:\/\//i.test(r.provider.baseUrl);
-}
-
-function startAgent(): UtilityProcess {
-  if (agent) return agent;
-  if (!existsSync(AGENT_HOST)) throw new Error('The agent core is not built yet.');
-  const child = utilityProcess.fork(AGENT_HOST, [], { serviceName: 'orion-core' });
-  child.on('message', (message: HostMessage) => {
-    if (message.type === 'approval-request') {
-      const { type: _type, ...request } = message;
-      approvals.open(request.id, decision => child.postMessage({ type: 'approval', id: request.id, decision } satisfies HostCommand));
-      toRenderer(CH.approvalRequest, request);
-      return;
+/** Shows the splash page, finds or starts the shared server, then opens its page. */
+async function connect(window: BrowserWindow): Promise<void> {
+  try {
+    await window.loadFile(SPLASH);
+    const port = orionPort();
+    if (!await isOrion(port)) {
+      const root = await projectRoot(window);
+      if (root === undefined) return app.quit();
+      await startServer(root, port);
     }
-    if (message.type === 'done' || message.type === 'error') activeChats.delete(message.chatId);
-    toRenderer(CH.agentEvent, message);
-  });
-  child.on('exit', code => {
-    agent = null;
-    approvals.denyAll();
-    for (const chatId of activeChats) toRenderer(CH.agentEvent, { type: 'error', chatId, message: `Agent core stopped (code ${code}).` } satisfies AgentEvent);
-    activeChats.clear();
-  });
-  agent = child;
-  return child;
+    if (window.isDestroyed()) return;
+    origin = `http://127.0.0.1:${port}`;
+    /* A failed load is reported by did-fail-load. */
+    await window.loadURL(`${origin}/`).catch(() => undefined);
+  } catch (error) {
+    if (!window.isDestroyed()) await offerRetry(window, error instanceof Error ? error.message : String(error));
+  }
 }
 
-function registerIpc(): void {
-  handle(CH.chatSend, request => {
-    if (!isChatRequest(request)) throw new Error('Invalid chat request.');
-    if (!workspace) throw new Error('Choose a workspace folder first.');
-    startAgent().postMessage({ type: 'chat', request, workspace } satisfies HostCommand);
-    activeChats.add(request.chatId);
+async function offerRetry(window: BrowserWindow, detail: string): Promise<void> {
+  const { response } = await dialog.showMessageBox(window, {
+    type: 'error', title: 'Orion', buttons: ['Try again', 'Quit'], defaultId: 0, cancelId: 1,
+    message: 'Orion could not be opened.', detail,
   });
-  handle(CH.chatCancel, chatId => {
-    if (typeof chatId !== 'string') return;
-    agent?.postMessage({ type: 'cancel', chatId } satisfies HostCommand);
+  if (response === 0) void connect(window);
+  else app.quit();
+}
+
+function isLocal(url: string): boolean {
+  try {
+    return origin !== undefined && new URL(url).origin === origin;
+  } catch {
+    return false;
+  }
+}
+
+function openExternal(url: string): void {
+  if (/^https?:\/\//i.test(url)) void shell.openExternal(url);
+}
+
+/** Applies to the main window and to any window the page opens (such as Google sign-in). */
+function guard(contents: WebContents): void {
+  contents.on('will-navigate', details => {
+    if (isLocal(details.url)) return;
+    details.preventDefault();
+    openExternal(details.url);
   });
-  handle(CH.approvalRespond, (id, decision) =>
-    typeof id === 'string' && (decision === 'allow' || decision === 'deny') ? approvals.resolve(id, decision) : false);
-  /* The folder comes from the native dialog only; the renderer cannot name a path. */
-  handle(CH.workspaceChoose, async () => {
-    if (!win) return null;
-    const picked = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'] });
-    if (!picked.canceled && picked.filePaths[0]) workspace = picked.filePaths[0];
-    return workspace;
+  contents.on('will-redirect', details => {
+    if (!details.isMainFrame || isLocal(details.url)) return;
+    details.preventDefault();
+    openExternal(details.url);
+    if (contents !== win?.webContents) BrowserWindow.fromWebContents(contents)?.close();
   });
-  handle(CH.termCreate, (kind, cols, rows) => {
-    if (kind !== 'powershell' && kind !== 'gitbash') throw new Error('Unknown shell.');
-    if (!workspace) throw new Error('Choose a workspace folder first.');
-    return terminals.create(kind, workspace, clampSize(cols, 80), clampSize(rows, 24));
+  contents.setWindowOpenHandler(({ url }) => {
+    if (isLocal(url)) {
+      return { action: 'allow', overrideBrowserWindowOptions: { autoHideMenuBar: true, backgroundColor: '#111114', webPreferences: WEB_PREFERENCES } };
+    }
+    openExternal(url);
+    return { action: 'deny' };
   });
-  handle(CH.termKill, id => { if (typeof id === 'string') terminals.kill(id); });
-  ipcMain.on(CH.termWrite, (event, id: unknown, data: unknown) => {
-    if (fromApp(event) && typeof id === 'string' && typeof data === 'string') terminals.write(id, data);
+  contents.on('will-attach-webview', event => event.preventDefault());
+}
+
+/** Microphone, copy buttons and "task finished" notices, for the Orion page only. No camera, no screen capture. */
+function limitPermissions(): void {
+  const simple = new Set<string>(['clipboard-sanitized-write', 'notifications']);
+  session.defaultSession.setPermissionRequestHandler((_contents, permission, done, details) => {
+    const types = 'mediaTypes' in details ? details.mediaTypes ?? [] : [];
+    const microphone = permission === 'media' && types.length > 0 && types.every(type => type === 'audio');
+    done(details.isMainFrame && isLocal(details.requestingUrl) && (microphone || simple.has(permission)));
   });
-  ipcMain.on(CH.termResize, (event, id: unknown, cols: unknown, rows: unknown) => {
-    if (fromApp(event) && typeof id === 'string') terminals.resize(id, clampSize(cols, 80), clampSize(rows, 24));
-  });
+  session.defaultSession.setPermissionCheckHandler((_contents, permission, requestingOrigin, details) =>
+    details.isMainFrame && isLocal(requestingOrigin) &&
+    ((permission === 'media' && details.mediaType === 'audio') || simple.has(permission)));
 }
 
 function createWindow(): void {
-  win = new BrowserWindow({
-    width: 1440,
-    height: 900,
-    minWidth: 960,
-    minHeight: 640,
-    show: false,
-    backgroundColor: '#0b0f19',
-    autoHideMenuBar: true,
-    webPreferences: {
-      preload: join(__dirname, 'preload.js'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-      webSecurity: true,
-    },
+  const window = new BrowserWindow({
+    title: 'Orion', width: 1380, height: 880, minWidth: 960, minHeight: 640, center: true,
+    backgroundColor: '#111114', autoHideMenuBar: true, webPreferences: WEB_PREFERENCES,
   });
-  win.once('ready-to-show', () => win?.show());
-  win.on('closed', () => { win = null; approvals.denyAll(); terminals.killAll(); });
-  win.webContents.setWindowOpenHandler(({ url }) => {
-    if (/^https:\/\//i.test(url)) void shell.openExternal(url);
-    return { action: 'deny' };
+  win = window;
+  window.on('closed', () => { win = null; });
+  window.webContents.on('did-fail-load', (_event, code, reason, url, isMainFrame) => {
+    /* -3 is a load replaced by another one. */
+    if (isMainFrame && code !== -3 && isLocal(url)) void offerRetry(window, `The Orion server is not answering (${reason}).`);
   });
-  win.webContents.on('will-navigate', (event, url) => { if (!trustedOrigin(url)) event.preventDefault(); });
-  void win.loadURL(DEV_URL ?? `${APP_ORIGIN}/`);
-}
-
-async function checkForUpdates(): Promise<void> {
-  if (!app.isPackaged || !existsSync(join(process.resourcesPath, 'app-update.yml'))) return;
-  /* Typed locally so the shell type-checks without the package's declarations. */
-  const { autoUpdater } = require('electron-updater') as { autoUpdater: { checkForUpdatesAndNotify(): Promise<unknown> } };
-  await autoUpdater.checkForUpdatesAndNotify();
+  void connect(window);
 }
 
 if (!app.requestSingleInstanceLock()) {
@@ -187,14 +144,11 @@ if (!app.requestSingleInstanceLock()) {
     if (win.isMinimized()) win.restore();
     win.focus();
   });
-  void app.whenReady().then(() => {
-    session.defaultSession.setPermissionRequestHandler((_wc, _permission, done) => done(false));
-    session.defaultSession.setPermissionCheckHandler(() => false);
-    serveApp();
-    registerIpc();
-    createWindow();
-    checkForUpdates().catch(error => console.error('Update check failed:', error));
-  });
+  app.on('web-contents-created', (_event, contents) => guard(contents));
   app.on('window-all-closed', () => app.quit());
-  app.on('before-quit', () => { approvals.denyAll(); terminals.killAll(); agent?.kill(); });
+  void app.whenReady().then(() => {
+    nativeTheme.themeSource = 'dark';
+    limitPermissions();
+    createWindow();
+  });
 }

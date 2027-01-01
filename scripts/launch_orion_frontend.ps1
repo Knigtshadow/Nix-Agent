@@ -1,13 +1,13 @@
 <#
 .SYNOPSIS
-    Launches the real Orion Frontend Desktop Window (http://127.0.0.1:8081/)
+    Launches the real Orion Frontend Desktop Window (http://127.0.0.1:8082/)
     instead of Antigravity (Orion.exe -> dist/main.js).
 #>
 $ErrorActionPreference = "Stop"
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $Url = "http://127.0.0.1:8082/"
 
-# 1. Verify backend is serving the real Orion frontend on 127.0.0.1:8081
+# 1. Verify backend is serving the real Orion frontend on 127.0.0.1:8082
 $resp = Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 5
 $titleMatch = if ($resp.Content -match "<title>(.*?)</title>") { $Matches[1] } else { "unknown" }
 Write-Host "Verified Frontend HTTP $($resp.StatusCode) | Title: $titleMatch"

@@ -521,6 +521,7 @@ class MultiEngineRouter:
                     thread_id=thread_id,
                     engine="hybrid" if eng == "hybrid" else "auto",
                     context_files=context_files,
+                    permission_mode=permission_mode,
                 )
                 return
             elif eng == "claude_sdk":

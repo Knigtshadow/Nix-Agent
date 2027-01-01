@@ -1,12 +1,13 @@
 # Orion desktop app (Tauri)
 
-A small Rust shell around the web frontend. It attaches to an Orion server on
-8082 or 8081, or starts `tools/server.py` hidden (and stops it on exit). `ORION_PORT`
-overrides the port and `ORION_ROOT` the project folder. Needs Python on PATH and the
-Edge WebView2 runtime.
+A small Rust shell around the web frontend. All Orion windows share one server on
+8082: the app attaches to it, or starts `tools/server.py` hidden when none is running.
+That server keeps running after the window closes. `ORION_PORT` overrides the port and
+`ORION_ROOT` the project folder. Needs Python on PATH and the Edge WebView2 runtime.
 
 This is the main desktop app: `Orion.lnk` in the project root opens it. The
-Electron shell stays as a fallback.
+Electron shell stays as a fallback: `desktop/Orion.electron.exe` is the old launcher
+(copy it over the root `Orion.exe` to go back). The launcher source is `launcher.cs`.
 
 ## Build
 

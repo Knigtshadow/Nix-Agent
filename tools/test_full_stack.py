@@ -56,6 +56,8 @@ def _http(url: str, method: str = "GET", body: dict | None = None, headers: dict
             return resp.status, resp.read().decode("utf-8", errors="replace"), dict(resp.headers)
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode("utf-8", errors="replace"), dict(e.headers)
+    except TimeoutError as e:
+        raise TimeoutError(f"{method} {url} gave no answer within {timeout} s") from e
 
 
 def test_static_and_ui() -> None:
@@ -136,6 +138,9 @@ def test_auth_lifecycle() -> None:
 
             import providers as prov
             importlib.reload(prov)
+            # its files live in the project, not in HOME: without this the test signs the owner out
+            for name in ("TOKENS_FILE", "PENDING_FILE", "CACHE_FILE", "_ANTIGRAVITY_FLAG"):
+                setattr(prov, name, Path(tmp_home) / getattr(prov, name).name)
             prov.NOUS_PROXY = "http://127.0.0.1:1"
             prov.NOUS_DIRECT_API = f"http://127.0.0.1:{mock_port}/v1"
 
@@ -225,7 +230,7 @@ def test_live_server_and_security() -> None:
         pids = [p.get("id") for p in pdata.get("providers", [])]
         check("Server: GET /api/providers lists antigravity and llamacpp", code == 200 and {"antigravity", "llamacpp"}.issubset(set(pids)), f"ids={pids}")
 
-        code, _, _ = _http(f"{base}/api/providers/refresh", method="POST", body={}, headers=auth_hdr)
+        code, _, _ = _http(f"{base}/api/providers/refresh", method="POST", body={}, headers=auth_hdr, timeout=30)  # asks online providers
         check("Server: POST /api/providers/refresh", code == 200, f"HTTP {code}")
 
         code, body, _ = _http(f"{base}/api/models", headers=auth_hdr)
@@ -247,7 +252,8 @@ def test_live_server_and_security() -> None:
         try:
             with urllib.request.urlopen(req_sse, timeout=15) as r_sse:
                 sse_code = r_sse.status
-                sse_chunk = r_sse.read(512).decode("utf-8", errors="replace")
+                # read() would wait for all 512 bytes, and the first event is shorter
+                sse_chunk = r_sse.read1(512).decode("utf-8", errors="replace")
         except Exception as exc:
             sse_code, sse_chunk = 0, str(exc)
         check("Server: POST /api/adk/stream returns SSE events", sse_code == 200 and "data:" in sse_chunk, f"HTTP {sse_code}")

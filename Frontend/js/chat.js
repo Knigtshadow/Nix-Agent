@@ -233,6 +233,7 @@
       case 'start': {
         const isNew = !run.cid;
         run.cid = d.conversation_id;
+        run.readOnly = d.permission_mode === 'plan';
         if (isNew) {
           if (state.cid === null && thread().contains(run.container)) state.cid = run.cid;
           N.sidebar.tag(run.cid, run.project);
@@ -251,7 +252,7 @@
         t.endText(); t.tool(d.id, d.name, d.args, !d.status || d.status === 'running' ? 'running' : 'done', d.output, d.ok, d.parent);
         /* the headless Antigravity agent cannot ask for approval, so it refuses: say so */
         if (d.ok === false && String(d.output).includes('headless mode') || String(d.output).includes('user denied permission')) {
-          t.card(h('<div class="note">Command blocked: the headless engine cannot ask for approval here. Switch permissions in Security Center or Permissions to run commands.</div>'));
+          t.card(h('<div class="note">Command blocked: ' + (run.readOnly ? 'plan mode is read-only.' : 'the headless engine cannot ask for approval here. Switch permissions in Security Center or Permissions to run commands.') + '</div>'));
         }
         const plan = d.name === 'update_plan' && parseArgs(d.args).plan;
         if (plan) t.plan(planSteps(plan), 'Plan');

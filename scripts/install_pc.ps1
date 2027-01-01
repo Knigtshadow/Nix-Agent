@@ -22,17 +22,17 @@ if (Test-Path "tools\test_gemini_tasks_e2e.py") {
     python tools\test_gemini_tasks_e2e.py
 }
 
-# 3. Open Windows Firewall TCP 8081 (Private network) so your Android tablet can connect
+# 3. Open Windows Firewall TCP 8082 (Private network) so your Android tablet can connect
 try {
-    $rule = Get-NetFirewallRule -DisplayName "Orion LAN (8081)" -ErrorAction SilentlyContinue
+    $rule = Get-NetFirewallRule -DisplayName "Orion LAN (8082)" -ErrorAction SilentlyContinue
     if (-not $rule) {
-        New-NetFirewallRule -DisplayName "Orion LAN (8081)" -Direction Inbound -Protocol TCP -LocalPort 8081 -Action Allow -Profile Private | Out-Null
-        Write-Host "[OK] Opened TCP port 8081 for Private LAN" -ForegroundColor Green
+        New-NetFirewallRule -DisplayName "Orion LAN (8082)" -Direction Inbound -Protocol TCP -LocalPort 8082 -Action Allow -Profile Private | Out-Null
+        Write-Host "[OK] Opened TCP port 8082 for Private LAN" -ForegroundColor Green
     } else {
-        Write-Host "[OK] Firewall rule for port 8081 already exists" -ForegroundColor Green
+        Write-Host "[OK] Firewall rule for port 8082 already exists" -ForegroundColor Green
     }
 } catch {
-    Write-Host "[!] Run PowerShell as Administrator once if your tablet cannot reach port 8081." -ForegroundColor Yellow
+    Write-Host "[!] Run PowerShell as Administrator once if your tablet cannot reach port 8082." -ForegroundColor Yellow
 }
 
 # 4. Create Desktop Shortcut for Orion Electron Desktop App
@@ -52,6 +52,6 @@ Write-Host "`n=== Ready to Launch ===" -ForegroundColor Cyan
 Write-Host "PC Desktop App : Double-click 'Orion' on your Desktop (or run scripts\start_orion2_electron.cmd)"
 Write-Host "Background LAN : Run scripts\start_orion2.cmd (keeps backend alive for tablet even if Desktop window closes)"
 if ($LanIP) {
-    Write-Host "Tablet URL     : http://$LanIP:8081/" -ForegroundColor Green
-    Write-Host "Tablet APK     : http://$LanIP:8081/Orion.apk" -ForegroundColor Green
+    Write-Host "Tablet URL     : http://$LanIP:8082/" -ForegroundColor Green
+    Write-Host "Tablet APK     : http://$LanIP:8082/Orion.apk" -ForegroundColor Green
 }

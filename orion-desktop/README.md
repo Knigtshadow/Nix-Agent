@@ -1,72 +1,55 @@
 # Orion Desktop
 
-A packaged Windows rewrite of Orion: Electron, React, a Rust addon and a TypeScript agent.
-It sits beside the current app (`tools/server.py`, `Frontend/`) and does not change it.
+An Electron window with a Windows installer for today's Orion interface (`Frontend/`, served by
+`tools/server.py`). It is for this PC only: the installer does not contain Orion itself, so the
+project folder and Python must stay where they are.
 
-## Blueprint
+## What it does
 
-`+` exists now. `-` is planned for the next phase.
+1. Looks for the shared Orion server on port 8082 (the page must have `<title>Orion</title>`).
+2. If it is not running, starts `tools/server.py` hidden with `pythonw` on that port.
+3. Opens that page in its own window.
 
-```
-orion-desktop/
-+ package.json                 scripts and electron-builder (NSIS single .exe)
-+ tsconfig.json
-+ electron/
-+   main.ts                    window, CSP, app:// protocol, IPC, agent process, updates
-+   preload.ts                 the only bridge the page sees: window.orion
-+   approvals.ts               permission prompts; anything unanswered is a deny
-+   approvals.test.ts
-+   terminals.ts               node-pty sessions (PowerShell, Git Bash)
-+   shared/ipc.ts              typed contract for renderer, main and agent
-- agent-core/
--   host.ts                    utility-process entry, speaks HostCommand / HostMessage
--   engine.ts                  streaming tool loop
--   providers/openai.ts        cloud and local OpenAI-compatible endpoints
--   tools/                     read_file, write_file, edit_diff, run_terminal_command, search_codebase
--   diff.ts
--   mcp/client.ts              stdio and SSE
--   sandbox/                   WSL2 or Docker runner with folder and network allowlists
-- native-rust/
--   Cargo.toml, build.rs
--   src/lib.rs                 file search, Windows Credential Manager, process trees
-- src/
-+   shell.html                 shown until the React workspace is built
--   App.tsx, main.tsx, index.css
--   panes/                     Chat, Diff, Terminal, Preview
--   studios/
--     registry.ts              WorkspaceMode -> layout, panels, tools
--     transform.ts             the animated change between layouts
--     code/  image/  video/  film3d/
-- vite.config.ts               builds to dist/renderer
-```
+All Orion windows on this PC share that one server, so the app never stops it: closing the window
+leaves it running, even when this app started it. If two apps start it together, one server wins the
+port and both use it. `pythonw` must be on `PATH`.
 
-## Studios (the interface changing with the work)
+### Settings
 
-The agent reports the kind of work with a `mode` event (`code`, `image`, `video`,
-`film3d`; see `shared/ipc.ts`). The window then animates from the chat layout into
-that studio. The chat stays docked, and the user can switch back or pin a layout.
+The project folder is saved as `projectRoot` in `%APPDATA%\Orion Desktop\settings.json`. It starts as
+`D:\AI projects\Orion`, and the app asks for a folder when `tools\server.py` is not there.
+`ORION_ROOT` and `ORION_PORT` override the folder and the port.
 
-| Mode | Layout |
-|---|---|
-| code | file tree, editor and diff, terminal, preview |
-| image | canvas, tools, layers, adjustments, history |
-| video | media bin, program monitor, multi-track timeline, inspector |
-| film3d | 3D viewport, scene outliner, shot list, storyboard, timeline |
+### Limits on the page
 
-Each studio is a large piece of work of its own. They are built one at a time, and
-export relies on real engines (FFmpeg, Blender) run by the agent.
+- `contextIsolation` and `sandbox` are on, and there is no preload script or Node access.
+- The window stays on the local server's address. Other web links open in the default browser,
+  and so does Google sign-in.
+- The Orion page may use the microphone, copy to the clipboard and show notifications. Everything
+  else, including the camera, is refused, and other sites get no permissions.
 
 ## Commands
 
 ```
 npm install
-npm run rebuild      # build node-pty for Electron
-npm start            # shell only
+npm run typecheck
 npm test
-npm run dist         # installer in release/ (needs native-rust)
+npm start            # run without packaging
+npm run dist         # release/OrionDesktop-Setup-<version>.exe and release/win-unpacked/
 ```
 
-## Not verified yet
+The installer installs for the current user and is not signed, so Windows SmartScreen may warn:
+choose More info, then Run anyway. There is no auto-update; build and run a new installer.
+Changes in `Frontend/` or `tools/` need no new installer.
 
-`npm install`, the terminal (needs node-pty) and `npm run dist` have not been run.
-Auto-update needs a `publish` entry in `package.json` with your release host.
+## Files
+
+```
+electron/main.ts          window, navigation and permission limits, settings
+electron/backend.ts       find or start the shared server
+electron/backend.test.ts
+src/shell.html            "Starting Orion…" page
+```
+
+`electron/approvals.ts`, `electron/preload.ts`, `electron/terminals.ts` and `electron/shared/` are left
+from the planned React rewrite. They are not compiled or packaged.

@@ -17,6 +17,5 @@
     "skipLibCheck": true,
     "sourceMap": true
   },
-  "include": ["electron/**/*.ts"],
-  "exclude": ["electron/**/*.test.ts"]
+  "include": ["electron/main.ts", "electron/backend.ts"]
 }

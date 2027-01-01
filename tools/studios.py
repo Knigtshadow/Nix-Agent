@@ -78,6 +78,16 @@ Times are seconds. "start" is the place on the timeline; "in"/"out" trim the sou
 The user exports with the editor's Export button; you cannot render."""
 
 
+def _direction(message: str) -> str:
+    """The trained motion brain's suggestion for a new video. A broken brain never stops a chat."""
+    try:
+        import motion_brain
+
+        return motion_brain.advise(message)
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def brief(message: str) -> str:
     import omni_tools
 
@@ -101,6 +111,8 @@ def brief(message: str) -> str:
         import ae_knowledge  # saved lessons and the installed tool list
 
         parts.append(ae_knowledge.knowledge(Path(__file__).resolve().parent.parent, after_effects_folder()))
+    if (names or video) and not _REVERSE.search(message or "") and not _CUT.search(message or ""):
+        parts.append(_direction(message))
     if omni:
         parts.append(omni_tools.BRIEF)   # last, so nothing before it wins
     return "\n\n".join(filter(None, parts))

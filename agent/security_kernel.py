@@ -28,9 +28,15 @@ import socket
 import threading
 import time
 from collections import deque
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import urlparse, urlsplit
+
+try:
+    import msvcrt
+except ImportError:  # only Windows has it
+    msvcrt = None
 
 # ── Constants & Patterns ────────────────────────────────────────────────────
 
@@ -797,17 +803,37 @@ class SecurityKernel:
         try:
             if not self.audit_path.is_file():
                 return genesis
-            last_line = ""
-            with self.audit_path.open("r", encoding="utf-8", errors="replace") as f:
-                for line in f:
-                    if line.strip():
-                        last_line = line.strip()
-            if last_line:
-                obj = json.loads(last_line)
+            with self.audit_path.open("rb") as f:
+                end = f.seek(0, os.SEEK_END)
+                size = 65536
+                while True:  # only the tail; read further back when one entry is longer than that
+                    start = max(0, end - size)
+                    f.seek(start)
+                    tail = f.read(end - start).strip()
+                    if start == 0 or b"\n" in tail:
+                        break
+                    size *= 4
+            if tail:
+                obj = json.loads(tail.rsplit(b"\n", 1)[-1])
                 return str(obj.get("entry_hash") or genesis)
         except Exception:
             pass
         return genesis
+
+    @contextmanager
+    def _audit_file_lock(self):
+        """One writer at a time across processes: two Orions must not both extend the same entry."""
+        self.orion_dir.mkdir(parents=True, exist_ok=True)
+        with (self.orion_dir / "security_audit.lock").open("a+b") as f:
+            if msvcrt is not None:
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_LOCK, 1)  # waits up to 10 seconds
+            try:
+                yield
+            finally:
+                if msvcrt is not None:
+                    f.seek(0)
+                    msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
 
     def audit(
         self,
@@ -820,27 +846,43 @@ class SecurityKernel:
         detail: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         with self._lock:
-            record: dict[str, Any] = {
-                "ts": round(time.time(), 3),
-                "event": event,
-                "cid": cid,
-                "tool": tool,
-                "decision": decision,
-                "rule_id": rule_id,
-                "detail": detail or {},
-                "prev_hash": self._last_audit_hash,
-            }
-            canonical = json.dumps(record, sort_keys=True, separators=(",", ":"))
-            entry_hash = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-            record["entry_hash"] = entry_hash
-            self._last_audit_hash = entry_hash
             try:
-                self.orion_dir.mkdir(parents=True, exist_ok=True)
-                with self.audit_path.open("a", encoding="utf-8") as f:
-                    f.write(json.dumps(record, separators=(",", ":")) + "\n")
-            except Exception:
-                pass
+                with self._audit_file_lock():
+                    self._last_audit_hash = self._read_last_audit_hash()  # another process may have written
+                    record = self._chained_record(event, cid, tool, decision, rule_id, detail)
+                    with self.audit_path.open("a", encoding="utf-8") as f:
+                        f.write(json.dumps(record, separators=(",", ":")) + "\n")
+            except Exception:  # an unwritable log must not stop the tool call
+                record = self._chained_record(event, cid, tool, decision, rule_id, detail)
             return record
+
+    def _chained_record(self, event, cid, tool, decision, rule_id, detail) -> dict[str, Any]:
+        record: dict[str, Any] = {
+            "ts": round(time.time(), 3),
+            "event": event,
+            "cid": cid,
+            "tool": tool,
+            "decision": decision,
+            "rule_id": rule_id,
+            "detail": detail or {},
+            "prev_hash": self._last_audit_hash,
+        }
+        canonical = json.dumps(record, sort_keys=True, separators=(",", ":"))
+        record["entry_hash"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        self._last_audit_hash = record["entry_hash"]
+        return record
+
+    def rotate_audit_log(self, reason: str) -> Path | None:
+        """Set the current log aside unchanged; the new log starts by naming it and its hash."""
+        with self._lock:
+            with self._audit_file_lock():
+                if not self.audit_path.is_file():
+                    return None
+                digest = hashlib.sha256(self.audit_path.read_bytes()).hexdigest()
+                archive = self.audit_path.with_name(f"security_audit.{time.strftime('%Y%m%d-%H%M%S')}.jsonl")
+                self.audit_path.rename(archive)
+            self.audit("audit_log_rotated", detail={"archive": archive.name, "sha256": digest, "reason": reason})
+            return archive
 
     def recent_audit_events(self, limit: int = 50) -> list[dict[str, Any]]:
         cap = max(1, min(500, int(limit)))
@@ -862,10 +904,16 @@ class SecurityKernel:
         return list(reversed(buf))
 
     def verify_audit_chain(self) -> dict[str, Any]:
-        """Verify SHA-256 hash chain integrity of .orion/security_audit.jsonl."""
+        """Verify SHA-256 hash chain integrity of .orion/security_audit.jsonl.
+
+        "forked" means every entry is intact but some continue an earlier entry than the one
+        before them, which is what two processes writing at once used to leave behind.
+        """
         if not self.audit_path.is_file():
-            return {"ok": True, "entries": 0, "tampered": False}
+            return {"ok": True, "entries": 0, "tampered": False, "forked": False}
         prev = "0" * 64
+        seen = {prev}
+        first_fork = 0
         count = 0
         try:
             with self.audit_path.open("r", encoding="utf-8", errors="replace") as f:
@@ -875,17 +923,22 @@ class SecurityKernel:
                         continue
                     obj = json.loads(raw)
                     claimed = obj.pop("entry_hash", "")
+                    if obj.get("prev_hash") not in seen:
+                        return {"ok": False, "entries": count, "tampered": True, "forked": False, "first_bad_line": idx}
                     if obj.get("prev_hash") != prev:
-                        return {"ok": False, "entries": count, "tampered": True, "first_bad_line": idx}
+                        first_fork = first_fork or idx
                     canonical = json.dumps(obj, sort_keys=True, separators=(",", ":"))
                     expected = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
                     if not hmac.compare_digest(claimed, expected):
-                        return {"ok": False, "entries": count, "tampered": True, "first_bad_line": idx}
+                        return {"ok": False, "entries": count, "tampered": True, "forked": False, "first_bad_line": idx}
                     prev = claimed
+                    seen.add(claimed)
                     count += 1
         except Exception as exc:
-            return {"ok": False, "entries": count, "tampered": True, "error": str(exc)}
-        return {"ok": True, "entries": count, "tampered": False}
+            return {"ok": False, "entries": count, "tampered": True, "forked": False, "error": str(exc)}
+        if first_fork:
+            return {"ok": False, "entries": count, "tampered": False, "forked": True, "first_bad_line": first_fork}
+        return {"ok": True, "entries": count, "tampered": False, "forked": False}
 
 
 _KERNEL_SINGLETON: SecurityKernel | None = None

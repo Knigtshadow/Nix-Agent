@@ -8,6 +8,7 @@ Command line (for agents):
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -16,6 +17,8 @@ ORION = Path(__file__).resolve().parent.parent
 ROLES = ("a_roll", "b_roll", "music", "sfx", "template", "asset", "render")
 _VIDEO = {".mp4", ".mov", ".webm", ".mkv"}
 _AUDIO = {".wav", ".mp3", ".m4a", ".aac", ".flac"}
+# names an exported edit carries; raw camera and phone files do not
+_EARLIER_EDIT = re.compile(r"final|sample|render|export|master|style\s*\d|_cut", re.IGNORECASE)
 
 
 def _folder(given: str) -> Path:
@@ -62,9 +65,12 @@ def open_workspace(folder: str, broll: str = "", template: str = "") -> dict:
     added = 0
     for file in sorted(video.rglob("*")):
         inside = file.relative_to(video).parts
-        if not file.is_file() or inside[0] == "orion" or "Auto-Save" in inside:
+        scratch = any(p == "Auto-Save" or p.startswith("_") for p in inside[:-1])
+        if not file.is_file() or inside[0] == "orion" or scratch:
             continue
         role = "a_roll" if file.suffix.lower() in _VIDEO else "music" if file.suffix.lower() in _AUDIO else None
+        if role == "a_roll" and _EARLIER_EDIT.search(file.stem):
+            role = "render"
         if role:
             added += _put(video, data, role, file)
     if broll:
