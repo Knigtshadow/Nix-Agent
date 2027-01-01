@@ -218,7 +218,7 @@ def build(timeline: dict, resolve, work: Path) -> tuple[list[str], float]:
         graph.append(f"{''.join(sounds)}amix=inputs={len(sounds)}:normalize=0:dropout_transition=0,apad[aout]")
 
     (work / "graph.txt").write_text(";\n".join(graph), encoding="utf-8")
-    args = ["-v", "error", "-y", *inputs, "-/filter_complex", "graph.txt", "-map", "[vout]"]
+    args = ["-v", "error", "-y", *inputs, media_tools.graph_option(), "graph.txt", "-map", "[vout]"]
     if sounds:
         args += ["-map", "[aout]", "-c:a", "aac", "-b:a", "192k"]
     args += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-movflags", "+faststart", "-t", f"{total:.3f}"]

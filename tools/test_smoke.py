@@ -20,6 +20,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -36,6 +37,16 @@ import gemini_task_bridge as gbridge
 import heavy_tasks as htasks
 import server as srv
 import updater as upd
+
+
+def setUpModule():
+    """A database of its own, so the suite neither needs nor touches the real chats."""
+    folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+    unittest.addModuleCleanup(folder.cleanup)
+    patch = mock.patch.object(srv, "DB_PATH", Path(folder.name) / "smoke.db")
+    patch.start()
+    unittest.addModuleCleanup(patch.stop)
+    srv.init_db()
 
 
 class TestSystemStorageAndTools(unittest.TestCase):

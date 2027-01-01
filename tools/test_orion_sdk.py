@@ -2,7 +2,7 @@ import json, os, re, shutil, subprocess, sys, tempfile, threading, unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "agent"))
 from orion_core import config
 from orion_core.engine import Engine
 from orion_core.llm import LLMRouter

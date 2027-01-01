@@ -86,7 +86,7 @@ def plugins(fresh: bool = False) -> list[dict]:
 
 
 def _useful(p: dict) -> bool:
-    return bool(p["skills"] or p["servers"])
+    return bool(p["skills"] or p["servers"] or p["slug"] == "swarm")  # swarm is built in: its orders are _SWARM
 
 
 def _logo(p: dict) -> str:

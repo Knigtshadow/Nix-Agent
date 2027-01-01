@@ -1,0 +1,17 @@
+# Optional Python packages. The server starts without them; each group switches on the features named.
+#   python -m pip install -r requirements-optional.txt
+# FFmpeg is a separate install: 7 or newer (6 works, except clips that change size under a shadow).
+
+# Pictures, video breakdown, reel checks and the task board tests
+numpy
+pillow
+opencv-python
+
+# Live voice (Gemini Live and the local engine)
+websockets
+edge-tts
+faster-whisper
+
+# Claude agent engine
+claude-agent-sdk
+anthropic
